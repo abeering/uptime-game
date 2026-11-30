@@ -14871,6 +14871,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1996901016}
   - component: {fileID: 1996901015}
+  - component: {fileID: 1996999991}
   - component: {fileID: 1996901017}
   - component: {fileID: 1996901018}
   - component: {fileID: 1996901019}
@@ -17690,3 +17691,37 @@ SceneRoots:
   - {fileID: 165539784}
   - {fileID: 2073764754}
   - {fileID: 1996901016}
+--- !u!114 &1996999991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996901014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a410986b393495d9a58c12b729d243a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.CompanyOperationsDirector
+  host: {fileID: 1996901015}
+  traffic: {fileID: 1996901017}
+  company: {fileID: 11400000, guid: cfa05afc85df4d1fb6537748c323fe3b, type: 2}
+  communications: {fileID: 63845007}
+  promotionalEmailEnabled: 0
+  promotionalEmail:
+    startsAtSeconds: 60
+    ambientCapMeanSeconds: 60
+    capDurationSeconds: 60
+    importantChance: 0.25
+    openingMessage: We've got a major promotion today. Keep the site running.
+    launchMessage: Email's out. Site better work.
+    bursts:
+    - afterSeconds: 2
+      purposeId: product-lookup
+      quantity: 3
+    - afterSeconds: 15
+      purposeId: product-lookup
+      quantity: 2
+    - afterSeconds: 30
+      purposeId: order-submit
+      quantity: 2

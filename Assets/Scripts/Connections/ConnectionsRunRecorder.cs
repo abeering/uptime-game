@@ -21,6 +21,7 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunMetadata
     {
+        public CompanyOperationsConfiguration companyOperations;
         public string cacheConfigurationNodeId;
         public float cachedWorkMultiplier, cachedLoadMultiplier;
         public string apiConfigurationNodeId;
@@ -192,6 +193,8 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunEvent
     {
+        public CompanyOperationRecord companyOperation;
+        public string companyEventId, companyInstructionId;
         public string importance;
         public int businessFailureCost;
         public OperationRoutingRecord operationRouting;
@@ -692,6 +695,7 @@ namespace Uptime.Connections
             }
             log.run.cacheConfigurationNodeId = host.CacheConfigurationNode?.NodeId;
             log.run.cachedWorkMultiplier = host.CachedWorkMultiplier; log.run.cachedLoadMultiplier = host.CachedLoadMultiplier;
+            log.run.companyOperations = host.GetComponent<CompanyOperationsDirector>()?.Configuration;
             log.run.apiConfigurationNodeId = host.ApiConfigurationNode?.NodeId;
             log.run.apiAllocationWeight = host.ApiAllocationWeight;
             log.run.shiftEnabled = host.ShiftEnabled;
@@ -823,10 +827,18 @@ namespace Uptime.Connections
             }
         }
 
-        public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time)
+        public void RecordCompanyOperation(string type, CompanyOperationRecord record, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent(type,time); entry.companyOperation = record;
+            entry.companyEventId = record.eventId; entry.companyInstructionId = record.instructionId; entry.connectionId = record.connectionId;
+        }
+
+        public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time, string companyEventId = null, string companyInstructionId = null)
         {
             if (!IsRecording) return;
             RunEvent entry = NewEvent("plan_queued", time);
+            entry.companyEventId = companyEventId; entry.companyInstructionId = companyInstructionId;
             entry.connectionId = plan.ConnectionId;
             entry.source = source;
             entry.scheduledSpawnTime = plan.ScheduledSpawnTime;

@@ -1,0 +1,24 @@
+PASS authored Advanced opt-in off; objectives and workload unchanged
+PASS normal host reset records/delivers opening once after recorder initialization and retains schedule
+PASS Duel scheduled through existing director
+PASS actual Duel pauses host
+PASS Duel pause freezes event clock/actions
+PASS real host FixedUpdate enabled; capture never invokes StepSimulation
+PASS CACHE=0 reaches 0 via FixedUpdate; actual=0
+PASS CACHE=0 reaches 60.1 via FixedUpdate; actual=60.10118
+PASS CACHE=0 reaches 80 via FixedUpdate; actual=80.01859
+PASS CACHE=0 reaches 120.1 via FixedUpdate; actual=120.1119
+PASS CACHE=0 reaches 170 via FixedUpdate; actual=170.0195
+PASS CACHE=0 all seven requests generated/admitted in actual Play Mode
+PASS CACHE=0 both IMs delivered through existing communication UI
+PASS CACHE=0 cap released; base mean restored
+PASS CACHE configured through production policy seam
+PASS real host FixedUpdate enabled; capture never invokes StepSimulation
+PASS CACHE=1 reaches 0 via FixedUpdate; actual=0
+PASS CACHE=1 reaches 60.1 via FixedUpdate; actual=60.10118
+PASS CACHE=1 reaches 80 via FixedUpdate; actual=80.03858
+PASS CACHE=1 reaches 120.1 via FixedUpdate; actual=120.1319
+PASS CACHE=1 reaches 170 via FixedUpdate; actual=170.0195
+PASS CACHE=1 all seven requests generated/admitted in actual Play Mode
+PASS CACHE=1 both IMs delivered through existing communication UI
+PASS CACHE=1 cap released; base mean restored

@@ -132,6 +132,10 @@ One known eligible READ-PURPOSE slot in `ssh cache`, empty by default, redirects
 
 A deliberate future late-game escalation may let hackers, compromised systems or company circumstances undermine that established trust. Preserve this as environmental rule-breaking direction, not an ordinary ambient deception chance; no further design or implementation is included now.
 
+## Connections — first authored company event
+
+[Company Operations V0](../Connections/connections-company-operations-v0.md) adds an optional Advanced Promotional Email circumstance: an opening Operations IM, a message at 60s, seven legitimate requests in three bursts, explicit 25% event importance and a temporary one-request-per-minute ambient cap. A static constructor freezes a concrete instruction plan; execution uses the host clock and existing generation/queue/accounting. Independently owned caps preserve the remaining exponential wait proportionally; hostile cadence stays independent. This implements only the first authored event slice of the earlier company-direction proposals. Contextual selection/scaling, progression, villains, score/event evaluation and full narrative presentation remain deferred. Ordinary tuning and objectives are retained.
+
 ### Consolidated post-milestone review TODOs — deferred
 
 - **SSH presentation:** cohesive terminal-style windows; reuse existing terminal sugar, splash screens and connection sequences. Explore modular ncurses-inspired capability sections, Tab/Shift+Tab between sections and arrow/Enter interaction within the focused section, with window dimensions adapting to available capabilities. Accommodate future FAST LANE, maintenance and honeypot sections without implementing those hypothetical capabilities now.

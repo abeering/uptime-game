@@ -40,6 +40,7 @@ namespace Uptime.Connections
         [SerializeField, Min(0.1f)] private float overclockActiveSeconds = 15f;
         [SerializeField, Min(0.1f)] private float overclockCooldownSeconds = 60f;
 
+        private CompanyOperationsDirector companyOperations;
         private LogicalConnectionState[] runtimeConnections;
         private readonly Dictionary<string, LogicalConnectionState> history =
             new Dictionary<string, LogicalConnectionState>(StringComparer.OrdinalIgnoreCase);
@@ -263,7 +264,7 @@ namespace Uptime.Connections
             // A Payload launch or Payload Spawner installation must take effect at
             // its fixed-step completion, even in a coarse witness interval.
             float fixedStep = Mathf.Max(.000001f, Time.fixedDeltaTime);
-            if (deltaSeconds > fixedStep + .000001f && (shiftEnabled || IntegrityEnabled || HasPendingPayloadSource()))
+            if (deltaSeconds > fixedStep + .000001f && (shiftEnabled || IntegrityEnabled || HasPendingPayloadSource() || companyOperations != null && companyOperations.RequiresFixedSteps))
             {
                 float remainingLaunch = deltaSeconds;
                 while (remainingLaunch > .000001f && !RunEnded)
@@ -295,6 +296,8 @@ namespace Uptime.Connections
             if (duelDirector == null) duelDirector = GetComponent<ConnectionsDuelDirector>();
 
             steppingIntegrity = true;
+            if (companyOperations != null) companyOperations.Tick();
+            if (RunEnded) { steppingIntegrity = false; return; }
             trafficDirector?.Tick(simulationTimeSeconds, runMode == ConnectionRunMode.Generated);
             float remaining = deltaSeconds;
             var completedThisStep = new HashSet<LogicalConnectionState>();
@@ -1243,6 +1246,8 @@ namespace Uptime.Connections
             if (Application.isPlaying && pathPresenter != null)
                 pathPresenter.Bind(runtimeConnections);
             RefreshDisplays();
+            companyOperations = GetComponent<CompanyOperationsDirector>();
+            companyOperations?.BeginRun();
         }
 
         public bool TryActivateProbe(string linkId, string command, out string result)

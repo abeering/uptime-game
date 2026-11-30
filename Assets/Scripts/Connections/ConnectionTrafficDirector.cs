@@ -58,10 +58,12 @@ namespace Uptime.Connections
     {
         public int arrived, admitted, waiting, unadmitted;
         public double nextArrivalAtSeconds;
+        public float effectiveMeanArrivalSeconds;
+        public int rateCapCount;
     }
 
     // Owns only generation and scheduling. SimulationHost owns every live connection.
-    public sealed class ConnectionTrafficDirector : MonoBehaviour
+    public sealed partial class ConnectionTrafficDirector : MonoBehaviour
     {
         [SerializeField] private SimulationHost host;
         [SerializeField] private HostileActivityDirector hostileActivities;
@@ -132,6 +134,7 @@ namespace Uptime.Connections
         {
             public ConnectionSpawnPlan Plan;
             public long Order;
+            public string CompanyEventId, CompanyInstructionId;
         }
         private readonly List<Queued> queue = new List<Queued>();
         private readonly HashSet<string> reservedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -198,7 +201,7 @@ namespace Uptime.Connections
         public BusinessDemandSnapshot BusinessDemand => new BusinessDemandSnapshot
         { arrived = demandArrived, admitted = demandAdmitted, waiting = pendingBusinessDemand.Count,
             unadmitted = demandArrived - demandAdmitted - pendingBusinessDemand.Count,
-            nextArrivalAtSeconds = nextBusinessDemandAt };
+            nextArrivalAtSeconds = nextBusinessDemandAt, effectiveMeanArrivalSeconds = EffectiveLegitimateMeanArrivalSeconds, rateCapCount = LegitimateRateCapCount };
         public string AmbientOriginId => ambientOriginId;
         public IReadOnlyList<AmbientOriginWeight> EffectiveAmbientOrigins =>
             ambientOrigins != null && ambientOrigins.Length > 0 ? ambientOrigins :
@@ -255,6 +258,7 @@ namespace Uptime.Connections
                 throw new InvalidOperationException("Business demand interval and workload multiplier must be finite and positive.");
             if (!float.IsFinite(importantConnectionChance) || importantConnectionChance < 0 || importantConnectionChance > 1)
                 throw new InvalidOperationException("IMPORTANT probability must be between zero and one.");
+            legitimateRateCaps.Clear();
             importanceRandom = new System.Random(unchecked(seed ^ (int)0x1B057A1));
             businessDemandRandom = new System.Random(unchecked(seed ^ (int)0x1B3D4A7));
             nextBusinessDemandAt = initialGraceSeconds + BusinessDemandDelay();
@@ -437,7 +441,7 @@ namespace Uptime.Connections
             return FindNode(lastPositive.nodeId); // Floating-point boundary fallback.
         }
 
-        public void QueueSpawnPlan(ConnectionSpawnPlan plan, string source = "explicit")
+        public void QueueSpawnPlan(ConnectionSpawnPlan plan, string source = "explicit", string companyEventId = null, string companyInstructionId = null)
         {
             if (host != null && host.RunEnded) throw new InvalidOperationException(host.RunEndedMessage);
             if (plan == null || string.IsNullOrWhiteSpace(plan.ConnectionId) ||
@@ -445,8 +449,8 @@ namespace Uptime.Connections
                 throw new InvalidOperationException("Spawn plans require a unique, nonempty connection ID.");
             try { host.ValidatePlan(plan); }
             catch { reservedIds.Remove(plan.ConnectionId); throw; }
-            queue.Add(new Queued { Plan = plan, Order = nextOrder++ });
-            host.Recorder?.RecordPlanQueued(plan, source, host.SimulationTimeSeconds);
+            queue.Add(new Queued { Plan = plan, Order = nextOrder++, CompanyEventId = companyEventId, CompanyInstructionId = companyInstructionId });
+            host.Recorder?.RecordPlanQueued(plan, source, host.SimulationTimeSeconds, companyEventId, companyInstructionId);
         }
 
         public void Tick(float simulationTime, bool allowAmbient)
@@ -508,34 +512,45 @@ namespace Uptime.Connections
             });
             while (queue.Count > 0 && queue[0].Plan.ScheduledSpawnTime <= simulationTime + 0.00001f)
             {
-                ConnectionSpawnPlan plan = queue[0].Plan;
+                Queued queued = queue[0]; ConnectionSpawnPlan plan = queued.Plan;
                 queue.RemoveAt(0);
                 bool business = pendingBusinessDemand.TryGetValue(plan.ConnectionId, out int sequence);
-                var beforeRegistration = business ? host.FindConnection(plan.ConnectionId) : null;
+                var beforeRegistration = host.FindConnection(plan.ConnectionId);
                 try
                 {
                     host.RegisterConnection(LogicalConnectionDefinition.FromPlan(plan));
+                    if (queued.CompanyEventId != null) host.Recorder?.RecordCompanyOperation("company_request_admitted",new CompanyOperationRecord {
+                        eventId=queued.CompanyEventId,instructionId=queued.CompanyInstructionId,connectionId=plan.ConnectionId,plannedAtSeconds=plan.ScheduledSpawnTime,outcome="registered" },simulationTime);
                     if (business)
                     {
                         pendingBusinessDemand.Remove(plan.ConnectionId); demandAdmitted++;
                         host.Recorder?.RecordBusinessDemand("business_demand_admitted", sequence, simulationTime,
-                            plan.ScheduledSpawnTime, legitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId);
+                            plan.ScheduledSpawnTime, EffectiveLegitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId);
                     }
                 }
                 catch (Exception error)
                 {
+                    if (queued.CompanyEventId != null)
+                    {
+                        bool registered = host.FindConnection(plan.ConnectionId) != beforeRegistration;
+                        host.Recorder?.RecordCompanyOperation(registered ? "company_request_admitted" : "company_request_unadmitted",new CompanyOperationRecord {
+                            eventId=queued.CompanyEventId,instructionId=queued.CompanyInstructionId,connectionId=plan.ConnectionId,
+                            plannedAtSeconds=plan.ScheduledSpawnTime,outcome=registered ? "registered_before_callback_error" : "registration_failed",reason=error.Message },simulationTime);
+                        if (registered) throw;
+                        continue;
+                    }
                     if (!business) throw;
                     pendingBusinessDemand.Remove(plan.ConnectionId);
                     if (host.FindConnection(plan.ConnectionId) != beforeRegistration)
                     {
                         demandAdmitted++;
                         host.Recorder?.RecordBusinessDemand("business_demand_admitted", sequence, simulationTime,
-                            plan.ScheduledSpawnTime, legitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId,
+                            plan.ScheduledSpawnTime, EffectiveLegitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId,
                             "registered_before_callback_error: " + error.Message);
                         throw; // Preserve the actual registration and surface the observer error.
                     }
                     host.Recorder?.RecordBusinessDemand("business_demand_unadmitted", sequence, simulationTime,
-                        plan.ScheduledSpawnTime, legitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId,
+                        plan.ScheduledSpawnTime, EffectiveLegitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId,
                         "registration_failed: " + error.Message);
                 }
             }
@@ -852,7 +867,7 @@ namespace Uptime.Connections
                 objective == "DELIVERY"); // The six current PURPOSES support both genera.
 
         private double BusinessDemandDelay() => Math.Max(.000001d,
-            -Math.Log(1d - businessDemandRandom.NextDouble()) * legitimateMeanArrivalSeconds);
+            -Math.Log(1d - businessDemandRandom.NextDouble()) * EffectiveLegitimateMeanArrivalSeconds);
 
         private void CreateBusinessDemand(float now)
         {
@@ -870,7 +885,7 @@ namespace Uptime.Connections
                 }
                 catch (Exception error) { reason = "generation_failed: " + error.Message; }
                 host.Recorder?.RecordBusinessDemand("business_demand_arrived", sequence, now, due,
-                    legitimateMeanArrivalSeconds, interval, nextBusinessDemandAt, plan?.ConnectionId, reason);
+                    EffectiveLegitimateMeanArrivalSeconds, interval, nextBusinessDemandAt, plan?.ConnectionId, reason);
                 if (plan != null)
                 {
                     try
@@ -882,7 +897,7 @@ namespace Uptime.Connections
                     catch (Exception error) { reason = "queue_failed: " + error.Message; }
                 }
                 host.Recorder?.RecordBusinessDemand("business_demand_unadmitted", sequence, now, due,
-                    legitimateMeanArrivalSeconds, interval, nextBusinessDemandAt, plan?.ConnectionId, reason);
+                    EffectiveLegitimateMeanArrivalSeconds, interval, nextBusinessDemandAt, plan?.ConnectionId, reason);
             }
         }
 
@@ -969,7 +984,7 @@ namespace Uptime.Connections
             InfectorSignature? infectorPrimary = null,
             InfectorSignature? infectorSecondary = null,
             InfectionKind? selectedInfectionKind = null, bool manualIdentityHop = false,
-            bool manualIdentityReactive = false)
+            bool manualIdentityReactive = false, float? importanceChanceOverride = null, System.Random importanceStream = null)
         {
             string id = NewId();
             if (id == null) return null;
@@ -1007,9 +1022,10 @@ namespace Uptime.Connections
                     manualIdentityHop ? ConnectionIdentityMode.ContinuousHopping :
                     ConnectionIdentityMode.Normal);
             if (plan.IsHostile) return plan;
-            float importanceRoll = (float)importanceRandom.NextDouble();
-            plan = plan.WithBusinessImportance(importanceRoll < importantConnectionChance ?
-                BusinessImportance.Important : BusinessImportance.Ordinary, importanceRoll, importantConnectionChance);
+            float importanceRoll = (float)(importanceStream ?? importanceRandom).NextDouble();
+            float importanceChance = importanceChanceOverride ?? importantConnectionChance;
+            plan = plan.WithBusinessImportance(importanceRoll < importanceChance ?
+                BusinessImportance.Important : BusinessImportance.Ordinary, importanceRoll, importanceChance);
             return legitimateWorkloadMultiplier == 1f ? plan : plan.WithLegitimateWorkload(legitimateWorkloadMultiplier);
         }
 
