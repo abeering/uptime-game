@@ -51,7 +51,7 @@ namespace Uptime.Connections.EditorTools
                 // Disabled coarse historical execution must not gain new fixed-step subdivision.
                 h=Open(false,false);Set(h,"shiftEnabled",false);h.StepSimulation(4);var coarseTime=h.SimulationTimeSeconds;
                 h=Open(false,false);UnityEngine.Object.DestroyImmediate(h.GetComponent<CompanyOperationsDirector>());Set(h,"shiftEnabled",false);h.StepSimulation(4);Near(h.SimulationTimeSeconds,coarseTime,"disabled coarse-clock parity");
-                Caps();Generation();Independence();Timeline();Endings();Benefit();
+                Caps();Generation();Independence();Construction();Timeline();Endings();Benefit();
             }
             finally{File.WriteAllLines(Evidence+"/checks.txt",checks);File.WriteAllLines(Evidence+"/cache-comparison.csv",comparison);}
             Debug.Log("CompanyOperationsWitness PASS: "+checks.Count+" assertions.");
@@ -107,18 +107,32 @@ namespace Uptime.Connections.EditorTools
             var capped=Open(false,true);var traffic=capped.GetComponent<ConnectionTrafficDirector>();traffic.AcquireLegitimateRateCap("temporary",60);traffic.ReleaseLegitimateRateCap("temporary");Until(capped,125);
             Check(expected.SequenceEqual(Demand(capped)),"cap acquire/release consumes no extra arrival RNG draws, including subsequent waits");
         }
+        private static void Construction()
+        {
+            var settings=new PromotionalEmailSettings();
+            var a=PromotionalEmailEventConstructor.Build(settings,new System.Random(99));
+            var b=PromotionalEmailEventConstructor.Build(settings,new System.Random(99));
+            var c=PromotionalEmailEventConstructor.Build(settings,new System.Random(100));
+            string Frozen(CompanyEventPlan p)=>string.Join("|",p.Instructions.Select(i=>JsonUtility.ToJson(i)));
+            Check(Frozen(a)==Frozen(b)&&Frozen(a)!=Frozen(c),"same-seed frozen irregular schedule replays; another seed varies bounded times");
+            settings.bursts[1].quantity=99;Check(a.Instructions.Where(i=>i.kind==CompanyInstructionKind.SpawnLegitimate).Sum(i=>i.quantity)==7,"later Inspector edits cannot mutate concrete arrival plan");
+            settings=new PromotionalEmailSettings { bursts=new[]{new CompanyBurst { pattern=CompanyArrivalPattern.Sustained,afterSeconds=2,untilSeconds=20,meanIntervalSeconds=2,purposeId="product-lookup",importantChance=.8f }} };
+            var sustained=PromotionalEmailEventConstructor.Build(settings,new System.Random(99)).Instructions.Where(i=>i.kind==CompanyInstructionKind.SpawnLegitimate).ToArray();
+            Check(sustained.Length>2&&sustained.All(i=>i.quantity==1&&i.afterSeconds>=62&&i.afterSeconds<80&&i.importantChance==.8f)&&sustained.Select(i=>i.afterSeconds).Distinct().Count()==sustained.Length,"authored sustained PURPOSE frequency freezes independent exponential single arrivals in its window");
+        }
         private static void Timeline()
         {
             var h=Open();var t=h.GetComponent<ConnectionTrafficDirector>();Set(t,"benignOutlierChance",0f);Until(h,125);
             var executed=Events(h,"company_instruction_executed");var generated=Events(h,"company_request_generated");
-            Check(executed.Length==7&&Events(h,"company_event_planned").Single().companyOperation.instructions.Length==7,"constructor freezes seven instructions; each dispatches exactly once");
+            Check(executed.Length==10&&Events(h,"company_event_planned").Single().companyOperation.instructions.Length==10,"constructor freezes ten instructions; each dispatches exactly once");
             Check(generated.Length==7&&generated.All(e=>e.companyOperation.outcome=="queued")&&Events(h,"company_request_admitted").Length==7,"3+2 lookups and two checkouts use existing queue/lifecycle");
-            Check(generated.Select(e=>e.companyOperation.plannedAtSeconds).SequenceEqual(new[]{62f,62f,62f,75f,75f,90f,90f}),"authored relative burst timing");
-            Check(executed.All(e=>e.timeSeconds>=e.companyOperation.plannedAtSeconds-.00002 && e.timeSeconds-e.companyOperation.plannedAtSeconds<.025),"observed instructions execute within one fixed simulation quantum");
+            Check(generated.Count(e=>e.companyOperation.plannedAtSeconds==62)==2 && generated.Count(e=>e.companyOperation.purposeId=="product-lookup"&&e.companyOperation.plannedAtSeconds>=78&&e.companyOperation.plannedAtSeconds<=115)==3 && generated.Count(e=>e.companyOperation.purposeId=="order-submit"&&e.companyOperation.plannedAtSeconds>=90&&e.companyOperation.plannedAtSeconds<=120)==2,"two immediate lookups and bounded irregular later group arrivals");
+            Check(executed.Single(e=>e.companyInstructionId=="opening").companyOperation.plannedAtSeconds==5,"opening IM delayed to five simulation seconds");
+            Check(executed.All(e=>e.timeSeconds>=e.companyOperation.plannedAtSeconds && e.timeSeconds-e.companyOperation.plannedAtSeconds<.025),"observed instructions execute within one fixed simulation quantum");
             Check(executed.Where(e=>e.companyOperation.kind=="InstantMessage").Select(e=>e.companyOperation.message).SequenceEqual(new[]{"We've got a major promotion today. Keep the site running.","Email's out. Site better work."}) && executed.Where(e=>e.companyOperation.kind=="InstantMessage").All(e=>!e.companyOperation.delivered&&e.companyOperation.deliveryOutcomeKnown),"headless delivery failures recorded honestly; planned IM text/times retained");
             var plans=Events(h,"plan_queued").Where(e=>e.companyEventId=="promotional-email").ToArray();
-            Check(plans.Length==7&&plans.Take(5).All(e=>e.definition.profileId=="product-lookup"&&e.definition.operations.Length==1&&e.definition.operations[0].kind=="Read")&&plans.Skip(5).All(e=>e.definition.profileId=="order-submit"&&e.definition.operations.Select(o=>o.kind).SequenceEqual(new[]{"Write","Read"})),"named canonical PURPOSE operation arcs preserved");
-            Check(plans.All(e=>!e.definition.isHostile&&Math.Abs(e.definition.businessWorkValue-e.definition.operations.Sum(o=>(double)o.totalWork)/2.5)<.0001&&e.definition.importanceSelectionChance==.25f),"2.5x processing, unscaled business WORK and event importance evidence preserved");
+            Check(plans.Length==7&&plans.Where(e=>e.definition.profileId=="product-lookup").Count()==5&&plans.Where(e=>e.definition.profileId=="product-lookup").All(e=>e.definition.profileId=="product-lookup"&&e.definition.operations.Length==1&&e.definition.operations[0].kind=="Read")&&plans.Where(e=>e.definition.profileId=="order-submit").Count()==2&&plans.Where(e=>e.definition.profileId=="order-submit").All(e=>e.definition.profileId=="order-submit"&&e.definition.operations.Select(o=>o.kind).SequenceEqual(new[]{"Write","Read"})),"named canonical PURPOSE operation arcs preserved");
+            Check(plans.All(e=>!e.definition.isHostile&&Math.Abs(e.definition.businessWorkValue-e.definition.operations.Sum(o=>(double)o.totalWork)/2.5)<.0001&&e.definition.importanceSelectionChance==(e.definition.profileId=="product-lookup"?.5f:.75f)),"2.5x processing, unscaled business WORK and event importance evidence preserved");
             Check(t.LegitimateRateCapCount==0&&t.EffectiveLegitimateMeanArrivalSeconds==20,"event releases cap at 120; authored base rate stays20");
             var trace=EventTrace(h);h=Open();Set(h.GetComponent<ConnectionTrafficDirector>(),"benignOutlierChance",0f);Until(h,125);Check(trace.SequenceEqual(EventTrace(h)),"reset/replay same event IDs, requests and importance rolls");
             // Invalid generation remains an observed failure, not fabricated jobs or retries.
@@ -142,7 +156,7 @@ namespace Uptime.Connections.EditorTools
         {
             var h=Open();Set(h,"businessFailureLimit",1);BusinessImportanceWitness.Add(h,"x0",false);h.KillConnection("x0");
             int count=h.Recorder.CurrentLog.events.Count;Check(h.Ending==RunEnding.Fired,"validation reaches existing failure ending");h.StepSimulation(200);
-            Check(h.Recorder.CurrentLog.events.Count==count&&h.GetComponent<CompanyOperationsDirector>().PendingInstructionCount==6,"no scheduled actions/recording after shift termination");
+            Check(h.Recorder.CurrentLog.events.Count==count&&h.GetComponent<CompanyOperationsDirector>().PendingInstructionCount==10,"no scheduled actions/recording after shift termination");
         }
         public static void AddPeer(SimulationHost h)
         {

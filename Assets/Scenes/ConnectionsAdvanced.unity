@@ -16206,7 +16206,7 @@ MonoBehaviour:
         activity: storefront.page.serve
         result: OK
   legitimateWorkloadMultiplier: 2.5
-  importantConnectionChance: 0.15
+  importantConnectionChance: 0.05
   identityHopIntervalSeconds: 2
   ambientIdentityHopChance: 0.1
   ambientIdentityReactiveChance: 0.1
@@ -17709,19 +17709,31 @@ MonoBehaviour:
   communications: {fileID: 63845007}
   promotionalEmailEnabled: 0
   promotionalEmail:
+    openingDelaySeconds: 5
     startsAtSeconds: 60
     ambientCapMeanSeconds: 60
     capDurationSeconds: 60
-    importantChance: 0.25
     openingMessage: We've got a major promotion today. Keep the site running.
     launchMessage: Email's out. Site better work.
     bursts:
-    - afterSeconds: 2
+    - pattern: 0
+      afterSeconds: 2
+      untilSeconds: 0
+      purposeId: product-lookup
+      quantity: 2
+      importantChance: 0.5
+      meanIntervalSeconds: 5
+    - pattern: 1
+      afterSeconds: 18
+      untilSeconds: 55
       purposeId: product-lookup
       quantity: 3
-    - afterSeconds: 15
-      purposeId: product-lookup
-      quantity: 2
-    - afterSeconds: 30
+      importantChance: 0.5
+      meanIntervalSeconds: 5
+    - pattern: 1
+      afterSeconds: 30
+      untilSeconds: 60
       purposeId: order-submit
       quantity: 2
+      importantChance: 0.75
+      meanIntervalSeconds: 5

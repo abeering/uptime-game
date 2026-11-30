@@ -53,7 +53,9 @@ namespace Uptime.Connections.EditorTools
             Time.timeScale=0;CompanyOperationsWitness.Configure(h,true,false,false,true);
             // Production reset seam, rather than calling BeginRun after resetting the recorder ourselves.
             h.ResetSimulation();
-            Check(h.Recorder.CurrentLog.events.Count(e=>e.type=="company_event_planned")==1&&h.Recorder.CurrentLog.events.Single(e=>e.type=="company_instruction_executed").companyOperation.delivered&&ops.PendingInstructionCount==6,"normal host reset records/delivers opening once after recorder initialization and retains schedule");
+            Check(h.Recorder.CurrentLog.events.Count(e=>e.type=="company_event_planned")==1&&!h.Recorder.CurrentLog.events.Any(e=>e.type=="company_instruction_executed")&&ops.PendingInstructionCount==10,"normal host reset retains concrete schedule and defers opening");
+            Time.timeScale=8;while(h.SimulationTimeSeconds<5.1f)yield return null;Time.timeScale=0;
+            Check(h.Recorder.CurrentLog.events.Single(e=>e.type=="company_instruction_executed").companyOperation.delivered,"opening delivered after five host seconds");
             // A genuine Duel pause must freeze both simulation time and pending event dispatch.
             var duel=h.GetComponent<ConnectionsDuelDirector>();
             CompanyOperationsWitness.Set(duel,"continueSimulationDuringDuel",false); // Exercise supported pause mode; canonical default continues.
@@ -62,7 +64,7 @@ namespace Uptime.Connections.EditorTools
             while(!duel.PausesSimulation&&Time.realtimeSinceStartup<deadline)yield return null;
             Check(duel.PausesSimulation,"actual Duel pauses host");float frozen=h.SimulationTimeSeconds;int count=h.Recorder.CurrentLog.events.Count;
             yield return new WaitForSecondsRealtime(.3f);
-            Check(h.SimulationTimeSeconds==frozen&&h.Recorder.CurrentLog.events.Count==count&&ops.PendingInstructionCount==6,"Duel pause freezes event clock/actions");
+            Check(h.SimulationTimeSeconds==frozen&&h.Recorder.CurrentLog.events.Count==count&&ops.PendingInstructionCount==9,"Duel pause freezes event clock/actions");
             Time.timeScale=0;CompanyOperationsWitness.Set(duel,"continueSimulationDuringDuel",true);h.ResetSimulation();
             var terminal=FindFirstObjectByType<Terminal>();var canvas=terminal.GetComponentInParent<Canvas>();
             var camera=new GameObject("Company evidence camera",typeof(Camera)).GetComponent<Camera>();camera.clearFlags=CameraClearFlags.SolidColor;

@@ -16,7 +16,7 @@ namespace Uptime.Connections
     [Serializable] public sealed class CompanyOperationsConfiguration
     {
         public bool promotionalEmailEnabled,componentEnabled;
-        public int recipeSeed,importanceSeed;
+        public int recipeSeed,importanceSeed,arrivalSeed;
         public string companyId;
         public PromotionalEmailSettings settings;
     }
@@ -43,6 +43,7 @@ namespace Uptime.Connections
         public bool IsRunning => isActiveAndEnabled && host!=null && !host.RunEnded && host.RunMode==ConnectionRunMode.Generated;
         public CompanyOperationsConfiguration Configuration => new() { componentEnabled=isActiveAndEnabled,promotionalEmailEnabled=promotionalEmailEnabled,
             recipeSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7011),importanceSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7021),
+            arrivalSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7031),
             companyId=company?.CompanyId,settings=JsonUtility.FromJson<PromotionalEmailSettings>(JsonUtility.ToJson(promotionalEmail)) };
 
         // Explicitly called after host state, traffic queue and recorder startup are ready.
@@ -52,7 +53,7 @@ namespace Uptime.Connections
             recipeRandom=new System.Random(unchecked(traffic.Seed^0x43E7011));
             importanceRandom=new System.Random(unchecked(traffic.Seed^0x43E7021));
             if(!IsRunning || !promotionalEmailEnabled)return;
-            Schedule(PromotionalEmailEventConstructor.Build(promotionalEmail));Tick();
+            Schedule(PromotionalEmailEventConstructor.Build(promotionalEmail,new System.Random(unchecked(traffic.Seed^0x43E7031))));Tick();
         }
         public void Schedule(CompanyEventPlan plan)
         {
@@ -71,7 +72,7 @@ namespace Uptime.Connections
         }
         public void Tick()
         {
-            while(IsRunning && pending.Count>0 && pending[0].Due<=host.SimulationTimeSeconds+.00001f)
+            while(IsRunning && pending.Count>0 && pending[0].Due<=host.SimulationTimeSeconds)
             {
                 var scheduled=pending[0];pending.RemoveAt(0); // Claim before callbacks; never retry a dispatched instruction.
                 var i=scheduled.Instruction;var record=new CompanyOperationRecord { eventId=scheduled.EventId,instructionId=i.id,kind=i.kind.ToString(),

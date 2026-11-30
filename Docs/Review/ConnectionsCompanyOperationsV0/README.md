@@ -1,5 +1,7 @@
 # Company Operations V0 review
 
+**Current human-playtest refinement:** [Reactive CACHE, delayed communications, seeded arrival patterns, group importance and ordinary mixed-traffic evidence](PlaytestRefinement/README.md). The original evidence below retains the initial route-locking, burst and importance settings for historical comparison; the refinement contract supersedes them.
+
 Connections implementation on `feature/connections-company-operations-v0`, explicitly stacked on the still-unmerged Business Importance #139 at `cc08fcdce2840dcd92d7f3a49931427aeb6aee5b`. The new draft targets `feature/connections-business-importance-v0`; it does not merge #139 or update main. [Mechanics, Inspector and recorder contract](../../Connections/connections-company-operations-v0.md).
 
 ## Result and scope
