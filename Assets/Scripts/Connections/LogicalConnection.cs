@@ -492,9 +492,9 @@ namespace Uptime.Connections
         public float WorkMultiplier => Routing?.WorkMultiplier ?? 1f;
         public float LoadMultiplier => Routing?.LoadMultiplier ?? 1f;
         public bool IsCached => Routing?.Cached ?? false;
-        internal void CommitRoute(OperationRouteResolution resolved)
+        internal void CommitRoute(OperationRouteResolution resolved, bool replace = false)
         {
-            if (operationRoutes[CurrentOperationIndex] != null) throw new InvalidOperationException("Operation route is already committed.");
+            if (!replace && operationRoutes[CurrentOperationIndex] != null) throw new InvalidOperationException("Operation route is already committed.");
             operationRoutes[CurrentOperationIndex] = resolved;
             Route = resolved.Route; RouteLinks = resolved.Links; TargetResources = resolved.Target;
             RouteRevision++;
@@ -512,6 +512,8 @@ namespace Uptime.Connections
         public float BaseLoad => Definition.LoadAt(CurrentOperationIndex) * LoadMultiplier;
         public float NaturalLoadDelta { get; internal set; }
         public float OperationStartedAtSeconds { get; internal set; }
+        internal bool CurrentOperationStarted { get; set; }
+        internal bool CacheReevaluationPending { get; set; }
         public float CurrentTotalWork => Behaviors.EffectiveWork(CurrentOperationIndex) * WorkMultiplier;
         public float DesiredLoad => Behaviors.EffectiveLoad(CurrentOperationIndex) * LoadMultiplier;
         public string ActivityDescription => Definition.ActivityAt(CurrentOperationIndex);
@@ -625,6 +627,8 @@ namespace Uptime.Connections
         internal void FinishOperation()
         {
             CompletedOperationCount++;
+            CurrentOperationStarted = false;
+            CacheReevaluationPending = false;
             CompletedWork = Mathf.Max(CompletedWork, CurrentTotalWork);
             AllocatedLoad = 0f;
             if (CurrentOperationIndex + 1 == OperationCount)

@@ -199,6 +199,7 @@ namespace Uptime.Connections
         public int businessFailureCost;
         public OperationRoutingRecord operationRouting;
         public ReroutingRecord rerouting;
+        public CacheReconfigurationRecord cacheReconfiguration;
         public string policyNodeId, previousPurposeId, favoredPurposeId;
         public float priorityWeight;
         public int demandSequence;
@@ -625,6 +626,13 @@ namespace Uptime.Connections
         public float finishedAtSeconds = -1;
     }
 
+    [Serializable] public sealed class CacheReconfigurationRecord
+    {
+        public OperationRoutingRecord previous, decision;
+        public bool destinationChanged;
+        public float completedWorkBefore, discardedWork, requiredWorkBefore, requiredWorkAfter, requestedLoadBefore, requestedLoadAfter;
+    }
+
     [Serializable] public sealed class OperationRoutingRecord
     {
         public int operationIndex;
@@ -856,11 +864,11 @@ namespace Uptime.Connections
         {
             if (!IsRecording) return;
             var entry = NewEvent("cache_policy_changed", time); entry.policyNodeId = nodeId;
-            entry.previousPurposeId = previous; entry.favoredPurposeId = selected; CaptureSnapshot(time);
+            entry.previousPurposeId = previous; entry.favoredPurposeId = selected;
         }
-        private OperationRoutingRecord Routing(LogicalConnectionState state)
+        private OperationRoutingRecord Routing(LogicalConnectionState state, OperationRouteResolution resolution = null)
         {
-            var r = state.Routing; if (r == null) return null;
+            var r = resolution ?? state.Routing; if (r == null) return null;
             int index = r.OperationIndex;
             return new OperationRoutingRecord { operationIndex = index, intendedDestination = r.IntendedDestination.NodeId,
                 actualDestination = r.Target.View.NodeId, reason = r.Reason, selectedCachePurpose = r.SelectedCachePurpose,
@@ -889,6 +897,26 @@ namespace Uptime.Connections
             if (!IsRecording) return;
             var entry = NewEvent("operation_route_committed", time); entry.connectionId = state.ConnectionId;
             entry.operationIndex = state.CurrentOperationIndex; entry.targetNodeId = state.TargetNode.NodeId; entry.operationRouting = Routing(state);
+        }
+
+        public void RecordCacheDeferred(LogicalConnectionState state, string selected, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("cache_reconfiguration_deferred", time);
+            entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
+            entry.favoredPurposeId = selected; entry.reason = "awaiting_traversal_boundary";
+        }
+        public void RecordCacheReconfiguration(LogicalConnectionState state, OperationRouteResolution previous,
+            OperationRouteResolution decision, bool changed, float completed, float required, float load, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("cache_operation_reconfigured", time);
+            entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
+            entry.operationRouting = Routing(state); entry.rerouting = Rerouting(state);
+            entry.cacheReconfiguration = new CacheReconfigurationRecord { previous = Routing(state, previous), decision = Routing(state, decision),
+                destinationChanged = changed, completedWorkBefore = completed, discardedWork = changed ? completed : 0,
+                requiredWorkBefore = required, requiredWorkAfter = state.CurrentTotalWork,
+                requestedLoadBefore = load, requestedLoadAfter = state.DesiredLoad };
         }
 
         public void RecordApiPolicyChange(string nodeId, string previous, string selected, float weight, float time)

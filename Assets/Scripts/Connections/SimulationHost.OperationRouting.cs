@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Uptime.Connections
 {
-    // One immutable execution decision per operation. The logical plan remains unchanged.
+    // Immutable execution decision; explicit CACHE policy changes may replace the current decision.
     public sealed class OperationRouteResolution
     {
         internal OperationRouteResolution(int operationIndex, NodeView intended, NodeResources target,
@@ -82,6 +82,15 @@ namespace Uptime.Connections
             if (previous != selected)
             {
                 recorder?.RecordCachePolicyChange(cacheConfigurationNode.NodeId, previous, selected, simulationTimeSeconds);
+                foreach (var state in runtimeConnections)
+                    if (state.IsLive && state.CurrentOperation == OperationKind.Read)
+                    {
+                        state.CacheReevaluationPending = true;
+                        if (state.IsActive && !state.IsTransitioning) ReevaluateCacheRoute(state);
+                        else if (state.IsTraversing) recorder?.RecordCacheDeferred(state, selected, simulationTimeSeconds);
+                    }
+                RefreshPayloadAllocations();
+                recorder?.CaptureSnapshot(simulationTimeSeconds);
                 CachePolicyChanged?.Invoke();
             }
             return true;
@@ -92,11 +101,9 @@ namespace Uptime.Connections
                 throw new InvalidOperationException("CACHE multipliers must be finite and positive.");
             cachePurposeId = null;
         }
-        // Resolution is the boundary for operation requirements, topology and node configuration.
-        // It is called once per operation; allocation policies remain independent and live.
-        private void CommitOperationRoute(LogicalConnectionState state, bool record = true)
+        // Shared resolver for initial/next operation commitment and explicit policy intervention.
+        private OperationRouteResolution ResolveOperationRoute(LogicalConnectionState state)
         {
-            if (state.Routing != null) return;
             var definition = state.Definition; int index = state.CurrentOperationIndex;
             NodeView intended = definition.DestinationAt(index), actual = intended;
             RouteNode[] route = intended == definition.TargetNode ? definition.Route : FindOperationRoute(definition.Route[0].Node, intended, false);
@@ -111,12 +118,40 @@ namespace Uptime.Connections
                 else if (!CanFulfillEffect(definition, index, cacheConfigurationNode)) reason = "cache_effect_route_incompatible";
                 else { actual = cacheConfigurationNode; route = candidate; cached = true; reason = "cache_read_match"; }
             }
-            var links = RouteLinksFor(route);
+            return new OperationRouteResolution(index, intended, FindNodeResources(actual.NodeId), route,
+                RouteLinksFor(route), cached, cached ? cachedWorkMultiplier : 1, cached ? cachedLoadMultiplier : 1,
+                reason, simulationTimeSeconds, cachePurposeId);
+        }
+        private void CommitOperationRoute(LogicalConnectionState state, bool record = true)
+        {
+            if (state.Routing != null) return;
+            state.CacheReevaluationPending = false;
+            ApplyOperationRoute(state, ResolveOperationRoute(state), false, record);
+        }
+        private void ReevaluateCacheRoute(LogicalConnectionState state)
+        {
+            state.CacheReevaluationPending = false;
+            var previous = state.Routing;
+            if (previous == null) return; // Next operation uses the latest selection at its normal commit seam.
+            var next = ResolveOperationRoute(state);
+            bool changed = previous.Target.View != next.Target.View;
+            float completed = state.CompletedWork, required = state.CurrentTotalWork, load = state.DesiredLoad;
+            if (changed)
+            {
+                state.CompletedWork = 0;
+                // Replace factors over the original operation and live modifiers, never over cached values.
+                ApplyOperationRoute(state, next, true, true);
+                UpdateNaturalLoad(state);
+            }
+            recorder?.RecordCacheReconfiguration(state, previous, next, changed, completed, required, load, simulationTimeSeconds);
+        }
+        private void ApplyOperationRoute(LogicalConnectionState state, OperationRouteResolution resolved, bool replace, bool record)
+        {
+            var route = resolved.Route; var links = resolved.Links;
             var previousRoute = state.Route; var previousLinks = state.RouteLinks;
             int common = OperationRouteTransition.CommonPrefix(previousRoute, route);
             bool changed = common != previousRoute.Length || common != route.Length;
-            state.CommitRoute(new OperationRouteResolution(index, intended, FindNodeResources(actual.NodeId), route,
-                links, cached, cached ? cachedWorkMultiplier : 1, cached ? cachedLoadMultiplier : 1, reason, simulationTimeSeconds, cachePurposeId));
+            state.CommitRoute(resolved, replace);
             if (state.HasEstablished && changed)
             {
                 state.RouteTransition = new OperationRouteTransition(previousRoute, previousLinks, common,

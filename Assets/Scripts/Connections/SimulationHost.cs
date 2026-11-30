@@ -420,7 +420,15 @@ namespace Uptime.Connections
                 }
             }
             foreach (var connection in runtimeConnections)
-                if (connection.IsRerouting) connection.Behaviors.AdvanceConnection(deltaSeconds, simulationTimeSeconds);
+                if (connection.IsRerouting)
+                {
+                    if (connection.CurrentOperationStarted)
+                    {
+                        UpdateNaturalLoad(connection);
+                        connection.Behaviors.Advance(deltaSeconds, simulationTimeSeconds);
+                    }
+                    else connection.Behaviors.AdvanceConnection(deltaSeconds, simulationTimeSeconds);
+                }
             RefreshBackdoorRates();
             RefreshApiAllocationWeights();
             List<ResourceAllocator.OperationCompletion> completed =
@@ -556,12 +564,20 @@ namespace Uptime.Connections
                 state.RouteTransition.FinishedAtSeconds = simulationTimeSeconds;
                 recorder?.RecordRerouting("connection_rerouting_finished", state, simulationTimeSeconds);
             }
-            StartOperation(state); recorder?.RecordOperationStarted(state, simulationTimeSeconds);
+            // Coalesce policy edits during a traversal. Finish that traversal before starting another.
+            if (state.CacheReevaluationPending)
+            {
+                ReevaluateCacheRoute(state);
+                if (state.IsRerouting) return;
+            }
+            if (!state.CurrentOperationStarted)
+            { StartOperation(state); recorder?.RecordOperationStarted(state, simulationTimeSeconds); }
         }
 
         private void StartOperation(LogicalConnectionState state)
         {
             state.Behaviors.StartOperation(state.CurrentOperationIndex);
+            state.CurrentOperationStarted = true;
             state.OperationStartedAtSeconds = simulationTimeSeconds;
             state.NaturalLoadDelta = 0f;
         }

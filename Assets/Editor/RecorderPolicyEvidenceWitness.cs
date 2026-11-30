@@ -43,8 +43,8 @@ namespace Uptime.Connections.EditorTools
                         var a = Add(h, "a0", "product-lookup", new[] { new OperationStage(OperationKind.Read, 1000, 4, "Modifiers and noise", behaviors: new[] {
                             new TimedModifierBehaviorDefinition("requirements", 0, 0, 50, 2), TimedModifierBehaviorDefinition.Overload("overload", 0, 3),
                             TimedModifierBehaviorDefinition.Waving("wave", 0, -2, 2, 4), TimedModifierBehaviorDefinition.Rate("paused", 0, 0, 0) }) }, true);
-                        h.TrySetCachePurpose("sales-export", out _);
-                        Add(h, "b0", "sales-export", new[] { new OperationStage(OperationKind.Read, 1000, 8, "Other cached class") });
+                        h.TrySetCachePurpose("product-lookup", out _);
+                        Add(h, "b0", "sales-export", new[] { new OperationStage(OperationKind.Read, 1000, 8, "Ordinary peer") });
                         h.StepSimulation(4); h.TryInjectInfection("CACHE", InfectionKind.PhantomLoad, 2, out _);
                         Check(h.Payloads.TryIntercept(null, "CACHE", out _), "existing defense reserves LOAD"); h.StepSimulation(.02f);
                         h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds); var saved = Read(h); var snapshot = saved.snapshots.Last();
@@ -52,13 +52,13 @@ namespace Uptime.Connections.EditorTools
                         Near(node.loadCapacity, 7.5f, "sampled effective capacity includes authored 1.5x Overclock rather than base 5"); Near(node.baselineLoad, 1, "baseline reservation");
                         Near(node.infectionAllocatedLoad, 2, "infection reservation"); Near(node.defensiveAllocatedLoad, 4, "defense reservation");
                         Check(op.isDemanding && op.lifecycle == "Active" && op.allocatedLoad > 0 && op.actualWorkRate == 0 && op.effectiveWorkRateMultiplier == 0, "zero productive rate is still actual allocation demand");
-                        Check(op.target == "CACHE" && op.operationRouting.actualDestination == "CACHE" && op.operationRouting.intendedDestination == "DB" && op.operationRouting.selectedCachePurpose == "product-lookup" && snapshot.cachePurposeId == "sales-export", "ordinary/actual destinations and committed policy remain distinct from current selection");
+                        Check(op.target == "CACHE" && op.operationRouting.actualDestination == "CACHE" && op.operationRouting.intendedDestination == "DB" && op.operationRouting.selectedCachePurpose == "product-lookup" && snapshot.cachePurposeId == "product-lookup", "ordinary/actual destinations and current CACHE selection recorded");
                         Near(op.desiredLoad / op.operationRouting.loadMultiplier, Raw(a.Behaviors, "EffectiveLoad", 0), "saved values reconstruct uncached sampled demand including all active modifiers/noise");
                         Near(op.totalWork / op.operationRouting.workMultiplier, 1050, "saved values reconstruct unoptimized WORK including requirement modifier");
                         Near(op.baseLoad / op.operationRouting.loadMultiplier, 4, "original base LOAD distinguished from composed LOAD");
                         Check(Math.Abs(op.naturalLoadDelta) > .00001 && a.Behaviors.ActiveModifiers.Count == 4 && Math.Abs(op.desiredLoad / factor - op.operationRouting.originalLoad) > 1, "test exercises genuine fixed/keyword/wave/rate/noise composition, not base-only demand");
                         Check(op.allocationWeight == 2 && op.allocationPolicyNodeId == "API" && op.operationRouting.workMultiplier == .25f && op.operationRouting.loadMultiplier == factor, "applied API weight and locked CACHE factors serialized");
-                        Check(saved.events.Any(e => e.type == "operation_started" && e.connectionId == "a0") && saved.events.Count(e => e.type == "cache_policy_changed") == 2 && saved.events.Any(e => e.type == "api_policy_changed"), "existing operation/configuration timestamps present");
+                        Check(saved.events.Any(e => e.type == "operation_started" && e.connectionId == "a0") && saved.events.Count(e => e.type == "cache_policy_changed") == 1 && saved.events.Any(e => e.type == "api_policy_changed"), "existing operation/configuration timestamps present");
                         Check(File.ReadAllText(h.Recorder.OutputPath).Contains("\"isDemanding\": true") && h.Recorder.SnapshotIntervalSeconds == 1, "new raw flag survives disk serialization without increasing sample frequency");
                         if (factor == .5f) File.WriteAllText(Evidence + "/" + h.gameObject.scene.name + "-sample.json", JsonUtility.ToJson(snapshot, true));
                     }
