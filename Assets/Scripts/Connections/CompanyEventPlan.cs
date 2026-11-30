@@ -20,10 +20,14 @@ namespace Uptime.Connections
     public sealed class CompanyEventPlan
     {
         public string Id { get; }
+        public string EventTypeId { get; }
         public float StartsAtSeconds { get; }
         public IReadOnlyList<CompanyEventInstruction> Instructions { get; }
         public CompanyEventPlan(string id, float startsAtSeconds, params CompanyEventInstruction[] instructions)
+            : this(id, id, startsAtSeconds, instructions) { }
+        public CompanyEventPlan(string id, string eventTypeId, float startsAtSeconds, params CompanyEventInstruction[] instructions)
         {
+            if (string.IsNullOrWhiteSpace(eventTypeId)) throw new ArgumentException("Event type needs a stable ID.");
             if (string.IsNullOrWhiteSpace(id) || !float.IsFinite(startsAtSeconds) || startsAtSeconds < 0 || instructions == null)
                 throw new ArgumentException("A company plan needs an ID, nonnegative start and instructions.");
             var names = new HashSet<string>(StringComparer.Ordinal);
@@ -35,7 +39,7 @@ namespace Uptime.Connections
                     i.kind == CompanyInstructionKind.ReleaseAmbientCap && string.IsNullOrWhiteSpace(i.capId) ||
                     i.kind == CompanyInstructionKind.InstantMessage && string.IsNullOrWhiteSpace(i.message))
                     throw new ArgumentException("Invalid or duplicate company instruction.");
-            Id = id; StartsAtSeconds = startsAtSeconds;
+            Id = id; EventTypeId = eventTypeId; StartsAtSeconds = startsAtSeconds;
             Instructions = Array.AsReadOnly((CompanyEventInstruction[])instructions.Clone());
         }
     }
@@ -67,29 +71,28 @@ namespace Uptime.Connections
             new() { pattern = CompanyArrivalPattern.Irregular, afterSeconds = 30, untilSeconds = 60, purposeId = "order-submit", quantity = 2, importantChance = .75f } };
     }
 
-    // Freeze seeded arrival times here, independent of dispatch, player performance and recipe RNG.
+    // Retained standalone-fixture entry point. Briefing ownership lives above event activities.
     public static class PromotionalEmailEventConstructor
     {
         public static CompanyEventPlan Build(PromotionalEmailSettings settings, System.Random arrivals = null)
+            => CompanyShiftComposer.StandalonePromotion(settings, arrivals);
+    }
+
+    // Shared materialization only: each event owns its chosen rhythms, PURPOSEs and probabilities.
+    public static class CompanyArrivalPlanBuilder
+    {
+        public static void Append(List<CompanyEventInstruction> instructions, CompanyBurst[] groups, float offset, System.Random arrivals)
         {
-            if (settings == null || !float.IsFinite(settings.startsAtSeconds) || settings.startsAtSeconds < 0 ||
-                !float.IsFinite(settings.openingDelaySeconds) || settings.openingDelaySeconds < 0 ||
-                !float.IsFinite(settings.capDurationSeconds) || settings.capDurationSeconds < 0 || settings.bursts == null)
-                throw new ArgumentException("Invalid promotional email settings.");
-            arrivals ??= new System.Random(1701 ^ 0x43E7031);
-            var instructions = new List<CompanyEventInstruction> {
-                new() { id="opening", afterSeconds=settings.openingDelaySeconds, kind=CompanyInstructionKind.InstantMessage, message=settings.openingMessage },
-                new() { id="email-sent", afterSeconds=settings.startsAtSeconds, kind=CompanyInstructionKind.InstantMessage, message=settings.launchMessage },
-                new() { id="cap-demand", afterSeconds=settings.startsAtSeconds, kind=CompanyInstructionKind.AcquireAmbientCap, capId="ambient", capMeanSeconds=settings.ambientCapMeanSeconds } };
-            for (int i=0;i<settings.bursts.Length;i++)
+            if(groups==null || arrivals==null)throw new ArgumentException("Arrival groups and RNG are required.");
+            for (int i=0;i<groups.Length;i++)
             {
-                var group=settings.bursts[i];
+                var group=groups[i];
                 if (group==null || !float.IsFinite(group.afterSeconds) || group.afterSeconds<0 ||
                     !Enum.IsDefined(typeof(CompanyArrivalPattern), group.pattern) ||
                     !float.IsFinite(group.importantChance) || group.importantChance<0 || group.importantChance>1)
                     throw new ArgumentException("Invalid arrival group.");
                 void Add(float relative, int quantity, string suffix) => instructions.Add(new CompanyEventInstruction {
-                    id="burst-"+i+suffix, afterSeconds=settings.startsAtSeconds+relative,
+                    id="burst-"+i+suffix, afterSeconds=offset+relative,
                     kind=CompanyInstructionKind.SpawnLegitimate, purposeId=group.purposeId, quantity=quantity, importantChance=group.importantChance });
                 if (group.pattern==CompanyArrivalPattern.Burst) { Add(group.afterSeconds,group.quantity,""); continue; }
                 if (!float.IsFinite(group.untilSeconds) || group.untilSeconds<=group.afterSeconds)
@@ -114,9 +117,6 @@ namespace Uptime.Connections
                     }
                 }
             }
-            instructions.Add(new CompanyEventInstruction { id="release-demand", afterSeconds=settings.startsAtSeconds+settings.capDurationSeconds,
-                kind=CompanyInstructionKind.ReleaseAmbientCap, capId="ambient" });
-            return new CompanyEventPlan("promotional-email",0,instructions.ToArray());
         }
     }
 }

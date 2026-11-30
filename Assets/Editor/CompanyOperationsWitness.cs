@@ -26,10 +26,10 @@ namespace Uptime.Connections.EditorTools
         public static void Configure(SimulationHost h,bool enabled,bool ambient,bool hostile,bool presentation)
         {
             var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
-            Set(ops,"promotionalEmailEnabled",false);t.RandomizeSeed=false;t.Seed=1701;t.AutoGenerationEnabled=ambient;t.HostileGenerationEnabled=hostile;
+            Set(ops,"mode",CompanyOperationsMode.Disabled);t.RandomizeSeed=false;t.Seed=1701;t.AutoGenerationEnabled=ambient;t.HostileGenerationEnabled=hostile;
             Set(h,"shiftWorkTarget",100000f);Set(h,"businessFailureLimit",1000);Set(h,"integrityTuning",new IntegrityTuning { enabled=false });
             var messages=UnityEngine.Object.FindFirstObjectByType<TextCommunicationDirector>();messages.enabled=presentation;
-            h.SetRunMode(ConnectionRunMode.Generated);Set(ops,"promotionalEmailEnabled",enabled);h.Recorder.BeginRun();ops.BeginRun();
+            h.SetRunMode(ConnectionRunMode.Generated);Set(ops,"mode",enabled?CompanyOperationsMode.StandalonePromotion:CompanyOperationsMode.Disabled);h.Recorder.BeginRun();ops.BeginRun();
         }
         private static void Until(SimulationHost h,float time){while(h.SimulationTimeSeconds<time&&!h.RunEnded)h.StepSimulation(.02f);}
         private static RunEvent[] Events(SimulationHost h,string type)=>h.Recorder.CurrentLog.events.Where(e=>e.type==type).ToArray();

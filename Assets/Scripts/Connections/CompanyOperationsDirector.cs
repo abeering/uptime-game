@@ -6,7 +6,7 @@ namespace Uptime.Connections
 {
     [Serializable] public sealed class CompanyOperationRecord
     {
-        public string eventId,instructionId,connectionId,kind,purposeId,capOwner,message,sender,outcome,reason,importance;
+        public string eventId,eventTypeId,instructionId,connectionId,kind,purposeId,capOwner,message,sender,outcome,reason,importance;
         public float plannedAtSeconds,importantChance,importanceRoll,capMeanSeconds,meanBefore,meanAfter;
         public double nextDueBefore,nextDueAfter;
         public int quantity,generated,activeCaps;
@@ -16,6 +16,8 @@ namespace Uptime.Connections
     [Serializable] public sealed class CompanyOperationsConfiguration
     {
         public bool promotionalEmailEnabled,componentEnabled;
+        public CompanyOperationsMode mode;
+        public CompanyShiftSettings proceduralShift;
         public int recipeSeed,importanceSeed,arrivalSeed;
         public string companyId;
         public PromotionalEmailSettings settings;
@@ -29,19 +31,23 @@ namespace Uptime.Connections
         [SerializeField] private CompanyDefinition company;
         [SerializeField] private TextCommunicationDirector communications;
         [Header("Company Operations V0 (opt in; restart after edits)")]
-        [SerializeField] private bool promotionalEmailEnabled;
+        [SerializeField] private CompanyOperationsMode mode;
+        [SerializeField] private CompanyShiftSettings proceduralShift = new();
         [SerializeField] private PromotionalEmailSettings promotionalEmail = new();
         private sealed class Scheduled
-        { public string EventId; public float Due; public long Order; public CompanyEventInstruction Instruction; }
+        { public string EventId, EventTypeId; public float Due; public long Order; public CompanyEventInstruction Instruction; }
         private readonly List<Scheduled> pending=new();
         private readonly HashSet<string> planIds=new(StringComparer.Ordinal),ownedCaps=new(StringComparer.Ordinal);
         private System.Random recipeRandom,importanceRandom;
         private long nextOrder;
-        public bool PromotionalEmailEnabled => promotionalEmailEnabled;
+        public bool PromotionalEmailEnabled => mode == CompanyOperationsMode.StandalonePromotion;
+        public CompanyOperationsMode Mode => mode;
+        public CompanyShiftPlan CurrentShiftPlan { get; private set; }
         public int PendingInstructionCount => pending.Count;
         public bool RequiresFixedSteps => IsRunning && (pending.Count>0 || ownedCaps.Count>0);
         public bool IsRunning => isActiveAndEnabled && host!=null && !host.RunEnded && host.RunMode==ConnectionRunMode.Generated;
-        public CompanyOperationsConfiguration Configuration => new() { componentEnabled=isActiveAndEnabled,promotionalEmailEnabled=promotionalEmailEnabled,
+        public CompanyOperationsConfiguration Configuration => new() { componentEnabled=isActiveAndEnabled,promotionalEmailEnabled=PromotionalEmailEnabled,mode=mode,
+            proceduralShift=JsonUtility.FromJson<CompanyShiftSettings>(JsonUtility.ToJson(proceduralShift)),
             recipeSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7011),importanceSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7021),
             arrivalSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7031),
             companyId=company?.CompanyId,settings=JsonUtility.FromJson<PromotionalEmailSettings>(JsonUtility.ToJson(promotionalEmail)) };
@@ -52,8 +58,19 @@ namespace Uptime.Connections
             pending.Clear();planIds.Clear();ownedCaps.Clear();nextOrder=0;
             recipeRandom=new System.Random(unchecked(traffic.Seed^0x43E7011));
             importanceRandom=new System.Random(unchecked(traffic.Seed^0x43E7021));
-            if(!IsRunning || !promotionalEmailEnabled)return;
-            Schedule(PromotionalEmailEventConstructor.Build(promotionalEmail,new System.Random(unchecked(traffic.Seed^0x43E7031))));Tick();
+            CurrentShiftPlan=null;
+            if(!IsRunning || mode==CompanyOperationsMode.Disabled)return;
+            if(mode==CompanyOperationsMode.StandalonePromotion)
+                Schedule(PromotionalEmailEventConstructor.Build(promotionalEmail,new System.Random(unchecked(traffic.Seed^0x43E7031))));
+            else if(mode==CompanyOperationsMode.ProceduralShift)
+            {
+                CurrentShiftPlan=CompanyShiftComposer.Compose(proceduralShift,traffic.Seed,promotionalEmail);
+                host.Recorder?.RecordCompanyShift(CurrentShiftPlan.Record(),host.SimulationTimeSeconds);
+                Schedule(CurrentShiftPlan.Briefing);
+                foreach(var plan in CurrentShiftPlan.Events)Schedule(plan);
+            }
+            else throw new ArgumentException("Unknown Company Operations mode.");
+            Tick();
         }
         public void Schedule(CompanyEventPlan plan)
         {
@@ -65,17 +82,17 @@ namespace Uptime.Connections
                 records[i]=plan.Instructions[i];
                 float due=plan.StartsAtSeconds+records[i].afterSeconds;
                 if(!float.IsFinite(due))throw new ArgumentException("Company instruction time must be finite.");
-                pending.Add(new Scheduled { EventId=plan.Id,Due=due,Order=nextOrder++,Instruction=records[i] });
+                pending.Add(new Scheduled { EventId=plan.Id,EventTypeId=plan.EventTypeId,Due=due,Order=nextOrder++,Instruction=records[i] });
             }
             pending.Sort((a,b)=>{int time=a.Due.CompareTo(b.Due);return time!=0?time:a.Order.CompareTo(b.Order);});
-            host.Recorder?.RecordCompanyOperation("company_event_planned",new CompanyOperationRecord { eventId=plan.Id,plannedAtSeconds=plan.StartsAtSeconds,instructions=records },host.SimulationTimeSeconds);
+            host.Recorder?.RecordCompanyOperation("company_event_planned",new CompanyOperationRecord { eventId=plan.Id,eventTypeId=plan.EventTypeId,plannedAtSeconds=plan.StartsAtSeconds,instructions=records },host.SimulationTimeSeconds);
         }
         public void Tick()
         {
             while(IsRunning && pending.Count>0 && pending[0].Due<=host.SimulationTimeSeconds)
             {
                 var scheduled=pending[0];pending.RemoveAt(0); // Claim before callbacks; never retry a dispatched instruction.
-                var i=scheduled.Instruction;var record=new CompanyOperationRecord { eventId=scheduled.EventId,instructionId=i.id,kind=i.kind.ToString(),
+                var i=scheduled.Instruction;var record=new CompanyOperationRecord { eventId=scheduled.EventId,eventTypeId=scheduled.EventTypeId,instructionId=i.id,kind=i.kind.ToString(),
                     plannedAtSeconds=scheduled.Due,purposeId=i.purposeId,quantity=i.quantity,importantChance=i.importantChance,capMeanSeconds=i.capMeanSeconds };
                 try
                 {
@@ -102,14 +119,14 @@ namespace Uptime.Connections
                         case CompanyInstructionKind.SpawnLegitimate:
                             for(int n=0;n<i.quantity && IsRunning;n++)
                             {
-                                var request=new CompanyOperationRecord { eventId=scheduled.EventId,instructionId=i.id,plannedAtSeconds=scheduled.Due,
+                                var request=new CompanyOperationRecord { eventId=scheduled.EventId,eventTypeId=scheduled.EventTypeId,instructionId=i.id,plannedAtSeconds=scheduled.Due,
                                     purposeId=i.purposeId,importantChance=i.importantChance,quantity=1 };
                                 try
                                 {
                                     var plan=traffic.GenerateCompanyPlan(i.purposeId,scheduled.Due,i.importantChance,recipeRandom,importanceRandom);
                                     if(plan==null)throw new InvalidOperationException("ids_exhausted");
                                     request.connectionId=plan.ConnectionId;request.importance=plan.Importance.ToString();request.importanceRoll=plan.ImportanceSelectionRoll;
-                                    traffic.QueueSpawnPlan(plan,"company_event",scheduled.EventId,i.id);record.generated++;
+                                    traffic.QueueSpawnPlan(plan,"company_event",scheduled.EventId,i.id,scheduled.EventTypeId);record.generated++;
                                     request.outcome="queued";
                                 }
                                 catch(Exception e){request.outcome="generation_or_queue_failed";request.reason=e.Message;}
