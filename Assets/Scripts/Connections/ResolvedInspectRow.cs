@@ -16,14 +16,15 @@ namespace Uptime.Connections
         private LogicalConnectionState state;
         private Color color;
 
-        public void Bind(LogicalConnectionState inspected, Color tint)
+        public void Bind(LogicalConnectionState inspected, Color tint, Color? identityAccent = null)
         {
             state = inspected;
             color = tint;
-            identityPill.Bind(state.ConnectionId, tint);
+            identityPill.Bind(state.ConnectionId, identityAccent ?? tint);
             connectionName.text = state.Definition.ClaimedPurpose ?? string.Empty;
             connectionName.color = tint;
             resolution.text = state.Resolution == ConnectionResolution.Completed ? "COMPLETE" :
+                state.Resolution == ConnectionResolution.TimedOut ? "TIMED OUT" :
                 state.Resolution == ConnectionResolution.Killed ? "KILLED" :
                 state.Resolution == ConnectionResolution.Canceled ? "CANCELED" :
                 state.Resolution == ConnectionResolution.Withdrawn ? "WITHDRAWN" : "RESOLVED";
@@ -31,6 +32,7 @@ namespace Uptime.Connections
             FitWidth();
         }
 
+        public void FollowIdentity(LogicalConnectionState state, ConnectionIdentityPalette palette) => identityPill.FollowIdentity(state, palette);
         public void FitWidth()
         {
             if (state == null) return;

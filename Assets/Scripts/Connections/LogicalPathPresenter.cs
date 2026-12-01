@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Uptime.Connections.Display;
 
 namespace Uptime.Connections
 {
@@ -11,6 +12,8 @@ namespace Uptime.Connections
         [SerializeField] private RectTransform pathLayer;
         [SerializeField] private RectTransform markerLayer;
         [SerializeField] private LogicalPathView pathPrefab;
+        [SerializeField] private ConnectionGameplayDisplay connectionDisplay;
+        [SerializeField] private PathGraphic geometryPreviewPathPrefab;
         [SerializeField] private RectTransform probeRegionPrefab;
         [SerializeField] private Color probeHostileColor = new Color(1f, 0.11f, 0.16f, 1f);
         [SerializeField] private Color probeBenignColor = new Color(0.55f, 0.62f, 0.65f, 1f);
@@ -41,11 +44,15 @@ namespace Uptime.Connections
         public RectTransform NetworkArea => networkArea;
         public RectTransform PathLayer => pathLayer;
         public RectTransform MarkerLayer => markerLayer;
-        public PathGraphic PathGraphicPrefab => pathPrefab != null ? pathPrefab.GetComponent<PathGraphic>() : null;
+        // Legacy template for geometry-only preview/study tools, not the gameplay renderer.
+        public PathGraphic PathGraphicPrefab => geometryPreviewPathPrefab != null ? geometryPreviewPathPrefab : pathPrefab != null ? pathPrefab.GetComponent<PathGraphic>() : null;
         public float MaxLineWidth => Mathf.Max(0.1f, maxLineWidth);
         public float MinLineGap => Mathf.Max(0f, minLineGap);
         public float MinLineWidth => Mathf.Max(0.1f, minLineWidth);
-        public ConnectionIdentityPalette IdentityPalette => identityPalette;
+        public ConnectionIdentityPalette IdentityPalette
+        {
+            get { identityPalette.UseStyle(connectionDisplay != null ? connectionDisplay.style : null); return identityPalette; }
+        }
         public void RefreshLayouts() => UpdateLayouts();
 
         public void SetProbe(PhysicalLinkView link, bool fadeOut = false)
@@ -117,13 +124,13 @@ namespace Uptime.Connections
             ClearPhysicalPositions();
             warnedLinks.Clear();
             laneOrder.Clear();
-            identityPalette.Reset();
+            IdentityPalette.Reset();
             connections = states;
             foreach (LogicalConnectionState connection in connections)
             {
                 LogicalPathView view = Instantiate(pathPrefab, pathLayer, false);
                 view.name = "Logical path " + connection.ConnectionId;
-                view.Bind(connection, networkArea, markerLayer);
+                view.Bind(connection, networkArea, markerLayer, connectionDisplay);
                 view.Destroyed += OnPathDestroyed;
                 view.SetPresentationActive(!previewMode);
                 views.Add(connection, view);
@@ -139,7 +146,7 @@ namespace Uptime.Connections
             if (networkArea == null || pathLayer == null || pathPrefab == null) return;
             LogicalPathView view = Instantiate(pathPrefab, pathLayer, false);
             view.name = "Logical path " + state.ConnectionId;
-            view.Bind(state, networkArea, markerLayer);
+            view.Bind(state, networkArea, markerLayer, connectionDisplay);
             view.Destroyed += OnPathDestroyed;
             view.SetPresentationActive(!previewMode);
             views.Add(state, view);
@@ -149,8 +156,8 @@ namespace Uptime.Connections
         public void Retire(LogicalConnectionState state)
         {
             if (connections == null) return;
-            if (!state.IsNormalDeparture && views.ContainsKey(state))
-                return; // Keep the lane and ID visible through both failure flashes.
+            if (views.TryGetValue(state, out var retiring) && (retiring.UsesSharedDisplay || !state.IsNormalDeparture))
+                return; // Retired models stay complete; reserve visual lanes/IDs only until the departure ends.
             var next = new List<LogicalConnectionState>(connections);
             next.Remove(state);
             connections = next.ToArray();
@@ -181,22 +188,24 @@ namespace Uptime.Connections
         // Recompute from active presentation state. Pending and departing paths hold no lane.
         private void UpdateLayouts()
         {
-            if (previewMode)
+            if (previewMode || connections == null)
                 return;
             var routes = new List<RouteLaneOrder.Route>();
             foreach (LogicalConnectionState connection in connections)
             {
-                if (!connection.IsActive && !connection.IsConnecting &&
-                    !(connection.IsComplete && !connection.IsNormalDeparture))
+                if (!connection.IsLive &&
+                    !(connection.IsComplete && (!connection.IsNormalDeparture || views[connection].UsesSharedDisplay)))
                     continue;
+                views[connection].RefreshOperationRoute();
                 Color accent = identityPalette.Assign(connection);
                 views[connection].SetIdentityColor(accent);
-                var nodes = new NodeView[connection.Definition.Route.Length];
-                var links = new PhysicalLinkView[connection.RouteLinks.Length];
+                views[connection].SetIdentitySlot(identityPalette.AssignSlot(connection));
+                var nodes = new NodeView[views[connection].PresentationRoute.Length];
+                var links = new PhysicalLinkView[views[connection].PresentationLinks.Length];
                 for (int i = 0; i < nodes.Length; i++)
-                    nodes[i] = connection.Definition.Route[i].Node;
+                    nodes[i] = views[connection].PresentationRoute[i].Node;
                 for (int i = 0; i < links.Length; i++)
-                    links[i] = connection.RouteLinks[i].View;
+                    links[i] = views[connection].PresentationLinks[i].View;
                 routes.Add(new RouteLaneOrder.Route(connection.ConnectionId, nodes, links));
             }
             var payloadLinks = new Dictionary<PayloadState, PhysicalLinkView>();
@@ -276,17 +285,17 @@ namespace Uptime.Connections
                 identityPresenter.BeginFrame();
             foreach (LogicalConnectionState connection in connections)
             {
-                if (!connection.IsActive && !connection.IsConnecting &&
-                    !(connection.IsComplete && !connection.IsNormalDeparture))
+                if (!connection.IsLive &&
+                    !(connection.IsComplete && (!connection.IsNormalDeparture || views[connection].UsesSharedDisplay)))
                     continue;
                 Color accent = identityPalette.Assign(connection);
-                float[] starts = new float[connection.RouteLinks.Length];
+                float[] starts = new float[views[connection].PresentationLinks.Length];
                 float[] ends = new float[starts.Length];
                 float[] widths = new float[starts.Length];
                 float maximumSocketDiameter = float.PositiveInfinity;
                 for (int edge = 0; edge < starts.Length; edge++)
                 {
-                    PhysicalLinkReference link = connection.RouteLinks[edge];
+                    PhysicalLinkReference link = views[connection].PresentationLinks[edge];
                     PhysicalLinkView linkView = link.View;
                     List<string> users = laneOrder.Orders[linkView];
                     ports.TryGetValue(linkView, out NodePortPacking.Port port);
@@ -300,15 +309,15 @@ namespace Uptime.Connections
                     float offset = EdgeGeometry.Offset(users.IndexOf(connection.ConnectionId),
                         users.Count, width, gap);
                     // The lane is stable in the physical edge's A-to-B frame, including reverse routes.
-                    bool forward = connection.Definition.Route[edge].Node == linkView.NodeA;
+                    bool forward = views[connection].PresentationRoute[edge].Node == linkView.NodeA;
                     float sign = forward ? 1f : -1f;
                     starts[edge] = sign * (offset + (forward ? port.AtA : port.AtB));
                     ends[edge] = sign * (offset + (forward ? port.AtB : port.AtA));
                     widths[edge] = width;
                     if (identityPresenter != null)
                     {
-                        NodeView routeA = connection.Definition.Route[edge].Node;
-                        NodeView routeB = connection.Definition.Route[edge + 1].Node;
+                        NodeView routeA = views[connection].PresentationRoute[edge].Node;
+                        NodeView routeB = views[connection].PresentationRoute[edge + 1].Node;
                         Vector2 a = networkArea.InverseTransformPoint(routeA.transform.position);
                         Vector2 b = networkArea.InverseTransformPoint(routeB.transform.position);
                         Vector2 direction = (b - a).normalized;
@@ -332,7 +341,8 @@ namespace Uptime.Connections
                         lines.Add(new IdentityPresenter.LiveLine(connection.ConnectionId,
                             targetStart, targetEnd, visualStart, visualEnd,
                             views[connection].DisplayAccent, visibleFraction,
-                            width, displayId: connection.KnownIdentity));
+                            width, displayId: connection.KnownIdentity, serviceDanger: connection.AtRisk,
+                            displayState: views[connection].UsesSharedDisplay ? views[connection].DisplayState : default));
                     }
                     if (width < minLineWidth)
                     {
@@ -462,12 +472,12 @@ namespace Uptime.Connections
                     users.Count, minLineGap, maxLineWidth);
                 foreach (LogicalConnectionState connection in connections)
                 {
-                    if (!connection.IsActive && !connection.IsConnecting) continue;
+                    if (!connection.IsLive) continue;
                     if (!views.TryGetValue(connection, out LogicalPathView view) || view == null)
                         continue;
-                    for (int i = 0; i < connection.RouteLinks.Length; i++)
+                    for (int i = 0; i < views[connection].PresentationLinks.Length; i++)
                     {
-                        if (connection.RouteLinks[i].View != probedLink) continue;
+                        if (views[connection].PresentationLinks[i].View != probedLink || !connection.Uses(views[connection].PresentationLinks[i])) continue;
                         if (view.TryGetVisualSegment(i, out Vector2 start, out Vector2 end,
                             out float visibleFraction, out _, out float lineWidth) &&
                             visibleFraction > 0f)
@@ -508,16 +518,42 @@ namespace Uptime.Connections
                 if (!views.TryGetValue(connection, out LogicalPathView view) || view == null)
                     continue;
                 int segment = -1;
-                if (connection.IsActive || connection.IsConnecting)
-                    for (int i = 0; i < connection.RouteLinks.Length; i++)
-                        if (connection.RouteLinks[i].View == probedLink) { segment = i; break; }
+                if (connection.IsLive)
+                    for (int i = 0; i < views[connection].PresentationLinks.Length; i++)
+                        if (views[connection].PresentationLinks[i].View == probedLink && connection.Uses(views[connection].PresentationLinks[i])) { segment = i; break; }
                 view.SetProbe(segment, center, along, halfSize,
                     connection.IsHostile ? probeHostileColor : probeBenignColor);
             }
         }
 
+        private void OnEnable() => Canvas.preWillRenderCanvases += RefreshSocketSizes;
+
+        // Paths keep their existing endpoint/relayout ownership. Measure after all
+        // LateUpdates, before Canvas geometry, so only actual visible sockets compete.
+        public void RefreshSocketSizes()
+        {
+            if (previewMode || networkArea == null) return;
+            foreach (var view in views.Values)
+            {
+                var marker = view != null ? view.TerminalMarker : null;
+                if (marker == null || !marker.FitsSocketNeighbors || !marker.gameObject.activeInHierarchy) continue;
+                float maximum = marker.PreferredDiameter;
+                Vector2 center = networkArea.InverseTransformPoint(marker.rectTransform.position);
+                foreach (var otherView in views.Values)
+                {
+                    var other = otherView != null ? otherView.TerminalMarker : null;
+                    if (other == null || other == marker || !other.gameObject.activeInHierarchy) continue;
+                    Vector2 otherCenter = networkArea.InverseTransformPoint(other.rectTransform.position);
+                    float clearance = Mathf.Max(marker.SocketClearance, other.SocketClearance);
+                    maximum = Mathf.Min(maximum, Mathf.Max(0, Vector2.Distance(center, otherCenter) - clearance));
+                }
+                marker.SetMaximumDiameter(maximum, view.RelayoutSeconds);
+            }
+        }
+
         private void OnDisable()
         {
+            Canvas.preWillRenderCanvases -= RefreshSocketSizes;
             SetProbe(null);
             ClearPhysicalPositions();
         }

@@ -12,6 +12,12 @@
 
 **Phase 4 implementation note (review branch):** INFECTOR/DELIVERY now has STANDARD and DELAYED carrier structures. DELAYED retains the full sampled PURPOSE arc and appends one delivery operation. Anomalous carriers sample high LOAD / low LOAD / operation deviation / WORK-only long duration at 65/10/15/10 relative weights, with compatible optional secondary changes; the existing 10% subtle branch is a genuinely unchanged normal arc. High LOAD receives supporting WORK so it does not shorten the nominal delivery window. Provisional minimum targets are 25 seconds total and 18 seconds of a final-only evidence stage. The generator records its decisions internally, while benign outliers keep their original recipe and remain able to resemble malicious traffic. These are implementation choices for the current four-node scenario; earlier design discussion and open questions below retain their provenance. See the [Phase 4 review](../Review/ConnectionsInfectorGenerationV0/README.md).
 
+## Current authority checkpoint — December 1, 2026
+
+The phase notes and original sequence below preserve design history. Current [independent business demand](connections-independent-business-demand-v0.md) supersedes the population/coverage controller: legitimate arrivals do not compensate for player performance, congestion or connection retirement. The hostile clock is a separate seeded exponential clock. [Small](connections-small-readable-baseline-v0.md) is now five nodes, Advanced nine; both retain 2.5× legitimate processing workload with unscaled business credit. Small deliberately disables benign outliers/subtle delivery and uses HIGH LOAD/WAVING weights 60/40; that readable-baseline experiment does not remove richer signatures from the generator or establish universal tuning. Single HIGH LOAD can still overlap legitimate 2.5× intensity.
+
+[Operation LOGS](connections-purpose-logs-phase3-implementation.md), Probe, active CACHE rerouting and API allocation are implemented; they are not new prerequisites proposed here. Current scene values and focused contracts override historical weights, four-node references and open implementation questions below. Multi-step counterplay, new attack surfaces and the new keyword catalogue remain unselected ideas. No new transit-node processing, automatic failover or dynamic pressure compensation is implied.
+
 ## The game-design premise
 
 Uptime's player is defending a network that is doing real, legitimate work. Hostile activity is interesting because it interferes with that work, blends into it, or exploits it—not because the simulation labels a connection as malicious.
@@ -226,6 +232,8 @@ Unlike a sustained LOADER, an INFECTOR must advance toward completion: the 0× a
 
 ### Keyword idea: SIGNALING (one-shot completion tell)
 
+Preserved from [PR #127](https://github.com/abeering/uptime-game/pull/127), reconciled December 1, 2026. This is outside the accepted Small baseline; it does not alter current signatures, threat windows, service danger or departure presentation.
+
 **Exploratory; not an implemented behavior or an implementation request.** An operation delivering a negative completion effect (for example, an INFECTOR installing an infection) would briefly spike its **requested LOAD exactly once** near the end of its WORK—illustratively at about **99% completion**, with the threshold, magnitude, and duration tunable—then finish and apply its effect through ordinary completion. This is not a repeated high/low cycle or a sustained attack, and the spike does not replace or trigger early delivery.
 
 **Player-facing intent: "I just did something bad."** This would be a fleeting, consequence-adjacent tell, not an actionable warning or a new interception window. Even if the burst begins slightly before success, its intended reading is at or just after the harmful act, perhaps only caught by someone watching the network. It need not appear on every hostile operation.
@@ -261,7 +269,9 @@ At this document's original review baseline, Connections code already had:
 
 Implementations must continue to respect the *working branch's actual code and scene*. Existing legacy Threats/Traffic/Behavior documents explain implemented slices or older proposals; they are not automatically updated to this new design.
 
-## Proposed near-term Codex sequence (not yet an implementation authorization)
+## Historical Codex sequence (retained for provenance)
+
+The original A–D sequence below is no longer an implementation queue: objective-aware LOADER/INFECTOR generation and WORK-rate support landed; independent business demand superseded population-responsive scheduling. Existing methods, timing and scene tuning remain authoritative. Preserve the rationale without rebuilding completed phases or restoring the old controller.
 
 **A. Population/coverage baseline.** Read the latest director/scene and recorder; instrument and tune time-weighted benign active counts, overlaps, and gaps. Explore a *soft target* approach, not guaranteed node coverage. Preserve randomness, allow lulls/high rolls, and avoid counting persistent threats as benign background. Keep adversary orchestration out of the Traffic Director.
 
@@ -273,7 +283,9 @@ Implementations must continue to respect the *working branch's actual code and s
 
 Throughout: retain seeded determinism, stable purpose baselines, source/target validity, accurate recorded normal-vs-final plans, actual Network Health consequences, and manually invokable witnesses. **No mandatory new ThreatDirector; no coordinated campaign logic in the ambient director.** The Level Director can later tune ambient parameters, turn ambient off, and supply intentional overlapping spawn plans.
 
-## Open questions to resolve with playtests
+## Original playtest questions and later status
+
+Questions 1–3 are historical implementation choices: independent demand and a separate hostile clock were selected, and ambient LOADERs withdraw after their authored attack duration. Their pacing remains tunable. Questions 4–8 retain future design value, but logs/Probe and intentional delivery-window generation now exist; those are not missing systems. No particular weight, keyword or new genus is approved here.
 
 1. **Population control:** soft occupancy target, adaptive arrival rate, rolling window, or another randomized controller? What active-count distribution actually feels busy rather than crowded?
 2. **Hostile opportunity scheduling:** roll threat as part of ambient arrivals or maintain a separate tunable stochastic stream? Ensure near-simultaneous threats and long gaps remain possible.
@@ -289,6 +301,8 @@ Throughout: retain seeded determinism, stable purpose baselines, source/target v
 LOADER and INFECTOR are the first two *genera*, not a complete hostile taxonomy. Later objectives may impair productive work without consuming equivalent LOAD (a possible **THROTTLER**), establish a new route/access surface (possible **TUNNELER**), or behave in ways we have not named. A new genus should pose a **meaningfully different player problem**, not merely relabel an anomaly or the same attack at another magnitude.
 
 Coordinated or multi-surface campaigns belong to future Level Director design. They should be able to reuse genus-specific connection composition without making the ambient Traffic Director “smart.”
+
+A separate [attack-surface and anomaly brainstorm](connections-attack-surface-and-anomaly-brainstorm.md) collects possible new **network objects, interaction requirements, and behavioral keywords**, including LINK PARASITES, ACCESS LEASES, CIRCUITS, SIEGES, PASS-THROUGH, and REVERSING. These are not automatically additional LOADER/INFECTOR genera or ambient hostile-generation recipes; they remain unselected design exploration.
 
 ## Related sources
 
