@@ -54,8 +54,16 @@ namespace Uptime.Connections
         public string[] eligibleTargetIds;
     }
 
+    [Serializable] public sealed class BusinessDemandSnapshot
+    {
+        public int arrived, admitted, waiting, unadmitted;
+        public double nextArrivalAtSeconds;
+        public float effectiveMeanArrivalSeconds;
+        public int rateCapCount;
+    }
+
     // Owns only generation and scheduling. SimulationHost owns every live connection.
-    public sealed class ConnectionTrafficDirector : MonoBehaviour
+    public sealed partial class ConnectionTrafficDirector : MonoBehaviour
     {
         [SerializeField] private SimulationHost host;
         [SerializeField] private HostileActivityDirector hostileActivities;
@@ -63,21 +71,21 @@ namespace Uptime.Connections
         [SerializeField] private int seed = 1701;
         [SerializeField] private bool randomizeSeed = true;
         [SerializeField, Min(0f)] private float initialGraceSeconds = 3f;
-        [Header("Benign population (soft coverage)")]
-        [SerializeField, Min(0f)] private float benignPopulationGoal = 3f;
-        [SerializeField, Min(0f)] private float coverageStartupGoal = 1f;
-        [SerializeField, Min(0.01f)] private float coverageRampSeconds = 75f;
-        [SerializeField, Min(0.01f)] private float coverageMeanIntervalSeconds = 8f;
-        [SerializeField, Min(0f)] private float coverageResponse = 0.6f;
-        [SerializeField, Min(0f)] private float coverageCancellationMemorySeconds = 60f;
-        [SerializeField, Range(0f, 1f)] private float coverageAtGoalChance = 0.12f;
-        [SerializeField, Min(0.1f)] private float coverageOutageRetryMaxSeconds = 20f;
+        [Header("Independent business demand (restart after edits)")]
+        [SerializeField, Min(.01f)] private float legitimateMeanArrivalSeconds = 23.225807f;
         [SerializeField] private string ambientOriginId = "EXT1";
         [Tooltip("Optional weighted ambient origins. Empty preserves the legacy single ambientOriginId with no new random draws.")]
         [SerializeField] private AmbientOriginWeight[] ambientOrigins;
         [Tooltip("Optional PURPOSE destination overrides for this scene. Empty retains each catalog definition.")]
         [SerializeField] private PurposeTargetOverride[] purposeTargetOverrides;
         [SerializeField] private ConnectionTrafficProfile[] profiles;
+        [Header("Legitimate generated workload")]
+        [Tooltip("Scales non-hostile generated operation LOAD and processing WORK together after sampling/anomalies. Business WORK value stays unscaled. Restart after edits.")]
+        [SerializeField, Min(.01f)] private float legitimateWorkloadMultiplier = 1f;
+        [Header("Business importance (legitimate generated requests only)")]
+        [SerializeField, Range(0f, 1f)] private float importantConnectionChance = .15f;
+        public float ImportantConnectionChance => importantConnectionChance;
+        private System.Random importanceRandom;
         [Header("Identity behavior")]
         [SerializeField, Min(0.1f)] private float identityHopIntervalSeconds = 2f;
         [Tooltip("Chance of hopping within successfully generated ordinary hostile connections.")]
@@ -126,27 +134,27 @@ namespace Uptime.Connections
         {
             public ConnectionSpawnPlan Plan;
             public long Order;
+            public string CompanyEventId, CompanyInstructionId, CompanyEventTypeId;
         }
         private readonly List<Queued> queue = new List<Queued>();
         private readonly HashSet<string> reservedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private readonly List<float> recentBenignCancellations = new List<float>();
         private const string IdLetters = "abcdefghijklmnopqrstuvwxyz";
         private const string IdDigits = "0123456789";
-        private const int CanceledAttemptWeight = 2;
-        private const float ImminentPlanSeconds = 5f;
         private string[] shuffledIds;
         private int nextIdIndex;
         private bool idsExhausted;
         private System.Random random;
         private System.Random spawnerRandom;
-        private System.Random coverageRandom;
+        private System.Random businessDemandRandom;
+        private double nextBusinessDemandAt;
+        private bool businessClockPaused;
+        private int demandArrived, demandAdmitted;
+        private readonly Dictionary<string, int> pendingBusinessDemand = new Dictionary<string, int>();
         private System.Random benignPlanRandom;
         private System.Random hostileScheduleRandom;
         private System.Random identitySelectionRandom;
         private float nextHostileAt;
-        private float nextCoverageAt;
         private bool hostileClockPaused;
-        private int lastBlackoutCount;
         private long nextOrder;
         private readonly Dictionary<string, float> effectiveWeights =
             new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
@@ -189,16 +197,11 @@ namespace Uptime.Connections
             get => hostileMeanIntervalSeconds;
             set => hostileMeanIntervalSeconds = Mathf.Max(.01f, value);
         }
-        public float BenignPopulationGoal => benignPopulationGoal;
-        public float CoverageStartupGoal => coverageStartupGoal;
-        public float CoverageRampSeconds => coverageRampSeconds;
-        public float CoverageMeanIntervalSeconds => coverageMeanIntervalSeconds;
-        public float CoverageResponse => coverageResponse;
-        public float CoverageCancellationMemorySeconds => coverageCancellationMemorySeconds;
-        public float CoverageAtGoalChance => coverageAtGoalChance;
-        public float CoverageOutageRetryMaxSeconds => coverageOutageRetryMaxSeconds;
-        public float CoverageImminentPlanSeconds => ImminentPlanSeconds;
-        public int CoverageCanceledAttemptWeight => CanceledAttemptWeight;
+        public float LegitimateMeanArrivalSeconds => legitimateMeanArrivalSeconds;
+        public BusinessDemandSnapshot BusinessDemand => new BusinessDemandSnapshot
+        { arrived = demandArrived, admitted = demandAdmitted, waiting = pendingBusinessDemand.Count,
+            unadmitted = demandArrived - demandAdmitted - pendingBusinessDemand.Count,
+            nextArrivalAtSeconds = nextBusinessDemandAt, effectiveMeanArrivalSeconds = EffectiveLegitimateMeanArrivalSeconds, rateCapCount = LegitimateRateCapCount };
         public string AmbientOriginId => ambientOriginId;
         public IReadOnlyList<AmbientOriginWeight> EffectiveAmbientOrigins =>
             ambientOrigins != null && ambientOrigins.Length > 0 ? ambientOrigins :
@@ -213,6 +216,7 @@ namespace Uptime.Connections
         public float SecondAnomalyChance => secondAnomalyChance;
         public float SubtleDeliveryChance => subtleDeliveryChance;
         public float NormalWorkSpread => normalWorkSpread;
+        public float LegitimateWorkloadMultiplier => legitimateWorkloadMultiplier;
         public float LoaderDelayedChance => loaderDelayedChance;
         public float LoaderMinAttackCapacityFraction => loaderMinAttackCapacityFraction;
         public float LoaderMaxAttackCapacityFraction => loaderMaxAttackCapacityFraction;
@@ -247,33 +251,25 @@ namespace Uptime.Connections
             seed = chosen == seed ? (chosen == int.MaxValue ? 0 : chosen + 1) : chosen;
         }
 
-        private void OnDisable()
-        {
-            if (host != null) host.ConnectionResolved -= OnConnectionResolved;
-        }
-
-        private void OnConnectionResolved(LogicalConnectionState state, ConnectionResolution reason)
-        {
-            if (reason == ConnectionResolution.Canceled && !state.IsHostile)
-                recentBenignCancellations.Add(state.ResolvedAtSeconds);
-        }
-
         public void ResetDirector()
         {
-            // Edit Mode witnesses reset the director without MonoBehaviour enable callbacks.
-            if (host != null)
-            {
-                host.ConnectionResolved -= OnConnectionResolved;
-                host.ConnectionResolved += OnConnectionResolved;
-            }
+            if (!float.IsFinite(legitimateWorkloadMultiplier) || legitimateWorkloadMultiplier <= 0f ||
+                !float.IsFinite(legitimateMeanArrivalSeconds) || legitimateMeanArrivalSeconds <= 0f)
+                throw new InvalidOperationException("Business demand interval and workload multiplier must be finite and positive.");
+            if (!float.IsFinite(importantConnectionChance) || importantConnectionChance < 0 || importantConnectionChance > 1)
+                throw new InvalidOperationException("IMPORTANT probability must be between zero and one.");
+            legitimateRateCaps.Clear();
+            importanceRandom = new System.Random(unchecked(seed ^ (int)0x1B057A1));
+            businessDemandRandom = new System.Random(unchecked(seed ^ (int)0x1B3D4A7));
+            nextBusinessDemandAt = initialGraceSeconds + BusinessDemandDelay();
+            businessClockPaused = false;
+            demandArrived = demandAdmitted = 0; pendingBusinessDemand.Clear();
             random = new System.Random(seed);
             spawnerRandom = new System.Random(unchecked(seed ^ (int)0x53A7B10));
-            coverageRandom = new System.Random(unchecked(seed ^ (int)0xC0B3A63));
             benignPlanRandom = new System.Random(unchecked(seed ^ (int)0xB36E610));
             hostileScheduleRandom = new System.Random(unchecked(seed ^ (int)0x4853541));
             identitySelectionRandom = new System.Random(unchecked(seed ^ (int)0x1D37A11));
             queue.Clear();
-            recentBenignCancellations.Clear();
             reservedIds.Clear();
             shuffledIds = new string[IdLetters.Length * IdDigits.Length];
             for (int i = 0; i < shuffledIds.Length; i++)
@@ -290,10 +286,7 @@ namespace Uptime.Connections
             idsExhausted = false;
             nextOrder = 0;
             nextHostileAt = initialGraceSeconds + HostileDelay();
-            nextCoverageAt = initialGraceSeconds + CoverageDelay(0,
-                EffectiveCoverageGoal(initialGraceSeconds));
             hostileClockPaused = false;
-            lastBlackoutCount = 0;
             if (profiles == null || profiles.Length == 0)
                 profiles = DefaultProfiles();
             RebuildEffectiveWeights();
@@ -448,31 +441,29 @@ namespace Uptime.Connections
             return FindNode(lastPositive.nodeId); // Floating-point boundary fallback.
         }
 
-        public void QueueSpawnPlan(ConnectionSpawnPlan plan, string source = "explicit")
+        public void QueueSpawnPlan(ConnectionSpawnPlan plan, string source = "explicit", string companyEventId = null, string companyInstructionId = null, string companyEventTypeId = null)
         {
+            if (host != null && host.RunEnded) throw new InvalidOperationException(host.RunEndedMessage);
             if (plan == null || string.IsNullOrWhiteSpace(plan.ConnectionId) ||
                 !reservedIds.Add(plan.ConnectionId))
                 throw new InvalidOperationException("Spawn plans require a unique, nonempty connection ID.");
             try { host.ValidatePlan(plan); }
             catch { reservedIds.Remove(plan.ConnectionId); throw; }
-            queue.Add(new Queued { Plan = plan, Order = nextOrder++ });
-            host.Recorder?.RecordPlanQueued(plan, source, host.SimulationTimeSeconds);
+            queue.Add(new Queued { Plan = plan, Order = nextOrder++, CompanyEventId = companyEventId, CompanyInstructionId = companyInstructionId, CompanyEventTypeId = companyEventTypeId });
+            host.Recorder?.RecordPlanQueued(plan, source, host.SimulationTimeSeconds, companyEventId, companyInstructionId, companyEventTypeId);
         }
 
         public void Tick(float simulationTime, bool allowAmbient)
         {
+            if (host != null && host.RunEnded) return;
             if (random == null) ResetDirector();
-            int blackoutCount = 0;
-            foreach (NodeInfection infection in host.Infections)
-                if (infection.Payload.Kind == InfectionKind.Blackout) blackoutCount++;
-            if (blackoutCount < lastBlackoutCount)
+            if (!allowAmbient || !autoGenerationEnabled) businessClockPaused = true;
+            else if (businessClockPaused)
             {
-                if (blackoutCount == 0) recentBenignCancellations.Clear();
-                // Cleaning restores a viable route; don't retain a long delay sampled
-                // while it was blocked. This reschedules only the coverage stream.
-                nextCoverageAt = Mathf.Min(nextCoverageAt, simulationTime + 1f);
+                // Explicit disable is not an outage. Resume without inventing missed requests.
+                nextBusinessDemandAt = simulationTime + BusinessDemandDelay();
+                businessClockPaused = false;
             }
-            lastBlackoutCount = blackoutCount;
             bool hostileActive = allowAmbient && autoGenerationEnabled && hostileGenerationEnabled;
             if (!hostileActive) hostileClockPaused = true;
             else if (hostileClockPaused)
@@ -511,38 +502,7 @@ namespace Uptime.Connections
                             hostileMeanIntervalSeconds, interval, nextHostileAt, result);
                     }
                 }
-                // One stochastic opportunity per step prevents catch-up bursts after long steps.
-                if (!idsExhausted && nextCoverageAt <= simulationTime + 0.00001f)
-                {
-                    int established, anticipated;
-                    CountBenignPopulation(simulationTime, out established, out anticipated);
-                    int cancellations = RecentBenignCancellations(simulationTime);
-                    float goal = EffectiveCoverageGoal(simulationTime);
-                    int selectionPressure = established + anticipated +
-                        (blackoutCount > 0 ? CanceledAttemptWeight * cancellations : 0);
-                    float chance = Mathf.Lerp(coverageAtGoalChance, 1f,
-                        Mathf.Clamp01((goal - selectionPressure) / 1.5f));
-                    float roll = (float)coverageRandom.NextDouble();
-                    bool selected = roll < chance;
-                    ConnectionSpawnPlan plan = selected ? GenerateBenignPlan(simulationTime) : null;
-                    if (plan != null) QueueSpawnPlan(plan, "ambient_benign");
-                    int afterEstablished, afterAnticipated;
-                    CountBenignPopulation(simulationTime, out afterEstablished, out afterAnticipated);
-                    // Failed attempts remain recent evidence that another immediate
-                    // attempt is unlikely to establish while an outage persists.
-                    int nextPressure = afterEstablished + afterAnticipated +
-                        CanceledAttemptWeight * cancellations;
-                    float mean = CoverageMean(nextPressure, goal);
-                    float interval = CoverageDelay(nextPressure, goal);
-                    if (cancellations > 0 && blackoutCount > 0)
-                        interval = Mathf.Min(interval, coverageOutageRetryMaxSeconds);
-                    nextCoverageAt = simulationTime + interval;
-                    host.Recorder?.RecordCoverageOpportunity(simulationTime, established,
-                        anticipated, cancellations, goal, chance, roll, nextPressure,
-                        mean, interval, nextCoverageAt, plan?.ConnectionId,
-                        plan != null ? null : !selected ? "probability_skip" :
-                            idsExhausted ? "ids_exhausted" : "no_weighted_purpose");
-                }
+                CreateBusinessDemand(simulationTime);
             }
             hostileActivities?.Tick(simulationTime);
             queue.Sort((a, b) =>
@@ -552,9 +512,47 @@ namespace Uptime.Connections
             });
             while (queue.Count > 0 && queue[0].Plan.ScheduledSpawnTime <= simulationTime + 0.00001f)
             {
-                ConnectionSpawnPlan plan = queue[0].Plan;
+                Queued queued = queue[0]; ConnectionSpawnPlan plan = queued.Plan;
                 queue.RemoveAt(0);
-                host.RegisterConnection(LogicalConnectionDefinition.FromPlan(plan));
+                bool business = pendingBusinessDemand.TryGetValue(plan.ConnectionId, out int sequence);
+                var beforeRegistration = host.FindConnection(plan.ConnectionId);
+                try
+                {
+                    host.RegisterConnection(LogicalConnectionDefinition.FromPlan(plan));
+                    if (queued.CompanyEventId != null) host.Recorder?.RecordCompanyOperation("company_request_admitted",new CompanyOperationRecord {
+                        eventId=queued.CompanyEventId,eventTypeId=queued.CompanyEventTypeId,instructionId=queued.CompanyInstructionId,connectionId=plan.ConnectionId,plannedAtSeconds=plan.ScheduledSpawnTime,outcome="registered" },simulationTime);
+                    if (business)
+                    {
+                        pendingBusinessDemand.Remove(plan.ConnectionId); demandAdmitted++;
+                        host.Recorder?.RecordBusinessDemand("business_demand_admitted", sequence, simulationTime,
+                            plan.ScheduledSpawnTime, EffectiveLegitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId);
+                    }
+                }
+                catch (Exception error)
+                {
+                    if (queued.CompanyEventId != null)
+                    {
+                        bool registered = host.FindConnection(plan.ConnectionId) != beforeRegistration;
+                        host.Recorder?.RecordCompanyOperation(registered ? "company_request_admitted" : "company_request_unadmitted",new CompanyOperationRecord {
+                            eventId=queued.CompanyEventId,eventTypeId=queued.CompanyEventTypeId,instructionId=queued.CompanyInstructionId,connectionId=plan.ConnectionId,
+                            plannedAtSeconds=plan.ScheduledSpawnTime,outcome=registered ? "registered_before_callback_error" : "registration_failed",reason=error.Message },simulationTime);
+                        if (registered) throw;
+                        continue;
+                    }
+                    if (!business) throw;
+                    pendingBusinessDemand.Remove(plan.ConnectionId);
+                    if (host.FindConnection(plan.ConnectionId) != beforeRegistration)
+                    {
+                        demandAdmitted++;
+                        host.Recorder?.RecordBusinessDemand("business_demand_admitted", sequence, simulationTime,
+                            plan.ScheduledSpawnTime, EffectiveLegitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId,
+                            "registered_before_callback_error: " + error.Message);
+                        throw; // Preserve the actual registration and surface the observer error.
+                    }
+                    host.Recorder?.RecordBusinessDemand("business_demand_unadmitted", sequence, simulationTime,
+                        plan.ScheduledSpawnTime, EffectiveLegitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId,
+                        "registration_failed: " + error.Message);
+                }
             }
         }
 
@@ -564,6 +562,7 @@ namespace Uptime.Connections
             ConnectionSpawnOverrides overrides = null, bool idHopping = false,
             bool idReactive = false)
         {
+            if (host != null && host.RunEnded) throw new InvalidOperationException(host.RunEndedMessage);
             if (random == null) ResetDirector();
             ConnectionTrafficProfile selected = null;
             foreach (ConnectionTrafficProfile profile in profiles)
@@ -626,6 +625,7 @@ namespace Uptime.Connections
         // Opt-in mechanical witness. Normal ambient selection excludes profiles with weight zero.
         public ConnectionSpawnPlan QueueHighDemandWitness(string targetId = "DB", bool obvious = true)
         {
+            if (host != null && host.RunEnded) throw new InvalidOperationException(host.RunEndedMessage);
             if (random == null) ResetDirector();
             NodeView origin = ChooseAmbientOrigin();
             NodeView target = FindNode(targetId);
@@ -866,49 +866,39 @@ namespace Uptime.Connections
             purpose.purposeTemplate && (objective == null || objective == "LOADER" ||
                 objective == "DELIVERY"); // The six current PURPOSES support both genera.
 
-        private void CountBenignPopulation(float now, out int established, out int anticipated)
+        private double BusinessDemandDelay() => Math.Max(.000001d,
+            -Math.Log(1d - businessDemandRandom.NextDouble()) * EffectiveLegitimateMeanArrivalSeconds);
+
+        private void CreateBusinessDemand(float now)
         {
-            established = 0;
-            anticipated = 0;
-            if (host.RuntimeConnections != null)
-                foreach (LogicalConnectionState state in host.RuntimeConnections)
+            // Advance from ideal due times, never from occupancy, health, failure or outage state.
+            while (nextBusinessDemandAt <= now)
+            {
+                double due = nextBusinessDemandAt, interval = BusinessDemandDelay();
+                nextBusinessDemandAt = due + interval;
+                int sequence = ++demandArrived;
+                ConnectionSpawnPlan plan = null; string reason = null;
+                try
                 {
-                    if (state.IsHostile) continue;
-                    if (state.IsActive) established++;
-                    else if (state.IsConnecting || state.IsPending) anticipated++;
+                    plan = idsExhausted ? null : GenerateBenignPlan((float)due);
+                    if (plan == null) reason = idsExhausted ? "ids_exhausted" : "no_weighted_purpose";
                 }
-            foreach (Queued queued in queue)
-                if (!queued.Plan.IsHostile &&
-                    queued.Plan.ScheduledSpawnTime <= now + ImminentPlanSeconds) anticipated++;
-        }
-
-        private int RecentBenignCancellations(float now)
-        {
-            recentBenignCancellations.RemoveAll(at =>
-                now - at >= coverageCancellationMemorySeconds);
-            return recentBenignCancellations.Count;
-        }
-
-        private float EffectiveCoverageGoal(float now)
-        {
-            return Mathf.Lerp(Mathf.Max(0f, coverageStartupGoal),
-                Mathf.Max(0f, benignPopulationGoal),
-                Mathf.Clamp01(now / Mathf.Max(0.01f, coverageRampSeconds)));
-        }
-
-        private float CoverageMean(int coveragePressure, float goal)
-        {
-            return Mathf.Max(0.01f, coverageMeanIntervalSeconds) *
-                Mathf.Exp(Mathf.Clamp(coverageResponse *
-                    (coveragePressure - goal), -1.4f, 1.8f));
-        }
-
-        private float CoverageDelay(int coveragePressure, float goal)
-        {
-            // Exponential waiting times allow both lulls and close arrivals. The occupancy
-            // response changes their mean, without a hard floor or population cap.
-            return Mathf.Max(0.1f, (float)(-Math.Log(1d - coverageRandom.NextDouble()) *
-                CoverageMean(coveragePressure, goal)));
+                catch (Exception error) { reason = "generation_failed: " + error.Message; }
+                host.Recorder?.RecordBusinessDemand("business_demand_arrived", sequence, now, due,
+                    EffectiveLegitimateMeanArrivalSeconds, interval, nextBusinessDemandAt, plan?.ConnectionId, reason);
+                if (plan != null)
+                {
+                    try
+                    {
+                        QueueSpawnPlan(plan, "independent_business");
+                        pendingBusinessDemand.Add(plan.ConnectionId, sequence);
+                        continue;
+                    }
+                    catch (Exception error) { reason = "queue_failed: " + error.Message; }
+                }
+                host.Recorder?.RecordBusinessDemand("business_demand_unadmitted", sequence, now, due,
+                    EffectiveLegitimateMeanArrivalSeconds, interval, nextBusinessDemandAt, plan?.ConnectionId, reason);
+            }
         }
 
         private float HostileDelay()
@@ -935,6 +925,7 @@ namespace Uptime.Connections
         public ConnectionSpawnPlan QueueSpawnerChild(NodeInfection parent, float atTime,
             out string reason)
         {
+            if (host != null && host.RunEnded) { reason = host.RunEndedError; return null; }
             if (random == null) ResetDirector();
             NodeView origin = parent.Target.View;
             var choices = new List<(ConnectionTrafficProfile profile, NodeView target)>();
@@ -993,7 +984,7 @@ namespace Uptime.Connections
             InfectorSignature? infectorPrimary = null,
             InfectorSignature? infectorSecondary = null,
             InfectionKind? selectedInfectionKind = null, bool manualIdentityHop = false,
-            bool manualIdentityReactive = false)
+            bool manualIdentityReactive = false, float? importanceChanceOverride = null, System.Random importanceStream = null)
         {
             string id = NewId();
             if (id == null) return null;
@@ -1017,11 +1008,12 @@ namespace Uptime.Connections
                             host.DefaultPhantomLoad) : null,
                     launch: spec.launchSpec, logs: spec.logs);
             }
+            ConnectionSpawnPlan plan;
             if (selected.purposeTemplate)
-                return BuildPurposePlan(selected, atTime, id, route, stages, ambient,
+                plan = BuildPurposePlan(selected, atTime, id, route, stages, ambient,
                     overrides, forceBenign, selectedObjective, loaderStructure, loaderPattern,
                     infectorStructure, infectorPrimary, infectorSecondary, selectedInfectionKind);
-            return new ConnectionSpawnPlan(atTime, id, route, selected.id,
+            else plan = new ConnectionSpawnPlan(atTime, id, route, selected.id,
                 selected.claimedPurpose, stages, selected.isHostile,
                 selected.connectionBehaviors,
                 identityHopSeconds: manualIdentityHop ? identityHopIntervalSeconds : 0f,
@@ -1029,6 +1021,12 @@ namespace Uptime.Connections
                 identityMode: manualIdentityReactive ? ConnectionIdentityMode.ReactiveMisdirection :
                     manualIdentityHop ? ConnectionIdentityMode.ContinuousHopping :
                     ConnectionIdentityMode.Normal);
+            if (plan.IsHostile) return plan;
+            float importanceRoll = (float)(importanceStream ?? importanceRandom).NextDouble();
+            float importanceChance = importanceChanceOverride ?? importantConnectionChance;
+            plan = plan.WithBusinessImportance(importanceRoll < importanceChance ?
+                BusinessImportance.Important : BusinessImportance.Ordinary, importanceRoll, importanceChance);
+            return legitimateWorkloadMultiplier == 1f ? plan : plan.WithLegitimateWorkload(legitimateWorkloadMultiplier);
         }
 
         private ConnectionSpawnPlan BuildPurposePlan(ConnectionTrafficProfile purpose, float atTime,
@@ -1310,7 +1308,11 @@ namespace Uptime.Connections
                 Mathf.Max(0f, infectorWavingWeight) : 0f;
             float total = high + low + operation + work + waving;
             if (total <= 0f)
+            {
+                // An optional secondary signature may have no compatible authored choice (e.g. WAVING-only remainder).
+                if (previous != InfectorSignature.None) return InfectorSignature.None;
                 throw new InvalidOperationException("INFECTOR signature weights need a compatible positive choice.");
+            }
             float draw = (float)random.NextDouble() * total;
             return draw < high ? InfectorSignature.HighLoad :
                 draw < high + low ? InfectorSignature.LowLoad :
@@ -1551,7 +1553,7 @@ namespace Uptime.Connections
                 load ?? stage.DesiredLoad, description ?? stage.ActivityDescription,
                 effect ?? stage.EffectOnCompletion, behaviors ?? stage.Behaviors,
                 payload ?? stage.InfectionPayload, stage.ConditionPayload, stage.LaunchSpec,
-                stage.PlannedLogs);
+                stage.PlannedLogs, stage.IntendedDestination);
 
         private static string Activity(OperationKind kind) => kind == OperationKind.Read
             ? "Reading records" : kind == OperationKind.Write ? "Writing records" : "Processing request";

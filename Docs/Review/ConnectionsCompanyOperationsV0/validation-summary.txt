@@ -1,0 +1,30 @@
+Company Operations V0 — Unity 6000.3.11f1, isolated /tmp/uptime-display-lab-v0 project
+Preceding baseline: unmerged draft #139 cc08fcdce2840dcd92d7f3a49931427aeb6aee5b
+Implementation branch: feature/connections-company-operations-v0
+No merge or direct main push. New draft explicitly stacks on feature/connections-business-importance-v0.
+
+Final source compilation: PASS, actual batch Unity Editor.
+CompanyOperationsWitness: PASS 57 focused assertions (checks.txt).
+Matched seed1701 CACHE comparison: off0/on5 completed product lookups at120.0119; peer WORK427.085876/681.863403. Original proposed event schedule retained.
+CompanyOperationsCapture: PASS 24 actual graphical Play Mode checks. Host FixedUpdate runs at8x scaled time; no explicit StepSimulation in capture. Still rendering at timeScale0. Genuine supported Duel pause tested; canonical continue option restored.
+BusinessImportanceWitness: PASS 314 assertions.
+Existing integrated groups: 12 PASS / 3 inherited FAIL (regression-checks.txt).
+PASS CACHE221, API131, Shift, Fragility126, Demand47, Workload456, Integrity327, Behavior, Traffic, Recorder, Canonical971, DuelConcession.
+Inherited FAIL Resource: inspect header pill keeps authored large geometry and identity color.
+Inherited FAIL Overclock: ConnectionsAdvanced compact three-tool row.
+Inherited FAIL GeneratedIdentity: Connections hostile activity weights and arrival interval unchanged (stale tuning).
+The combined regression process exits1 for these preserved failures; it is not an all-green suite.
+Graphical Editor startup: inherited nonfatal Unity QuickSearch indexing ArgumentOutOfRangeException observed. No gameplay/capture exception in successful run.
+Core: regenerated from individual sources; python3 scripts/build_uptime_project_core.py --check PASS.
+git diff --check PASS.
+Scope: Advanced adds one component on existing host + references/settings only. Small, Packet scenes, shared display assets and ordinary tuning untouched. User-owned LiberationSans fallback font changes excluded and preserved.
+
+Reproduce isolated batch checks:
+Unity -batchmode -nographics -projectPath <validation-copy> -executeMethod Uptime.Connections.EditorTools.CompanyOperationsWitness.Run -quit -logFile <log>
+Unity -batchmode -nographics -projectPath <validation-copy> -executeMethod Uptime.Connections.EditorTools.CompanyOperationsWitness.Regressions -quit -logFile <log>
+Regressions includes focused57, Importance314 and existing15 groups; expected nonzero for inherited failures above.
+Graphical capture (requires graphics):
+Unity -batchmode -projectPath <validation-copy> -executeMethod Uptime.Connections.EditorTools.CompanyOperationsCapture.Run -logFile <log>
+Capture exits automatically; do not add -quit.
+
+Controlled mechanical/capture fixture only: target100000, failure allowance1000, no ambient/hostiles/Integrity, normal recipe anomaly probability0, natural LOAD noise retained. One Sales Export at50 is explicitly DB-targeted rather than Advanced RPT, from canonical recipe and separate fixture RNG2026/2027. Ordinary scenes are never saved with fixture tuning. No extensive calibration/matrix, new scoring, runtime effectiveness metrics or human balance acceptance claimed.

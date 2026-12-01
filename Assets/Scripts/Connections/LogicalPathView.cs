@@ -1,11 +1,35 @@
 using System;
 using UnityEngine;
+using Uptime.Connections.Display;
 
 namespace Uptime.Connections
 {
     public sealed class LogicalPathView : MonoBehaviour
     {
         [SerializeField] private PathGraphic path;
+        [SerializeField] private ConnectionDisplayView sharedDisplay;
+        [SerializeField] private ConnectionDisplayGraphic sharedPathPrefab;
+        public ConnectionDisplayGraphic SharedPathPrefab => sharedPathPrefab;
+        private ConnectionGameplayDisplay gameplayDisplay;
+        public bool UsesSharedDisplay => sharedDisplay != null;
+        public ConnectionDisplayView SharedDisplay => sharedDisplay;
+        private int identitySlot;
+        public void SetIdentitySlot(int slot) => identitySlot = slot;
+        private double resolutionBegan = double.NaN;
+        public ConnectionDisplayState DisplayState
+        {
+            get
+            {
+                if (state.IsComplete && gameplayDisplay != null)
+                {
+                    double now = gameplayDisplay.heartbeat.ElapsedSeconds;
+                    if (double.IsNaN(resolutionBegan)) resolutionBegan = now;
+                    departureElapsed = (float)Math.Max(0, now - resolutionBegan);
+                }
+                var display = ConnectionGameplayDisplay.Map(state, sharedDisplay.style, departureElapsed);
+                display.identitySlot = identitySlot; return display;
+            }
+        }
         [SerializeField] private TerminalMarkerStyle terminalMarkerPrefab;
         [SerializeField, Range(0.1f, 2f)] private float departureSeconds = 0.45f;
         [SerializeField, Range(0.05f, 1f)] private float failureFlashHalfCycleSeconds = 0.12f;
@@ -50,12 +74,13 @@ namespace Uptime.Connections
         public TerminalMarkerStyle TerminalMarker => terminalMarker;
         public int VisualSegmentCount => starts?.Length ?? 0;
         public float RelayoutSeconds => relayoutSeconds;
-        public Color DisplayAccent => state != null && state.IsComplete &&
+        public Color DisplayAccent => UsesSharedDisplay && state != null ?
+            sharedDisplay.style.Rail(DisplayState, gameplayDisplay != null ? gameplayDisplay.heartbeat.Beats : 0) : state != null && state.IsComplete &&
             !state.IsNormalDeparture &&
             Mathf.FloorToInt(failureElapsed / failureFlashHalfCycleSeconds) % 2 == 0 ?
             failureColor : identityColor;
 
-        public float PulseSpacingFor(float requestedLoad) =>
+        public float PulseSpacingFor(float requestedLoad) => UsesSharedDisplay ? sharedDisplay.style.Spacing(requestedLoad) :
             Mathf.Max(18f, pulseSpacingAtOneLoad /
                 (1f + spacingReductionPerLoad * Mathf.Max(0f, requestedLoad - 1f)));
         public static int DirectionFor(OperationKind operation) =>
@@ -75,30 +100,90 @@ namespace Uptime.Connections
             probeAlong = along;
             probeHalfSize = halfSize;
             probeTint = tint;
-            if (path != null)
+            if (UsesSharedDisplay) sharedDisplay.path.SetProbe(segment, center, along, halfSize, tint);
+            else if (path != null)
                 path.SetProbe(segment, center, along, halfSize, tint);
         }
 
-        public Color BeamColorFor(LoadPerformance performance) =>
+        public Color BeamColorFor(LoadPerformance performance) => UsesSharedDisplay ? DisplayAccent :
             performance == LoadPerformance.AtSpeed ?
                 (hasIdentityColor ? identityColor : healthyColor) :
             performance == LoadPerformance.Slowed ? constrainedColor : stalledColor;
 
-        public void Bind(LogicalConnectionState connection, RectTransform area, RectTransform markerLayer)
+        public void Bind(LogicalConnectionState connection, RectTransform area, RectTransform markerLayer, ConnectionGameplayDisplay display = null)
         {
             state = connection;
+            gameplayDisplay = display;
+            resolutionBegan = double.NaN; departureElapsed = failureElapsed = 0;
             networkArea = area;
             int count = connection.RouteLinks.Length;
             starts = new Vector2[count];
             ends = new Vector2[count];
-            path.raycastTarget = false;
-            path.SetPath(starts, ends, new float[count], 0f);
+            if (UsesSharedDisplay)
+            {
+                if (sharedDisplay.path == null)
+                    sharedDisplay.path = Instantiate(sharedPathPrefab, transform, false);
+                sharedDisplay.path.SetGeometry(starts, ends, new float[count]);
+                sharedDisplay.path.SetVisibility(0, false);
+            }
+            else
+            {
+                path.raycastTarget = false;
+                path.SetPath(starts, ends, new float[count], 0f);
+            }
             if (terminalMarkerPrefab != null && markerLayer != null && connection.TargetNode != null)
             {
                 terminalMarker = Instantiate(terminalMarkerPrefab, markerLayer, false);
                 terminalMarker.name = "Terminal marker " + connection.ConnectionId;
                 terminalMarker.gameObject.SetActive(false);
             }
+        }
+
+        private RouteNode[] presentedRoute;
+        private PhysicalLinkReference[] presentedLinks;
+        private int presentedRevision = -1;
+        private bool routeAnimation, extendingRoute;
+        private float routeAnimationElapsed, retractionSeconds, routeTravelSeconds, retractionStartReveal = 1, lastReveal;
+        private int visualSharedLinks;
+        private float[] retainedStarts, retainedEnds, retainedWidths;
+        public RouteNode[] PresentationRoute => presentedRoute ?? state.Route;
+        internal PhysicalLinkReference[] PresentationLinks => presentedLinks ?? state.RouteLinks;
+        public bool IsRetractingRoute => routeAnimation && !extendingRoute;
+        public float VisibleRouteFraction => CurrentReveal();
+        public void RefreshOperationRoute()
+        {
+            if (state == null) return;
+            if (presentedRoute == null) { SwitchPresentedRoute(state.Route, state.RouteLinks); presentedRevision = state.RouteRevision; return; }
+            if (state.IsComplete) return; // Freeze the actually visible route for the existing departure.
+            if (presentedRevision != state.RouteRevision)
+            {
+                presentedRevision = state.RouteRevision;
+                int common = OperationRouteTransition.CommonPrefix(presentedRoute, state.Route);
+                if (common == presentedRoute.Length && common == state.Route.Length) return;
+                var transition = state.RouteTransition;
+                if (transition == null || transition.RouteRevision != state.RouteRevision)
+                { SwitchPresentedRoute(state.Route, state.RouteLinks); return; }
+                routeAnimation = true; extendingRoute = false; routeAnimationElapsed = 0;
+                visualSharedLinks = Mathf.Max(0, common - 1); retractionStartReveal = lastReveal;
+                routeTravelSeconds = transition.TravelSeconds;
+                retractionSeconds = visualSharedLinks >= presentedLinks.Length ? 0 : routeTravelSeconds > 0 ? Mathf.Min(relayoutSeconds, routeTravelSeconds * .5f) : relayoutSeconds;
+            }
+            if (routeAnimation && gameplayDisplay?.host != null)
+                routeAnimationElapsed = Mathf.Max(routeAnimationElapsed, gameplayDisplay.host.SimulationTimeSeconds - state.RouteTransition.StartedAtSeconds);
+            if (routeAnimation && !extendingRoute && routeAnimationElapsed >= retractionSeconds)
+            { SwitchPresentedRoute(state.Route, state.RouteLinks); extendingRoute = true; }
+        }
+        private void SwitchPresentedRoute(RouteNode[] route, PhysicalLinkReference[] links)
+        {
+            int retained = presentedRoute == null ? 0 : Mathf.Max(0, OperationRouteTransition.CommonPrefix(presentedRoute, route) - 1);
+            retainedStarts = new float[retained]; retainedEnds = new float[retained]; retainedWidths = new float[retained];
+            for (int i = 0; i < retained && startOffsets != null; i++)
+            { retainedStarts[i] = startOffsets[i]; retainedEnds[i] = endOffsets[i]; retainedWidths[i] = lineWidths[i]; }
+            presentedRoute = route; presentedLinks = links;
+            starts = new Vector2[links.Length]; ends = new Vector2[links.Length];
+            startOffsets = endOffsets = lineWidths = targetStartOffsets = targetEndOffsets = targetWidths = null;
+            fromStartOffsets = fromEndOffsets = fromWidths = null; establishedVisual = false;
+            if (terminalMarker != null) terminalMarker.gameObject.SetActive(false);
         }
 
         public void SetPresentationActive(bool active)
@@ -146,7 +231,7 @@ namespace Uptime.Connections
         {
             start = end = Vector2.zero;
             visibleFraction = 0f;
-            lineColor = path != null ? path.color : Color.white;
+            lineColor = UsesSharedDisplay ? DisplayAccent : path != null ? path.color : Color.white;
             lineWidth = 0f;
             if (!establishedVisual || segment < 0 || segment >= starts.Length)
                 return false;
@@ -172,6 +257,18 @@ namespace Uptime.Connections
 
         private float CurrentReveal()
         {
+            if (state.IsComplete && routeAnimation) return lastReveal;
+            if (routeAnimation)
+            {
+                float totalLength = 0, prefixLength = 0;
+                for (int i = 0; i < starts.Length; i++)
+                { float length = Vector2.Distance(starts[i], ends[i]); totalLength += length; if (i < visualSharedLinks) prefixLength += length; }
+                float prefix = totalLength > .0001f ? prefixLength / totalLength : 0;
+                if (!extendingRoute) return Mathf.Lerp(retractionStartReveal, Mathf.Min(retractionStartReveal, prefix),
+                    Mathf.SmoothStep(0, 1, Mathf.Clamp01(routeAnimationElapsed / Mathf.Max(.0001f, retractionSeconds))));
+                float extension = routeTravelSeconds <= retractionSeconds ? 1 : Mathf.Clamp01((routeAnimationElapsed - retractionSeconds) / (routeTravelSeconds - retractionSeconds));
+                return Mathf.Lerp(prefix, 1, extension);
+            }
             if (state.IsActive || state.IsComplete &&
                 (state.IsNormalDeparture ||
                  state.TerminationPhase == Lifecycle.Active)) return 1f;
@@ -194,16 +291,21 @@ namespace Uptime.Connections
         public void SetLayout(float[] nextStarts, float[] nextEnds, float[] widths,
             float maximumSocketDiameter = float.PositiveInfinity)
         {
-            if (terminalMarker != null)
+            RefreshOperationRoute();
+            if (terminalMarker != null && !terminalMarker.FitsSocketNeighbors)
                 terminalMarker.SetMaximumDiameter(maximumSocketDiameter, relayoutSeconds);
             if (targetStartOffsets == null)
             {
                 startOffsets = (float[])nextStarts.Clone();
                 endOffsets = (float[])nextEnds.Clone();
                 lineWidths = (float[])widths.Clone();
-                fromStartOffsets = (float[])nextStarts.Clone();
-                fromEndOffsets = (float[])nextEnds.Clone();
-                fromWidths = (float[])widths.Clone();
+                if (retainedStarts != null)
+                    for (int i = 0; i < retainedStarts.Length; i++)
+                    { startOffsets[i] = retainedStarts[i]; endOffsets[i] = retainedEnds[i]; lineWidths[i] = retainedWidths[i]; }
+                retainedStarts = retainedEnds = retainedWidths = null;
+                fromStartOffsets = (float[])startOffsets.Clone();
+                fromEndOffsets = (float[])endOffsets.Clone();
+                fromWidths = (float[])lineWidths.Clone();
             }
             else
             {
@@ -224,14 +326,15 @@ namespace Uptime.Connections
             relayoutElapsed = 0f;
         }
 
-        private void LateUpdate() => AdvanceVisual(Time.deltaTime);
+        private void LateUpdate() => AdvanceVisual(UsesSharedDisplay && gameplayDisplay != null ? gameplayDisplay.FrameDelta : Time.deltaTime);
 
         // Shared by Play Mode and the deterministic geometry witness.
         public void AdvanceVisual(float deltaSeconds)
         {
-            if (state == null || networkArea == null || path == null || state.IsPending || startOffsets == null)
+            if (state == null || networkArea == null || (!UsesSharedDisplay && path == null) || state.IsPending || startOffsets == null)
                 return;
 
+            if (routeAnimation && !state.IsComplete) routeAnimationElapsed += deltaSeconds;
             if (terminalMarker != null)
                 terminalMarker.AdvanceVisual(deltaSeconds);
 
@@ -254,11 +357,12 @@ namespace Uptime.Connections
 
             if (state.IsComplete)
             {
-                departureElapsed += deltaSeconds;
+                if (UsesSharedDisplay) _ = DisplayState;
+                else departureElapsed += deltaSeconds;
                 bool failure = !state.IsNormalDeparture;
                 if (failure) failureElapsed += deltaSeconds;
-                if (failure ? failureElapsed >= failureFlashHalfCycleSeconds * 4f :
-                    departureElapsed >= departureSeconds)
+                if (UsesSharedDisplay ? departureElapsed >= sharedDisplay.style.DepartureDuration(DisplayState.resolution) :
+                    failure ? failureElapsed >= failureFlashHalfCycleSeconds * 4f : departureElapsed >= departureSeconds)
                 {
                     if (terminalMarker != null)
                         terminalMarker.gameObject.SetActive(false);
@@ -266,50 +370,61 @@ namespace Uptime.Connections
                     return;
                 }
             }
-            float reveal = CurrentReveal();
+            for (int i = 0; i < starts.Length; i++)
+            {
+                Vector2 a = networkArea.InverseTransformPoint(PresentationRoute[i].Node.transform.position);
+                Vector2 b = networkArea.InverseTransformPoint(PresentationRoute[i + 1].Node.transform.position);
+                Vector2 direction = (b - a).normalized;
+                starts[i] = EdgeGeometry.CardUnderlap(PresentationRoute[i].Node,
+                    networkArea, direction, startOffsets[i], lineWidths[i]);
+                ends[i] = EdgeGeometry.CardUnderlap(PresentationRoute[i + 1].Node,
+                    networkArea, -direction, -endOffsets[i], lineWidths[i]);
+            }
+            float reveal = CurrentReveal(); lastReveal = reveal;
             float fade = state.IsComplete && state.IsNormalDeparture ?
                 1f - Mathf.Clamp01(departureElapsed / departureSeconds) : 1f;
             LoadPerformance performance = state.Performance;
-            Color tint = state.IsComplete && !state.IsNormalDeparture ?
-                DisplayAccent : state.IsConnecting ? identityColor : BeamColorFor(performance);
-            tint.a *= fade;
-            if (path.color != tint)
-                path.color = tint;
-
-            for (int i = 0; i < starts.Length; i++)
+            if (UsesSharedDisplay)
             {
-                Vector2 a = networkArea.InverseTransformPoint(state.Definition.Route[i].Node.transform.position);
-                Vector2 b = networkArea.InverseTransformPoint(state.Definition.Route[i + 1].Node.transform.position);
-                Vector2 direction = (b - a).normalized;
-                starts[i] = EdgeGeometry.CardUnderlap(state.Definition.Route[i].Node,
-                    networkArea, direction, startOffsets[i], lineWidths[i]);
-                ends[i] = EdgeGeometry.CardUnderlap(state.Definition.Route[i + 1].Node,
-                    networkArea, -direction, -endOffsets[i], lineWidths[i]);
+                if (gameplayDisplay == null) return;
+                sharedDisplay.path.SetGeometry(starts, ends, lineWidths);
+                sharedDisplay.path.SetVisibility(reveal, !IsRetractingRoute && (state.IsDemanding || state.IsComplete && state.TerminationPhase == Lifecycle.Active));
+                sharedDisplay.path.SetProbe(probeSegment, probeCenter, probeAlong, probeHalfSize, probeTint);
+                sharedDisplay.Render(DisplayState, gameplayDisplay.heartbeat);
+                fade = sharedDisplay.style.Opacity(DisplayState);
             }
-            path.SetPath(starts, ends, lineWidths, reveal);
-            path.SetProbe(probeSegment, probeCenter, probeAlong, probeHalfSize, probeTint);
+            else
+            {
+                Color tint = state.IsComplete && !state.IsNormalDeparture ?
+                    DisplayAccent : state.IsTraversing ? identityColor : BeamColorFor(performance);
+                tint.a *= fade;
+                if (path.color != tint) path.color = tint;
+                path.SetPath(starts, ends, lineWidths, reveal);
+                path.SetProbe(probeSegment, probeCenter, probeAlong, probeHalfSize, probeTint);
+            }
             if (terminalMarker != null)
             {
-                bool reachedTarget = reveal >= 1f;
+                bool reachedTarget = reveal >= 1f && (!extendingRoute || !state.IsRerouting);
                 terminalMarker.gameObject.SetActive(reachedTarget);
                 if (reachedTarget)
                 {
                     int last = ends.Length - 1;
-                    NodeView target = state.TargetNode;
+                    NodeView target = PresentationRoute[PresentationRoute.Length - 1].Node;
                     Vector2 from = networkArea.InverseTransformPoint(
-                        state.Definition.Route[last].Node.transform.position);
+                        PresentationRoute[last].Node.transform.position);
                     Vector2 to = networkArea.InverseTransformPoint(target.transform.position);
                     Vector2 towardSource = (from - to).normalized;
                     Vector2 socket = TerminalSocketCenter(EdgeGeometry.CardRect(target,
                         networkArea), towardSource, -endOffsets[last],
                         terminalMarker.BorderOutset);
                     terminalMarker.rectTransform.position = networkArea.TransformPoint(socket);
-                    Color markerColor = state.IsComplete && !state.IsNormalDeparture ?
+                    Color markerColor = UsesSharedDisplay ? DisplayAccent : state.IsComplete && !state.IsNormalDeparture ?
                         DisplayAccent : hasIdentityColor ? identityColor : healthyColor;
                     markerColor.a *= fade;
                     terminalMarker.SetAccent(markerColor);
                 }
             }
+            if (UsesSharedDisplay) return;
             float spacing = state.IsActive && !state.IsTransitioning ?
                 PulseSpacingFor(state.DesiredLoad) : 0f;
             bool interrupted = performance == LoadPerformance.Slowed &&

@@ -13,7 +13,7 @@ namespace Uptime.Connections
 {
     [Serializable] public sealed class ConnectionsRunLog
     {
-        public int schemaVersion = 2;
+        public int schemaVersion = 4;
         public RunMetadata run;
         public List<RunEvent> events = new List<RunEvent>();
         public List<NetworkSnapshot> snapshots = new List<NetworkSnapshot>();
@@ -21,6 +21,20 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunMetadata
     {
+        public CompanyOperationsConfiguration companyOperations;
+        public CompanyShiftRecord companyShift;
+        public string cacheConfigurationNodeId;
+        public float cachedWorkMultiplier, cachedLoadMultiplier;
+        public string apiConfigurationNodeId;
+        public float apiAllocationWeight;
+        public float legitimateWorkloadMultiplier;
+        public float importantConnectionChance;
+        public int importantFailureMultiplier;
+        public bool shiftEnabled;
+        public float shiftWorkTarget;
+        public int businessFailureLimit;
+        public string businessWorkPolicy;
+        public ShiftSnapshot finalShift;
         public string runId;
         public string startedUtc;
         public string endedUtc;
@@ -32,6 +46,8 @@ namespace Uptime.Connections
         public string mode;
         public int seed;
         public float fixedStepSeconds;
+        public bool serviceTimeoutsEnabled;
+        public float serviceTimeoutTolerance;
         public float defaultPhantomLoad;
         public float defaultSpawnerCadence;
         public float defaultPayloadSpawnerCadence;
@@ -61,6 +77,8 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class TrafficConfiguration
     {
+        public string legitimateArrivalPolicy;
+        public float legitimateMeanArrivalSeconds;
         public bool autoGenerationEnabled;
         public string ambientOriginId;
         public AmbientOriginRecord[] ambientOrigins;
@@ -176,6 +194,24 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunEvent
     {
+        public CompanyOperationRecord companyOperation;
+        public string companyEventId, companyInstructionId, companyEventTypeId;
+        public CompanyShiftRecord companyShift;
+        public string importance;
+        public int businessFailureCost;
+        public OperationRoutingRecord operationRouting;
+        public ReroutingRecord rerouting;
+        public CacheReconfigurationRecord cacheReconfiguration;
+        public string policyNodeId, previousPurposeId, favoredPurposeId;
+        public float priorityWeight;
+        public int demandSequence;
+        public double demandDueAtSeconds, demandIntervalSeconds, demandNextAtSeconds;
+        public float demandMeanSeconds;
+        public ShiftSnapshot shift;
+        public double businessWork, creditedWork;
+        public float serviceNominalDurationSeconds, serviceBudgetSeconds, serviceDeadlineSeconds;
+        public float terminationRequiredWork;
+        public int completedOperationCount, legitimateFailureTotal, businessFailureUnits, businessFailureTotalUnits;
         public IntegrityEvent integrity;
         public HackerOffensive hackerOffensive;
         public HackerTargetDecision hackerTarget;
@@ -187,6 +223,9 @@ namespace Uptime.Connections
         public string duelLifecycle;
         public string duelSource;
         public float duelWarningSeconds;
+        public float duelElapsedSeconds;
+        public float duelPlayerProgress;
+        public float duelHackerProgress;
         public float duelPlayerSeconds;
         public float duelHackerSeconds;
         public bool duelPlayerCompleted;
@@ -384,6 +423,9 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class ConnectionDefinitionRecord
     {
+        public string importance;
+        public float importanceSelectionRoll, importanceSelectionChance;
+        public double businessWorkValue;
         public string profileId;
         public bool isHostile;
         public string claimedPurpose;
@@ -402,6 +444,7 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class OperationRecord
     {
+        public string intendedDestinationNodeId;
         public string kind;
         public string completionEffect;
         public string launchDestinationNodeId;
@@ -429,10 +472,17 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class NetworkSnapshot
     {
+        public string cachePurposeId;
+        public string apiFavoredPurposeId;
+        public float apiAllocationWeight;
+        public BusinessDemandSnapshot businessDemand;
+        public ShiftSnapshot shift;
         public IntegritySnapshot integrity;
         public HackerDirectiveSnapshot hackerDirective;
         public float timeSeconds;
         public int activeConnections;
+        public int legitimateFailureTotal;
+        public int businessFailureTotalUnits;
         public int establishedBenign;
         public int establishedHostile;
         public int anticipatedBenign;
@@ -540,8 +590,17 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class ConnectionSnapshot
     {
+        public string importance;
+        public int businessFailureCost;
+        public OperationRoutingRecord operationRouting;
+        public ReroutingRecord rerouting;
+        public float allocationWeight;
+        public string allocationPolicyNodeId;
+        public double businessWorkValue;
         public string id;
         public string lifecycle;
+        // Active can also be a held stage boundary; only demanding operations enter allocation.
+        public bool isDemanding;
         public int operationIndex;
         public string operationKind;
         public string target;
@@ -557,6 +616,32 @@ namespace Uptime.Connections
         public float loaderActivatedAtSeconds;
         public float loaderWithdrawAtSeconds;
         public string performance;
+        public float serviceDeadlineSeconds, serviceRemainingSeconds, projectedServiceSeconds;
+        public bool serviceAtRisk;
+    }
+
+    [Serializable] public sealed class ReroutingRecord
+    {
+        public string[] previousRoute;
+        public int sharedNodeCount, newLinkCount, reachedNodeIndex;
+        public float startedAtSeconds, travelSeconds, linkElapsedSeconds;
+        public float finishedAtSeconds = -1;
+    }
+
+    [Serializable] public sealed class CacheReconfigurationRecord
+    {
+        public OperationRoutingRecord previous, decision;
+        public bool destinationChanged;
+        public float completedWorkBefore, discardedWork, requiredWorkBefore, requiredWorkAfter, requestedLoadBefore, requestedLoadAfter;
+    }
+
+    [Serializable] public sealed class OperationRoutingRecord
+    {
+        public int operationIndex;
+        public string intendedDestination, actualDestination, reason, selectedCachePurpose;
+        public string[] route;
+        public bool cached;
+        public float committedAtSeconds, workMultiplier, loadMultiplier, originalWork, originalLoad, processingWork, processingLoad;
     }
 
     // Observes authoritative state and writes one replaceable JSON file per Play Mode run.
@@ -618,6 +703,18 @@ namespace Uptime.Connections
                 log.run.hackerCommitmentSeconds = directives.CommitmentSeconds;
                 log.run.hackerPreferenceProbability = directives.PreferenceProbability;
             }
+            log.run.cacheConfigurationNodeId = host.CacheConfigurationNode?.NodeId;
+            log.run.cachedWorkMultiplier = host.CachedWorkMultiplier; log.run.cachedLoadMultiplier = host.CachedLoadMultiplier;
+            log.run.companyOperations = host.GetComponent<CompanyOperationsDirector>()?.Configuration;
+            log.run.apiConfigurationNodeId = host.ApiConfigurationNode?.NodeId;
+            log.run.apiAllocationWeight = host.ApiAllocationWeight;
+            log.run.shiftEnabled = host.ShiftEnabled;
+            log.run.importantConnectionChance = trafficDirector != null ? trafficDirector.ImportantConnectionChance : 0;
+            log.run.importantFailureMultiplier = host.ImportantFailureMultiplier;
+            log.run.legitimateWorkloadMultiplier = trafficDirector != null ? trafficDirector.LegitimateWorkloadMultiplier : 1f;
+            log.run.shiftWorkTarget = host.ShiftWorkTarget;
+            log.run.businessFailureLimit = host.BusinessFailureLimit;
+            log.run.businessWorkPolicy = "completed_legitimate_connection_authored_work";
             log.run.integrityEnabled = host.IntegrityEnabled;
             if (host.Integrity != null)
             {
@@ -740,10 +837,25 @@ namespace Uptime.Connections
             }
         }
 
-        public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time)
+        public void RecordCompanyShift(CompanyShiftRecord plan, float time)
+        {
+            if (!IsRecording) return;
+            log.run.companyShift = plan;
+            var entry = NewEvent("company_shift_planned", time); entry.companyShift = plan;
+        }
+
+        public void RecordCompanyOperation(string type, CompanyOperationRecord record, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent(type,time); entry.companyOperation = record;
+            entry.companyEventTypeId = record.eventTypeId; entry.companyEventId = record.eventId; entry.companyInstructionId = record.instructionId; entry.connectionId = record.connectionId;
+        }
+
+        public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time, string companyEventId = null, string companyInstructionId = null, string companyEventTypeId = null)
         {
             if (!IsRecording) return;
             RunEvent entry = NewEvent("plan_queued", time);
+            entry.companyEventId = companyEventId; entry.companyInstructionId = companyInstructionId; entry.companyEventTypeId = companyEventTypeId;
             entry.connectionId = plan.ConnectionId;
             entry.source = source;
             entry.scheduledSpawnTime = plan.ScheduledSpawnTime;
@@ -755,6 +867,83 @@ namespace Uptime.Connections
             entry.parentInfectionAppliedAtSeconds = plan.ParentInfectionAppliedAtSeconds;
             // A queued plan is complete evidence even if the connection never spawns.
             entry.definition = Definition(LogicalConnectionDefinition.FromPlan(plan));
+        }
+
+        public void RecordCachePolicyChange(string nodeId, string previous, string selected, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("cache_policy_changed", time); entry.policyNodeId = nodeId;
+            entry.previousPurposeId = previous; entry.favoredPurposeId = selected;
+        }
+        private OperationRoutingRecord Routing(LogicalConnectionState state, OperationRouteResolution resolution = null)
+        {
+            var r = resolution ?? state.Routing; if (r == null) return null;
+            int index = r.OperationIndex;
+            return new OperationRoutingRecord { operationIndex = index, intendedDestination = r.IntendedDestination.NodeId,
+                actualDestination = r.Target.View.NodeId, reason = r.Reason, selectedCachePurpose = r.SelectedCachePurpose,
+                route = Array.ConvertAll(r.Route, n => n.Node.NodeId), cached = r.Cached, committedAtSeconds = r.CommittedAtSeconds,
+                workMultiplier = r.WorkMultiplier, loadMultiplier = r.LoadMultiplier,
+                originalWork = state.Definition.WorkAt(index), originalLoad = state.Definition.LoadAt(index),
+                processingWork = state.Definition.WorkAt(index) * r.WorkMultiplier, processingLoad = state.Definition.LoadAt(index) * r.LoadMultiplier };
+        }
+        private ReroutingRecord Rerouting(LogicalConnectionState state)
+        {
+            var r = state.RouteTransition; if (r == null || r.RouteRevision != state.RouteRevision) return null;
+            return new ReroutingRecord { previousRoute = Array.ConvertAll(r.PreviousRoute, n => n.Node.NodeId),
+                sharedNodeCount = r.SharedNodeCount, newLinkCount = r.NewLinkCount, reachedNodeIndex = state.ReachedRouteNodeIndex,
+                startedAtSeconds = r.StartedAtSeconds, travelSeconds = r.TravelSeconds, linkElapsedSeconds = state.LinkTravelElapsedSeconds,
+                finishedAtSeconds = r.FinishedAtSeconds ?? -1 };
+        }
+        public void RecordRerouting(string type, LogicalConnectionState state, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent(type, time); entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
+            entry.operationRouting = Routing(state); entry.rerouting = Rerouting(state); entry.targetNodeId = state.TargetNode.NodeId;
+        }
+
+        public void RecordOperationRoute(LogicalConnectionState state, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("operation_route_committed", time); entry.connectionId = state.ConnectionId;
+            entry.operationIndex = state.CurrentOperationIndex; entry.targetNodeId = state.TargetNode.NodeId; entry.operationRouting = Routing(state);
+        }
+
+        public void RecordCacheDeferred(LogicalConnectionState state, string selected, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("cache_reconfiguration_deferred", time);
+            entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
+            entry.favoredPurposeId = selected; entry.reason = "awaiting_traversal_boundary";
+        }
+        public void RecordCacheReconfiguration(LogicalConnectionState state, OperationRouteResolution previous,
+            OperationRouteResolution decision, bool changed, float completed, float required, float load, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("cache_operation_reconfigured", time);
+            entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
+            entry.operationRouting = Routing(state); entry.rerouting = Rerouting(state);
+            entry.cacheReconfiguration = new CacheReconfigurationRecord { previous = Routing(state, previous), decision = Routing(state, decision),
+                destinationChanged = changed, completedWorkBefore = completed, discardedWork = changed ? completed : 0,
+                requiredWorkBefore = required, requiredWorkAfter = state.CurrentTotalWork,
+                requestedLoadBefore = load, requestedLoadAfter = state.DesiredLoad };
+        }
+
+        public void RecordApiPolicyChange(string nodeId, string previous, string selected, float weight, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("api_policy_changed", time); entry.policyNodeId = nodeId;
+            entry.previousPurposeId = previous; entry.favoredPurposeId = selected; entry.priorityWeight = weight;
+            CaptureSnapshot(time);
+        }
+
+        public void RecordBusinessDemand(string type, int sequence, float observedAt, double dueAt,
+            float mean, double interval, double nextAt, string connectionId, string reason = null)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent(type, observedAt); entry.demandSequence = sequence;
+            entry.demandDueAtSeconds = dueAt; entry.demandMeanSeconds = mean;
+            entry.demandIntervalSeconds = interval; entry.demandNextAtSeconds = nextAt;
+            entry.connectionId = connectionId; entry.reason = reason;
         }
 
         public void RecordCoverageOpportunity(float time, int establishedBenign,
@@ -976,6 +1165,7 @@ namespace Uptime.Connections
         {
             if (!IsRecording) return;
             RunEvent entry = NewEvent("connection_spawned", time);
+            entry.importance = state.Importance.ToString(); entry.businessFailureCost = state.BusinessFailureCost;
             entry.connectionId = state.ConnectionId;
             entry.profileId = state.Definition.ProfileId;
             entry.definition = Definition(state.Definition);
@@ -1014,6 +1204,7 @@ namespace Uptime.Connections
             entry.connectionId = state.ConnectionId;
             entry.operationIndex = index;
             entry.operationKind = state.CurrentOperation.ToString();
+            entry.targetNodeId = state.TargetNode.NodeId; entry.operationRouting = Routing(state);
             entry.completedWork = state.CompletedWork;
             entry.desiredLoad = state.DesiredLoad;
         }
@@ -1158,6 +1349,14 @@ namespace Uptime.Connections
             RunEvent entry = NewEvent("connection_resolved", time);
             entry.connectionId = state.ConnectionId;
             entry.resolutionReason = reason.ToString();
+            entry.serviceNominalDurationSeconds = state.ServiceNominalDurationSeconds;
+            entry.serviceBudgetSeconds = state.ServiceBudgetSeconds;
+            entry.serviceDeadlineSeconds = state.ServiceDeadlineSeconds;
+            entry.terminationRequiredWork = state.TerminationRequiredWork;
+            entry.completedOperationCount = state.CompletedOperationCount;
+            entry.legitimateFailureTotal = host.LegitimateFailureCount;
+            entry.businessFailureTotalUnits = host.BusinessFailureUnits;
+            entry.importance = state.Importance.ToString(); entry.businessFailureCost = state.BusinessFailureCost;
             entry.resolutionCause = state.TerminationCause.ToString();
             entry.terminationPhase = state.TerminationPhase.ToString();
             entry.failureNodeId = state.FailureNodeId;
@@ -1174,6 +1373,22 @@ namespace Uptime.Connections
             entry.elapsedLifetimeSeconds = Mathf.Max(0f, time - state.SpawnedAtSeconds);
             entry.loaderActivatedAtSeconds = state.LoaderActivatedAtSeconds;
             entry.loaderWithdrawAtSeconds = state.LoaderWithdrawAtSeconds;
+        }
+
+        public void RecordBusinessFailure(BusinessFailure failure)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("business_failure", failure.TimeSeconds);
+            entry.connectionId = failure.ConnectionId;
+            entry.resolutionReason = failure.Resolution.ToString();
+            entry.resolutionCause = failure.Cause.ToString();
+            entry.importance = failure.Importance.ToString(); entry.businessFailureCost = failure.Units;
+            entry.businessFailureTotalUnits = failure.CumulativeUnits;
+            entry.businessFailureUnits = failure.Units;
+            entry.legitimateFailureTotal = failure.CumulativeTotal;
+            entry.operationIndex = failure.OperationIndex;
+            entry.completedWork = failure.CompletedWork;
+            entry.terminationRequiredWork = failure.RequiredWork;
         }
 
         public void RecordLoaderActivated(LogicalConnectionState state, float time)
@@ -1212,6 +1427,9 @@ namespace Uptime.Connections
             RunEvent entry = NewEvent("connection_established", time);
             entry.connectionId = state.ConnectionId;
             entry.establishedAtSeconds = time;
+            entry.serviceNominalDurationSeconds = state.ServiceNominalDurationSeconds;
+            entry.serviceBudgetSeconds = state.ServiceBudgetSeconds;
+            entry.serviceDeadlineSeconds = state.ServiceDeadlineSeconds;
         }
 
         public int RecordPlayerAction(string command, string connectionId, bool success,
@@ -1241,13 +1459,15 @@ namespace Uptime.Connections
             entry.targetNodeId = attemptedTarget ?? encounter?.Target?.View?.NodeId;
             entry.duelWarningSeconds = encounter?.WarningSeconds ?? 0f;
             entry.reason = reason;
-            entry.duelOutcome = encounter?.PlayerWon == true ? "won" :
-                encounter?.PlayerWon == false ? "lost" : null;
+            entry.duelOutcome = encounter?.Outcome?.ToString().ToLowerInvariant();
             entry.duelInfectionApplied = encounter?.InfectionApplied == true;
             entry.duelIntegrityDamaged = encounter?.IntegrityDamaged == true;
             entry.consequencePlanId = encounter?.LossPlan?.Id;
             entry.consequenceSelected = encounter?.LossPlan?.SelectedCandidateId;
             if (race == null) return;
+            entry.duelElapsedSeconds = race.ElapsedSeconds;
+            entry.duelPlayerProgress = race.Player.Progress;
+            entry.duelHackerProgress = race.Hacker.Progress;
             entry.duelPlayerCompleted = race.PlayerCompletedAt.HasValue;
             entry.duelHackerCompleted = race.HackerCompletedAt.HasValue;
             entry.duelPlayerSeconds = race.PlayerCompletedAt ?? -1f;
@@ -1426,6 +1646,23 @@ namespace Uptime.Connections
             entry.reason = decision.reason;
         }
 
+        public void RecordWorkCredit(BusinessWorkCredit receipt)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("business_work_credit", receipt.TimeSeconds);
+            entry.connectionId = receipt.ConnectionId;
+            entry.operationIndex = -1; // Whole job, never an operation-credit key.
+            entry.businessWork = receipt.Work; entry.creditedWork = receipt.CumulativeWork;
+        }
+
+        public void RecordShiftEnded(ShiftSnapshot state)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("shift_ended", state.timeSeconds);
+            entry.shift = state; entry.reason = state.ending;
+            log.run.finalShift = state;
+        }
+
         public void RecordIntegrity(IntegrityEvent occurrence)
         {
             if (!IsRecording) return;
@@ -1449,7 +1686,13 @@ namespace Uptime.Connections
         {
             if (!IsRecording || host.RuntimeConnections == null) return -1;
             var snapshot = new NetworkSnapshot { timeSeconds = simulationTime,
+                legitimateFailureTotal = host.LegitimateFailureCount, businessFailureTotalUnits = host.BusinessFailureUnits,
                 nodes = new NodeSnapshot[host.Nodes.Length] };
+            snapshot.shift = host.Shift;
+            snapshot.cachePurposeId = host.CachePurposeId;
+            snapshot.apiFavoredPurposeId = host.ApiFavoredPurposeId;
+            snapshot.apiAllocationWeight = host.ApiAllocationWeight;
+            snapshot.businessDemand = trafficDirector?.BusinessDemand;
             snapshot.integrity = host.Integrity?.Snapshot();
             var directives = host.GetComponent<HackerDirectives>();
             if (directives != null && directives.isActiveAndEnabled && host.IntegrityEnabled)
@@ -1549,16 +1792,22 @@ namespace Uptime.Connections
             var active = new List<ConnectionSnapshot>();
             foreach (LogicalConnectionState state in host.RuntimeConnections)
             {
-                if (!state.IsPending && !state.IsConnecting && !state.IsActive) continue;
-                if (state.IsActive)
+                if (!state.IsPending && !state.IsLive) continue;
+                if (state.IsActive || state.IsRerouting)
                 {
                     snapshot.activeConnections++;
                     if (state.IsHostile) snapshot.establishedHostile++;
                     else snapshot.establishedBenign++;
                 }
                 else if (!state.IsHostile) snapshot.anticipatedBenign++;
-                active.Add(new ConnectionSnapshot { id = state.ConnectionId,
-                    lifecycle = state.Lifecycle.ToString(), operationIndex = state.CurrentOperationIndex,
+                active.Add(new ConnectionSnapshot { id = state.ConnectionId, operationRouting = Routing(state), rerouting = Rerouting(state),
+                    allocationWeight = state.AllocationWeight, allocationPolicyNodeId = state.AllocationPolicyNodeId,
+                    businessWorkValue = state.BusinessWorkValue, importance = state.Importance.ToString(), businessFailureCost = state.BusinessFailureCost,
+                    serviceDeadlineSeconds = state.ServiceDeadlineSeconds,
+                    serviceRemainingSeconds = state.ServiceRemainingSeconds,
+                    projectedServiceSeconds = float.IsPositiveInfinity(state.ProjectedServiceSeconds) ? -1f : state.ProjectedServiceSeconds,
+                    serviceAtRisk = state.AtRisk,
+                    lifecycle = state.Lifecycle.ToString(), isDemanding = state.IsDemanding, operationIndex = state.CurrentOperationIndex,
                     operationKind = state.CurrentOperation.ToString(), target = state.TargetNode.NodeId,
                     desiredLoad = state.DesiredLoad, baseLoad = state.BaseLoad,
                     naturalLoadDelta = state.NaturalLoadDelta,
@@ -1591,6 +1840,8 @@ namespace Uptime.Connections
                 sceneName = SceneManager.GetActiveScene().name,
                 mode = host.RunMode.ToString(), seed = seed,
                 fixedStepSeconds = Time.fixedDeltaTime,
+                serviceTimeoutsEnabled = host.ServiceTimeoutsEnabled,
+                serviceTimeoutTolerance = host.ServiceTimeoutTolerance,
                 defaultPhantomLoad = host.DefaultPhantomLoad,
                 defaultSpawnerCadence = host.DefaultSpawnerCadence,
                 defaultPayloadSpawnerCadence = host.DefaultPayloadSpawnerCadence,
@@ -1623,18 +1874,8 @@ namespace Uptime.Connections
                 hostileMeanIntervalSeconds = trafficDirector.HostileMeanIntervalSeconds,
                 ambientIdentityHopChance = trafficDirector.AmbientIdentityHopChance,
                 ambientIdentityReactiveChance = trafficDirector.AmbientIdentityReactiveChance,
-                benignPopulationGoal = trafficDirector.BenignPopulationGoal,
-                coverageStartupGoal = trafficDirector.CoverageStartupGoal,
-                coverageRampSeconds = trafficDirector.CoverageRampSeconds,
-                coverageMeanIntervalSeconds = trafficDirector.CoverageMeanIntervalSeconds,
-                coverageResponse = trafficDirector.CoverageResponse,
-                coverageCancellationMemorySeconds =
-                    trafficDirector.CoverageCancellationMemorySeconds,
-                coverageAtGoalChance = trafficDirector.CoverageAtGoalChance,
-                coverageOutageRetryMaxSeconds = trafficDirector.CoverageOutageRetryMaxSeconds,
-                coverageImminentPlanSeconds = trafficDirector.CoverageImminentPlanSeconds,
-                coverageCanceledAttemptWeight =
-                    trafficDirector.CoverageCanceledAttemptWeight,
+                legitimateArrivalPolicy = "IndependentBusinessDemand",
+                legitimateMeanArrivalSeconds = trafficDirector.LegitimateMeanArrivalSeconds,
                 deliveryChance = trafficDirector.DeliveryChance,
                 benignOutlierChance = trafficDirector.BenignOutlierChance,
                 benignWavingOutlierChance = trafficDirector.BenignWavingOutlierChance,
@@ -1723,6 +1964,9 @@ namespace Uptime.Connections
         private static ConnectionDefinitionRecord Definition(LogicalConnectionDefinition definition)
         {
             var result = new ConnectionDefinitionRecord { profileId = definition.ProfileId,
+                businessWorkValue = definition.BusinessWorkValue ?? 0,
+                importance = definition.Importance.ToString(), importanceSelectionRoll = definition.ImportanceSelectionRoll,
+                importanceSelectionChance = definition.ImportanceSelectionChance,
                 isHostile = definition.IsHostile,
                 claimedPurpose = definition.ClaimedPurpose,
                 route = new string[definition.Route.Length],
@@ -1740,8 +1984,9 @@ namespace Uptime.Connections
             result.target = result.route[result.route.Length - 1];
             for (int i = 0; i < result.operations.Length; i++)
             {
+                if (!definition.BusinessWorkValue.HasValue) result.businessWorkValue += definition.WorkAt(i);
                 float load = definition.LoadAt(i);
-                result.operations[i] = new OperationRecord { kind = definition.OperationAt(i).ToString(),
+                result.operations[i] = new OperationRecord { intendedDestinationNodeId = definition.DestinationAt(i)?.NodeId, kind = definition.OperationAt(i).ToString(),
                     completionEffect = definition.EffectAt(i).ToString(),
                     launchDestinationNodeId = definition.LaunchAt(i)?.DestinationNodeId,
                     launchMotionProfile = definition.LaunchAt(i)?.MotionProfile.ToString(),

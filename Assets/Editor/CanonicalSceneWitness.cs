@@ -68,24 +68,29 @@ namespace Uptime.Connections.EditorTools
             Check(authored.AutoGenerationEnabled && authored.HostileGenerationEnabled && authored.RandomizeSeed &&
                 new SerializedObject(authored).FindProperty("profiles").arraySize > 0 &&
                 authoredDirective.Directive == HackerDirective.SPREAD && authoredDirective.CommitmentSeconds == 60 &&
-                authoredDirective.PreferenceProbability == .7f, scene + " actual authored generation/catalog/directive defaults before witness overrides");
+                authoredDirective.PreferenceProbability == .7f && authored.GetComponent<SimulationHost>().ShiftEnabled &&
+                authored.GetComponent<SimulationHost>().BusinessFailureLimit == 10 &&
+                authored.GetComponent<SimulationHost>().ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 1000 : 1500),
+                scene + " actual authored generation/catalog/directive and independent shift objectives before fixture overrides");
             var host = Open(scene, auto: true); bool small = scene == CanonicalSceneAuthoring.Scenes[0];
             var traffic = host.GetComponent<ConnectionTrafficDirector>();
             var activity = host.GetComponent<HostileActivityDirector>();
-            Check(host.Nodes.Length == (small ? 4 : 8) && host.PhysicalLinks.Length == (small ? 3 : 7), scene + " authored topology counts");
+            Check(host.Nodes.Length == (small ? 5 : 9) && host.PhysicalLinks.Length == (small ? 4 : 8), scene + " authored topology counts");
             Check(host.IntegrityEnabled && IntegrityState.Maximum == 2 && host.Integrity.Nodes.Where(n => !n.External).All(n => n.Value == 2), scene + " two-point Integrity enabled");
             Check(host.Integrity.SevereLoadRatio == 1.5f && host.Integrity.WarningSeconds == 10, scene + " shared severe-load rule");
             Check(new SerializedObject(traffic).FindProperty("profiles").arraySize > 0 &&
                 traffic.Profiles.Count(p => p.purposeTemplate && traffic.EffectiveAmbientWeight(p.id) > 0) == (small ? 6 : 7), scene + " explicit legal canonical catalog");
             Check(traffic.AutoGenerationEnabled && traffic.HostileGenerationEnabled && traffic.RandomizeSeed == false &&
-                traffic.BenignPopulationGoal == (small ? 3 : 4) && traffic.HostileMeanIntervalSeconds == (small ? 54 : 30), scene + " generated scenario pressure/goal retained (seed fixed only by witness)");
+                traffic.LegitimateMeanArrivalSeconds == (small ? 23.225807f : 20f) && traffic.HostileMeanIntervalSeconds == (small ? 54 : 30), scene + " generated scenario pressure/goal retained (seed fixed only by witness)");
             Check(new[] { activity.OrdinaryWeight, activity.ReconnaissanceWeight, activity.PayloadWeight, activity.WormWeight,
                 activity.PayloadLauncherWeight, activity.DirectDuelWeight, activity.ConnectionDuelWeight }.All(w => w > 0) &&
                 traffic.PayloadSpawnerWeight > 0 && traffic.BackdoorWeight > 0, scene + " every ambient activity/infection family enabled");
             var legal = host.Nodes.Where(n => traffic.IsInternalNode(n.View)).Select(n => n.View.NodeId).ToHashSet();
             var served = traffic.Profiles.Where(p => p.purposeTemplate && traffic.EffectiveAmbientWeight(p.id) > 0)
                 .SelectMany(p => traffic.EffectiveTargetIds(p)).ToHashSet();
-            Check(served.SetEquals(legal), scene + " every internal node has legitimate canonical destination cover");
+            Check(host.CacheConfigurationNode != null && host.CachePurposeChoices.Count > 0, scene + " CACHE has eligible configurable READ cover");
+            served.Add(host.CacheConfigurationNode.NodeId);
+            Check(served.SetEquals(legal), scene + " every internal node has ordinary or configured READ destination cover");
             foreach (var profile in traffic.Profiles.Where(p => p.purposeTemplate))
                 Check(traffic.EffectiveTargetIds(profile).All(legal.Contains) && profile.operations.All(o => o.meanWork > 0 && o.logs?.Length > 0),
                     scene + " valid PURPOSE/log/WORK content: " + profile.id);
@@ -115,10 +120,10 @@ namespace Uptime.Connections.EditorTools
             InfectionWitness.CheckCleanOverlayBindings(); EscapeVideoCallWitness.CheckBindings();
             var strip = new SerializedObject(UnityEngine.Object.FindFirstObjectByType<NetworkHealthPanel>());
             Check(((TMP_Text)strip.FindProperty("clockText").objectReferenceValue).gameObject.activeInHierarchy &&
-                !((TMP_Text)strip.FindProperty("valueText").objectReferenceValue).gameObject.activeInHierarchy &&
-                !((TMP_Text)strip.FindProperty("rateText").objectReferenceValue).gameObject.activeInHierarchy &&
-                !((Image)strip.FindProperty("healthFill").objectReferenceValue).transform.parent.gameObject.activeInHierarchy,
-                scene + " clock/tools retained and Health survival gauge hidden");
+                ((TMP_Text)strip.FindProperty("valueText").objectReferenceValue).gameObject.activeInHierarchy &&
+                ((TMP_Text)strip.FindProperty("rateText").objectReferenceValue).gameObject.activeInHierarchy &&
+                ((Image)strip.FindProperty("healthFill").objectReferenceValue).transform.parent.gameObject.activeInHierarchy,
+                scene + " authored compact UPTIME, business WORK, reliability and receipt elements retain tool readiness");
         }
         private static void Activity(string scene, HackerDirective mode, float interval, string family)
         {

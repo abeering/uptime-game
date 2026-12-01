@@ -1,0 +1,117 @@
+PASS same-seed circumstance/composition/arrival replay 0
+PASS two distinct types and instance IDs 0
+PASS authored placement bounds 0
+PASS manifest records planned traffic bounds and one delayed briefing 0
+PASS same-seed circumstance/composition/arrival replay 1
+PASS two distinct types and instance IDs 1
+PASS authored placement bounds 1
+PASS manifest records planned traffic bounds and one delayed briefing 1
+PASS same-seed circumstance/composition/arrival replay 2
+PASS two distinct types and instance IDs 2
+PASS authored placement bounds 2
+PASS manifest records planned traffic bounds and one delayed briefing 2
+PASS same-seed circumstance/composition/arrival replay 3
+PASS two distinct types and instance IDs 3
+PASS authored placement bounds 3
+PASS manifest records planned traffic bounds and one delayed briefing 3
+PASS same-seed circumstance/composition/arrival replay 42
+PASS two distinct types and instance IDs 42
+PASS authored placement bounds 42
+PASS manifest records planned traffic bounds and one delayed briefing 42
+PASS same-seed circumstance/composition/arrival replay 99
+PASS two distinct types and instance IDs 99
+PASS authored placement bounds 99
+PASS manifest records planned traffic bounds and one delayed briefing 99
+PASS same-seed circumstance/composition/arrival replay 1701
+PASS two distinct types and instance IDs 1701
+PASS authored placement bounds 1701
+PASS manifest records planned traffic bounds and one delayed briefing 1701
+PASS same-seed circumstance/composition/arrival replay 2026
+PASS two distinct types and instance IDs 2026
+PASS authored placement bounds 2026
+PASS manifest records planned traffic bounds and one delayed briefing 2026
+PASS different seeds vary frozen composition
+PASS forced circumstance selects its complete eligible pool: ProductLaunch
+PASS Inspector settings cannot mutate composed plan: ProductLaunch
+PASS one shift briefing plus each event's contextual cue: ProductLaunch
+PASS forced circumstance selects its complete eligible pool: FinancialAudit
+PASS Inspector settings cannot mutate composed plan: FinancialAudit
+PASS one shift briefing plus each event's contextual cue: FinancialAudit
+PASS forced circumstance selects its complete eligible pool: AccidentalVirality
+PASS Inspector settings cannot mutate composed plan: AccidentalVirality
+PASS one shift briefing plus each event's contextual cue: AccidentalVirality
+PASS authored quantity and separate type/instance: promotional-email
+PASS circumstance importance character: promotional-email
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: promotional-email/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: promotional-email/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: promotional-email/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: promotional-email/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: promotional-email/order-submit
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: promotional-email/order-submit
+PASS authored quantity and separate type/instance: advertising-campaign
+PASS circumstance importance character: advertising-campaign
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: advertising-campaign/storefront-page
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: advertising-campaign/storefront-page
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: advertising-campaign/storefront-page
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: advertising-campaign/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: advertising-campaign/product-lookup
+PASS authored quantity and separate type/instance: conversion-push
+PASS circumstance importance character: conversion-push
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: conversion-push/order-submit
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: conversion-push/order-submit
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: conversion-push/order-submit
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: conversion-push/cart-pricing
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: conversion-push/cart-pricing
+PASS authored quantity and separate type/instance: sales-history-export
+PASS circumstance importance character: sales-history-export
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: sales-history-export/sales-export
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: sales-history-export/sales-export
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: sales-history-export/sales-export
+PASS authored quantity and separate type/instance: inventory-verification
+PASS circumstance importance character: inventory-verification
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: inventory-verification/inventory-sync
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: inventory-verification/inventory-sync
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: inventory-verification/inventory-sync
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: inventory-verification/inventory-sync
+PASS authored quantity and separate type/instance: revenue-reconciliation
+PASS circumstance importance character: revenue-reconciliation
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: revenue-reconciliation/sales-export
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: revenue-reconciliation/sales-export
+PASS authored quantity and separate type/instance: storefront-surge
+PASS circumstance importance character: storefront-surge
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: storefront-surge/storefront-page
+PASS authored quantity and separate type/instance: product-curiosity
+PASS circumstance importance character: product-curiosity
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: product-curiosity/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: product-curiosity/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: product-curiosity/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: product-curiosity/product-lookup
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: product-curiosity/product-lookup
+PASS authored quantity and separate type/instance: impulse-purchases
+PASS circumstance importance character: impulse-purchases
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: impulse-purchases/order-submit
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: impulse-purchases/order-submit
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: impulse-purchases/order-submit
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: impulse-purchases/cart-pricing
+PASS canonical legitimate recipe, Advanced destination and unscaled business value: impulse-purchases/cart-pricing
+PASS overlapping same-type instances acquire distinct owned caps
+PASS first release leaves overlapping second instance's cap intact
+PASS second release restores ordinary mean
+PASS same-type instance provenance reaches queue and actual admission
+PASS owner-qualified instructions dispatch once without collisions
+PASS reset clears prior owners/requests and reconstructs deterministic shift
+PASS existing Fired can end before event starts
+PASS future undispatched requests are never counted as business failures
+PASS no dispatch/recording after early Fired
+PASS existing ShiftComplete can end before event starts
+PASS future undispatched requests are never counted as business failures
+PASS no dispatch/recording after early ShiftComplete
+PASS failed shift preserves partial dispatch and outstanding generated work
+PASS success can retain unfinished event work and undispatched future requests without a completion gate
+PASS all traffic can dispatch while generated connections remain outstanding
+PASS terminal generation retains ordinary resolution and business accounting

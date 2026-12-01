@@ -23,6 +23,8 @@ namespace Uptime.Connections
         [SerializeField] private TMP_Text throughput;
         [SerializeField] private TMP_Text bottleneck;
         [SerializeField] private TMP_Text eta;
+        [SerializeField] private TMP_Text service;
+        private bool showService;
         [SerializeField] private Image progressFill;
         [SerializeField] private Image stateTag;
         [SerializeField] private Image panelBackground;
@@ -35,7 +37,9 @@ namespace Uptime.Connections
         [SerializeField] private Color completeBackground = new Color(0.026f, 0.078f, 0.095f);
 
         private readonly List<InspectOperationToken> operationTokens = new List<InspectOperationToken>();
+        private Color renderedIdentityAccent;
         private LogicalConnectionState renderedState;
+        private int renderedRouteRevision = -1;
         private int renderedStage = -1;
         private int renderedOperationCount = -1;
         private bool renderedComplete;
@@ -47,9 +51,13 @@ namespace Uptime.Connections
         private bool summaryTransition;
 
         public float ExtraHeight => (!resolvedSummary && stackedUpper ? 52f : 0f) -
-            (condensedVerbose && !resolvedSummary ? 28f : 0f);
+            (condensedVerbose && !resolvedSummary ? 28f : 0f) +
+            (showService && !resolvedSummary ? 66f : 0f);
         public bool IsResolvedSummary => resolvedSummary;
         public bool IsSummaryTransitioning => summaryTransition;
+
+        public void FollowIdentity(LogicalConnectionState state, ConnectionIdentityPalette palette)
+        { headerIdentityPill?.FollowIdentity(state, palette); resolvedRow?.FollowIdentity(state, palette); }
 
         public void ShowFullCard()
         {
@@ -72,7 +80,7 @@ namespace Uptime.Connections
             resolvedSummary = true;
             summaryTransition = true;
             resolvedRow.gameObject.SetActive(true);
-            resolvedRow.Bind(state, quietColor);
+            resolvedRow.Bind(state, quietColor, renderedIdentityAccent);
             resolvedRow.FitWidth();
             SetContentAlpha(1f, 0f);
         }
@@ -181,6 +189,12 @@ namespace Uptime.Connections
             if (bottleneck != null)
                 bottleneck.rectTransform.anchoredPosition = new Vector2(contentInset,
                     -166f - detailOffset + (condensedVerbose ? 28f : 0f));
+            if (service != null)
+            {
+                service.rectTransform.anchoredPosition = new Vector2(contentInset,
+                    -198f - detailOffset + (condensedVerbose ? 28f : 0f));
+                SetTextWidth(service, contentWidth);
+            }
             if (eta != null)
             {
                 RectTransform rect = eta.rectTransform;
@@ -203,15 +217,23 @@ namespace Uptime.Connections
             InspectPresentationMode mode = InspectPresentationMode.Compact)
         {
             bool verbose = mode == InspectPresentationMode.Verbose;
+            showService = verbose && (state.HasServiceTarget || !state.HasEstablished) && !state.IsComplete;
+            if (service != null)
+            {
+                service.gameObject.SetActive(showService);
+                Set(service, state.ServiceExplanation);
+            }
             Color accent = identityAccent ?? activeColor;
+            renderedIdentityAccent = accent;
             Set(identity, string.Empty);
-            Set(purpose, string.IsNullOrWhiteSpace(state.Definition.ClaimedPurpose) ?
-                string.Empty : state.Definition.ClaimedPurpose);
+            string priority = state.AllocationWeight > 1f && !string.IsNullOrEmpty(state.AllocationPolicyNodeId) ?
+                $"{state.AllocationPolicyNodeId} ×{state.AllocationWeight:G3} · " : string.Empty;
+            Set(purpose, priority + (state.IsRerouting ? "REROUTING · " : "") + (state.IsCached ? "CACHE · " : "") + (state.Definition.ClaimedPurpose ?? string.Empty));
             if (identity != null) identity.color = state.IsComplete ? quietColor : accent;
             if (purpose != null) purpose.color = state.IsComplete ? quietColor : accent;
             if (headerIdentityPill != null)
             {
-                Color identityColor = state.IsComplete ? quietColor : accent;
+                Color identityColor = accent;
                 if (!ReferenceEquals(renderedState, state))
                     headerIdentityPill.Bind(state.ConnectionId, identityColor);
                 else
@@ -222,7 +244,7 @@ namespace Uptime.Connections
             Color tint = state.IsComplete || !state.IsActive || state.IsTransitioning ? quietColor :
                 state.Performance == LoadPerformance.AtSpeed ? atSpeedColor :
                 state.Performance == LoadPerformance.Slowed ? limitedColor : stalledColor;
-            if (!ReferenceEquals(renderedState, state) || renderedStage != state.CurrentOperationIndex ||
+            if (!ReferenceEquals(renderedState, state) || renderedStage != state.CurrentOperationIndex || renderedRouteRevision != state.RouteRevision ||
                 renderedOperationCount != state.OperationCount || renderedComplete != state.IsComplete ||
                 (operationRow != null &&
                     Mathf.Abs(renderedTimelineWidth - operationRow.rect.width) > 0.5f))
@@ -235,11 +257,12 @@ namespace Uptime.Connections
             if (loadBadge != null)
                 loadBadge.ShowLoad(state.IsDemanding ? state.DesiredLoad : 0f, badgeColor);
             NodeResources target = state.TargetResources;
-            string status = state.Resolution == ConnectionResolution.Canceled ? "CANCELED" :
+            string status = state.Resolution == ConnectionResolution.TimedOut ? "TIMED OUT" :
+                state.Resolution == ConnectionResolution.Canceled ? "CANCELED" :
                 state.Resolution == ConnectionResolution.Killed ? "KILLED" :
                 state.Resolution == ConnectionResolution.Withdrawn ? "WITHDRAWN" :
                 state.IsComplete ? "COMPLETE" : state.IsPending ? "PENDING" :
-                state.IsConnecting ? "CONNECTING" :
+                state.IsRerouting ? "REROUTING" : state.IsConnecting ? "CONNECTING" :
                 state.IsTransitioning ? "NEXT OPERATION" : state.Performance == LoadPerformance.AtSpeed ?
                 "AT SPEED" : state.Performance == LoadPerformance.Slowed ? "SLOWED" : "STALLED";
             string reason = string.Empty;
@@ -252,10 +275,11 @@ namespace Uptime.Connections
             string rateNote = workPaused ? " · WORK PAUSED" :
                 state.IsDemanding && state.EffectiveWorkRateMultiplier != 1f ?
                     $" · WORK ×{state.EffectiveWorkRateMultiplier:G3}" : string.Empty;
-            Set(throughput, status + reason + rateNote);
+            Set(throughput, status + reason + rateNote + (state.AtRisk ? " · AT RISK" : ""));
             if (throughput != null) throughput.color = tint;
             float fraction = CurrentWorkFraction(state);
-            Set(work, $"WORK {fraction * 100f:0}%   {state.CompletedWork:0.#}/{state.CurrentTotalWork:0.#}");
+            Set(work, $"WORK {fraction * 100f:0}%   {state.CompletedWork:0.#}/{state.CurrentTotalWork:0.#}" +
+                (state.IsCached ? $"  (×{state.WorkMultiplier:G3}W/×{state.LoadMultiplier:G3}L)" : ""));
             Set(bottleneck, state.ActivityDescription);
             Set(eta, CurrentOperationEta(state));
             if (throughput != null)
@@ -278,7 +302,7 @@ namespace Uptime.Connections
         }
 
         public static bool ShowsVerboseStatus(LogicalConnectionState state) =>
-            !state.IsDemanding || state.Performance != LoadPerformance.AtSpeed ||
+            state.AtRisk || !state.IsDemanding || state.Performance != LoadPerformance.AtSpeed ||
             state.EffectiveWorkRateMultiplier != 1f;
 
         private void RebuildOperations(LogicalConnectionState state, Color tint)
@@ -287,6 +311,7 @@ namespace Uptime.Connections
                 operationRow, operationTokenPrefab, operationTokens);
             renderedState = state;
             renderedStage = state.CurrentOperationIndex;
+            renderedRouteRevision = state.RouteRevision;
             renderedOperationCount = state.OperationCount;
             renderedComplete = state.IsComplete;
             renderedTimelineWidth = operationRow != null ? operationRow.rect.width : 0f;
@@ -328,7 +353,8 @@ namespace Uptime.Connections
                 operationTokens.Add(token);
                 return token;
             }
-            string target = state.TargetNode.NodeId;
+            string target = state.OperationDestinationAt(state.CurrentOperationIndex).NodeId;
+            string previousTarget = state.OperationDestinationAt(Mathf.Max(0, state.CurrentOperationIndex - 1)).NodeId;
             int current = state.CurrentOperationIndex;
             int completedCount = completedNormally ? state.OperationCount - 1 : current;
             int futureCount = completedNormally ? 0 : state.OperationCount - current - 1;
@@ -367,7 +393,7 @@ namespace Uptime.Connections
             {
                 float previousWidth = operationTokenPrefab.Measure(
                     InspectOperationToken.OperationLabel(state.Definition.OperationAt(current - 1),
-                        target), true);
+                        previousTarget), true);
                 float olderWidth = olderCount > 0 ?
                     operationTokenPrefab.Measure("+" + olderCount, true) : 0f;
                 float replacement = previousWidth + (olderCount > 0 ? olderWidth : 0f);
@@ -378,7 +404,7 @@ namespace Uptime.Connections
                 {
                     float shortPreviousWidth = operationTokenPrefab.Measure(
                         InspectOperationToken.OperationLabel(
-                            state.Definition.OperationAt(current - 1), target, true), true);
+                            state.Definition.OperationAt(current - 1), previousTarget, true), true);
                     candidateWidths = candidateWidths - previousWidth + shortPreviousWidth;
                     shortPrevious = true;
                 }
@@ -392,7 +418,7 @@ namespace Uptime.Connections
             if (showOlder) AddToken().ShowCompletedCount(olderCount);
             else if (showHistory) AddToken().ShowCompletedCount(completedCount);
             if (showPrevious)
-                AddToken().ShowOperation(state.Definition.OperationAt(current - 1), target, true,
+                AddToken().ShowOperation(state.Definition.OperationAt(current - 1), previousTarget, true,
                     quietColor, shortPrevious);
             InspectOperationToken activeToken = AddToken();
             activeToken.ShowOperation(state.Definition.OperationAt(current), target,
