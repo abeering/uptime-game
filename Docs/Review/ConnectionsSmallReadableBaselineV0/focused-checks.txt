@@ -1,0 +1,78 @@
+PASS Small existing host/traffic/company/communication bindings
+PASS authored explicit Small content and Disabled opt-in default
+PASS Small retains its five nodes and four physical links
+PASS accepted goals/costs/capacity pacing/workload and requested ambient importance
+PASS Small authored readable generation tuning
+PASS Small default two events with recovery gap65–85s
+PASS Small deterministic forced composition and variant manifest: ProductLaunch
+PASS Small distinct eligible two-event pool: ProductLaunch
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and unscaled credit: cart-pricing
+PASS canonical Small destination/route and unscaled credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: promotional-email
+PASS canonical Small destination/route and unscaled credit: product-lookup
+PASS canonical Small destination/route and unscaled credit: product-lookup
+PASS canonical Small destination/route and unscaled credit: order-submit
+PASS Small event count cannot exceed its pool: ProductLaunch
+PASS Small deterministic forced composition and variant manifest: FinancialAudit
+PASS Small distinct eligible two-event pool: FinancialAudit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and unscaled credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: sales-history-export
+PASS canonical Small destination/route and unscaled credit: sales-export
+PASS Small event count cannot exceed its pool: FinancialAudit
+PASS Small deterministic forced composition and variant manifest: AccidentalVirality
+PASS Small distinct eligible two-event pool: AccidentalVirality
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and unscaled credit: cart-pricing
+PASS canonical Small destination/route and unscaled credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and unscaled credit: product-lookup
+PASS canonical Small destination/route and unscaled credit: product-lookup
+PASS canonical Small destination/route and unscaled credit: product-lookup
+PASS Small event count cannot exceed its pool: AccidentalVirality
+PASS unavailable Storefront PURPOSE rejected before automatic scheduling without substitution
+PASS Small standalone modest3 lookup/1 checkout fixture and both IM instructions
+PASS standalone variant recorded; cap released
+PASS Small reset clears requests/owners and replays composed plan
+PASS Small Disabled mode emits no automatic company activity
+PASS Advanced accepted manifest unchanged: product-launch/shift-event-01
+PASS Advanced accepted manifest unchanged: product-launch/shift-event-02
+PASS Advanced accepted manifest unchanged: financial-audit/shift-event-01
+PASS Advanced accepted manifest unchanged: financial-audit/shift-event-02
+PASS Advanced accepted manifest unchanged: accidental-virality/shift-event-01
+PASS Advanced accepted manifest unchanged: accidental-virality/shift-event-02
+PASS authored benign outliers absent while seeded WORK/LOAD variation remains
+PASS authored infector sampling contains no subtle/low-load/operation/work-long signature
+PASS both HIGH LOAD and WAVING appear in bounded seeded sample
+PASS optional secondary skips gracefully when WAVING has no compatible positive-weight choice
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: inventory-sync
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: customer-login
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: order-submit
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: order-submit
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: customer-login
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: inventory-sync
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: customer-login
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: inventory-sync
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: inventory-sync
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: order-submit
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: order-submit
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: customer-login
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: order-submit
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: order-submit
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: cart-pricing
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: customer-login
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: customer-login
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: sales-export
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: inventory-sync
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: cart-pricing
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: customer-login
+PASS single/compounded HIGH LOAD contrast measured without changing multipliers: product-lookup

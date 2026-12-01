@@ -26,6 +26,7 @@ namespace Uptime.Connections.EditorTools
             EditorSceneManager.OpenScene(scene);
             var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
             host.enabled = false;
+            Set(host, "shiftEnabled", false); // Service mechanics independently of shift outcomes.
             Check(host.ServiceTimeoutsEnabled, scene + " authored service enforcement enabled");
             var traffic = host.GetComponent<ConnectionTrafficDirector>();
             traffic.AutoGenerationEnabled = false; traffic.HostileGenerationEnabled = false;
@@ -73,6 +74,7 @@ namespace Uptime.Connections.EditorTools
         public static string[] ConfigureFixture(SimulationHost host, float baseline, int count = 2)
         {
             var traffic = host.GetComponent<ConnectionTrafficDirector>();
+            Set(traffic, "legitimateWorkloadMultiplier", 1f); // Retain this fixture's authored 100 WORK / 5 LOAD examples.
             traffic.AutoGenerationEnabled = false; traffic.HostileGenerationEnabled = false;
             traffic.RandomizeSeed = false; traffic.Seed = 1701;
             Set(host, "naturalLoadNoiseEnabled", false);

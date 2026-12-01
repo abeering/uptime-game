@@ -9,6 +9,12 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 ## Current state and integrated contracts
 
 - [Current State](Current_State.md) — implementation baseline, validation, and source authority.
+- [Small readable baseline](connections-small-readable-baseline-v0.md) — primary human-playtest scene; Advanced remains the stress scenario.
+- [Business reliability and shift objectives](connections-business-reliability-shift-v0.md), [Business Importance](connections-business-importance-v0.md) and [identity markers](connections-identity-marker-v0.md) — current accounting and shared presentation.
+- [Independent business demand](connections-independent-business-demand-v0.md) and [legitimate workload](connections-legitimate-workload-v0.md) — independent arrivals and proportional processing intensity, with original business value.
+- [API allocation](connections-api-configuration-v0.md), [operation routing / reactive CACHE](connections-operation-routing-cache-v0.md) — current policy and routing contracts.
+- [Company Operations](connections-company-operations-v0.md) and [procedural shifts](connections-procedural-shift-v0.md) — opt-in modes, explicit Small/Advanced catalogs, messages, caps and recorded manifests.
+- [Operation LOGS](connections-purpose-logs-phase3-implementation.md) — implemented purpose-specific evidence and live terminal output.
 - [Canonical Scenes V0](connections-canonical-scenes-v0.md) — supported Small/Advanced scenes, shared mechanics/presentation, scenario content and difficulty; historical scenes remain fixtures.
 - [Surprise V0](connections-surprise-v0.md) — reusable scheduling-time consequence plans, initial compound Tactics, Duel integration, and two Advanced ambient Duel routes.
 - [Hacker Duel V0 review](../Review/ConnectionsHackerDuelV0/README.md) — merged PR #110: node INTRUSION warning, CLEAN-sized Command Race with startup splash, one global Duel slot, interruption/focus restoration, and single-infection loss effect.
@@ -32,18 +38,22 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 - [Reactive Identity Misdirection V0](connections-reactive-identity-v0.md) — stable false IDs that change after failed alias commands.
 - [Generated Identity Behaviors V0](connections-generated-identity-v0.md) — provisional ambient selection of hopping and reactive aliases on ordinary hostile connections.
 
-## Selected phase plans (not yet implemented)
+## Historical phase plans
 
-- [Threats V0 — selected baseline](connections-threats-v0.md) — later operation modifiers (`OVERLOAD`/`SPIKING`) and follow-on phases remain selected plans, not implementation requirements for Slice 1. This baseline takes precedence over the older exploratory archive for Threats V0 scope.
+- [Threats V0 — original slice baseline](connections-threats-v0.md) — historical scope and provenance. OVERLOAD/SPIKING and later generator phases are implemented; use the current contracts above rather than treating this phase plan as unfinished work.
 
 ## Working designs, not implemented contracts
 
+- [Ambient hostile clustering](connections-ambient-hostile-activity-v2.md#future-experiment-clustered-hostile-opportunities) — future mixed-activity clumps/lulls with volume separate from burstiness; existing hostile timing is already exponential.
+- [SIGNALING — one-shot completion tell](THREATS.md#keyword-idea-signaling-one-shot-completion-tell) — speculative requested-LOAD burst adjacent to harmful completion; a retrospective tell, not an extra interception window.
+- [Company traffic rhythm and connection shape](../Design/company-designs.md#company-traffic-rhythm--connection-shape-exploratory) — ecommerce, financial, enterprise and streaming examples; future business identity through normal traffic, not approved archetypes or adaptive demand.
+- [Attack surfaces, counterplay & behavioral anomalies — brainstorm](connections-attack-surface-and-anomaly-brainstorm.md) — preserves fourteen speculative network-view surface concepts, multi-step interaction patterns, and nine keyword-style behavior ideas. **Idea catalogue only; no approved mechanics or implementation scope.**
 - [Attack pathways, consequences & surprise](connections-attack-pathways-and-surprise.md) — November 2026 design synthesis separating triggers, delivery surfaces, consequences, and selection policy; bounded Surprise V0 followed by an authored progression slice. **Future direction, not an implemented event framework.**
 - [Hacker challenges, command races & skill rewards](connections-hacker-command-races.md) — November 1 historical design with a November 13 implementation reconciliation; Duel V0 is merged, while variable consequences, positive rewards, event cards, and upgrade ideas remain proposals.
 - [Windowed workspace, Escape & communications V0](connections-windowed-workspace-comms-v0.md) — original October 30 direction, reconciled with implemented desktop/CLEAN/calls/Escape/text messaging (#69–#74) and still-open menu, pause, narrative and density questions. **Partially implemented; use current contracts for executable behavior.**
 - [Entities, Conditions, statuses, and reactive events](connections-entities-conditions-events-ideas.md) — exploratory separation of network motion, effects, timed Conditions, persistent infections, player-visible knowledge, and ambient/directed event lifecycles; candidate indirect-pressure Conditions and on-resolution villain behavior. **Not an implementation plan.**
 - [Threat signals, investigation, and response](connections-threat-investigation-ideas.md) — exploratory connection logs, SPIKING, proposed kill/trace/source-block commands, temporary edge probes, covert node infections, asynchronous scanning, and risky blind cleaning. **Not an approved implementation plan.**
-- [Operation logs & live tailing](connections-operation-logs-design.md) — working design for bounded, operation-local log evidence emitted at WORK milestones and watched through a live `logs <connectionId>` terminal panel. **Not implemented or an approved phase contract.**
+- [Operation logs & live tailing](connections-operation-logs-design.md) — original working design; bounded operation-local evidence and live `logs <connectionId>` output now have the [Phase 3 implementation contract](connections-purpose-logs-phase3-implementation.md). Remaining investigative ideas are proposals.
 - [Edge Probe X-ray & ID hopping](connections-probe-xray-design.md) — working design for temporary, cooldown-limited link surveillance, confirmed hostile traffic visualization, rotating-identity counterplay, and separately parked Payload-route tracking. **Probe and ID Hopping now have separate implementation contracts; Payload-route tracking remains parked.**
 - [Lane-spacing continuity](../research/connections-lane-spacing-continuity.md) — parked visual-layout research.
 

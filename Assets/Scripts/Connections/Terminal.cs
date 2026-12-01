@@ -26,6 +26,7 @@ namespace Uptime.Connections
         [SerializeField] private ConnectionsRunRecorder recorder;
         [SerializeField] private IdentityPresenter identityPresenter;
         [SerializeField] private ConnectionsCleanOverlay cleanOverlay;
+        [SerializeField] private ConnectionsSshOverlay sshOverlay;
         [SerializeField] private ConnectionsVideoCall videoCall;
         [SerializeField] private TextCommunicationDirector textCommunications;
         [SerializeField, Min(1)] private int maxEntries = 100;
@@ -389,10 +390,10 @@ namespace Uptime.Connections
 
             string[] tokens = command.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
             string verb = tokens[0].ToLowerInvariant();
-            if (simulationHost != null && simulationHost.IntegrityEnabled && verb == "restart")
+            if (simulationHost != null && (simulationHost.IntegrityEnabled || simulationHost.ShiftEnabled) && verb == "restart")
             {
                 simulationHost.ResetSimulation();
-                AppendText("INTEGRITY RUN RESTARTED", normalColor);
+                AppendText(simulationHost.ShiftEnabled ? "SHIFT RESTARTED" : "INTEGRITY RUN RESTARTED", normalColor);
                 StartCoroutine(FocusInputNextFrame());
                 return;
             }
@@ -400,7 +401,7 @@ namespace Uptime.Connections
                 verb != "inspect" && verb != "i" && verb != "logs" && verb != "work" &&
                 verb != "load" && verb != "log" && verb != "mark" && verb != "help")
             {
-                AppendText("CORE BREACHED  /  type restart", CommandFailureColor());
+                AppendText(simulationHost.RunEndedMessage, CommandFailureColor());
                 StartCoroutine(FocusInputNextFrame());
                 return;
             }
@@ -434,6 +435,17 @@ namespace Uptime.Connections
                 case "kill":
                 case "k":
                     Kill(tokens, command);
+                    break;
+                case "ssh":
+                    if (tokens.Length != 2) AppendText("USAGE  ssh <nodeId>", CommandFailureColor());
+                    else
+                    {
+                        NodeView node = simulationHost?.FindNodeResources(tokens[1])?.View;
+                        if (node == null || node != simulationHost.ApiConfigurationNode && node != simulationHost.CacheConfigurationNode)
+                            AppendText("NODE CONFIGURATION UNAVAILABLE  " + tokens[1].ToUpperInvariant(), CommandFailureColor());
+                        else if (sshOverlay == null || !sshOverlay.Open(simulationHost, this, node)) AppendText("SSH INTERFACE UNAVAILABLE", CommandFailureColor());
+                        else AppendText("SSH SESSION  " + node.NodeId, normalColor);
+                    }
                     break;
                 case "clean":
                     Clean(tokens, command);
@@ -786,6 +798,7 @@ namespace Uptime.Connections
                     else AppendText("USAGE  log save | dir | folder", CommandFailureColor());
                     break;
                 case "help":
+                    AppendText("ssh api | ssh cache  // PURPOSE allocation or READ efficiency", mutedColor);
                     AppendText("COMMANDS  inspect|i [-v] <id> [id ...]  load <nodeId>  work <nodeId>", mutedColor);
                     AppendText("LOGS  logs <id>  logs -n <1..30> <id>", mutedColor);
                     AppendText("ACTION  kill|k <id> [id ...]", mutedColor);

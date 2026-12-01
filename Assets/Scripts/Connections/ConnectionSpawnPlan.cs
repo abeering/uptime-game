@@ -32,6 +32,10 @@ namespace Uptime.Connections
         public NodeView[] Route { get; }
         public string ProfileId { get; }
         public bool IsHostile { get; }
+        public BusinessImportance Importance { get; }
+        public float ImportanceSelectionRoll { get; }
+        public float ImportanceSelectionChance { get; }
+        public double BusinessWorkValue { get; }
         public string ClaimedPurpose { get; }
         public OperationStage[] Operations { get; }
         public TimedModifierBehaviorDefinition[] ConnectionBehaviors { get; }
@@ -58,7 +62,10 @@ namespace Uptime.Connections
             bool naturalLoadNoise = false, int naturalLoadSeed = 0,
             string hostileEventId = null,
             float identityHopSeconds = 0f, int identitySeed = 0,
-            ConnectionIdentityMode identityMode = ConnectionIdentityMode.Normal)
+            ConnectionIdentityMode identityMode = ConnectionIdentityMode.Normal,
+            double? businessWorkValue = null,
+            BusinessImportance importance = BusinessImportance.Ordinary,
+            float importanceSelectionRoll = -1f, float importanceSelectionChance = 0f)
         {
             if (float.IsNaN(scheduledSpawnTime) || float.IsInfinity(scheduledSpawnTime) || scheduledSpawnTime < 0f)
                 throw new ArgumentOutOfRangeException(nameof(scheduledSpawnTime));
@@ -67,6 +74,12 @@ namespace Uptime.Connections
             Route = route != null ? (NodeView[])route.Clone() : Array.Empty<NodeView>();
             ProfileId = profileId;
             IsHostile = isHostile;
+            if (isHostile && importance != BusinessImportance.Ordinary)
+                throw new ArgumentException("Hostile connections cannot be IMPORTANT.");
+            if (!Enum.IsDefined(typeof(BusinessImportance), importance)) throw new ArgumentOutOfRangeException(nameof(importance));
+            Importance = importance;
+            ImportanceSelectionRoll = importanceSelectionRoll;
+            ImportanceSelectionChance = importanceSelectionChance;
             ClaimedPurpose = claimedPurpose;
             Operations = new OperationStage[operations?.Length ?? 0];
             for (int i = 0; i < Operations.Length; i++)
@@ -75,8 +88,10 @@ namespace Uptime.Connections
                 Operations[i] = stage == null ? null : new OperationStage(stage.Operation,
                     stage.TotalWork, stage.DesiredLoad, stage.ActivityDescription,
                     stage.EffectOnCompletion, stage.Behaviors, stage.InfectionPayload,
-                    stage.ConditionPayload, stage.LaunchSpec, stage.PlannedLogs);
+                    stage.ConditionPayload, stage.LaunchSpec, stage.PlannedLogs, stage.IntendedDestination);
             }
+            if (businessWorkValue.HasValue) BusinessWorkValue = businessWorkValue.Value;
+            else foreach (var stage in Operations) BusinessWorkValue += stage?.TotalWork ?? 0f;
             ConnectionBehaviors = OperationStage.CopyBehaviors(connectionBehaviors);
             GenerationTrace = generationTrace?.Copy();
             LoaderAttack = loaderAttack?.Copy();
@@ -97,14 +112,14 @@ namespace Uptime.Connections
             ScheduledSpawnTime, ConnectionId, route, ProfileId, ClaimedPurpose, Operations,
             IsHostile, ConnectionBehaviors, GenerationTrace, ParentNodeId, ParentConnectionId,
             ParentInfectionAppliedAtSeconds, LoaderAttack, NaturalLoadNoise, NaturalLoadSeed,
-            HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode);
+            HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
 
         public ConnectionSpawnPlan ForEvent(string eventId) => new ConnectionSpawnPlan(
             ScheduledSpawnTime, ConnectionId, Route, ProfileId, ClaimedPurpose,
             Operations, IsHostile, ConnectionBehaviors, GenerationTrace, ParentNodeId,
             ParentConnectionId, ParentInfectionAppliedAtSeconds, LoaderAttack,
             NaturalLoadNoise, NaturalLoadSeed, eventId,
-            IdentityHopSeconds, IdentitySeed, IdentityMode);
+            IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
 
         public ConnectionSpawnPlan WithAmbientIdentity(ConnectionIdentityMode mode,
             float hopSeconds, int aliasSeed, float selectionRoll)
@@ -120,7 +135,36 @@ namespace Uptime.Connections
                 ProfileId, ClaimedPurpose, Operations, IsHostile, ConnectionBehaviors,
                 trace, ParentNodeId, ParentConnectionId, ParentInfectionAppliedAtSeconds,
                 LoaderAttack, NaturalLoadNoise, NaturalLoadSeed, HostileEventId,
-                hopSeconds, aliasSeed, mode);
+                hopSeconds, aliasSeed, mode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
+        }
+
+        // Explicit assignment for authored requests and future company events; no live mutation.
+        public ConnectionSpawnPlan WithBusinessImportance(BusinessImportance importance,
+            float selectionRoll = -1f, float selectionChance = 0f) => new ConnectionSpawnPlan(
+                ScheduledSpawnTime, ConnectionId, Route, ProfileId, ClaimedPurpose, Operations,
+                IsHostile, ConnectionBehaviors, GenerationTrace, ParentNodeId, ParentConnectionId,
+                ParentInfectionAppliedAtSeconds, LoaderAttack, NaturalLoadNoise, NaturalLoadSeed,
+                HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue,
+                importance, selectionRoll, selectionChance);
+
+        // Called once after recipe/anomaly composition, never on shared PURPOSE definitions.
+        internal ConnectionSpawnPlan WithLegitimateWorkload(float multiplier)
+        {
+            if (IsHostile) throw new InvalidOperationException("Hostile workload must remain unchanged.");
+            var scaled = new OperationStage[Operations.Length];
+            for (int i = 0; i < scaled.Length; i++)
+            {
+                var stage = Operations[i];
+                scaled[i] = new OperationStage(stage.Operation, stage.TotalWork * multiplier,
+                    stage.DesiredLoad * multiplier, stage.ActivityDescription, stage.EffectOnCompletion,
+                    stage.Behaviors, stage.InfectionPayload, stage.ConditionPayload, stage.LaunchSpec, stage.PlannedLogs, stage.IntendedDestination);
+            }
+            var trace = GenerationTrace?.Copy();
+            if (trace != null) trace.finalOperations = ConnectionGenerationTrace.Capture(scaled);
+            return new ConnectionSpawnPlan(ScheduledSpawnTime, ConnectionId, Route, ProfileId,
+                ClaimedPurpose, scaled, false, ConnectionBehaviors, trace, ParentNodeId,
+                ParentConnectionId, ParentInfectionAppliedAtSeconds, LoaderAttack, NaturalLoadNoise,
+                NaturalLoadSeed, HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
         }
     }
 

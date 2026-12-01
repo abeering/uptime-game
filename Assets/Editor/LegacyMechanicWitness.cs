@@ -10,7 +10,9 @@ namespace Uptime.Connections.EditorTools
     {
         public static void Configure(SimulationHost host, bool originalStatusPrefab = false)
         {
+            FragilityWitness.Set(host.GetComponent<ConnectionTrafficDirector>(), "legitimateWorkloadMultiplier", 1f);
             var fields = new SerializedObject(host);
+            fields.FindProperty("shiftEnabled").boolValue = false;
             fields.FindProperty("integrityTuning.enabled").boolValue = false;
             // Preserve the historical overdue/behavior fixtures; canonical fragility is
             // tested separately with the actual scene setting enabled.
@@ -18,7 +20,7 @@ namespace Uptime.Connections.EditorTools
             fields.ApplyModifiedPropertiesWithoutUndo();
             if (host.GetComponent<IntegrityPresenter>() is { } presenter) presenter.enabled = false;
             if (host.GetComponent<HackerDirectives>() is { } directives) directives.enabled = false;
-            if (host.Nodes.Length == 4)
+            if (host.Nodes.Length == 4 || host.gameObject.scene.path == CanonicalSceneAuthoring.Scenes[0])
             {
                 var traffic = new SerializedObject(host.GetComponent<ConnectionTrafficDirector>());
                 traffic.FindProperty("payloadSpawnerWeight").floatValue = 0;

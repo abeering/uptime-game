@@ -32,14 +32,14 @@ namespace Uptime.Connections.Display
             if (required <= 0) required = c.CurrentTotalWork;
             var state = new ConnectionDisplayState
             {
-                identity = c.KnownIdentity, trafficClass = DisplayTrafficClass.Ordinary,
+                identity = c.KnownIdentity, trafficClass = c.IsImportant ? DisplayTrafficClass.Important : DisplayTrafficClass.Ordinary,
                 operation = c.CurrentOperation, requestedLoad = c.DesiredLoad,
                 productiveSpeed = c.IsDemanding && c.DesiredLoad > .0001f ?
                     Mathf.Max(0, c.ActualWorkRate / c.DesiredLoad) : 0,
                 workProgress = required > 0 ? Mathf.Clamp01(c.CompletedWork / required) : 0,
                 resolution = Resolution(c), resolutionAge = age
             };
-            if (!c.IsActive || !c.HasServiceTarget) return state;
+            if ((!c.IsActive && !c.IsRerouting) || !c.HasServiceTarget) return state;
             float normal = NormalSeconds(c);
             float remaining = c.ServiceRemainingSeconds;
             float finiteNormal = float.IsInfinity(normal) ? c.ServiceBudgetSeconds : normal;
