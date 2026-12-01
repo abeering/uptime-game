@@ -21,19 +21,22 @@ namespace Uptime.Connections.EditorTools
         static CompanyPlaytestCapture()=>EditorApplication.update+=Launch;
         public static void RunValidated(){ReactiveCacheWitness.FinalChecks();Run();}
         public static void RunCompositionValidated(){CompanyShiftCompositionWitness.Run();CompanyOperationsWitness.Run();RunComposition();}
+        public static void RunSmallValidated(){SmallReadableBaselineWitness.Run();RecorderWitness.Run();RunSmall();}
+        public static void RunSmall(){SessionState.SetBool(Pending+".SmallBaseline",true);RunComposition();}
         public static void RunComposition(){SessionState.SetBool(Pending+".Composition",true);Run();}
-        public static void Run(){EditorSceneManager.OpenScene(SessionState.GetBool(Pending+".Composition",false)?CompanyOperationsWitness.Scene:CanonicalSceneAuthoring.Scenes[0]);SessionState.SetBool(Pending,true);EditorApplication.isPlaying=true;}
+        public static void Run(){EditorSceneManager.OpenScene(SessionState.GetBool(Pending+".Composition",false)&&!SessionState.GetBool(Pending+".SmallBaseline",false)?CompanyOperationsWitness.Scene:CanonicalSceneAuthoring.Scenes[0]);SessionState.SetBool(Pending,true);EditorApplication.isPlaying=true;}
         private static void Launch()
         {
             if(!SessionState.GetBool(Pending,false)||!Application.isPlaying)return;
             SessionState.SetBool(Pending,false);var runner=new GameObject("Company playtest evidence (Editor only)").AddComponent<CompanyPlaytestCaptureRunner>();
             runner.Composition=SessionState.GetBool(Pending+".Composition",false);SessionState.SetBool(Pending+".Composition",false);
+            runner.SmallBaseline=SessionState.GetBool(Pending+".SmallBaseline",false);SessionState.SetBool(Pending+".SmallBaseline",false);
         }
     }
     public sealed class CompanyPlaytestCaptureRunner:MonoBehaviour
     {
-        public bool Composition;
-        private string Evidence=>Composition?CompanyShiftCompositionWitness.Evidence:ReactiveCacheWitness.Evidence;
+        public bool Composition,SmallBaseline;
+        private string Evidence=>SmallBaseline?SmallReadableBaselineWitness.Evidence:Composition?CompanyShiftCompositionWitness.Evidence:ReactiveCacheWitness.Evidence;
         private const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
         private readonly List<string> checks=new();
         private Keyboard keyboard;private ConnectionsSshOverlay ssh;
@@ -60,7 +63,7 @@ namespace Uptime.Connections.EditorTools
             while(stack.Count>0)(stack.Pop() as IDisposable)?.Dispose();InputSystem.RemoveDevice(keyboard);Time.timeScale=oldScale;Application.runInBackground=oldBackground;Application.targetFrameRate=oldFrameRate;QualitySettings.vSyncCount=oldVsync;
             InputSystem.settings.editorInputBehaviorInPlayMode=oldFocus;InputSystem.settings.backgroundBehavior=oldBehavior;InputSystem.settings.updateMode=oldUpdate;
             Directory.CreateDirectory(Evidence);File.WriteAllLines(Evidence+"/play-checks.txt",checks);
-            if(failure!=null)Debug.LogException(failure);else Debug.Log((Composition?"CompanyCompositionCapture":"CompanyPlaytestCapture")+" PASS: "+checks.Count+" actual Play Mode checks.");
+            if(failure!=null)Debug.LogException(failure);else Debug.Log((SmallBaseline?"SmallReadableBaselineCapture":Composition?"CompanyCompositionCapture":"CompanyPlaytestCapture")+" PASS: "+checks.Count+" actual Play Mode checks.");
             if(Application.isBatchMode)EditorApplication.Exit(failure==null?0:1);else EditorApplication.isPlaying=false;
         }
         private IEnumerator Press(params Key[] keys)
@@ -71,7 +74,7 @@ namespace Uptime.Connections.EditorTools
         private IEnumerator Wait(SimulationHost h,Func<bool> done,float limit=90)
         {
             Time.timeScale=8;float deadline=Time.realtimeSinceStartup+limit;
-            while(!done()&&!h.RunEnded&&Time.realtimeSinceStartup<deadline)yield return null;
+            while(!done()&&!h.RunEnded&&Time.realtimeSinceStartup<deadline){ObserveSmall(h);yield return null;}
             Time.timeScale=0;Check(done(),"FixedUpdate reaches expected boundary at "+h.SimulationTimeSeconds+" / "+h.Ending);
         }
         private IEnumerator Scene(string path)
@@ -116,18 +119,48 @@ namespace Uptime.Connections.EditorTools
             h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds);h.Recorder.Save(false);
             File.WriteAllText(Evidence+"/"+name+".json",JsonUtility.ToJson(h.Recorder.CurrentLog,true));
         }
+        private string observedPrefix;
+        private float observeAt,contentionAt;
+        private bool capturedContention,capturedRecovery;
+        private readonly HashSet<string> capturedThreats=new();
+        private void ObserveSmall(SimulationHost h)
+        {
+            if(!SmallBaseline||string.IsNullOrEmpty(observedPrefix)||h.RunEnded||h.SimulationTimeSeconds<observeAt)return;
+            observeAt=h.SimulationTimeSeconds+.5f;
+            bool contended=h.RuntimeConnections.Any(c=>c.IsDemanding&&c.AllocatedLoad+.001f<c.DesiredLoad);
+            void Sample(string suffix){h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds);Save(observedPrefix+"-"+suffix);}
+            if(contended&&!capturedContention){capturedContention=true;contentionAt=h.SimulationTimeSeconds;Sample("contention");}
+            if(capturedContention&&!capturedRecovery&&!contended&&h.RuntimeConnections.Any(c=>c.IsDemanding)&&h.SimulationTimeSeconds>contentionAt+5)
+            {capturedRecovery=true;Sample("recovery");}
+            foreach(var c in h.RuntimeConnections.Where(c=>c.IsDemanding&&c.IsHostile))
+            {
+                var queued=h.Recorder.CurrentLog.events.FirstOrDefault(e=>e.type=="plan_queued"&&e.connectionId==c.ConnectionId);
+                if(queued?.generation?.hasInfector!=true)continue;
+                string signature=null;
+                if(c.Behaviors.ActiveModifiers.Any(m=>m.SourceId=="WAVING"))signature="waving";
+                else
+                {
+                    var normal=queued.generation.normalOperations;
+                    float source=normal[Math.Min(c.CurrentOperationIndex,normal.Length-1)].desiredLoad;
+                    if(c.Definition.LoadAt(c.CurrentOperationIndex)>source*2)signature="high-load";
+                }
+                if(signature!=null&&capturedThreats.Add(signature))Sample(signature);
+            }
+        }
         private IEnumerator CaptureComposition()
         {
             Directory.CreateDirectory(Evidence);
+            string compositionScene=SmallBaseline?SmallReadableBaselineWitness.Scene:CompanyOperationsWitness.Scene;
             foreach(var circumstance in new[]{CompanyCircumstance.ProductLaunch,CompanyCircumstance.FinancialAudit,CompanyCircumstance.AccidentalVirality})
             {
-                Time.timeScale=0;EditorSceneManager.LoadSceneInPlayMode(CompanyOperationsWitness.Scene,new LoadSceneParameters(LoadSceneMode.Single));yield return null;
-                yield return Scene(CompanyOperationsWitness.Scene);
+                Time.timeScale=0;EditorSceneManager.LoadSceneInPlayMode(compositionScene,new LoadSceneParameters(LoadSceneMode.Single));yield return null;
+                yield return Scene(compositionScene);
                 var h=FindFirstObjectByType<SimulationHost>();var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
-                Check(h.enabled&&h.ShiftWorkTarget==1500&&h.BusinessFailureLimit==10&&h.IntegrityEnabled&&t.AutoGenerationEnabled&&t.HostileGenerationEnabled&&t.LegitimateMeanArrivalSeconds==20&&t.LegitimateWorkloadMultiplier==2.5f,"ordinary Advanced objectives/Integrity/traffic retained: "+circumstance);
+                Check(h.enabled&&h.ShiftWorkTarget==(SmallBaseline?1000:1500)&&h.BusinessFailureLimit==10&&h.IntegrityEnabled&&t.AutoGenerationEnabled&&t.HostileGenerationEnabled&&Math.Abs(t.LegitimateMeanArrivalSeconds-(SmallBaseline?23.225807f:20f))<.001&&t.HostileMeanIntervalSeconds==(SmallBaseline?54:30)&&t.LegitimateWorkloadMultiplier==2.5f,"ordinary authored objectives/Integrity/traffic retained: "+circumstance);
                 t.RandomizeSeed=false;t.Seed=1701;CompanyShiftCompositionWitness.Set(ops,"mode",CompanyOperationsMode.ProceduralShift);
-                CompanyShiftCompositionWitness.Set(ops,"proceduralShift",new CompanyShiftSettings {forceCircumstance=circumstance});h.ResetSimulation();
-                var plan=ops.CurrentShiftPlan;string prefix=plan.CircumstanceId;Check(plan.Events.Count==2&&h.Recorder.CurrentLog.run.companyShift.circumstanceId==prefix,"forced circumstance and frozen metadata: "+prefix);
+                var authored=ops.Configuration.proceduralShift;authored.forceCircumstance=circumstance;
+                CompanyShiftCompositionWitness.Set(ops,"proceduralShift",authored);h.ResetSimulation();
+                var plan=ops.CurrentShiftPlan;string prefix=plan.CircumstanceId;observedPrefix=prefix;observeAt=0;capturedContention=capturedRecovery=false;capturedThreats.Clear();Check(plan.Events.Count==2&&h.Recorder.CurrentLog.run.companyShift.circumstanceId==prefix,"forced circumstance and frozen metadata: "+prefix);
                 Check(!h.Recorder.CurrentLog.events.Any(e=>e.type=="company_instruction_executed"),"no immediate briefing: "+prefix);
                 yield return Wait(h,()=>h.SimulationTimeSeconds>=5.1f||h.RunEnded);yield return new WaitForSecondsRealtime(.25f);Save(prefix+"-briefing");
                 if(!h.RunEnded)Check(h.Recorder.CurrentLog.events.Single(e=>e.type=="company_instruction_executed").companyOperation.delivered,"existing Operations IM delivers circumstance briefing: "+prefix);
@@ -151,13 +184,14 @@ namespace Uptime.Connections.EditorTools
                     { yield return Policy(h,false,nextChoice);yield return new WaitForSecondsRealtime(.25f);Save(prefix+"-reconfigured"); }
                 }
                 // Existing shift endings take precedence; never raise the goal or keep the shift alive.
-                yield return Wait(h,()=>h.SimulationTimeSeconds>=240||h.RunEnded,120);
+                yield return Wait(h,()=>h.SimulationTimeSeconds>=(SmallBaseline?360:240)||h.RunEnded,120);
                 yield return new WaitForSecondsRealtime(.25f);Save(prefix+"-outcome");Receipt(h,prefix+"-gameplay");
                 var log=h.Recorder.CurrentLog;
-                Check(log.run.shiftWorkTarget==1500&&log.run.businessFailureLimit==10&&log.run.traffic.autoGenerationEnabled&&log.run.traffic.hostileGenerationEnabled,"recorded ordinary configuration remains truthful: "+prefix);
+                Check(log.run.shiftWorkTarget==(SmallBaseline?1000:1500)&&log.run.businessFailureLimit==10&&log.run.traffic.autoGenerationEnabled&&log.run.traffic.hostileGenerationEnabled,"recorded ordinary configuration remains truthful: "+prefix);
                 Check(log.events.Any(e=>e.type=="hostile_opportunity")&&log.events.Any(e=>e.type=="business_demand_arrived"),"actual ambient and hostile opportunities: "+prefix);
-                Debug.Log("Composed ordinary outcome "+prefix+": "+h.SimulationTimeSeconds+"s / "+h.Ending+" / WORK="+h.CreditedWork+" / failures="+h.BusinessFailureUnits+" / event requests="+log.events.Count(e=>e.type=="company_request_generated"));
-                Destroy(evidenceCamera.gameObject);Destroy(viewport);
+                Debug.Log((SmallBaseline?"Small baseline outcome ":"Composed ordinary outcome ")+prefix+": "+h.SimulationTimeSeconds+"s / "+h.Ending+" / WORK="+h.CreditedWork+" / failures="+h.BusinessFailureUnits+" / event requests="+log.events.Count(e=>e.type=="company_request_generated"));
+                if(SmallBaseline)Debug.Log("Small observed signals "+prefix+": contention="+capturedContention+" recovery="+capturedRecovery+" signatures="+string.Join(",",capturedThreats));
+                observedPrefix=null;Destroy(evidenceCamera.gameObject);Destroy(viewport);
             }
         }
         private IEnumerator Capture()

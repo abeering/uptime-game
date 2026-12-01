@@ -1,5 +1,7 @@
 # Connections — Procedural Shift Composition V0
 
+**Current continuation:** [Small Parity & Readable Baseline](connections-small-readable-baseline-v0.md) adds an explicitly selected Small catalog and slower Small event spacing. This document retains the accepted Advanced catalog/fixture contract; Advanced remains variant0 with its existing settings. Small variant1 has two-event pools, modest traffic and separately recorded tuning.
+
 Connections implementation, stacked on accepted-but-unmerged #141 at `8b6d2f1a95541f69c9ffd3ab04387eb4e789ba7c`. #139, #141, main and protected experimental refs are preserved. [Review evidence and Play Mode instructions](../Review/ConnectionsProceduralShiftV0/README.md).
 
 ## Three explicit modes

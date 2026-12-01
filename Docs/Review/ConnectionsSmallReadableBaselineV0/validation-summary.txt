@@ -1,0 +1,25 @@
+Small Parity & Readable Baseline V0 — Unity6000.3.11f1
+Branch feature/connections-small-readable-baseline-v0, stacked on #142 66a9cbcc4da17827f218a60e2cf35e543138c96a.
+Final actual Editor compilation PASS, isolated /tmp/uptime-small-baseline-v0.
+SmallReadableBaselineWitness78 PASS: bindings/catalog/eligible routes/modes/tuning/count/reset/Advanced manifest reference/contrast.
+CompanyShiftCompositionWitness117, standalone CompanyOperations61, ReactiveCache72, RecorderPolicy74, REROUTING108, Importance314 PASS.
+Existing CACHE221, API131, Shift, Fragility126, Demand47, Workload456, Integrity327, Behavior, Traffic, Canonical971, DuelConcession PASS.
+RecorderWitness initial metadata assertion expected old Small weights; updated assertions and actual targeted rerun PASS. Initial broad results preserved; final ledger records rerun explicitly.
+Three inherited failures preserved: Resource inspect-header geometry/identity, Advanced Overclock compact row, GeneratedIdentity stale hostile tuning. Broad process exits1; final focused+recorder+graphical process exits0.
+Inherited QuickSearch indexing ArgumentOutOfRangeException remains nonfatal at graphical startup.
+Core regenerated/check PASS. Whitespace and Advanced scene unchanged checks PASS.
+
+Commands actually run:
+Unity -batchmode -nographics -projectPath <copy> -executeMethod Uptime.Connections.EditorTools.SmallReadableBaselineWitness.Regressions -quit -logFile /tmp/uptime-small-regressions.log
+Unity -batchmode -projectPath <copy> -executeMethod Uptime.Connections.EditorTools.CompanyPlaytestCapture.RunSmallValidated -logFile /tmp/uptime-small-play.log
+Final entry runs focused78 and RecorderWitness before actual generated Play Mode. No -quit; capture exits itself.
+Temporary validation copy recreated after old /tmp folder was cleared, with Assets/Packages/ProjectSettings/Docs and copy-on-write Library. User working Editor was not used/claimed as validation and remains separate.
+
+Actual Small capture48 checks, all circumstances at seed1701 with ordinary ambient/hostile/Integrity and authored1000 WORK/10 units/2.5x settings.27 screenshots1280x720, enabled host FixedUpdate8x; paused still/key sequences and temporary input/frame pacing restored. No explicit StepSimulation in graphical capture; no seed rejection, target adjustment or threat suppression.
+Product Launch: ShiftComplete210.888229s,1034.354557 WORK,0 failure units,9 jobs;6 company requests admitted,6 ambient,2 hostile opportunities.
+Financial Audit: ShiftComplete183.762436s,1073.254261 WORK,0 units,5 jobs;2 company,4 ambient,2 hostile opportunities.
+Accidental Virality: ShiftComplete211.988464s,1093.047756 WORK,0 units,10 jobs;6 company,6 ambient,2 hostile opportunities.
+All IMs delivered; real contention/allocation recovery and active HIGH LOAD captured. Naturally generated prefix includes2 high-load infectors per case, no WAVING or LOADER; do not claim exhaustive live signature coverage.
+
+Bounded generation contrast:32 normal legitimate plans retain seeded variation,48 infectors only HIGH LOAD/WAVING and no subtle.21 single-high examples1.0032–1.579613 matched benign ratio;9 repeated-high cases1.328773–4.865544.18 wave examples vary endpoint spacing,16 dip below style LOAD1 density threshold. Existing multipliers/delivery windows/style unchanged; overlap remains a human-readability limitation.
+Source changes preserve Advanced scene byte-for-byte and compare its accepted #142 manifest values exactly. Narrow optional-secondary guard skips None when WAVING has no compatible positive secondary, primary invalid-weight failure retained. Historical TrafficWitness explicitly restores old coverage tuning in memory; actual Small tuning is independently asserted. No broader mechanics, scoring or event completion gate.

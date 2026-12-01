@@ -49,13 +49,16 @@ namespace Uptime.Connections.EditorTools
                     initial.run.traffic.hostileGenerationEnabled &&
                     initial.run.traffic.hostileMeanIntervalSeconds == 54f &&
                     initial.run.traffic.normalWorkSpread == 0.25f &&
-                    initial.run.traffic.benignOutlierChance == 0.08f &&
+                    initial.run.traffic.benignOutlierChance == 0f &&
+                    initial.run.traffic.subtleDeliveryChance == 0f &&
+                    initial.run.traffic.infectorDelayedChance == .1f &&
+                    initial.run.traffic.loaderDelayedChance == .15f &&
                     initial.run.traffic.benignWavingOutlierChance == 0.3f &&
-                    initial.run.traffic.infectorHighLoadWeight == 50f &&
-                    initial.run.traffic.infectorLowLoadWeight == 10f &&
-                    initial.run.traffic.infectorOperationWeight == 15f &&
-                    initial.run.traffic.infectorWorkLongWeight == 10f &&
-                    initial.run.traffic.infectorWavingWeight == 15f &&
+                    initial.run.traffic.infectorHighLoadWeight == 60f &&
+                    initial.run.traffic.infectorLowLoadWeight == 0f &&
+                    initial.run.traffic.infectorOperationWeight == 0f &&
+                    initial.run.traffic.infectorWorkLongWeight == 0f &&
+                    initial.run.traffic.infectorWavingWeight == 40f &&
                     initial.run.traffic.legitimateArrivalPolicy == "IndependentBusinessDemand" &&
                     initial.run.traffic.legitimateMeanArrivalSeconds > 0,
                     "copied run metadata and generator configuration");

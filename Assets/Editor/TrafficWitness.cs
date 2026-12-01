@@ -19,6 +19,11 @@ namespace Uptime.Connections.EditorTools
             LegacyMechanicWitness.Configure(host);
             var director = UnityEngine.Object.FindFirstObjectByType<ConnectionTrafficDirector>();
             Check(host != null && director != null, "scene traffic bindings");
+            // Explicit historical recipe-coverage fixture: canonical Small now disables these optional paths.
+            FragilityWitness.Set(director,"benignOutlierChance",.08f);FragilityWitness.Set(director,"subtleDeliveryChance",.1f);
+            FragilityWitness.Set(director,"loaderDelayedChance",.35f);FragilityWitness.Set(director,"infectorDelayedChance",.33f);
+            FragilityWitness.Set(director,"infectorHighLoadWeight",50f);FragilityWitness.Set(director,"infectorWavingWeight",15f);
+            FragilityWitness.Set(director,"infectorLowLoadWeight",10f);FragilityWitness.Set(director,"infectorOperationWeight",15f);FragilityWitness.Set(director,"infectorWorkLongWeight",10f);
             bool originalAuto = director.AutoGenerationEnabled;
             int originalSeed = director.Seed;
             bool originalRandomize = director.RandomizeSeed;

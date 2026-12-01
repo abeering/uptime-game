@@ -36,6 +36,22 @@ namespace Uptime.Connections
                 meanBefore=before,meanAfter=EffectiveLegitimateMeanArrivalSeconds,nextDueBefore=due,nextDueAfter=nextBusinessDemandAt,
                 activeCaps=legitimateRateCaps.Count },host.SimulationTimeSeconds);
 
+        // Validate automatic event instructions against this authored network, without sampling or reserving IDs.
+        // This checks physical routes only: outages still admit legitimate demand through the usual lifecycle.
+        public void ValidateCompanyEvent(CompanyEventPlan plan)
+        {
+            foreach(var instruction in plan.Instructions)
+            {
+                if(instruction.kind!=CompanyInstructionKind.SpawnLegitimate)continue;
+                ConnectionTrafficProfile profile=Array.Find(profiles,p=>p!=null&&string.Equals(p.id,instruction.purposeId,StringComparison.OrdinalIgnoreCase));
+                if(profile==null||!profile.purposeTemplate||profile.isHostile)throw new ArgumentException("Unavailable legitimate event PURPOSE: "+instruction.purposeId);
+                var targets=EffectiveTargetIds(profile);
+                if(targets==null||targets.Length==0)throw new ArgumentException("Event PURPOSE has no eligible destinations: "+instruction.purposeId);
+                foreach(var origin in EffectiveAmbientOrigins)if(origin.weight>0)
+                    foreach(string target in targets)FindRoute(FindNode(origin.nodeId),FindNode(target));
+            }
+        }
+
         // Same recipe/anomaly/workload pipeline; event draws never consume ambient/hostile/importance RNG.
         public ConnectionSpawnPlan GenerateCompanyPlan(string purposeId,float atTime,float importantChance,
             Random recipeRandom,Random requestImportanceRandom)

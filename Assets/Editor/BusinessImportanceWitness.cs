@@ -47,14 +47,14 @@ namespace Uptime.Connections.EditorTools
                 foreach (string scene in CanonicalSceneAuthoring.Scenes)
                 {
                     var h = BusinessShiftWitness.Open(scene); var t = h.GetComponent<ConnectionTrafficDirector>();
-                    Check(t.ImportantConnectionChance == (scene == CanonicalSceneAuthoring.Scenes[0] ? .15f : .05f) && h.ImportantFailureMultiplier == 3 && t.LegitimateWorkloadMultiplier == 2.5f, scene + " authored importance defaults and preserved workload");
+                    Check(t.ImportantConnectionChance == .05f && h.ImportantFailureMultiplier == 3 && t.LegitimateWorkloadMultiplier == 2.5f, scene + " authored importance defaults and preserved workload");
                     var o = Add(h, "o0", false); var a = Add(h, "i0", true);
                     Check(h.KillConnection("o0") && h.BusinessFailures.Count == 1 && h.BusinessFailureUnits == 1, "ordinary kill one receipt / one unit");
                     Check(h.KillConnection("i0") && h.BusinessFailures.Count == 2 && h.LegitimateFailureCount == 2 && h.BusinessFailureUnits == 4, "IMPORTANT kill one receipt / three units; job count separate");
                     Check(!h.KillConnection("i0") && h.BusinessFailures.Last().Units == 3 && h.BusinessFailures.Last().CumulativeUnits == 4 && h.BusinessFailures.Last().CumulativeTotal == 2, "exact-once weighted receipt");
                     h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds); Check(h.Recorder.Save(false), "save real weighted-failure run");
                     var saved = JsonUtility.FromJson<ConnectionsRunLog>(File.ReadAllText(h.Recorder.OutputPath));
-                    Check(saved.run.importantConnectionChance == (scene == CanonicalSceneAuthoring.Scenes[0] ? .15f : .05f) && saved.run.importantFailureMultiplier == 3 && saved.events.Count(e => e.type == "business_failure") == 2 &&
+                    Check(saved.run.importantConnectionChance == .05f && saved.run.importantFailureMultiplier == 3 && saved.events.Count(e => e.type == "business_failure") == 2 &&
                         saved.events.Last(e => e.type == "business_failure").businessFailureTotalUnits == 4 && saved.events.Last(e => e.type == "business_failure").importance == "Important" &&
                         saved.snapshots.Last().businessFailureTotalUnits == 4 && saved.snapshots.Last().legitimateFailureTotal == 2, "disk JSON distinguishes designation/configured cost/incurred units/jobs");
                     File.WriteAllText(Evidence + "/" + Path.GetFileNameWithoutExtension(scene) + "-failures.json", JsonUtility.ToJson(new ConnectionsRunLog {
