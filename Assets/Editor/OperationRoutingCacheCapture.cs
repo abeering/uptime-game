@@ -130,12 +130,12 @@ namespace Uptime.Connections.EditorTools
                     var view = View(mixed); var marker = view.TerminalMarker; int viewId = view.GetInstanceID();
                     Check(view.UsesSharedDisplay && marker != null && mixed.IsCached, prefix + " mixed READ uses existing shared rail/pill/socket");
                     Save(camera, viewport, prefix + "-mixed-read-cache");
-                    h.TrySetCachePurpose(null, out _); Check(mixed.IsCached, prefix + " clearing does not reprice/reroute committed READ");
+                    h.TrySetCachePurpose(null, out _); Check(!mixed.IsCached && mixed.IsRerouting && mixed.CompletedWork == 0, prefix + " clearing reactively reroutes and resets the current READ");
                     OperationRoutingCacheWitness.Until(h, () => mixed.CurrentOperationIndex == 1 && mixed.Routing != null && mixed.IsActive); yield return new WaitForSecondsRealtime(.25f);
                     Check(FindObjectsByType<InspectOperationToken>(FindObjectsSortMode.None).Any(t => t.Text.Contains("WRITE → " + target)), prefix + " live inspect refreshes to committed WRITE destination");
                     Save(camera, viewport, prefix + "-mixed-write-ordinary");
                     Check(mixed.TargetNode.NodeId == target && !mixed.IsCached && View(mixed).GetInstanceID() == viewId && View(mixed).TerminalMarker == marker && mixed.KnownIdentity == "r0", prefix + " mixed WRITE changes actual route while retaining the same view, socket and connection identity");
-                    Check(mixed.Route.Length == (target == "WEB" ? 2 : 3) && mixed.OperationDestinationAt(0).NodeId == "CACHE" && mixed.ServiceBudgetSeconds == 45 && h.CreditedWork == 0, prefix + " route segment count/history, original budget, no partial credit");
+                    Check(mixed.Route.Length == (target == "WEB" ? 2 : 3) && mixed.OperationDestinationAt(0).NodeId == target && mixed.ServiceBudgetSeconds == 45 && h.CreditedWork == 0, prefix + " route segment count/history, original budget, no partial credit");
                     input.onSubmit.Invoke("ssh api"); yield return null; yield return Press();
                     Check(ssh.IsOpen && h.CachePurposeId == "" && h.ApiFavoredPurposeId == "", prefix + " shared SSH still opens independent API configuration");
                     int apiIndex = h.ApiPurposeChoices.ToList().FindIndex(p => p.id == "product-lookup") + 1;

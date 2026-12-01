@@ -53,8 +53,8 @@ namespace Uptime.Connections.EditorTools
                     Near(a.CurrentTotalWork, 25, "cached WORK25"); Near(a.DesiredLoad, 2.5, "cached LOAD2.5"); Near(a.BusinessWorkValue, 100, "cached original business100");
                     Check(a.Definition.WorkAt(0) == 100 && a.Definition.LoadAt(0) == 5, "concrete source definition remains unmodified");
                     var locked = a.Routing; var lockedRoute = a.Route; h.StepSimulation(4); Near(a.ServiceBudgetSeconds, 30, "cached retains original30 service budget");
-                    h.TrySetCachePurpose(null, out _); h.TrySetCachePurpose("sales-export", out _); h.StepSimulation(.02f);
-                    Check(ReferenceEquals(a.Routing, locked) && ReferenceEquals(a.Route, lockedRoute) && a.IsCached && a.CurrentTotalWork == 25, "policy changes never reroute/reprice committed READ");
+                    h.TrySetCachePurpose("product-lookup", out _); h.StepSimulation(.02f);
+                    Check(ReferenceEquals(a.Routing, locked) && ReferenceEquals(a.Route, lockedRoute) && a.IsCached && a.CurrentTotalWork == 25, "unchanged policy never reroutes/reprices committed READ");
                     Until(h, () => a.IsComplete); Near(h.CreditedWork, 100, "whole cached job credits original business value");
                     Check(h.WorkCreditCount == 1 && h.LegitimateFailureCount == 0 && a.EmittedLogs.Select(l => l.Activity).SequenceEqual(new[] { "first", "middle", "last" }) && a.EmittedLogs.Last().WorkThreshold == 25, "cached completion preserves every earned evidence milestone and exact-once credit");
                     var routing = h.Recorder.CurrentLog.events.Single(e => e.type == "operation_route_committed").operationRouting;
@@ -76,7 +76,7 @@ namespace Uptime.Connections.EditorTools
                     h = Open(scene); h.TrySetCachePurpose("product-lookup", out _);
                     a = Add(h, "mixed", new[] { new OperationStage(OperationKind.Read, 8, 4, "Cached read"), new OperationStage(OperationKind.Write, 20, 4, "Ordinary write"), new OperationStage(OperationKind.Read, 8, 4, "Later read") });
                     Until(h, () => a.IsActive); float deadline = a.ServiceDeadlineSeconds; double business = a.BusinessWorkValue;
-                    h.TrySetCachePurpose(null, out _); Check(a.IsCached, "clear leaves current cached operation locked");
+                    Check(a.IsCached, "matching policy retains current cached operation");
                     Until(h, () => a.CurrentOperationIndex == 1 && a.Routing != null);
                     Check(a.IsRerouting && a.TargetNode.NodeId == "DB" && a.OperationDestinationAt(0).NodeId == "CACHE" && a.ConnectionId == "mixed" && !a.IsCached, "mixed next WRITE changes route but retains identity and previous destination history");
                     Check(a.HasEstablished && a.ServiceDeadlineSeconds == deadline && a.BusinessWorkValue == business && h.CreditedWork == 0, "route traversal retains original deadline/value and no partial credit");
@@ -88,10 +88,10 @@ namespace Uptime.Connections.EditorTools
                     var ordinary = Add(h, "ordinary", new[] { new OperationStage(OperationKind.Read, 1000, 8, "DB") }, purpose: "sales-export"); h.StepSimulation(4);
                     foreach (var peer in peers) Near(peer.AllocatedLoad, 10f / 3, "CACHE ordinary proportional competition"); Near(ordinary.AllocatedLoad, 8, "DB independently relieved"); Near(h.FindNodeResources("CACHE").ConnectionRequestedLoad, 12, "cached effective node demand");
                     h = Open(scene); h.TrySetCachePurpose("product-lookup", out _); a = Add(h, "priority-a", new[] { new OperationStage(OperationKind.Read, 1000, 8, "Cache A") });
-                    h.TrySetCachePurpose("sales-export", out _); var cachedSales = Add(h, "priority-b", new[] { new OperationStage(OperationKind.Read, 1000, 8, "Cache B") }, purpose: "sales-export");
+                    var cachedSales = Add(h, "priority-b", new[] { new OperationStage(OperationKind.Read, 1000, 8, "Cache B") });
                     Set(h.FindNodeResources("CACHE"), "loadCapacity", 5f); h.TrySetApiPurpose("product-lookup", out _); h.StepSimulation(4);
-                    Near(a.AllocatedLoad, 10f / 3, "live API priority favors first committed cached class"); Near(cachedSales.AllocatedLoad, 5f / 3, "second committed cached class retains weighted share");
-                    h.TrySetApiPurpose("sales-export", out _); h.StepSimulation(.02f); Near(cachedSales.AllocatedLoad, 10f / 3, "API can change live shares without rerouting either cached class");
+                    Near(a.AllocatedLoad, 2.5f, "API matching cached peers share the capped pool"); Near(cachedSales.AllocatedLoad, 2.5f, "same cached class receives equal API weight");
+                    h.TrySetApiPurpose("sales-export", out _); h.StepSimulation(.02f); Near(cachedSales.AllocatedLoad, 2.5f, "API policy changes remain allocation-only with both cached peers retained");
                     h = Open(scene); h.TrySetCachePurpose("product-lookup", out _); h.TryInjectInfection("CACHE", InfectionKind.Blackout, 0, out _); a = Add(h, "unavailable");
                     Check(!a.IsCached && a.TargetNode.NodeId == "DB" && a.Routing.Reason == "cache_unavailable_or_unreachable", "offline CACHE falls back only during resolution");
                     h = Open(scene); h.TrySetCachePurpose("product-lookup", out _); Set(h, "physicalLinks", h.PhysicalLinks.Where(l => l.View.NodeA != h.CacheConfigurationNode && l.View.NodeB != h.CacheConfigurationNode).ToArray()); a = Add(h, "unreachable");
@@ -114,7 +114,7 @@ namespace Uptime.Connections.EditorTools
                     {
                         h = Open(scene); h.TrySetApiPurpose("product-lookup", out _); a = Add(h, "web-old", new[] { new OperationStage(OperationKind.Read, 100, 4, "WEB") }, target: "WEB"); h.TrySetCachePurpose("product-lookup", out _);
                         var b = Add(h, "web-cache", new[] { new OperationStage(OperationKind.Read, 20, 4, "CACHE"), new OperationStage(OperationKind.Write, 100, 4, "WEB") }, target: "WEB"); h.StepSimulation(2);
-                        Check(a.AllocationWeight == 1 && b.AllocationWeight == 2 && b.Route.Length == 4 && b.Definition.Route.Length == 2, "API eligibility uses actual cached path, not immutable WEB plan route");
+                        Check(a.AllocationWeight == 2 && a.IsCached && b.AllocationWeight == 2 && b.Route.Length == 4 && b.Definition.Route.Length == 2, "reactive CACHE path confers API eligibility independently of immutable WEB plan route");
                         Until(h, () => b.CurrentOperationIndex == 1 && b.Routing != null); h.StepSimulation(.02f);
                         Check(b.Route.Length == 2 && b.TargetNode.NodeId == "WEB" && b.AllocationWeight == 1, "next WEB WRITE loses API benefit and changes segment count");
                     }

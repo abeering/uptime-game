@@ -10,6 +10,10 @@ Uptime is one game being explored through two different gameplay prototypes. **P
 
 **Connections follow-up — Business Importance:** Human-accepted #137 merged normally at `f43b897`. The next focused branch adds trustworthy individual IMPORTANT requests (15% legitimate generation), one weighted three-unit failure receipt, independent processing preference and a shared network/terminal identity color source. Current tuning and ordinary WORK/deadline semantics remain. See [Business Importance V0](Connections/connections-business-importance-v0.md).
 
+**Connections follow-up — Company Operations:** A separate draft stacked on unmerged #139 adds the first Advanced opt-in Promotional Email event, using host-clock instructions, owned ambient rate caps and existing legitimate PURPOSE generation/communications. Ordinary tuning is unchanged and event evaluation/progression remain deferred. See [Company Operations V0](Connections/connections-company-operations-v0.md).
+
+**Company Operations human-playtest refinement (#141):** CACHE becomes an explicit active intervention for current READs with current-WORK loss on destination change and coalesced traversal edits, preserving deadline/evidence/behavior/accounting. Advanced promotion now delays its opening5s, distributes seven requests over bounded irregular groups, and uses50% lookup/75% checkout importance against5% ordinary ambient; Small importance stays15%. Goals/failure costs and API remain. See [current contract](Connections/connections-company-operations-v0.md).
+
 ## Playable boundaries
 
 | Prototype | Scene and runtime | Current posture |

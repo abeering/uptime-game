@@ -21,6 +21,7 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunMetadata
     {
+        public CompanyOperationsConfiguration companyOperations;
         public string cacheConfigurationNodeId;
         public float cachedWorkMultiplier, cachedLoadMultiplier;
         public string apiConfigurationNodeId;
@@ -192,10 +193,13 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunEvent
     {
+        public CompanyOperationRecord companyOperation;
+        public string companyEventId, companyInstructionId;
         public string importance;
         public int businessFailureCost;
         public OperationRoutingRecord operationRouting;
         public ReroutingRecord rerouting;
+        public CacheReconfigurationRecord cacheReconfiguration;
         public string policyNodeId, previousPurposeId, favoredPurposeId;
         public float priorityWeight;
         public int demandSequence;
@@ -622,6 +626,13 @@ namespace Uptime.Connections
         public float finishedAtSeconds = -1;
     }
 
+    [Serializable] public sealed class CacheReconfigurationRecord
+    {
+        public OperationRoutingRecord previous, decision;
+        public bool destinationChanged;
+        public float completedWorkBefore, discardedWork, requiredWorkBefore, requiredWorkAfter, requestedLoadBefore, requestedLoadAfter;
+    }
+
     [Serializable] public sealed class OperationRoutingRecord
     {
         public int operationIndex;
@@ -692,6 +703,7 @@ namespace Uptime.Connections
             }
             log.run.cacheConfigurationNodeId = host.CacheConfigurationNode?.NodeId;
             log.run.cachedWorkMultiplier = host.CachedWorkMultiplier; log.run.cachedLoadMultiplier = host.CachedLoadMultiplier;
+            log.run.companyOperations = host.GetComponent<CompanyOperationsDirector>()?.Configuration;
             log.run.apiConfigurationNodeId = host.ApiConfigurationNode?.NodeId;
             log.run.apiAllocationWeight = host.ApiAllocationWeight;
             log.run.shiftEnabled = host.ShiftEnabled;
@@ -823,10 +835,18 @@ namespace Uptime.Connections
             }
         }
 
-        public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time)
+        public void RecordCompanyOperation(string type, CompanyOperationRecord record, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent(type,time); entry.companyOperation = record;
+            entry.companyEventId = record.eventId; entry.companyInstructionId = record.instructionId; entry.connectionId = record.connectionId;
+        }
+
+        public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time, string companyEventId = null, string companyInstructionId = null)
         {
             if (!IsRecording) return;
             RunEvent entry = NewEvent("plan_queued", time);
+            entry.companyEventId = companyEventId; entry.companyInstructionId = companyInstructionId;
             entry.connectionId = plan.ConnectionId;
             entry.source = source;
             entry.scheduledSpawnTime = plan.ScheduledSpawnTime;
@@ -844,11 +864,11 @@ namespace Uptime.Connections
         {
             if (!IsRecording) return;
             var entry = NewEvent("cache_policy_changed", time); entry.policyNodeId = nodeId;
-            entry.previousPurposeId = previous; entry.favoredPurposeId = selected; CaptureSnapshot(time);
+            entry.previousPurposeId = previous; entry.favoredPurposeId = selected;
         }
-        private OperationRoutingRecord Routing(LogicalConnectionState state)
+        private OperationRoutingRecord Routing(LogicalConnectionState state, OperationRouteResolution resolution = null)
         {
-            var r = state.Routing; if (r == null) return null;
+            var r = resolution ?? state.Routing; if (r == null) return null;
             int index = r.OperationIndex;
             return new OperationRoutingRecord { operationIndex = index, intendedDestination = r.IntendedDestination.NodeId,
                 actualDestination = r.Target.View.NodeId, reason = r.Reason, selectedCachePurpose = r.SelectedCachePurpose,
@@ -877,6 +897,26 @@ namespace Uptime.Connections
             if (!IsRecording) return;
             var entry = NewEvent("operation_route_committed", time); entry.connectionId = state.ConnectionId;
             entry.operationIndex = state.CurrentOperationIndex; entry.targetNodeId = state.TargetNode.NodeId; entry.operationRouting = Routing(state);
+        }
+
+        public void RecordCacheDeferred(LogicalConnectionState state, string selected, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("cache_reconfiguration_deferred", time);
+            entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
+            entry.favoredPurposeId = selected; entry.reason = "awaiting_traversal_boundary";
+        }
+        public void RecordCacheReconfiguration(LogicalConnectionState state, OperationRouteResolution previous,
+            OperationRouteResolution decision, bool changed, float completed, float required, float load, float time)
+        {
+            if (!IsRecording) return;
+            var entry = NewEvent("cache_operation_reconfigured", time);
+            entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
+            entry.operationRouting = Routing(state); entry.rerouting = Rerouting(state);
+            entry.cacheReconfiguration = new CacheReconfigurationRecord { previous = Routing(state, previous), decision = Routing(state, decision),
+                destinationChanged = changed, completedWorkBefore = completed, discardedWork = changed ? completed : 0,
+                requiredWorkBefore = required, requiredWorkAfter = state.CurrentTotalWork,
+                requestedLoadBefore = load, requestedLoadAfter = state.DesiredLoad };
         }
 
         public void RecordApiPolicyChange(string nodeId, string previous, string selected, float weight, float time)

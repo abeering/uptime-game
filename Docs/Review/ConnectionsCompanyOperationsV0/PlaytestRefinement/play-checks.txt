@@ -1,0 +1,39 @@
+PASS FixedUpdate reaches expected boundary at 3.199997 / None
+PASS ordinary ssh cache command opens authored overlay
+PASS keyboard applies Product Lookups; actual=product-lookup
+PASS Escape restores terminal input
+PASS actual keyboard intervention discards 10 WORK and relieves DB immediately
+PASS FixedUpdate reaches expected boundary at 3.439997 / None
+PASS visible REROUTING retains shared view/socket with no processing
+PASS FixedUpdate reaches expected boundary at 4.419996 / None
+PASS actual resumption retains service and operation clocks
+PASS ordinary ssh cache command opens authored overlay
+PASS keyboard applies clear; actual=
+PASS Escape restores terminal input
+PASS actual keyboard clear returns current READ to ordinary requirements
+PASS FixedUpdate reaches expected boundary at 3.899997 / None
+PASS ordinary ssh cache command opens authored overlay
+PASS keyboard applies Product Lookups; actual=product-lookup
+PASS Escape restores terminal input
+PASS actual keyboard intervention discards 10.5 WORK and relieves DB immediately
+PASS FixedUpdate reaches expected boundary at 4.019997 / None
+PASS visible REROUTING retains shared view/socket with no processing
+PASS FixedUpdate reaches expected boundary at 5.079996 / None
+PASS actual resumption retains service and operation clocks
+PASS ordinary ssh cache command opens authored overlay
+PASS keyboard applies clear; actual=
+PASS Escape restores terminal input
+PASS actual keyboard clear returns current READ to ordinary requirements
+PASS ordinary Advanced tuning restored, ambient/hostiles/Integrity/objectives enabled
+PASS ordinary opening not dispatched at reset
+PASS FixedUpdate reaches expected boundary at 5.159996 / None
+PASS ordinary opening IM delivered after five simulation seconds
+PASS FixedUpdate reaches expected boundary at 60.14119 / None
+PASS FixedUpdate reaches expected boundary at 64.96111 / None
+PASS ordinary ssh cache command opens authored overlay
+PASS keyboard applies Product Lookups; actual=product-lookup
+PASS Escape restores terminal input
+PASS ordinary event READ intervention discards 3.131029 WORK without deadline reset
+PASS FixedUpdate reaches expected boundary at 66.42087 / None
+PASS real shift includes ambient legitimate and hostile generation alongside event intervention
+PASS ordinary shift retains actual simulation/ending boundary: 125.111 / None / requests=7

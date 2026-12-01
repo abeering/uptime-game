@@ -132,6 +132,14 @@ One known eligible READ-PURPOSE slot in `ssh cache`, empty by default, redirects
 
 A deliberate future late-game escalation may let hackers, compromised systems or company circumstances undermine that established trust. Preserve this as environmental rule-breaking direction, not an ordinary ambient deception chance; no further design or implementation is included now.
 
+## Connections — reactive CACHE intervention (PR #141 refinement)
+
+Human playtesting of the first company event supersedes the #137 exclusively anticipatory CACHE rule. Explicit selection changes redirect current eligible READs, discarding current-operation processing WORK when their actual destination changes. They retain original business value/deadline, completed operations, behavior clocks and earned evidence. Traversal edits coalesce to the latest selection at establishment; no automatic failover or extra cost/cooldown is added. Proactive configuration avoids lost progress and additional traversal; reactive configuration trades that loss for cheaper/faster processing and network relief. API remains a separate allocation policy.
+
+## Connections — first authored company event
+
+[Company Operations V0](../Connections/connections-company-operations-v0.md) adds an optional Advanced Promotional Email circumstance: an Operations IM delayed to5s, a message at60s, seven legitimate requests in an immediate burst and bounded irregular groups, explicit group importance (50% lookups/75% checkouts) and a temporary one-request-per-minute ambient cap. A static constructor freezes a concrete instruction plan; execution uses the host clock and existing generation/queue/accounting. Independently owned caps preserve the remaining exponential wait proportionally; hostile cadence stays independent. Advanced ordinary ambient importance is provisionally5% while Small remains15%; failure costs/allowance are retained. Constructors also support seeded sustained frequency windows, but no additional circumstances are authored. This implements only the first authored event slice of the earlier company-direction proposals. Contextual selection/scaling, progression, villains, score/event evaluation and full narrative presentation remain deferred. Ordinary tuning and objectives are retained.
+
 ### Consolidated post-milestone review TODOs — deferred
 
 - **SSH presentation:** cohesive terminal-style windows; reuse existing terminal sugar, splash screens and connection sequences. Explore modular ncurses-inspired capability sections, Tab/Shift+Tab between sections and arrow/Enter interaction within the focused section, with window dimensions adapting to available capabilities. Accommodate future FAST LANE, maintenance and honeypot sections without implementing those hypothetical capabilities now.
