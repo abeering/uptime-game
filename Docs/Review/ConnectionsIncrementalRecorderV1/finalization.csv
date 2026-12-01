@@ -1,0 +1,10 @@
+legacy-Connections-disabled,0.080000,0,33.36057,None
+legacy-Connections-enabled,60.968100,2280661,73.79963,None
+legacy-ConnectionsAdvanced-disabled,0.001200,0,67.32072,None
+legacy-ConnectionsAdvanced-enabled,73.798400,2782126,69.40037,None
+legacy-stress,1090.525000,70652415,979302.475300,accelerated
+incremental-stress,563.534000,37117823,898554.650600,accelerated
+incremental-Connections-disabled,0.118200,0,99.99523,None
+incremental-Connections-enabled,68.469300,1717668,99.99523,None
+incremental-ConnectionsAdvanced-disabled,0.000700,0,99.99523,None
+incremental-ConnectionsAdvanced-enabled,65.531300,2332606,99.99523,None

@@ -1,0 +1,1 @@
+Explicit byte[100000] allocation; GC.GetAllocatedBytesForCurrentThread delta=0 bytes. Zero means unavailable, not allocation-free.

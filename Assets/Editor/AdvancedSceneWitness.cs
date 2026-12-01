@@ -172,7 +172,7 @@ namespace Uptime.Connections.EditorTools
                     "both ingress nodes used");
                 Check(events.Any(e => e.type == "infection_applied"),
                     "generated infection delivered");
-                Check(recorder.Save(false), "run log saved");
+                Check(recorder.FlushAndExportForDiagnostics(), "run log saved");
                 Debug.Log($"ADVANCED SEED {seed}: benign={ambient.Count(e => e.source == "ambient_benign")}, " +
                     $"hostile={ambient.Count(e => e.source == "ambient_hostile")}, " +
                     $"recon={ambient.Count(e => e.source == "ambient_reconnaissance")}, " +

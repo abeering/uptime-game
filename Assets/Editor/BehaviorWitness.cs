@@ -101,7 +101,7 @@ namespace Uptime.Connections.EditorTools
                         e.type.StartsWith("modifier_")).Select(e => e.behaviorId)
                         .SequenceEqual(new[] { "across", "second-only", "second-only", "across" }),
                     "run recorder observes ordered attributable modifier history");
-                Check(recorder.Save(true), "modifier run saves as JSON");
+                Check(recorder.FlushAndExportForDiagnostics(), "modifier run saves as JSON");
                 ConnectionsRunLog saved = JsonUtility.FromJson<ConnectionsRunLog>(
                     File.ReadAllText(recorder.OutputPath));
                 Check(saved.events.Any(e => e.connectionId == "bw1" &&
@@ -614,7 +614,7 @@ namespace Uptime.Connections.EditorTools
                     e.type == "modifier_added" && e.behaviorId == "double" &&
                     e.workRateMultiplier == 2f),
                 "modifier events identify rate source and factor");
-            Check(recorder.Save(true), "rate run saves as JSON");
+            Check(recorder.FlushAndExportForDiagnostics(), "rate run saves as JSON");
             ConnectionsRunLog saved = JsonUtility.FromJson<ConnectionsRunLog>(
                 File.ReadAllText(recorder.OutputPath));
             Check(saved.snapshots.Any(s => s.connections.Any(c => c.id == "rate" &&

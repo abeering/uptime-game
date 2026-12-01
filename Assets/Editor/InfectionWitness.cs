@@ -226,7 +226,7 @@ namespace Uptime.Connections.EditorTools
                 recorder.CurrentLog.events.Last(e => e.type == "infection_rejected")
                     .reason == "already_active", "duplicate delivery does not stack or reset");
             recorder.CaptureSnapshot(host.SimulationTimeSeconds);
-            Check(recorder.Save(false), "infection JSON saved");
+            Check(recorder.FlushAndExportForDiagnostics(), "infection JSON saved");
             ConnectionsRunLog saved = JsonUtility.FromJson<ConnectionsRunLog>(
                 File.ReadAllText(recorder.OutputPath));
             RunEvent savedQueue = saved.events.Single(e => e.type == "plan_queued" &&
@@ -470,7 +470,7 @@ namespace Uptime.Connections.EditorTools
             Check(host.Infections.Count == 1 &&
                 host.Infections.Single().SourceConnectionId == queued[1].connectionId,
                 "child delivery persists after parent removal");
-            Check(recorder.Save(false), "propagation JSON saved");
+            Check(recorder.FlushAndExportForDiagnostics(), "propagation JSON saved");
             ConnectionsRunLog saved = JsonUtility.FromJson<ConnectionsRunLog>(
                 File.ReadAllText(recorder.OutputPath));
             Check(saved.events.Any(e => e.type == "plan_queued" && e.source == "spawner" &&
@@ -613,7 +613,7 @@ namespace Uptime.Connections.EditorTools
                 e.healthyAtStart) && recorder.CurrentLog.events.Any(e =>
                 e.type == "clean_failed" && e.healthyAtStart) &&
                 recorder.CurrentLog.events.Any(e => e.type == "health_penalty" &&
-                e.reason == "innocent_process" && e.connectionId == null &&
+                e.reason == "innocent_process" && string.IsNullOrEmpty(e.connectionId) &&
                 e.targetNodeId == "DB"), "healthy failure and operator penalty recorded");
 
             host.ResetSimulation();
@@ -644,7 +644,7 @@ namespace Uptime.Connections.EditorTools
                     e.cleanSessionId == started.cleanSessionId &&
                     e.removedInfectionCount == 3),
                 "success and removal provenance recorded");
-            Check(recorder.Save(false), "clean log saved");
+            Check(recorder.FlushAndExportForDiagnostics(), "clean log saved");
             ConnectionsRunLog saved = JsonUtility.FromJson<ConnectionsRunLog>(
                 File.ReadAllText(recorder.OutputPath));
             Check(saved.events.Any(e => e.type == "clean_succeeded" &&

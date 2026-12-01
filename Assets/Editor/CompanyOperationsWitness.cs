@@ -202,7 +202,7 @@ namespace Uptime.Connections.EditorTools
                 Check(credits.GroupBy(e=>e.connectionId).All(g=>g.Count()==1)&&credits.All(e=>Math.Abs(e.businessWork-h.FindConnection(e.connectionId).BusinessWorkValue)<.0001)&&Math.Abs(credits.Sum(e=>e.businessWork)-h.CreditedWork)<.0001,"event and peer whole-job WORK credited exactly once at original value / CACHE="+mode);
                 Check(Events(h,"business_failure").Length==h.LegitimateFailureCount,"failure receipts agree with existing business accounting / CACHE="+mode);
                 if(trace==null)trace=EventTrace(h);else Check(trace.SequenceEqual(EventTrace(h)),"CACHE changes neither concrete event generation nor importance assignment");
-                h.Recorder.Save(false);var log=h.Recorder.CurrentLog;
+                h.Recorder.FlushAndExportForDiagnostics();var log=h.Recorder.CurrentLog;
                 File.WriteAllText(Evidence+"/cache-"+mode+"-receipts.json",JsonUtility.ToJson(new CompanyEvidence { company=log.run.companyOperations,events=log.events.Where(e=>e.companyOperation!=null||e.type=="business_work_credit"||e.type=="business_failure").ToArray(),shift=h.Shift },true));
             }
             Check(eventWork[1]>eventWork[0],"CACHE materially improves product READ completion by t120: off="+eventWork[0]+", on="+eventWork[1]);

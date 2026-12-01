@@ -76,6 +76,7 @@ namespace Uptime.Connections.EditorTools
                         "JSON outcome, elapsed, partial progress, mistakes/corrections and completion remain truthful");
                     Check(!director.Concede(encounter, race), "repeat concession rejected");
                     director.Resolve(race); overlay.DismissFromEscape();
+                    events = host.Recorder.CurrentLog.events; // Diagnostics return a checkpoint, not a live history list.
                     Check(events.Count(e => e.type == "consequence_executed") == 1 &&
                         events.Count(e => e.type == "integrity_damage") == 1, "resolved Escape/repeated resolution cannot add loss");
                     overlay.Abort();

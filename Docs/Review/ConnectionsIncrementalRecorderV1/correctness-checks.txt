@@ -1,0 +1,40 @@
+PASS truncated tail recovers complete records, exact Unicode/newline note/reference, no normal end
+PASS writer exception is contained; queued storage released
+PASS bounded producer accepts complete owned records in order
+PASS backpressure fails immediately at fixed capacity instead of blocking or growing
+PASS bounded failure drains previously accepted records and finishes
+PASS saturation preserves prefix and leaves failed run interrupted
+PASS one oversized record is rejected without unbounded queue storage
+PASS Assets/Scenes/Connections.unity generated seed1701: exact definitions, every-second WORK/LOAD/lifecycle/shift parity through API/CACHE/kill interventions (recorded vs disabled)
+PASS Assets/Scenes/ConnectionsAdvanced.unity generated seed1701: exact definitions, every-second WORK/LOAD/lifecycle/shift parity through API/CACHE/kill interventions (recorded vs disabled)
+PASS marker flush accepted 0
+PASS repeated flush requests complete without duplicate records 0
+PASS marker exact note and immediate authoritative snapshot 0
+PASS exact event sequence 0
+PASS post-BeginRun company manifest/event preserved 0
+PASS restart owns distinct files 0
+PASS finalization drains pending writes and exports normal end 0
+PASS marker flush accepted 1
+PASS repeated flush requests complete without duplicate records 1
+PASS marker exact note and immediate authoritative snapshot 1
+PASS exact event sequence 1
+PASS post-BeginRun company manifest/event preserved 1
+PASS restart owns distinct files 1
+PASS finalization drains pending writes and exports normal end 1
+PASS marker flush accepted 2
+PASS repeated flush requests complete without duplicate records 2
+PASS marker exact note and immediate authoritative snapshot 2
+PASS exact event sequence 2
+PASS post-BeginRun company manifest/event preserved 2
+PASS restart owns distinct files 2
+PASS finalization drains pending writes and exports normal end 2
+PASS marker flush accepted 3
+PASS repeated flush requests complete without duplicate records 3
+PASS marker exact note and immediate authoritative snapshot 3
+PASS exact event sequence 3
+PASS post-BeginRun company manifest/event preserved 3
+PASS restart owns distinct files 3
+PASS finalization drains pending writes and exports normal end 3
+PASS disabled recording creates no journal
+PASS recording enable supports subsequent run
+PASS observed recorder queue stays within both bounds

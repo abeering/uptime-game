@@ -1,0 +1,14 @@
+PASS automatic recording observes actual host FixedUpdate
+PASS terminal mark/save request reaches durable journal and diagnostic JSON
+PASS terminal preserves exact note and snapshot reference
+PASS real-time worker flush continues while simulation paused
+PASS terminal restart finalizes previous run before distinct new run
+PASS disable finalizes pending writes
+PASS enable automatically starts distinct recording
+PASS mid-run enable captures full existing definition/snapshot without resetting state or fabricating a spawn
+PASS component disable finalizes
+PASS component re-enable resumes with new recording
+PASS Inspector recording disable transition finalized
+PASS Inspector recording enable transition starts automatically
+PASS pending exit queue bounded
+PASS actual Play Mode exit with pending writes produces JSON and end timestamp

@@ -52,7 +52,7 @@ namespace Uptime.Connections.EditorTools
                     Check(h.KillConnection("o0") && h.BusinessFailures.Count == 1 && h.BusinessFailureUnits == 1, "ordinary kill one receipt / one unit");
                     Check(h.KillConnection("i0") && h.BusinessFailures.Count == 2 && h.LegitimateFailureCount == 2 && h.BusinessFailureUnits == 4, "IMPORTANT kill one receipt / three units; job count separate");
                     Check(!h.KillConnection("i0") && h.BusinessFailures.Last().Units == 3 && h.BusinessFailures.Last().CumulativeUnits == 4 && h.BusinessFailures.Last().CumulativeTotal == 2, "exact-once weighted receipt");
-                    h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds); Check(h.Recorder.Save(false), "save real weighted-failure run");
+                    h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds); Check(h.Recorder.FlushAndExportForDiagnostics(), "save real weighted-failure run");
                     var saved = JsonUtility.FromJson<ConnectionsRunLog>(File.ReadAllText(h.Recorder.OutputPath));
                     Check(saved.run.importantConnectionChance == .05f && saved.run.importantFailureMultiplier == 3 && saved.events.Count(e => e.type == "business_failure") == 2 &&
                         saved.events.Last(e => e.type == "business_failure").businessFailureTotalUnits == 4 && saved.events.Last(e => e.type == "business_failure").importance == "Important" &&

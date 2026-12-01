@@ -116,7 +116,7 @@ namespace Uptime.Connections.EditorTools
         private static LogicalPathView View(LogicalConnectionState state)=>FindObjectsByType<LogicalPathView>(FindObjectsSortMode.None).Single(v=>ReferenceEquals(typeof(LogicalPathView).GetField("state",Private).GetValue(v),state));
         private void Receipt(SimulationHost h,string name)
         {
-            h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds);h.Recorder.Save(false);
+            h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds);h.Recorder.FlushAndExportForDiagnostics();
             File.WriteAllText(Evidence+"/"+name+".json",JsonUtility.ToJson(h.Recorder.CurrentLog,true));
         }
         private string observedPrefix;
