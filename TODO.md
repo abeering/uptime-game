@@ -8,6 +8,12 @@ Current context: the accepted Connections gameplay stack is consolidated. [Small
 - trace/block (separate later investigation work)
 - **LOGS implemented:** purpose-specific operation evidence and live tailing are available. Further investigative clarity is future work; see [the current contract](Docs/Connections/connections-purpose-logs-phase3-implementation.md).
 
+## TODO — Irregular ambient hostile clustering
+
+Explore occasional seeded mixed-activity clusters and genuine lulls, with expected threat volume tunable independently of burstiness. Compare overlap, quiet stretches and attention demands before choosing distributions, offsets or caps; preserve truthful recorder provenance. The existing exponential clock already permits close arrivals, and existing events can already fan out. This remains ambient texture, separate from coordinated Level Director incidents and Company Operations.
+
+The full idea and open questions live in [Ambient Hostile Activity V2](Docs/Connections/connections-ambient-hostile-activity-v2.md#future-experiment-clustered-hostile-opportunities). **Exploration only; no scheduling change selected for the accepted Small baseline.**
+
 # TODO — WAVING / Natural LOAD Noise
 
 WAVING V0 works well, but the one-decimal LOAD readout can feel metronomic because its changes occur at predictable intervals.
