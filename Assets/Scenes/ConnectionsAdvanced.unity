@@ -17707,7 +17707,15 @@ MonoBehaviour:
   traffic: {fileID: 1996901017}
   company: {fileID: 11400000, guid: cfa05afc85df4d1fb6537748c323fe3b, type: 2}
   communications: {fileID: 63845007}
-  promotionalEmailEnabled: 0
+  mode: 0
+  proceduralShift:
+    forceCircumstance: 0
+    eventCount: 2
+    briefingDelaySeconds: 5
+    firstEventMinSeconds: 45
+    firstEventMaxSeconds: 60
+    eventGapMinSeconds: 45
+    eventGapMaxSeconds: 70
   promotionalEmail:
     openingDelaySeconds: 5
     startsAtSeconds: 60

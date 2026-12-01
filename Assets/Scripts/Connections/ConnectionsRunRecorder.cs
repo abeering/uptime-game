@@ -22,6 +22,7 @@ namespace Uptime.Connections
     [Serializable] public sealed class RunMetadata
     {
         public CompanyOperationsConfiguration companyOperations;
+        public CompanyShiftRecord companyShift;
         public string cacheConfigurationNodeId;
         public float cachedWorkMultiplier, cachedLoadMultiplier;
         public string apiConfigurationNodeId;
@@ -194,7 +195,8 @@ namespace Uptime.Connections
     [Serializable] public sealed class RunEvent
     {
         public CompanyOperationRecord companyOperation;
-        public string companyEventId, companyInstructionId;
+        public string companyEventId, companyInstructionId, companyEventTypeId;
+        public CompanyShiftRecord companyShift;
         public string importance;
         public int businessFailureCost;
         public OperationRoutingRecord operationRouting;
@@ -835,18 +837,25 @@ namespace Uptime.Connections
             }
         }
 
+        public void RecordCompanyShift(CompanyShiftRecord plan, float time)
+        {
+            if (!IsRecording) return;
+            log.run.companyShift = plan;
+            var entry = NewEvent("company_shift_planned", time); entry.companyShift = plan;
+        }
+
         public void RecordCompanyOperation(string type, CompanyOperationRecord record, float time)
         {
             if (!IsRecording) return;
             var entry = NewEvent(type,time); entry.companyOperation = record;
-            entry.companyEventId = record.eventId; entry.companyInstructionId = record.instructionId; entry.connectionId = record.connectionId;
+            entry.companyEventTypeId = record.eventTypeId; entry.companyEventId = record.eventId; entry.companyInstructionId = record.instructionId; entry.connectionId = record.connectionId;
         }
 
-        public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time, string companyEventId = null, string companyInstructionId = null)
+        public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time, string companyEventId = null, string companyInstructionId = null, string companyEventTypeId = null)
         {
             if (!IsRecording) return;
             RunEvent entry = NewEvent("plan_queued", time);
-            entry.companyEventId = companyEventId; entry.companyInstructionId = companyInstructionId;
+            entry.companyEventId = companyEventId; entry.companyInstructionId = companyInstructionId; entry.companyEventTypeId = companyEventTypeId;
             entry.connectionId = plan.ConnectionId;
             entry.source = source;
             entry.scheduledSpawnTime = plan.ScheduledSpawnTime;

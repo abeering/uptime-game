@@ -134,7 +134,7 @@ namespace Uptime.Connections
         {
             public ConnectionSpawnPlan Plan;
             public long Order;
-            public string CompanyEventId, CompanyInstructionId;
+            public string CompanyEventId, CompanyInstructionId, CompanyEventTypeId;
         }
         private readonly List<Queued> queue = new List<Queued>();
         private readonly HashSet<string> reservedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -441,7 +441,7 @@ namespace Uptime.Connections
             return FindNode(lastPositive.nodeId); // Floating-point boundary fallback.
         }
 
-        public void QueueSpawnPlan(ConnectionSpawnPlan plan, string source = "explicit", string companyEventId = null, string companyInstructionId = null)
+        public void QueueSpawnPlan(ConnectionSpawnPlan plan, string source = "explicit", string companyEventId = null, string companyInstructionId = null, string companyEventTypeId = null)
         {
             if (host != null && host.RunEnded) throw new InvalidOperationException(host.RunEndedMessage);
             if (plan == null || string.IsNullOrWhiteSpace(plan.ConnectionId) ||
@@ -449,8 +449,8 @@ namespace Uptime.Connections
                 throw new InvalidOperationException("Spawn plans require a unique, nonempty connection ID.");
             try { host.ValidatePlan(plan); }
             catch { reservedIds.Remove(plan.ConnectionId); throw; }
-            queue.Add(new Queued { Plan = plan, Order = nextOrder++, CompanyEventId = companyEventId, CompanyInstructionId = companyInstructionId });
-            host.Recorder?.RecordPlanQueued(plan, source, host.SimulationTimeSeconds, companyEventId, companyInstructionId);
+            queue.Add(new Queued { Plan = plan, Order = nextOrder++, CompanyEventId = companyEventId, CompanyInstructionId = companyInstructionId, CompanyEventTypeId = companyEventTypeId });
+            host.Recorder?.RecordPlanQueued(plan, source, host.SimulationTimeSeconds, companyEventId, companyInstructionId, companyEventTypeId);
         }
 
         public void Tick(float simulationTime, bool allowAmbient)
@@ -520,7 +520,7 @@ namespace Uptime.Connections
                 {
                     host.RegisterConnection(LogicalConnectionDefinition.FromPlan(plan));
                     if (queued.CompanyEventId != null) host.Recorder?.RecordCompanyOperation("company_request_admitted",new CompanyOperationRecord {
-                        eventId=queued.CompanyEventId,instructionId=queued.CompanyInstructionId,connectionId=plan.ConnectionId,plannedAtSeconds=plan.ScheduledSpawnTime,outcome="registered" },simulationTime);
+                        eventId=queued.CompanyEventId,eventTypeId=queued.CompanyEventTypeId,instructionId=queued.CompanyInstructionId,connectionId=plan.ConnectionId,plannedAtSeconds=plan.ScheduledSpawnTime,outcome="registered" },simulationTime);
                     if (business)
                     {
                         pendingBusinessDemand.Remove(plan.ConnectionId); demandAdmitted++;
@@ -534,7 +534,7 @@ namespace Uptime.Connections
                     {
                         bool registered = host.FindConnection(plan.ConnectionId) != beforeRegistration;
                         host.Recorder?.RecordCompanyOperation(registered ? "company_request_admitted" : "company_request_unadmitted",new CompanyOperationRecord {
-                            eventId=queued.CompanyEventId,instructionId=queued.CompanyInstructionId,connectionId=plan.ConnectionId,
+                            eventId=queued.CompanyEventId,eventTypeId=queued.CompanyEventTypeId,instructionId=queued.CompanyInstructionId,connectionId=plan.ConnectionId,
                             plannedAtSeconds=plan.ScheduledSpawnTime,outcome=registered ? "registered_before_callback_error" : "registration_failed",reason=error.Message },simulationTime);
                         if (registered) throw;
                         continue;

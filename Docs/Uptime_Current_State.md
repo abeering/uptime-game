@@ -14,6 +14,8 @@ Uptime is one game being explored through two different gameplay prototypes. **P
 
 **Company Operations human-playtest refinement (#141):** CACHE becomes an explicit active intervention for current READs with current-WORK loss on destination change and coalesced traversal edits, preserving deadline/evidence/behavior/accounting. Advanced promotion now delays its opening5s, distributes seven requests over bounded irregular groups, and uses50% lookup/75% checkout importance against5% ordinary ambient; Small importance stays15%. Goals/failure costs and API remain. See [current contract](Connections/connections-company-operations-v0.md).
 
+**Connections follow-up — Procedural Shift Composition:** A new draft stacked on accepted, unmerged #141 adds one random/forced circumstance, two distinct authored events by default and a single shift briefing, with independent seeded composition and instance provenance. Three modes preserve disabled and standalone play. Existing goals/endings are unchanged, so planned events may remain unstarted or unresolved; raw manifests/receipts support offline review. See [current composition contract](Connections/connections-procedural-shift-v0.md).
+
 ## Playable boundaries
 
 | Prototype | Scene and runtime | Current posture |

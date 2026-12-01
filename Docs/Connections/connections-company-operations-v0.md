@@ -1,5 +1,7 @@
 # Connections — Company Operations V0
 
+**Current continuation:** [Procedural Shift Composition V0](connections-procedural-shift-v0.md) adds an explicit Disabled/Standalone Promotion/Procedural Shift selector and moves opening briefing ownership above event activities. The standalone fixture timing, quantities and seeds below remain preserved; replace its old enable-checkbox instruction with **Mode → Standalone Promotion**. Composition is a new stacked draft on #141, not a merge or gameplay rebalance.
+
 Implementation scope: Connections only. This is an opt-in first authored event, stacked on Business Importance #139 at `cc08fcdce2840dcd92d7f3a49931427aeb6aee5b`. #139 remains unmerged; this feature does not merge it or alter Packet. [Review evidence and Play Mode instructions](../Review/ConnectionsCompanyOperationsV0/README.md).
 
 ## Constructor and execution contract
@@ -12,7 +14,7 @@ Host reset now explicitly calls `BeginRun` after runtime state, traffic reset, r
 
 ## Authored Advanced event and tuning
 
-Select **SimulationHost → Company Operations Director** in `Assets/Scenes/ConnectionsAdvanced.unity`. Enable **Promotional Email Enabled** before entering Play Mode, or enable it during Play and use the existing restart command. It is **off by default**. Edit **Promotional Email** settings and restart to create a new concrete plan; live Inspector edits do not rewrite a running plan.
+Select **SimulationHost → Company Operations Director** in `Assets/Scenes/ConnectionsAdvanced.unity`. Select **Mode → Standalone Promotion** before entering Play Mode, or select it during Play and use the existing restart command. **Disabled** remains the default. Edit **Promotional Email** settings and restart to create a new concrete plan; live Inspector edits do not rewrite a running plan.
 
 | Host time | Instruction |
 | --- | --- |
@@ -63,4 +65,4 @@ Existing lifecycle/route/operation/allocation/business receipts supply downstrea
 
 ## Deferred direction and provenance
 
-Future constructors may accept company/shift/network context, choose circumstances and scale quantities or intensity. Future events can vary demand, directed requests and per-request importance independently from operator API preference. Full narrative identity, video briefings, content selection/catalog, progression, villains, evaluation and reactive feedback remain deferred. #115 was inspected only as historical scheduling/communication reference; its scoring, fixed-duration shift, escalation and batch evaluation were not adopted or modified. #124/#125/#126 remain historical evidence and untouched.
+The composition continuation now chooses one circumstance and authored events. Future constructors may accept company/shift/network context and scale quantities or intensity. Future events can vary demand, directed requests and per-request importance independently from operator API preference. Full narrative identity, video briefings, content selection/catalog, progression, villains, evaluation and reactive feedback remain deferred. #115 was inspected only as historical scheduling/communication reference; its scoring, fixed-duration shift, escalation and batch evaluation were not adopted or modified. #124/#125/#126 remain historical evidence and untouched.
