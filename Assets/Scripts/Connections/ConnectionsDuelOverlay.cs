@@ -15,8 +15,10 @@ namespace Uptime.Connections
         [SerializeField] private EscapeCoordinator escapeCoordinator;
         [SerializeField] private ConnectionsWindowPlacement placement;
         [SerializeField] private ConnectionsCleanOverlay cleanOverlay;
+        [SerializeField] private ConnectionsSshOverlay sshOverlay;
         [SerializeField] private Terminal terminal;
         [SerializeField] private TMP_Text title;
+        [SerializeField] private GameObject concedeHint;
         [SerializeField] private TMP_Text splashText;
         [SerializeField] private TMP_Text playerCommands;
         [SerializeField] private TMP_Text hackerCommands;
@@ -40,8 +42,19 @@ namespace Uptime.Connections
         public bool IsOpen => encounter != null && gameObject.activeInHierarchy;
         public bool IsRacing => IsOpen && racing;
         public bool CanDismissWithEscape => IsOpen;
-        public void SetEscapeTarget(bool targeted) { }
-        public void DismissFromEscape() { } // Consumed; a Duel has no dismissal action.
+        public void SetEscapeTarget(bool targeted) => concedeHint.SetActive(targeted &&
+            encounter?.Lifecycle == DuelLifecycle.Active);
+
+        public void DismissFromEscape()
+        {
+            if (!IsOpen || encounter.Lifecycle != DuelLifecycle.Active) return;
+            // Keep a local reference: CORE breach presentation can abort the overlay
+            // reentrantly during authoritative resolution.
+            DuelEncounter conceded = encounter;
+            if (director == null || !director.Concede(conceded, race)) return;
+            terminal?.DuelReceipt(conceded);
+            CloseWindow(true);
+        }
 
         public void Open(DuelEncounter encounter, CommandRaceSession race,
             ConnectionsDuelDirector director)
@@ -60,6 +73,7 @@ namespace Uptime.Connections
             splashText.gameObject.SetActive(true);
             terminal?.SuspendKeyboard(true);
             cleanOverlay?.SuspendKeyboard(true);
+            sshOverlay?.SuspendKeyboard(true);
             placement.PlaceDuel(encounter.Target.View);
             transform.SetAsLastSibling();
             escapeCoordinator.Register(this);
@@ -146,10 +160,14 @@ namespace Uptime.Connections
         private void Complete()
         {
             if (encounter == null || encounter.Lifecycle != DuelLifecycle.Active) return;
+            var host = director.GetComponent<SimulationHost>();
             director.Resolve(race);
+            concedeHint.SetActive(false);
+            if (host.RunEnded) { Abort(); return; }
             if (subscribedKeyboard != null) subscribedKeyboard.onTextInput -= OnTextInput;
             subscribedKeyboard = null;
             resultText.text = encounter.PlayerWon == true ? "DUEL WON  /  INTRUSION STOPPED" :
+                encounter.IntegrityDamaged ? "DUEL LOST  /  INTEGRITY DAMAGED" :
                 encounter.LossExecution?.AnySucceeded == true ?
                     "DUEL LOST  /  INTRUSION SUCCEEDED" :
                 "DUEL LOST  /  INTRUSION BLOCKED";
@@ -175,7 +193,7 @@ namespace Uptime.Connections
             CloseWindow();
         }
 
-        private void CloseWindow()
+        private void CloseWindow(bool guardHeldKeys = false)
         {
             if (splashRoutine != null) StopCoroutine(splashRoutine);
             splashRoutine = null;
@@ -189,9 +207,12 @@ namespace Uptime.Connections
             director = null;
             racing = false;
             gameObject.SetActive(false);
-            cleanOverlay?.SuspendKeyboard(false);
-            terminal?.SuspendKeyboard(false);
-            if (cleanOverlay != null && cleanOverlay.WantsKeyboardFocus)
+            cleanOverlay?.SuspendKeyboard(false, guardHeldKeys);
+            sshOverlay?.SuspendKeyboard(false, guardHeldKeys);
+            terminal?.SuspendKeyboard(false, guardHeldKeys);
+            if (sshOverlay != null && sshOverlay.IsOpen)
+                sshOverlay.RestoreKeyboardFocus();
+            else if (cleanOverlay != null && cleanOverlay.WantsKeyboardFocus)
                 cleanOverlay.RestoreKeyboardFocus();
             else terminal?.RestoreKeyboardFocus();
         }

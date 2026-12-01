@@ -1,0 +1,72 @@
+PASS shared DB before intervention: 5 / 5
+PASS reactive policy accepted
+PASS already-processing READ visibly reroutes, discards WORK and releases allocation
+PASS requirements recomputed from original WORK: 50 / 50
+PASS requirements recomputed from original LOAD: 4 / 4
+PASS DB peer receives immediate relief: 8 / 8
+PASS identity/value/importance/original deadline preserved
+PASS raw recorder records policy route decision and exact discarded progress
+PASS reroute resumes same operation without duplicate start
+PASS unchanged selection/destination does not reset progress
+PASS clearing policy returns cached READ to original requirements and ordinary destination
+PASS policy edits do not overlap an in-flight route transition
+PASS latest pending selection coalesces once without compounded factors
+PASS repeated policy changes preserve service and operation clocks
+PASS repeated intervention credits whole business WORK exactly once
+PASS same operation completes once after repeated rerouting
+PASS CONNECTING latest-clear preserves initial commitment without needless transition
+PASS CONNECTING latest-match reroutes at establishment before any processing
+PASS initial coalescing establishes connection and starts operation exactly once
+PASS unavailable CACHE retains work/destination; no automatic failover
+PASS unavailable decision recorded honestly
+PASS CACHE composes live WORK modifier once: 60 / 60
+PASS CACHE composes live LOAD modifier once: 5 / 5
+PASS already-started operation timer fires during reactive traversal
+PASS operation timers continue through reroute and modifiers are never restarted
+PASS previous evidence retained without duplication after reset progress
+PASS return uses original plus modifiers, not cached requirements: 240 / 240
+PASS return restores composed uncached LOAD: 12 / 12
+PASS hostile modifiers/evidence each occur once across repeated interventions
+PASS hostile completion effect preserved once at latest actual destination
+PASS prior operation history survives reactive later READ reset
+PASS multi-operation job retains original business value once
+PASS retained-prefix blackout interrupts reactive reroute once
+PASS reactive reroute consumes original remaining service budget
+PASS reactive READ retains effect-route compatibility check
+PASS incompatible READ still launches its original effect once
+PASS shared DB before intervention: 5 / 5
+PASS reactive policy accepted
+PASS already-processing READ visibly reroutes, discards WORK and releases allocation
+PASS requirements recomputed from original WORK: 50 / 50
+PASS requirements recomputed from original LOAD: 4 / 4
+PASS DB peer receives immediate relief: 8 / 8
+PASS identity/value/importance/original deadline preserved
+PASS raw recorder records policy route decision and exact discarded progress
+PASS reroute resumes same operation without duplicate start
+PASS unchanged selection/destination does not reset progress
+PASS clearing policy returns cached READ to original requirements and ordinary destination
+PASS policy edits do not overlap an in-flight route transition
+PASS latest pending selection coalesces once without compounded factors
+PASS repeated policy changes preserve service and operation clocks
+PASS repeated intervention credits whole business WORK exactly once
+PASS same operation completes once after repeated rerouting
+PASS CONNECTING latest-clear preserves initial commitment without needless transition
+PASS CONNECTING latest-match reroutes at establishment before any processing
+PASS initial coalescing establishes connection and starts operation exactly once
+PASS unavailable CACHE retains work/destination; no automatic failover
+PASS unavailable decision recorded honestly
+PASS CACHE composes live WORK modifier once: 60 / 60
+PASS CACHE composes live LOAD modifier once: 5 / 5
+PASS already-started operation timer fires during reactive traversal
+PASS operation timers continue through reroute and modifiers are never restarted
+PASS previous evidence retained without duplication after reset progress
+PASS return uses original plus modifiers, not cached requirements: 240 / 240
+PASS return restores composed uncached LOAD: 12 / 12
+PASS hostile modifiers/evidence each occur once across repeated interventions
+PASS hostile completion effect preserved once at latest actual destination
+PASS prior operation history survives reactive later READ reset
+PASS multi-operation job retains original business value once
+PASS retained-prefix blackout interrupts reactive reroute once
+PASS reactive reroute consumes original remaining service budget
+PASS reactive READ retains effect-route compatibility check
+PASS incompatible READ still launches its original effect once

@@ -1,0 +1,23 @@
+Procedural Shift Composition V0 — Unity6000.3.11f1, isolated /tmp/uptime-display-lab-v0
+Branch feature/connections-procedural-shift-v0, stacked on #141 8b6d2f1a95541f69c9ffd3ab04387eb4e789ba7c.
+Final actual Editor compilation PASS.
+Final focused CompanyShiftCompositionWitness117 PASS; retained standalone/disabled CompanyOperationsWitness61 PASS.
+Actual CompanyCompositionCapture48 PASS, three ordinary Advanced forced circumstances, ambient/hostiles/Integrity and authored1500/10 objectives retained.
+Integrated relevant checks PASS: ReactiveCache72, RecorderPolicy74, REROUTING108, BusinessImportance314; existing12 groups CACHE221/API131/Shift/Fragility126/Demand47/Workload456/Integrity327/Behavior/Traffic/Recorder/Canonical971/DuelConcession.
+Inherited3 failures remain: Resource inspect-header geometry/identity; Advanced Overclock compact three-tool row; GeneratedIdentity stale hostile tuning. Broad regression process intentionally exits1; final focused/graphical process exits0.
+Inherited graphical startup QuickSearch indexing ArgumentOutOfRangeException remains nonfatal.
+Core regenerated from source; generator --check PASS. git diff --check PASS.
+
+Commands actually run:
+Unity -batchmode -nographics -projectPath <copy> -executeMethod Uptime.Connections.EditorTools.CompanyShiftCompositionWitness.Regressions -quit -logFile /tmp/uptime-shift-regressions.log
+Unity -batchmode -projectPath <copy> -executeMethod Uptime.Connections.EditorTools.CompanyPlaytestCapture.RunCompositionValidated -logFile /tmp/uptime-shift-play.log
+Final graphical entry runs117 composition/early-ending checks +61 standalone checks before Play Mode. Capture exits itself, no -quit.
+
+Ordinary examples seed1701/default2 events/default timing, real host FixedUpdate8x, keyboard SSH, paused still/key sequences, temporary dynamic input and60fps capture pacing restored on exit.18 screenshots1280x720. No direct StepSimulation in graphical capture.
+Product Launch: Fired173.325607s, WORK368.475941,12 failure units/4 failed jobs,6 completed jobs,11 company/4 ambient/4 hostile opportunities.
+Financial Audit: active240.174469s, WORK920.945530,1 unit/1 failed job,6 completed jobs,6 company/8 ambient/7 hostile opportunities.
+Accidental Virality: active240.094452s, WORK454.322105,5 units/5 failed jobs,9 completed jobs,11 company/8 ambient/7 hostile opportunities.
+No ordinary target/allowance/threat adjustments. All selected company requests generated/admitted; unresolved work/earlier endings are retained, not papered over.
+
+Deterministic lifecycle fixtures alone use controlled targets and ambient/hostile/Integrity off: early success/failure, partial success/failure, fully dispatched outstanding, all generated terminal. Source raw logs prove undispatched future requests do not count as failures. Status CSVs are offline review derivations, not runtime evaluation/scoring. Compact JSON projects actual metadata/events/snapshots and omits default outer fields. No calibration matrix, projected LOAD planner or event completion guarantee.
+Scope: accepted reactive CACHE/API/allocator/deadlines/threat behavior and PURPOSE recipes/destinations unchanged. Advanced scene only replaces checkbox with explicit mode and adds composition settings. Small/Packet/shared display assets, #139/#141/main/protected experimental refs and unrelated font edit preserved.

@@ -10,7 +10,7 @@ namespace Uptime.Connections
 
     // The only clock and owner of resource state for the Connections game.
     [ExecuteAlways]
-    public sealed class SimulationHost : MonoBehaviour
+    public sealed partial class SimulationHost : MonoBehaviour
     {
         [SerializeField] private NodeResources[] nodes;
         [SerializeField] private PhysicalLinkReference[] physicalLinks;
@@ -40,6 +40,7 @@ namespace Uptime.Connections
         [SerializeField, Min(0.1f)] private float overclockActiveSeconds = 15f;
         [SerializeField, Min(0.1f)] private float overclockCooldownSeconds = 60f;
 
+        private CompanyOperationsDirector companyOperations;
         private LogicalConnectionState[] runtimeConnections;
         private readonly Dictionary<string, LogicalConnectionState> history =
             new Dictionary<string, LogicalConnectionState>(StringComparer.OrdinalIgnoreCase);
@@ -130,7 +131,7 @@ namespace Uptime.Connections
         {
             if (string.IsNullOrEmpty(id) || runtimeConnections == null) return false;
             foreach (LogicalConnectionState state in runtimeConnections)
-                if ((state.IsActive || state.IsConnecting) && state.Identity.IsDisguised &&
+                if (state.IsLive && state.Identity.IsDisguised &&
                     string.Equals(state.Identity.AliasIdentity, id,
                         StringComparison.OrdinalIgnoreCase) &&
                     !string.Equals(state.ConnectionId, id, StringComparison.OrdinalIgnoreCase))
@@ -144,10 +145,11 @@ namespace Uptime.Connections
         public void NotifyFailedIdentityAddress(string attemptedId, string command,
             int actionSequence = 0)
         {
+            if (RunEnded) return;
             if (runtimeConnections == null || string.IsNullOrEmpty(attemptedId)) return;
             foreach (LogicalConnectionState state in runtimeConnections)
             {
-                if ((!state.IsActive && !state.IsConnecting) ||
+                if (!state.IsLive ||
                     state.Identity.Mode != ConnectionIdentityMode.ReactiveMisdirection) continue;
                 string previous = state.Identity.AliasIdentity;
                 if (!state.Identity.ReactToFailedAddress(attemptedId,
@@ -256,15 +258,16 @@ namespace Uptime.Connections
         // Explicit step seam for deterministic Editor witnesses. Play mode calls it only from FixedUpdate.
         public void StepSimulation(float deltaSeconds)
         {
+            if (RunEnded) return;
             if (deltaSeconds <= 0f || float.IsNaN(deltaSeconds) || float.IsInfinity(deltaSeconds))
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
             // A Payload launch or Payload Spawner installation must take effect at
             // its fixed-step completion, even in a coarse witness interval.
             float fixedStep = Mathf.Max(.000001f, Time.fixedDeltaTime);
-            if (deltaSeconds > fixedStep + .000001f && HasPendingPayloadSource())
+            if (deltaSeconds > fixedStep + .000001f && (shiftEnabled || IntegrityEnabled || HasPendingPayloadSource() || companyOperations != null && companyOperations.RequiresFixedSteps))
             {
                 float remainingLaunch = deltaSeconds;
-                while (remainingLaunch > .000001f)
+                while (remainingLaunch > .000001f && !RunEnded)
                 {
                     float piece = Mathf.Min(fixedStep, remainingLaunch);
                     StepSimulation(piece);
@@ -280,7 +283,7 @@ namespace Uptime.Connections
                 trafficDirector.HostileGenerationEnabled)
             {
                 float remainingCoarse = deltaSeconds;
-                while (remainingCoarse > 0.000001f)
+                while (remainingCoarse > 0.000001f && !RunEnded)
                 {
                     float piece = Mathf.Min(1f, remainingCoarse);
                     StepSimulation(piece);
@@ -292,6 +295,9 @@ namespace Uptime.Connections
                 ResetSimulation();
             if (duelDirector == null) duelDirector = GetComponent<ConnectionsDuelDirector>();
 
+            steppingIntegrity = true;
+            if (companyOperations != null) companyOperations.Tick();
+            if (RunEnded) { steppingIntegrity = false; return; }
             trafficDirector?.Tick(simulationTimeSeconds, runMode == ConnectionRunMode.Generated);
             float remaining = deltaSeconds;
             var completedThisStep = new HashSet<LogicalConnectionState>();
@@ -299,13 +305,24 @@ namespace Uptime.Connections
             {
                 BeginDueConnections();
                 WithdrawDueLoaders();
+                ResolveDueTimeouts();
+                SettleTerminalBoundary();
+                if (RunEnded) { steppingIntegrity = false; RefreshDisplays(); return; }
+                // Resolve before choosing the next boundary so even coarse steps charge only new links.
+                foreach (var connection in runtimeConnections)
+                    if (connection.IsTransitioning && !completedThisStep.Contains(connection))
+                    {
+                        CommitOperationRoute(connection);
+                        if (connection.IsTransitioning)
+                        { StartOperation(connection); recorder?.RecordOperationStarted(connection, simulationTimeSeconds); }
+                    }
                 float segment = remaining;
                 foreach (LogicalConnectionState connection in runtimeConnections)
                 {
                     if (connection.Identity.IsHopping && connection.Identity.Started)
                         segment = Mathf.Min(segment, Mathf.Max(0.000001f,
                             (float)(connection.Identity.NextHopAtSeconds - simulationTimeSeconds)));
-                    if (connection.IsActive && connection.Definition.LoaderAttack != null)
+                    if (connection.IsLive && connection.HasEstablished && connection.Definition.LoaderAttack != null)
                     {
                         // A coarse witness step must still observe timed attack activation
                         // and withdrawal rather than run through the entire attack at once.
@@ -314,7 +331,11 @@ namespace Uptime.Connections
                             segment = Mathf.Min(segment, Mathf.Max(0.000001f,
                                 connection.LoaderWithdrawAtSeconds - simulationTimeSeconds));
                     }
-                    if (connection.IsConnecting)
+                    if (serviceTimeoutsEnabled && connection.HasEstablished && !connection.IsComplete && !connection.IsHostile &&
+                        connection.HasServiceTarget)
+                        segment = Mathf.Min(segment, Mathf.Max(.000001f,
+                            connection.ServiceDeadlineSeconds - simulationTimeSeconds));
+                    if (connection.IsTraversing)
                         segment = Mathf.Min(segment, Mathf.Max(0.000001f,
                             connection.TravelSecondsPerLink - connection.LinkTravelElapsedSeconds));
                     if (connection.IsPending)
@@ -344,7 +365,8 @@ namespace Uptime.Connections
                 segment = Mathf.Min(segment, TimeToNextPayloadSpawnerBoundary());
                 int payloadsBeforeSegment = payloadDirector?.Payloads.Count ?? 0;
                 StepSegment(segment, completedThisStep);
-                AdvanceConnecting(segment);
+                ResolveDueTimeouts();
+                AdvanceRouteTraversal(segment);
                 payloadDirector?.Advance(segment, simulationTimeSeconds, payloadsBeforeSegment);
                 wormDirector?.Advance(segment, simulationTimeSeconds);
                 CompleteDueScan();
@@ -357,11 +379,16 @@ namespace Uptime.Connections
                 AdvanceIdentities();
                 ExpireConditions();
                 duelDirector?.Advance(simulationTimeSeconds);
+                SettleTerminalBoundary();
+                if (RunEnded) { steppingIntegrity = false; RefreshDisplays(); return; }
                 remaining -= segment;
             }
             WithdrawDueLoaders();
             BeginDueConnections();
             StepSpawners();
+            steppingIntegrity = false;
+            SettleTerminalBoundary();
+            RefreshServiceDanger();
             recorder?.CaptureDueSnapshot(simulationTimeSeconds);
             RefreshDisplays();
         }
@@ -372,11 +399,12 @@ namespace Uptime.Connections
                 if (connection.IsPending && simulationTimeSeconds + 0.00001f >=
                     connection.Definition.StartDelaySeconds)
                 {
+                    CommitOperationRoute(connection);
                     connection.Lifecycle = Lifecycle.Connecting;
                     StartIdentity(connection);
-                    if (IsNodeOffline(connection.Definition.Route[0].Node))
-                        CancelConnection(connection, connection.Definition.Route[0].Node.NodeId,
-                            UnavailabilityCause(connection.Definition.Route[0].Node));
+                    if (IsNodeOffline(connection.Route[0].Node))
+                        CancelConnection(connection, connection.Route[0].Node.NodeId,
+                            UnavailabilityCause(connection.Route[0].Node));
                 }
         }
 
@@ -385,25 +413,33 @@ namespace Uptime.Connections
         {
             foreach (LogicalConnectionState connection in runtimeConnections)
             {
-                if (connection.IsTransitioning && !completedThisStep.Contains(connection))
-                {
-                    StartOperation(connection);
-                    recorder?.RecordOperationStarted(connection, simulationTimeSeconds);
-                }
                 if (connection.IsActive && !completedThisStep.Contains(connection))
                 {
                     UpdateNaturalLoad(connection);
                     connection.Behaviors.Advance(deltaSeconds, simulationTimeSeconds);
                 }
             }
+            foreach (var connection in runtimeConnections)
+                if (connection.IsRerouting)
+                {
+                    if (connection.CurrentOperationStarted)
+                    {
+                        UpdateNaturalLoad(connection);
+                        connection.Behaviors.Advance(deltaSeconds, simulationTimeSeconds);
+                    }
+                    else connection.Behaviors.AdvanceConnection(deltaSeconds, simulationTimeSeconds);
+                }
             RefreshBackdoorRates();
+            RefreshApiAllocationWeights();
             List<ResourceAllocator.OperationCompletion> completed =
                 ResourceAllocator.Step(nodes, runtimeConnections, infections, deltaSeconds,
                     allocated => health.Step(allocated, simulationTimeSeconds, deltaSeconds),
                     connection => !completedThisStep.Contains(connection),
                     payloadDirector != null ? payloadDirector.DemandAt : null,
                     simulationTimeSeconds + deltaSeconds,
-                    emitted => recorder?.RecordConnectionLog(emitted));
+                    emitted => recorder?.RecordConnectionLog(emitted),
+                    integrity == null ? null : () => integrity.AdvanceOverload(deltaSeconds,
+                        simulationTimeSeconds + deltaSeconds));
             simulationTimeSeconds += deltaSeconds;
             var newlyBlackout = new List<NodeResources>();
             foreach (ResourceAllocator.OperationCompletion completion in completed)
@@ -467,6 +503,7 @@ namespace Uptime.Connections
                 }
                 runtimeConnections = remaining.ToArray();
             }
+            RefreshServiceDanger();
         }
 
         private bool HasPendingPayloadSource()
@@ -483,20 +520,20 @@ namespace Uptime.Connections
             return false;
         }
 
-        private void AdvanceConnecting(float deltaSeconds)
+        private void AdvanceRouteTraversal(float deltaSeconds)
         {
             var ordered = new List<LogicalConnectionState>(runtimeConnections);
             ordered.Sort((a, b) => string.CompareOrdinal(a.ConnectionId, b.ConnectionId));
             bool establishedAny = false;
             foreach (LogicalConnectionState state in ordered)
             {
-                if (!state.IsConnecting) continue;
+                if (!state.IsTraversing) continue;
                 state.LinkTravelElapsedSeconds += deltaSeconds;
                 if (state.LinkTravelElapsedSeconds + 0.00001f < state.TravelSecondsPerLink)
                     continue;
                 state.LinkTravelElapsedSeconds = 0f;
                 state.ReachedRouteNodeIndex++;
-                NodeView arrived = state.Definition.Route[state.ReachedRouteNodeIndex].Node;
+                NodeView arrived = state.Route[state.ReachedRouteNodeIndex].Node;
                 recorder?.RecordNodeArrival(state, arrived.NodeId, simulationTimeSeconds);
                 if (IsNodeOffline(arrived))
                 {
@@ -504,15 +541,8 @@ namespace Uptime.Connections
                     continue;
                 }
                 if (state.ReachedRouteNodeIndex != state.RouteLinks.Length) continue;
-                state.Lifecycle = Lifecycle.Active;
+                EstablishOperationRoute(state);
                 establishedAny = true;
-                state.HasEstablished = true;
-                state.EstablishedAtSeconds = simulationTimeSeconds;
-                health.Activate(state, simulationTimeSeconds);
-                state.Behaviors.StartConnection();
-                StartOperation(state);
-                recorder?.RecordConnectionEstablished(state, simulationTimeSeconds);
-                recorder?.RecordOperationStarted(state, simulationTimeSeconds);
             }
             // Arrival can end the outer step. Publish the first real allocation now so
             // presentation never interprets an unallocated Active state as stalled.
@@ -520,9 +550,34 @@ namespace Uptime.Connections
                 RefreshPayloadAllocations();
         }
 
+        private void EstablishOperationRoute(LogicalConnectionState state)
+        {
+            bool rerouted = state.IsRerouting; state.Lifecycle = Lifecycle.Active;
+            if (!state.HasEstablished)
+            {
+                state.HasEstablished = true; state.EstablishedAtSeconds = simulationTimeSeconds;
+                health.Activate(state, simulationTimeSeconds); EstablishService(state); state.Behaviors.StartConnection();
+                recorder?.RecordConnectionEstablished(state, simulationTimeSeconds);
+            }
+            if (rerouted)
+            {
+                state.RouteTransition.FinishedAtSeconds = simulationTimeSeconds;
+                recorder?.RecordRerouting("connection_rerouting_finished", state, simulationTimeSeconds);
+            }
+            // Coalesce policy edits during a traversal. Finish that traversal before starting another.
+            if (state.CacheReevaluationPending)
+            {
+                ReevaluateCacheRoute(state);
+                if (state.IsRerouting) return;
+            }
+            if (!state.CurrentOperationStarted)
+            { StartOperation(state); recorder?.RecordOperationStarted(state, simulationTimeSeconds); }
+        }
+
         private void StartOperation(LogicalConnectionState state)
         {
             state.Behaviors.StartOperation(state.CurrentOperationIndex);
+            state.CurrentOperationStarted = true;
             state.OperationStartedAtSeconds = simulationTimeSeconds;
             state.NaturalLoadDelta = 0f;
         }
@@ -533,14 +588,15 @@ namespace Uptime.Connections
                 NaturalLoadVariation.Delta(state.Definition.NaturalLoadSeed,
                     state.ConnectionId, state.CurrentOperationIndex,
                     simulationTimeSeconds - state.OperationStartedAtSeconds,
-                    state.BaseLoad, naturalLoadNoiseAmplitude,
+                    state.Definition.LoadAt(state.CurrentOperationIndex), naturalLoadNoiseAmplitude,
                     naturalLoadNoiseMinPeriodSeconds, naturalLoadNoiseMaxPeriodSeconds) : 0f;
-            state.NaturalLoadDelta = delta;
+            state.NaturalLoadDelta = delta * state.LoadMultiplier;
             state.Behaviors.SetDynamicLoadDelta("natural", delta);
         }
 
         public LogicalConnectionState RegisterConnection(LogicalConnectionDefinition definition)
         {
+            if (RunEnded) throw new InvalidOperationException(RunEndedMessage);
             if (runtimeConnections == null) ResetSimulation();
             LogicalConnectionState state = BuildState(definition);
             if (HasEverUsedId(state.ConnectionId) || IsLiveAlias(state.ConnectionId) ||
@@ -552,12 +608,12 @@ namespace Uptime.Connections
             runtimeConnections = next.ToArray();
             history.Add(state.ConnectionId, state);
             recorder?.RecordConnectionSpawned(state, simulationTimeSeconds);
+            if (state.IsConnecting) { CommitOperationRoute(state); StartIdentity(state); }
             ConnectionRegistered?.Invoke(state);
-            if (state.IsConnecting) StartIdentity(state);
             if (Application.isPlaying) pathPresenter?.Add(state);
-            if (state.IsConnecting && IsNodeOffline(state.Definition.Route[0].Node))
-                CancelConnection(state, state.Definition.Route[0].Node.NodeId,
-                    UnavailabilityCause(state.Definition.Route[0].Node));
+            if (state.IsConnecting && IsNodeOffline(state.Route[0].Node))
+                CancelConnection(state, state.Route[0].Node.NodeId,
+                    UnavailabilityCause(state.Route[0].Node));
             return state;
         }
 
@@ -574,6 +630,7 @@ namespace Uptime.Connections
             string sourceConnectionId = null, int sourceOperationIndex = -1,
             string sourceWormBranchId = null)
         {
+            if (RunEnded) throw new InvalidOperationException(RunEndedMessage);
             if (target == null || payload == null || !payload.IsValid ||
                 Array.IndexOf(nodes, target) < 0)
                 throw new InvalidOperationException("Condition needs a configured target and valid payload.");
@@ -612,44 +669,55 @@ namespace Uptime.Connections
 
         public bool KillConnection(string id)
         {
+            if (RunEnded) return false;
             if (runtimeConnections == null || id == null) return false;
             foreach (LogicalConnectionState state in runtimeConnections)
                 if (string.Equals(state.ConnectionId, id, StringComparison.OrdinalIgnoreCase) &&
-                    (state.IsActive || state.IsConnecting))
+                    state.IsLive)
                 {
-                    bool wasActive = state.IsActive;
-                    state.TerminationPhase = state.Lifecycle;
-                    state.TerminationCause = ConnectionTerminationCause.Player;
-                    state.Lifecycle = Lifecycle.Complete;
-                    state.AllocatedLoad = 0f;
-                    if (wasActive) state.Behaviors.EndConnection(simulationTimeSeconds);
-                    state.NaturalLoadDelta = 0f;
-                    Resolve(state, ConnectionResolution.Killed);
-                    var next = new List<LogicalConnectionState>(runtimeConnections);
-                    next.Remove(state);
-                    runtimeConnections = next.ToArray();
-                    pathPresenter?.Retire(state);
-                    // Publish released LOAD immediately; peers receive new allocations next step.
-                    foreach (NodeResources node in nodes) node.ClearConnectionUsage();
-                    foreach (LogicalConnectionState live in runtimeConnections)
-                        if (live.IsDemanding)
-                            live.TargetResources.AddUsage(live.DesiredLoad, live.AllocatedLoad);
-                    recorder?.CaptureSnapshot(simulationTimeSeconds);
-                    RefreshDisplays();
-                    return true;
+                    bool previousBoundary = BeginBoundaryMutation();
+                    try
+                    {
+                        bool wasActive = state.IsActive;
+                        state.TerminationRequiredWork = state.CurrentTotalWork;
+                        state.TerminationPhase = state.Lifecycle;
+                        state.TerminationCause = ConnectionTerminationCause.Player;
+                        state.Lifecycle = Lifecycle.Complete;
+                        state.AllocatedLoad = 0f;
+                        if (wasActive || state.HasEstablished) state.Behaviors.EndConnection(simulationTimeSeconds);
+                        state.NaturalLoadDelta = 0f;
+                        Resolve(state, ConnectionResolution.Killed);
+                        var next = new List<LogicalConnectionState>(runtimeConnections);
+                        next.Remove(state);
+                        runtimeConnections = next.ToArray();
+                        pathPresenter?.Retire(state);
+                        // Publish released LOAD immediately; peers receive new allocations next step.
+                        foreach (NodeResources node in nodes) node.ClearConnectionUsage();
+                        foreach (LogicalConnectionState live in runtimeConnections)
+                            if (live.IsDemanding)
+                                live.TargetResources.AddUsage(live.DesiredLoad, live.AllocatedLoad);
+                        RefreshServiceDanger();
+                        recorder?.CaptureSnapshot(simulationTimeSeconds);
+                        RefreshDisplays();
+                        return true;
+                    }
+                    finally { EndBoundaryMutation(previousBoundary); }
                 }
             return false;
         }
 
         private void Resolve(LogicalConnectionState state, ConnectionResolution reason)
         {
-            if (state.Resolution.HasValue) return;
+            if (RunEnded || state.Resolution.HasValue) return;
             state.Resolution = reason;
             state.ResolvedAtSeconds = simulationTimeSeconds;
+            state.AtRisk = false;
+            AccountBusinessFailure(state);
             NetworkHealthEvent penalty = health.Resolve(state, reason, simulationTimeSeconds);
             state.HealthPenaltyAmount = penalty?.Amount ?? 0f;
             if (penalty != null) recorder?.RecordHealthPenalty(penalty, health.Snapshot.Value);
             recorder?.RecordResolution(state, reason, simulationTimeSeconds);
+            CreditSuccessfulConnection(state);
             ConnectionResolved?.Invoke(state, reason);
         }
 
@@ -659,6 +727,7 @@ namespace Uptime.Connections
         public bool TryInjectInfection(string nodeId, InfectionKind kind, float parameter,
             out string error)
         {
+            if (RunEnded) { error = RunEndedError; return false; }
             NodeResources target = FindNodeResources(nodeId);
             if (target == null)
             {
@@ -678,10 +747,15 @@ namespace Uptime.Connections
                 kind == InfectionKind.PhantomLoad ? parameter : 0f,
                 kind == InfectionKind.Spawner || kind == InfectionKind.PayloadSpawner ?
                     parameter : 0f);
-            bool applied = ApplyInfection(target, payload, null, -1);
-            if (applied && kind == InfectionKind.Blackout) InterruptRoutesThrough(target);
-            error = applied ? null : kind + " is already active on " + target.View.NodeId;
-            return applied;
+            bool previousBoundary = BeginBoundaryMutation();
+            try
+            {
+                bool applied = ApplyInfection(target, payload, null, -1);
+                if (applied && kind == InfectionKind.Blackout) InterruptRoutesThrough(target);
+                error = applied ? null : kind + " is already active on " + target.View.NodeId;
+                return applied;
+            }
+            finally { EndBoundaryMutation(previousBoundary); }
         }
 
         public bool TryApplyDuelInfection(NodeResources target, InfectionKind kind,
@@ -690,8 +764,9 @@ namespace Uptime.Connections
                 "duel:" + duelId, out error);
 
         public bool TryApplyConsequenceInfection(string targetNodeId, InfectionKind kind,
-            float parameter, string source, out string error)
+            float parameter, string source, out string error, bool suppressIntegrityDamage = false)
         {
+            if (RunEnded) { error = RunEndedError; return false; }
             NodeResources target = FindNodeResources(targetNodeId);
             if (target == null || Array.IndexOf(nodes, target) < 0)
             { error = "unknown_node"; return false; }
@@ -705,7 +780,7 @@ namespace Uptime.Connections
                 new InfectionPayload(kind,
                     kind == InfectionKind.PhantomLoad ? parameter : 0f,
                     kind == InfectionKind.Spawner || kind == InfectionKind.PayloadSpawner ?
-                        parameter : 0f), source, -1);
+                        parameter : 0f), source, -1, suppressIntegrityDamage);
             if (applied && kind == InfectionKind.Blackout) InterruptRoutesThrough(target);
             error = applied ? null : "infection_already_active";
             return applied;
@@ -717,6 +792,7 @@ namespace Uptime.Connections
         public CleanStartResult StartClean(string nodeId, string command,
             out CleanSession session)
         {
+            if (RunEnded) { session = null; return CleanStartResult.UnknownNode; }
             session = null;
             NodeResources target = FindNodeResources(nodeId);
             if (target == null)
@@ -753,6 +829,7 @@ namespace Uptime.Connections
         public ScanStartResult StartScan(string nodeId, string command,
             out NodeScanSession session)
         {
+            if (RunEnded) { session = null; return ScanStartResult.UnknownNode; }
             session = null;
             NodeResources target = FindNodeResources(nodeId);
             if (target == null)
@@ -792,12 +869,14 @@ namespace Uptime.Connections
             session.Complete(infected ? NodeScanResult.Infected : NodeScanResult.Clean,
                 session.ScheduledCompletionAtSeconds);
             activeScan = null;
+            integrity?.Reveal(session.Target, "scan:" + session.Id, simulationTimeSeconds);
             recorder?.RecordScanCompleted(session);
             ScanCompleted?.Invoke(session);
         }
 
         public CleanSelectionResult SelectCleanPid(int pid, out int removedCount)
         {
+            if (RunEnded) { removedCount = 0; return CleanSelectionResult.NoSession; }
             removedCount = 0;
             CleanSession session = activeClean;
             if (session == null) return CleanSelectionResult.NoSession;
@@ -828,6 +907,7 @@ namespace Uptime.Connections
             }
             RefreshPayloadAllocations();
             RefreshDisplays();
+            integrity?.Reveal(session.Target, "clean:" + session.Id, simulationTimeSeconds);
             recorder?.RecordClean("clean_succeeded", session, simulationTimeSeconds, pid,
                 removedCount);
             recorder?.CaptureSnapshot(simulationTimeSeconds);
@@ -838,6 +918,7 @@ namespace Uptime.Connections
 
         public bool CancelClean()
         {
+            if (RunEnded) return false;
             if (activeClean == null) return false;
             recorder?.RecordClean("clean_canceled", activeClean, simulationTimeSeconds);
             activeClean = null;
@@ -874,6 +955,7 @@ namespace Uptime.Connections
 
         public bool TryRemoveInfection(string nodeId, InfectionKind kind, out string error)
         {
+            if (RunEnded) { error = RunEndedError; return false; }
             NodeResources target = FindNodeResources(nodeId);
             if (target == null)
             {
@@ -897,8 +979,9 @@ namespace Uptime.Connections
         }
 
         private bool ApplyInfection(NodeResources target, InfectionPayload payload,
-            string sourceConnectionId, int sourceOperationIndex)
+            string sourceConnectionId, int sourceOperationIndex, bool suppressIntegrityDamage = false)
         {
+            if (RunEnded) return false;
             if (target == null || payload == null)
                 throw new InvalidOperationException("Infection delivery needs a target and typed payload.");
             var infection = new NodeInfection(target, payload, simulationTimeSeconds,
@@ -913,6 +996,9 @@ namespace Uptime.Connections
             infections.Add(infection);
             recorder?.RecordInfection("infection_applied", infection,
                 simulationTimeSeconds, sourceConnectionId == null ? "debug_injection" : "delivery");
+            if (!suppressIntegrityDamage)
+                integrity?.Damage(target, "infection", (sourceConnectionId ?? "debug") +
+                    "/op:" + sourceOperationIndex + "/" + payload.Kind, simulationTimeSeconds, false);
             if (payload.Kind == InfectionKind.Blackout)
                 BlackoutApplied?.Invoke(infection);
             RefreshPayloadAllocations();
@@ -930,10 +1016,12 @@ namespace Uptime.Connections
 
         public void RefreshPayloadAllocations()
         {
-            if (runtimeConnections == null || nodes == null) return;
+            if (RunEnded || runtimeConnections == null || nodes == null) return;
             RefreshBackdoorRates();
+            RefreshApiAllocationWeights();
             ResourceAllocator.RefreshAllocations(nodes, runtimeConnections, infections,
                 payloadDirector != null ? payloadDirector.DemandAt : null);
+            RefreshServiceDanger();
             RefreshDisplays();
         }
 
@@ -962,7 +1050,7 @@ namespace Uptime.Connections
                 ConnectionTerminationCause.Isolation : ConnectionTerminationCause.Blackout;
 
         public int InterruptForIsolation(NodeResources node) =>
-            InterruptRoutesThrough(node, ConnectionTerminationCause.Isolation);
+            RunEnded ? 0 : InterruptRoutesThrough(node, ConnectionTerminationCause.Isolation);
 
         private int InterruptRoutesThrough(NodeResources offline,
             ConnectionTerminationCause cause = ConnectionTerminationCause.Blackout)
@@ -971,13 +1059,13 @@ namespace Uptime.Connections
             foreach (LogicalConnectionState state in runtimeConnections)
             {
                 if (state.IsActive) {
-                    foreach (RouteNode routeNode in state.Definition.Route)
+                    foreach (RouteNode routeNode in state.Route)
                         if (routeNode.Node == offline.View)
                         { interrupted.Add(state); break; }
                 }
-                else if (state.IsConnecting)
+                else if (state.IsTraversing)
                     for (int i = 0; i <= state.ReachedRouteNodeIndex; i++)
-                        if (state.Definition.Route[i].Node == offline.View)
+                        if (state.Route[i].Node == offline.View)
                         { interrupted.Add(state); break; }
             }
             interrupted.Sort((a, b) => string.CompareOrdinal(a.ConnectionId, b.ConnectionId));
@@ -994,12 +1082,13 @@ namespace Uptime.Connections
         {
             if (state.Resolution.HasValue) return;
             bool wasActive = state.IsActive;
+            state.TerminationRequiredWork = state.CurrentTotalWork;
             state.TerminationPhase = state.Lifecycle;
             state.TerminationCause = cause;
             state.FailureNodeId = failureNodeId;
             state.Lifecycle = Lifecycle.Complete;
             state.AllocatedLoad = 0f;
-            if (wasActive) state.Behaviors.EndConnection(simulationTimeSeconds);
+            if (wasActive || state.HasEstablished) state.Behaviors.EndConnection(simulationTimeSeconds);
             state.NaturalLoadDelta = 0f;
             Resolve(state, ConnectionResolution.Canceled);
             var next = new List<LogicalConnectionState>(runtimeConnections);
@@ -1108,7 +1197,11 @@ namespace Uptime.Connections
 
         public void ResetSimulation()
         {
+            steppingIntegrity = false;
             simulationGeneration++;
+            ResetShiftAccounting();
+            ResetApiConfiguration();
+            ResetOperationRouting();
             ClearProbe();
             ClearOverclock();
             activeClean = null;
@@ -1120,6 +1213,9 @@ namespace Uptime.Connections
             simulationTimeSeconds = 0f;
             health = new NetworkHealth(healthTuning ?? new NetworkHealthTuning());
             history.Clear();
+            if (float.IsNaN(serviceTimeoutTolerance) || float.IsInfinity(serviceTimeoutTolerance) ||
+                serviceTimeoutTolerance <= 0f)
+                throw new InvalidOperationException("Service timeout tolerance must be finite and positive.");
             usedIds.Clear();
             occurrences.Clear();
             infections.Clear();
@@ -1130,6 +1226,7 @@ namespace Uptime.Connections
                 (trafficDirector != null ? trafficDirector.Seed : 1701) ^ 0x50A7D102));
             if (wormDirector == null) wormDirector = GetComponent<WormDirector>();
             wormDirector?.ResetDirector(trafficDirector != null ? trafficDirector.Seed : 1701);
+            ResetIntegrity();
             SimulationReset?.Invoke();
             var states = new List<LogicalConnectionState>();
             if (runMode == ConnectionRunMode.AuthoredWitness && connections != null)
@@ -1150,13 +1247,14 @@ namespace Uptime.Connections
             runtimeConnections = states.ToArray();
             trafficDirector?.ResetDirector();
             foreach (LogicalConnectionState state in runtimeConnections)
-                if (state.IsConnecting) StartIdentity(state);
+                if (state.IsConnecting) { CommitOperationRoute(state, false); StartIdentity(state); }
             if (Application.isPlaying)
             {
                 recorder?.BeginRun();
                 foreach (LogicalConnectionState state in runtimeConnections)
                 {
                     recorder?.RecordConnectionSpawned(state, simulationTimeSeconds);
+                    if (state.Routing != null) recorder?.RecordOperationRoute(state, simulationTimeSeconds);
                 }
                 recorder?.CaptureSnapshot(simulationTimeSeconds);
                 recorder?.Save(false);
@@ -1164,10 +1262,13 @@ namespace Uptime.Connections
             if (Application.isPlaying && pathPresenter != null)
                 pathPresenter.Bind(runtimeConnections);
             RefreshDisplays();
+            companyOperations = GetComponent<CompanyOperationsDirector>();
+            companyOperations?.BeginRun();
         }
 
         public bool TryActivateProbe(string linkId, string command, out string result)
         {
+            if (RunEnded) { result = RunEndedMessage; return false; }
             PhysicalLinkReference selected = null;
             if (!string.IsNullOrWhiteSpace(linkId) && physicalLinks != null)
                 foreach (PhysicalLinkReference link in physicalLinks)
@@ -1202,6 +1303,7 @@ namespace Uptime.Connections
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public void ResetProbeCooldown(string command)
         {
+            if (RunEnded) return;
             probeReadyAtSeconds = simulationTimeSeconds;
             recorder?.RecordPlayerAction(command, null, true, null,
                 "probe_cooldown_reset", probedLink?.View?.LinkId);
@@ -1232,6 +1334,7 @@ namespace Uptime.Connections
 
         public bool TryActivateOverclock(string nodeId, string command, out string result)
         {
+            if (RunEnded) { result = RunEndedMessage; return false; }
             NodeResources target = FindNodeResources(nodeId);
             string reason = target == null ? "unknown_node" :
                 overclockedNode != null ? "busy" :
@@ -1280,7 +1383,7 @@ namespace Uptime.Connections
             if (HasEverUsedId(candidate) || IsTrafficIdReserved(candidate)) return false;
             if (runtimeConnections == null) return true;
             foreach (LogicalConnectionState other in runtimeConnections)
-                if (other != owner && (other.IsActive || other.IsConnecting) &&
+                if (other != owner && other.IsLive &&
                     other.Identity.IsDisguised &&
                     string.Equals(other.Identity.AliasIdentity, candidate,
                         StringComparison.OrdinalIgnoreCase)) return false;
@@ -1302,7 +1405,7 @@ namespace Uptime.Connections
         {
             if (runtimeConnections == null) return;
             foreach (LogicalConnectionState state in runtimeConnections)
-                if (state.IsActive || state.IsConnecting)
+                if (state.IsLive)
                     state.Identity.Advance(simulationTimeSeconds,
                         candidate => AliasAvailable(state, candidate),
                         (at, alias) => recorder?.RecordIdentityAlias(state, (float)at));
@@ -1315,7 +1418,7 @@ namespace Uptime.Connections
             foreach (LogicalConnectionState state in runtimeConnections)
             {
                 bool visibleOnEdge = false;
-                if (probedLink != null && (state.IsActive || state.IsConnecting))
+                if (probedLink != null && state.IsLive)
                     for (int i = 0; i < state.RouteLinks.Length; i++)
                         if (state.RouteLinks[i] == probedLink &&
                             (state.IsActive || i < state.ReachedRouteNodeIndex ||
@@ -1345,6 +1448,8 @@ namespace Uptime.Connections
                     throw new InvalidOperationException("Connection has an invalid or repeated route node.");
             for (int i = 0; i < definition.OperationCount; i++)
             {
+                if (!nodeByView.ContainsKey(definition.DestinationAt(i)) || FindOperationRoute(definition.Route[0].Node, definition.DestinationAt(i), false) == null)
+                    throw new InvalidOperationException("Operation needs a reachable, configured ordinary destination.");
                 if (definition.WorkAt(i) <= 0f || definition.LoadAt(i) <= 0f ||
                     float.IsNaN(definition.WorkAt(i)) || float.IsInfinity(definition.WorkAt(i)) ||
                     float.IsNaN(definition.LoadAt(i)) || float.IsInfinity(definition.LoadAt(i)) ||
@@ -1369,9 +1474,9 @@ namespace Uptime.Connections
                     bool adjacent = false;
                     foreach (PhysicalLinkReference link in physicalLinks)
                         if (link?.View != null &&
-                            (link.View.NodeA == definition.TargetNode &&
+                            (link.View.NodeA == definition.DestinationAt(i) &&
                                 link.View.NodeB == destination ||
-                             link.View.NodeB == definition.TargetNode &&
+                             link.View.NodeB == definition.DestinationAt(i) &&
                                 link.View.NodeA == destination))
                         { adjacent = true; break; }
                     if (!definition.IsHostile || payloadDirector == null ||
@@ -1427,7 +1532,7 @@ namespace Uptime.Connections
                 if (routeLinks[i] == null) throw new InvalidOperationException("Route has no physical link.");
             }
             var state = new LogicalConnectionState(definition, routeLinks,
-                nodeByView[definition.TargetNode]);
+                nodeByView[definition.TargetNode], importantFailureMultiplier);
             state.Behaviors.ModifierChanged += change =>
             {
                 recorder?.RecordModifierChange(state, change);
@@ -1449,7 +1554,7 @@ namespace Uptime.Connections
             if (runtimeConnections == null) return;
             var due = new List<LogicalConnectionState>();
             foreach (LogicalConnectionState state in runtimeConnections)
-                if (state.IsActive && state.Definition.LoaderAttack != null &&
+                if (state.IsLive && state.HasEstablished && state.Definition.LoaderAttack != null &&
                     state.LoaderWithdrawAtSeconds >= 0f &&
                     state.LoaderWithdrawAtSeconds <= simulationTimeSeconds + 0.00001f)
                     due.Add(state);
@@ -1599,9 +1704,9 @@ namespace Uptime.Connections
                     continue;
                 }
 
-                if (connection.IsConnecting)
+                if (connection.IsTraversing)
                 {
-                    output.Append("CONNECTING  ")
+                    output.Append(connection.IsRerouting ? "REROUTING  " : "CONNECTING  ")
                         .Append(Mathf.RoundToInt(connection.RouteReveal * 100f))
                         .Append("% route");
                     continue;

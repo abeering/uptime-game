@@ -34,7 +34,7 @@ namespace Uptime.Connections
         // The completed result can remain visible after typing returns to the terminal.
         public bool WantsKeyboardFocus => IsOpen && !showingResult;
 
-        public void SuspendKeyboard(bool suspended)
+        public void SuspendKeyboard(bool suspended, bool guardHeldKeys = false)
         {
             keyboardSuspended = suspended;
             if (pidInput == null) return;
@@ -46,6 +46,8 @@ namespace Uptime.Connections
                 pidInput.DeactivateInputField();
             }
             pidInput.interactable = !suspended;
+            if (guardHeldKeys && pidInput is EscapeSafeInputField safe)
+                safe.SuppressInputUntilRelease();
         }
 
         public void RestoreKeyboardFocus()
@@ -69,6 +71,7 @@ namespace Uptime.Connections
         {
             if (escapeCoordinator != null) escapeCoordinator.Unregister(this);
             if (session == null) return;
+            if (host != null && host.RunEnded) { Close(); return; }
             if (!showingResult && host != null && host.ActiveClean == session) host.CancelClean();
             string message = "CLEAN SESSION ENDED  " + session.NodeId;
             session = null;
@@ -107,6 +110,11 @@ namespace Uptime.Connections
             escapeCoordinator.Register(this);
             pidInput.gameObject.SetActive(false);
             sequence = StartCoroutine(Splash());
+        }
+
+        public void AbortForBreach()
+        {
+            if (session != null) Close();
         }
 
         private void Update()
@@ -179,7 +187,7 @@ namespace Uptime.Connections
                 "INNOCENT PROCESS TERMINATED  /  CLEAN FAILED";
             body.text = feedback;
             string terminalMessage = success ?
-                "CLEAN COMPLETE  " + session.NodeId + "  /  " + removed + " infection(s) removed" :
+                "CLEAN COMPLETE  " + session.NodeId + "  /  " + removed + " infection(s) removed" + host.IntegrityReceipt(session.Target) :
                 "CLEAN FAILED  " + session.NodeId + "  /  innocent process terminated";
             if (terminal != null && terminal.isActiveAndEnabled)
                 terminal.FinishClean(terminalMessage, success);
@@ -195,10 +203,14 @@ namespace Uptime.Connections
             {
                 pidInput.ActivateInputField();
                 pidInput.Select();
-                if (wasPidFocused)
+                // TMP activates in LateUpdate and may select all there. Restore
+                // the captured selection after activation, while retaining focus.
+                yield return null;
+                if (wasPidFocused && acceptingPid && !keyboardSuspended && pidInput.isFocused)
                 {
                     pidInput.selectionStringAnchorPosition = pidAnchor;
                     pidInput.selectionStringFocusPosition = pidFocus;
+                    pidInput.ForceLabelUpdate();
                 }
                 wasPidFocused = false;
             }

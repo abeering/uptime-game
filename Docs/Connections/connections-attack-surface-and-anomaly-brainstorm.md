@@ -4,6 +4,12 @@
 >
 > **Scope:** What appears in the network view, how it behaves, how the player recognizes it, and what the player might do about it. **Not a catalogue of consequences/effects.** For implemented behavior, defer to [Current State](Current_State.md), focused contracts, runtime code, and serialized Unity scenes.
 
+## Reconciliation with the December 1, 2026 baseline
+
+Preserved from [PR #114](https://github.com/abeering/uptime-game/pull/114). All fourteen surface candidates, the prior Tunnel proposal, counterplay patterns and nine keywords below remain speculative. Current [operation routing and reactive CACHE](connections-operation-routing-cache-v0.md) already preserve identity across ordinary route changes and expose REROUTING. That implements part of the visual/lifecycle problem posed by **MIGRATING**, not a hostile migration keyword, contested routing, or automatic failover. Those distinct behaviors remain open. **PASS-THROUGH** still proposes a new interaction at transit nodes; current processing LOAD/WORK belongs to the actual operation destination, while transit through API can confer allocation-policy eligibility. Intermediate traversal is not intermediate processing.
+
+The implemented [Company Operations](connections-procedural-shift-v0.md) layer requests legitimate business work; it is not a generic hostile encounter framework. New surfaces should respect the readable Small baseline and limited visual bandwidth before adding persistent objects or mandatory multi-step responses. None are selected for implementation by this reconciliation.
+
 ## Why this note exists
 
 A network of Connections, Payloads, Worms, and eventually Tunnels can be extended in two different directions: **new attack surfaces** that inhabit or manipulate different parts of the network, and **behavioral anomalies/keywords** that make an existing entity act differently. A third, equally important design dimension is **counterplay**: what is the player actually asked to do?

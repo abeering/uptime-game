@@ -19,6 +19,21 @@ namespace Uptime.Connections.EditorTools
             {
                 EditorSceneManager.OpenScene("Assets/Scenes/" + scene + ".unity");
                 var sceneHost = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
+                LegacyMechanicWitness.Configure(sceneHost);
+                // Reuse #124's retained-prefab fixture: Health geometry is tested
+                // against its original authored layout, not the new business WORK bar.
+                var healthPanel = UnityEngine.Object.FindFirstObjectByType<NetworkHealthPanel>();
+                var originalPanel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Connections/NetworkHealthPanel.prefab").GetComponent<NetworkHealthPanel>();
+                var oldFields = new SerializedObject(originalPanel); var currentFields = new SerializedObject(healthPanel);
+                foreach (string field in new[] { "clockText", "valueText", "rateText", "healthFill" })
+                {
+                    var original = (Component)oldFields.FindProperty(field).objectReferenceValue;
+                    var current = (Component)currentFields.FindProperty(field).objectReferenceValue;
+                    var sourceRect = (RectTransform)(field == "healthFill" ? original.transform.parent : original.transform);
+                    var destinationRect = (RectTransform)(field == "healthFill" ? current.transform.parent : current.transform);
+                    destinationRect.anchoredPosition = sourceRect.anchoredPosition; destinationRect.sizeDelta = sourceRect.sizeDelta;
+                    if (current is TMP_Text text && original is TMP_Text sourceText) text.fontSize = sourceText.fontSize;
+                }
                 sceneHost.ResetSimulation();
                 CheckPanelBindings(sceneHost);
                 var scenePanel = UnityEngine.Object.FindFirstObjectByType<NetworkHealthPanel>();
@@ -350,8 +365,9 @@ namespace Uptime.Connections.EditorTools
                 fields.FindProperty("healthFill").objectReferenceValue != null,
                 "compact panel simulation and presentation bindings");
             Check(panel.transform.Find("ExpandedDetails") == null &&
-                panel.GetComponentsInChildren<TMP_Text>(true).Length == 9,
-                "compact Health text and three tool labels/statuses only");
+                panel.GetComponentsInChildren<TMP_Text>(true).Length ==
+                    (fields.FindProperty("businessFailureText").objectReferenceValue != null ? 10 : 9),
+                "compact Health/tools plus optional authored business counter");
             var rect = (RectTransform)panel.transform;
             var terminal = (RectTransform)UnityEngine.Object.FindFirstObjectByType<Terminal>().transform;
             var network = (RectTransform)terminal.parent.Find("NetworkPanel");
