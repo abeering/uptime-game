@@ -13,12 +13,17 @@ namespace Uptime.Connections
             CompanyCircumstance.ProductLaunch=>"Big product launch today. Marketing's expecting a lot of traffic. Please don't make this embarrassing.",
             CompanyCircumstance.FinancialAudit=>"The auditors are here. Finance wants every transaction accounted for.",
             CompanyCircumstance.AccidentalVirality=>"Someone famous mentioned us. Nobody knows why. Keep the website alive.",_=>throw new ArgumentException("Unknown circumstance.") };
-        public static string[] Pool(CompanyCircumstance c)=>c switch {
+        public static string[] Pool(CompanyCircumstance c,CompanyContentVariant variant=CompanyContentVariant.Advanced)=>variant switch {
+            CompanyContentVariant.Small=>SmallCompanyBusinessEvents.Pool(c),
+            CompanyContentVariant.Advanced=>AdvancedPool(c),_=>throw new ArgumentException("Unknown content variant.") };
+        private static string[] AdvancedPool(CompanyCircumstance c)=>c switch {
             CompanyCircumstance.ProductLaunch=>new[]{"promotional-email","advertising-campaign","conversion-push"},
             CompanyCircumstance.FinancialAudit=>new[]{"sales-history-export","inventory-verification","revenue-reconciliation"},
             CompanyCircumstance.AccidentalVirality=>new[]{"storefront-surge","product-curiosity","impulse-purchases"},_=>throw new ArgumentException("Unknown circumstance.") };
-        public static CompanyEventPlan Build(string type,string instance,float start,Random arrivals,PromotionalEmailSettings promotion)
+        public static CompanyEventPlan Build(string type,string instance,float start,Random arrivals,PromotionalEmailSettings promotion,CompanyContentVariant variant=CompanyContentVariant.Advanced)
         {
+            if(variant==CompanyContentVariant.Small)return SmallCompanyBusinessEvents.Build(type,instance,start,arrivals,promotion);
+            if(variant!=CompanyContentVariant.Advanced)throw new ArgumentException("Unknown content variant.");
             string message;float cap=60,duration=60;CompanyBurst[] groups;
             switch(type)
             {
@@ -51,6 +56,10 @@ namespace Uptime.Connections
                     groups=new[]{Burst("order-submit",1,2,.2f),Irregular("order-submit",2,15,50,.2f),Irregular("cart-pricing",2,5,38,.1f)};break;
                 default:throw new ArgumentException("Unknown company event type: "+type);
             }
+            return Assemble(type,instance,start,arrivals,message,cap,duration,groups);
+        }
+        internal static CompanyEventPlan Assemble(string type,string instance,float start,Random arrivals,string message,float cap,float duration,CompanyBurst[] groups)
+        {
             var instructions=new List<CompanyEventInstruction> {
                 new(){id="announcement",kind=CompanyInstructionKind.InstantMessage,message=message},
                 new(){id="cap-demand",kind=CompanyInstructionKind.AcquireAmbientCap,capId="ambient",capMeanSeconds=cap} };

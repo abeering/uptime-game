@@ -16,6 +16,8 @@ Uptime is one game being explored through two different gameplay prototypes. **P
 
 **Connections follow-up — Procedural Shift Composition:** A new draft stacked on accepted, unmerged #141 adds one random/forced circumstance, two distinct authored events by default and a single shift briefing, with independent seeded composition and instance provenance. Three modes preserve disabled and standalone play. Existing goals/endings are unchanged, so planned events may remain unstarted or unresolved; raw manifests/receipts support offline review. See [current composition contract](Connections/connections-procedural-shift-v0.md).
 
+**Connections follow-up — Small baseline:** A new draft stacked on #142 brings existing Company Operations modes/recording to Small through an explicit modest content variant, with requested Small-only overt-threat tuning and5% ambient importance. Small becomes the primary human-playtest environment; Advanced remains unchanged. Existing1000 WORK/ten-unit goals and underlying mechanics remain. See [current Small contract and limitations](Connections/connections-small-readable-baseline-v0.md).
+
 ## Playable boundaries
 
 | Prototype | Scene and runtime | Current posture |

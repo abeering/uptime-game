@@ -1308,7 +1308,11 @@ namespace Uptime.Connections
                 Mathf.Max(0f, infectorWavingWeight) : 0f;
             float total = high + low + operation + work + waving;
             if (total <= 0f)
+            {
+                // An optional secondary signature may have no compatible authored choice (e.g. WAVING-only remainder).
+                if (previous != InfectorSignature.None) return InfectorSignature.None;
                 throw new InvalidOperationException("INFECTOR signature weights need a compatible positive choice.");
+            }
             float draw = (float)random.NextDouble() * total;
             return draw < high ? InfectorSignature.HighLoad :
                 draw < high + low ? InfectorSignature.LowLoad :

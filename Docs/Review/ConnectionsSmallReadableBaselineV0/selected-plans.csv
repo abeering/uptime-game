@@ -1,0 +1,7 @@
+circumstance,instance,type,start,first_traffic,last_traffic,planned_requests,generated,terminal,unresolved
+product-launch,shift-event-01,conversion-push,48.54315185546875,50.54315185546875,72.73104858398438,2,2,2,0
+product-launch,shift-event-02,promotional-email,113.95065307617188,115.95065307617188,154.8927764892578,4,4,3,1
+financial-audit,shift-event-01,inventory-verification,48.54315185546875,57.605979919433594,57.605979919433594,1,1,1,0
+financial-audit,shift-event-02,sales-history-export,113.95065307617188,115.95065307617188,115.95065307617188,1,1,1,0
+accidental-virality,shift-event-01,impulse-purchases,48.54315185546875,50.54315185546875,74.73104858398438,2,2,2,0
+accidental-virality,shift-event-02,product-curiosity,113.95065307617188,115.95065307617188,151.4088592529297,4,4,4,0

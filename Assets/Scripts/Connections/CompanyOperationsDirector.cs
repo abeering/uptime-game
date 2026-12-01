@@ -17,6 +17,7 @@ namespace Uptime.Connections
     {
         public bool promotionalEmailEnabled,componentEnabled;
         public CompanyOperationsMode mode;
+        public CompanyContentVariant contentVariant;
         public CompanyShiftSettings proceduralShift;
         public int recipeSeed,importanceSeed,arrivalSeed;
         public string companyId;
@@ -32,6 +33,7 @@ namespace Uptime.Connections
         [SerializeField] private TextCommunicationDirector communications;
         [Header("Company Operations V0 (opt in; restart after edits)")]
         [SerializeField] private CompanyOperationsMode mode;
+        [SerializeField] private CompanyContentVariant contentVariant;
         [SerializeField] private CompanyShiftSettings proceduralShift = new();
         [SerializeField] private PromotionalEmailSettings promotionalEmail = new();
         private sealed class Scheduled
@@ -42,11 +44,12 @@ namespace Uptime.Connections
         private long nextOrder;
         public bool PromotionalEmailEnabled => mode == CompanyOperationsMode.StandalonePromotion;
         public CompanyOperationsMode Mode => mode;
+        public CompanyContentVariant ContentVariant => contentVariant;
         public CompanyShiftPlan CurrentShiftPlan { get; private set; }
         public int PendingInstructionCount => pending.Count;
         public bool RequiresFixedSteps => IsRunning && (pending.Count>0 || ownedCaps.Count>0);
         public bool IsRunning => isActiveAndEnabled && host!=null && !host.RunEnded && host.RunMode==ConnectionRunMode.Generated;
-        public CompanyOperationsConfiguration Configuration => new() { componentEnabled=isActiveAndEnabled,promotionalEmailEnabled=PromotionalEmailEnabled,mode=mode,
+        public CompanyOperationsConfiguration Configuration => new() { componentEnabled=isActiveAndEnabled,promotionalEmailEnabled=PromotionalEmailEnabled,mode=mode,contentVariant=contentVariant,
             proceduralShift=JsonUtility.FromJson<CompanyShiftSettings>(JsonUtility.ToJson(proceduralShift)),
             recipeSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7011),importanceSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7021),
             arrivalSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7031),
@@ -61,10 +64,14 @@ namespace Uptime.Connections
             CurrentShiftPlan=null;
             if(!IsRunning || mode==CompanyOperationsMode.Disabled)return;
             if(mode==CompanyOperationsMode.StandalonePromotion)
-                Schedule(PromotionalEmailEventConstructor.Build(promotionalEmail,new System.Random(unchecked(traffic.Seed^0x43E7031))));
+            {
+                var plan=CompanyShiftComposer.StandalonePromotion(promotionalEmail,new System.Random(unchecked(traffic.Seed^0x43E7031)),contentVariant);
+                traffic.ValidateCompanyEvent(plan);Schedule(plan);
+            }
             else if(mode==CompanyOperationsMode.ProceduralShift)
             {
-                CurrentShiftPlan=CompanyShiftComposer.Compose(proceduralShift,traffic.Seed,promotionalEmail);
+                CurrentShiftPlan=CompanyShiftComposer.Compose(proceduralShift,traffic.Seed,promotionalEmail,contentVariant);
+                foreach(var plan in CurrentShiftPlan.Events)traffic.ValidateCompanyEvent(plan);
                 host.Recorder?.RecordCompanyShift(CurrentShiftPlan.Record(),host.SimulationTimeSeconds);
                 Schedule(CurrentShiftPlan.Briefing);
                 foreach(var plan in CurrentShiftPlan.Events)Schedule(plan);
