@@ -10,7 +10,11 @@ The early vocabulary here has become more concrete through BACKDOOR, Payload Lau
 
 **Surprise is a design goal, not a requirement for universal randomness.** The player should know the mechanics but not necessarily the hostile plan. Authored signature events, seeded eligible pools, context-sensitive follow-ups, delayed effects, difficulty, and future hacker preferences can all drive variety. Observable consequences should remain legible and actionable; covert infection knowledge and authoritative outcomes must not be fabricated. Do not hardcode one delivery surface to one consequence, or force every effect through a general-purpose framework prematurely.
 
-The consolidated working direction and next milestones are in [Attack Pathways, Consequences & Surprise](connections-attack-pathways-and-surprise.md). **Next:** a bounded Duel consequence experiment, then an authored progression/shift vertical slice. The full Level Director, generic packages, infection-spreading Worms, on-clean reactions, and attacker personalities remain deferred.
+The November synthesis and its original sequence are in [Attack Pathways, Consequences & Surprise](connections-attack-pathways-and-surprise.md). **December 1 reconciliation:** bounded Surprise and Company Operations/procedural single-shift composition are now implemented. Full shift-to-shift progression, a Level Director, generic hostile packages, infection-spreading Worms, on-clean reactions and attacker personalities remain deferred. [Small is the primary playtest baseline](connections-small-readable-baseline-v0.md); [issue #140](https://github.com/abeering/uptime-game/issues/140) remains the broader roadmap, not authorization to implement these ideas.
+
+## Further network-view surfaces and counterplay (November 2026 brainstorm)
+
+The [Attack Surfaces, Counterplay & Behavioral Anomalies brainstorm](connections-attack-surface-and-anomaly-brainstorm.md) extends the entity-motion discussion into possible **edge, node-port, trust, queue, geometric, region, and identity** surfaces. It also preserves step-dependent counterplay (for example, expose a shield before killing a Connection) and anomalous **existing-entity behavior** (for example, Connections interacting with transit nodes or Payloads reversing direction). This is an idea catalogue, **not** a revision of the implemented entity/Condition model or a new generalized framework.
 
 ## Central design realization
 

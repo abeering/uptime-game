@@ -1,5 +1,9 @@
 # Uptime — Current State
 
+**Consolidated gameplay checkpoint — December 1, 2026:** #139, #141, #142 and #143 merged normally into `main` at `4eb1dba719f03e69e545227ef4ab9acf609b4225`, preserving the complete accepted #143 tree. Small is the primary human-playtest scene; Advanced remains the stress scenario. Both support Company Operations modes and retain 2.5× legitimate workload with unscaled business value. API priority and reactive CACHE retain their existing mechanics. Mechanics acceptance does not settle balance. [Roadmap #140](https://github.com/abeering/uptime-game/issues/140) remains open. Earlier phase entries below retain their original branch statuses/tuning as history; they are not the current PR queue.
+
+For current Connections implementation details, use [Connections Current State](Connections/Current_State.md); the dated snapshots below remain provenance.
+
 **Documented baseline:** `main` at `225d524d34905b700b128faafeaad3584333c2bf`, October 22, 2026. This is a dated repository snapshot, not a live branch-status feed. Check GitHub and the working branch before using it for a later implementation decision.
 
 Uptime is one game being explored through two different gameplay prototypes. **Packet** models individual packets and discrete network traversal. **Connections** models persistent logical connections, operations, WORK, and shared LOAD. Both are retained. Connections is the current development focus and is promising, but no decision has been made to replace or abandon Packet. The broader game design is shared and can evolve as either prototype teaches us more.

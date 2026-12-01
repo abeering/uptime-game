@@ -24,6 +24,10 @@ These are **design distinctions, not five required managers or a universal objec
 
 An event need not die when its initiating entity dies. Conversely, killing a carrier **before** its operation completes can still prevent the package from being scheduled. Specify that causal boundary per event rather than assuming one universal cancel policy.
 
+## Separate brainstorm: interaction surfaces and anomalous behavior
+
+The [Attack Surfaces, Counterplay & Behavioral Anomalies brainstorm](connections-attack-surface-and-anomaly-brainstorm.md) preserves additional **ways a hostile presence can occupy the network** (edge attachments, access leases, circuits, sieges, and more), **multi-step player interactions**, and **keyword-style changes to the behavior of existing Connections and Payloads**. These are speculative surfaces/counterplay ideas, **not new consequences, mandatory threat genera, event packages, or selected implementation scope**. This document remains the authority for the separation of triggers, delivery, effects, and selection.
+
 ## The player's experience: surprise with understandable rules
 
 - **Unknown intention, stable mechanics.** A Worm still traverses physical links and admits isolation counterplay; a Payload still has its visible approach/interception window; a Duel still imposes a timed race. Its *outcome or follow-up* can vary.
@@ -62,7 +66,10 @@ A chain may emit another event, but recursion, repeated on-clean triggers and un
 
 **Not implemented:** A rolled Duel-success reward, infection-spreading Worms, migration of every threat into the shared planner, general on-clean reactions, a Level Director, hacker personalities, or shift-to-shift progression. The planner is threat-neutral, but Duel is its first runtime consumer.
 
-### Intended order of work
+### Historical order of work (November synthesis)
+
+**December 1 reconciliation:** Surprise V0 and the Company Operations/procedural single-shift layer are integrated; full shift-to-shift progression and a general hostile event framework are still open. The sequence below records the original proposal, not the next implementation queue. Use [Small baseline](connections-small-readable-baseline-v0.md), [Current State](Current_State.md) and [roadmap #140](https://github.com/abeering/uptime-game/issues/140) for current context. Business event composition does not imply arbitrary hostile event graphs are supported.
+
 
 1. **Docs reconciliation (this pass).** Keep existing design explorations and actual implementation authority distinct.
 2. **Surprise V0 (bounded gameplay slice).** Try a small, testable set of variable Duel-loss recipes using existing mechanisms where possible—initial candidates: infection + short CLEAN LOCKED, Condition Worm outbreak, and several Payloads. Pick only what can be delivered coherently in a focused PR. Make outcomes explicitly invokable, seeded/replayable, and visible; separate choosing a recipe from performing it. **Do not** build the universal package framework first. Revisit Duel's easy tuning through actual typing playtests rather than a grand balance model.

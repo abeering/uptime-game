@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:3dcba6d4fe528467cdd25adac3a33988b25e0aab007adfd699bb36b0e29b5f0a`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:ee31b5546b434bc04f9223ecef7ceaed524cc5d6414620d54c604dd8d2b35681`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -62,6 +62,7 @@ A Codex handoff prompt should identify current repository/branch implementation 
 - Connections has an Advanced opt-in [Company Operations event](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-company-operations-v0.md), with owned ambient rate caps, raw recording and [review evidence](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsCompanyOperationsV0/README.md).
 - Connections includes [individual Business Importance](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-business-importance-v0.md), with separate failure units, processing preference and shared identity presentation.
 - Connections includes accepted [API PURPOSE priority](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-api-configuration-v0.md) and the subsequent [Operation Routing & CACHE V0](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-operation-routing-cache-v0.md) implementation. Consult their focused contracts for committed operation routes, independent allocation/efficiency policies and Inspector rules. The broader #128 milestone remains design provenance.
+- [Connections design index](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/README.md) distinguishes current contracts from working ideas, including the preserved [attack-surface, counterplay and anomaly catalogue](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-attack-surface-and-anomaly-brainstorm.md). These ideas are not approved mechanics.
 - [Research](https://github.com/abeering/uptime-game/blob/main/Docs/research/README.md) preserves unresolved examples and implementation proposals that are not current authority. [Historical](https://github.com/abeering/uptime-game/blob/main/Docs/historical/README.md) preserves superseded contracts, completed checkpoints, and unverified old observations. The [Connections V0 brief](https://github.com/abeering/uptime-game/blob/main/Docs/historical/connections-v0.md) and [network and connection grammar](https://github.com/abeering/uptime-game/blob/main/Docs/historical/network-connection-grammar-v1.md) remain complete; the grammar's older CPU/disk/memory/link allocation is not the current LOAD model.
 - `Review/` retains Connections inspect UI Editor-preview folders with their READMEs and images. These are presentation evidence, not interactive Play Mode validation.
 
@@ -89,6 +90,10 @@ When any of those five source documents changes, regenerate the Core and commit 
 Canonical file: [`Docs/Uptime_Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Uptime_Current_State.md).
 
 # Uptime — Current State
+
+**Consolidated gameplay checkpoint — December 1, 2026:** #139, #141, #142 and #143 merged normally into `main` at `4eb1dba719f03e69e545227ef4ab9acf609b4225`, preserving the complete accepted #143 tree. Small is the primary human-playtest scene; Advanced remains the stress scenario. Both support Company Operations modes and retain 2.5× legitimate workload with unscaled business value. API priority and reactive CACHE retain their existing mechanics. Mechanics acceptance does not settle balance. [Roadmap #140](https://github.com/abeering/uptime-game/issues/140) remains open. Earlier phase entries below retain their original branch statuses/tuning as history; they are not the current PR queue.
+
+For current Connections implementation details, use [Connections Current State](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md); the dated snapshots below remain provenance.
 
 **Documented baseline:** `main` at `225d524d34905b700b128faafeaad3584333c2bf`, October 22, 2026. This is a dated repository snapshot, not a live branch-status feed. Check GitHub and the working branch before using it for a later implementation decision.
 
@@ -368,6 +373,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Consolidated gameplay checkpoint — December 1, 2026:** #139, #141, #142 and #143 merged normally into `main` at `4eb1dba719f03e69e545227ef4ab9acf609b4225`, preserving the complete accepted #143 tree. Small is the primary human-playtest scene; Advanced remains the stress scenario. Both support Company Operations modes and retain 2.5× legitimate workload with unscaled business value. API priority and reactive CACHE retain their existing mechanics. Mechanics acceptance does not settle balance. [Roadmap #140](https://github.com/abeering/uptime-game/issues/140) remains open. Earlier phase entries below retain their original branch statuses/tuning as history; they are not the current PR queue.
 
 **Small Parity & Readable Baseline V0 (new stacked draft on #142 at `66a9cbc`):** Small is again the primary human-playtest environment; Advanced remains the unchanged stress scenario. The shared Company Operations Director is bound into Small with explicit Small content, all three modes, random/forced circumstances and two-type pools. Modest3+1 promotion,2-request conversion/impulse, one-export/one-inventory audit and4-lookup curiosity use canonical Small destinations, no workload scaling. Starts45–60s/gaps65–85s and owned45/60s mean caps provide recovery room. Small ordinary importance5%, benign outliers0, subtle delivery0, delayed infector/loader10%/15%, high-load/waving weights60/40; normal variation,1000 WORK/ten units/2.5× workload/capacities and accepted CACHE/API/threat mechanics remain. An optional-secondary guard handles WAVING with no compatible weighted choice. Recorded variant and actual plans distinguish content. Generated contrast still overlaps legitimate intensity; no amplification or threat-readability redesign is claimed. See [contract/Inspector/limitations](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-small-readable-baseline-v0.md) and [all-circumstance generated Play Mode, contrast and regression evidence](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsSmallReadableBaselineV0/README.md). Earlier entries retain phase provenance.
 
