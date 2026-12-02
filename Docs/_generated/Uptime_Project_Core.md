@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:b361f7b6dcfe707df8f36dadd2fac501145b6f796f9a5e99fac94ffd60743f9c`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:4b9c5082171c77bad2e3c0d13bc02622a9291b207db6fcb53f01575b03b2bfb8`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -90,6 +90,8 @@ When any of those five source documents changes, regenerate the Core and commit 
 Canonical file: [`Docs/Uptime_Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Uptime_Current_State.md).
 
 # Uptime — Current State
+
+**Connections productive LOAD follow-up (draft #146):** [Productive LOAD V0](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-productive-load-v0.md) separates productive WORK demand from extra consumption in the existing node pool. Generated LOADERs process rather than artificially freeze; normal completion may precede timed withdrawal. Threat Tuning V1 settings and Packet remain unchanged.
 
 **Connections tuning follow-up:** [Threat Tuning V1](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-threat-tuning-v1.md), based on consolidated main `741a06e`, provisionally calibrates both scenes to 1.5× legitimate processing demand and the agreed hostile frequency/mix/readability settings. It retains business value, service budgets, company operations and mechanics; the December 1 2.5× checkpoint below is historical. Human playtesting will judge the new balance.
 
@@ -375,6 +377,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Productive LOAD V0 — draft #146 follow-up:** Generated LOADERs consume excess nonproductive LOAD while normal productive demand advances WORK; allocation still uses one total-demand pool. Heartbeat uses productive demand, deadlines use authored productive requirements, and actual contention/risk remain visible. Neutral activation replaces the generated 0× pause; natural completion can precede the unchanged 30–60s maximum withdrawal. Temporal generation guards only the first meaningful window. CACHE/API/BACKDOOR and existing scope/accounting rules remain. Threat Tuning V1 values are retained. See [mechanics, additive recorder fields and manual fixtures](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-productive-load-v0.md) and [before/after and validation](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsProductiveLoadV0/README.md). Older formula/pause descriptions below retain phase provenance.
 
 **Threat Tuning V1 — implementation branch:** Based on consolidated main `741a06e`, both canonical scenes now use provisional 1.5× legitimate processing demand; hostile means are Small 45s/Advanced 25s and activity weights are 5/2/2/1/1/0.25/1. Small readability and both DELAYED probabilities remain; Advanced outlier/subtle chances are 2% and INFECTOR weights 60/5/10/5/20. Canonical recipes, business/service semantics, company content and all mechanics are unchanged. This is global calibration, not run-varying difficulty. [Exact table, boundaries and manual seeds](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-threat-tuning-v1.md); earlier tuning snapshots below remain history.
 

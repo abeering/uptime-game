@@ -25,6 +25,8 @@ namespace Uptime.Connections
         [SerializeField, Min(0f)] private float wavePeriodSeconds;
         [SerializeField] private float workDelta;
         [SerializeField] private float loadDelta;
+        // Absent in older definitions: their LOAD remains productive.
+        [SerializeField] private bool nonproductiveLoad;
         // The presence flag keeps definitions serialized before rate factors at neutral 1x.
         // A serialized zero is meaningful only when explicitly enabled.
         [SerializeField] private bool hasWorkRateMultiplier;
@@ -44,27 +46,29 @@ namespace Uptime.Connections
         public float WavePeriodSeconds => wavePeriodSeconds;
         public float WorkDelta => workDelta;
         public float LoadDelta => loadDelta;
+        public bool NonproductiveLoad => nonproductiveLoad;
         public float WorkRateMultiplier => hasWorkRateMultiplier ? workRateMultiplier : 1f;
         public TimedModifierBehaviorDefinition(string id, float startAfterSeconds,
-            float stopAfterSeconds, float workDelta, float loadDelta)
+            float stopAfterSeconds, float workDelta, float loadDelta, bool nonproductiveLoad = false)
         {
             this.id = id;
             this.startAfterSeconds = startAfterSeconds;
             this.stopAfterSeconds = stopAfterSeconds;
             this.workDelta = workDelta;
             this.loadDelta = loadDelta;
+            this.nonproductiveLoad = nonproductiveLoad;
         }
         public static TimedModifierBehaviorDefinition Rate(string id, float startAfterSeconds,
             float stopAfterSeconds, float multiplier) =>
             new TimedModifierBehaviorDefinition(id, startAfterSeconds, stopAfterSeconds, 0f, 0f)
             { hasWorkRateMultiplier = true, workRateMultiplier = multiplier };
         public static TimedModifierBehaviorDefinition Overload(string id, float delaySeconds,
-            float loadDelta) => new TimedModifierBehaviorDefinition(id, delaySeconds, 0f, 0f,
-                loadDelta) { kind = ConnectionBehaviorKind.Overload };
+            float loadDelta, bool nonproductiveLoad = false) => new TimedModifierBehaviorDefinition(id, delaySeconds, 0f, 0f,
+                loadDelta, nonproductiveLoad) { kind = ConnectionBehaviorKind.Overload };
         public static TimedModifierBehaviorDefinition Spiking(string id, float normalSeconds,
-            float elevatedSeconds, float loadDelta, float firstDelaySeconds = 0f) =>
+            float elevatedSeconds, float loadDelta, float firstDelaySeconds = 0f, bool nonproductiveLoad = false) =>
             new TimedModifierBehaviorDefinition(
-                id, 0f, 0f, 0f, loadDelta)
+                id, 0f, 0f, 0f, loadDelta, nonproductiveLoad)
                 { kind = ConnectionBehaviorKind.Spiking, normalIntervalSeconds = normalSeconds,
                     elevatedIntervalSeconds = elevatedSeconds,
                     spikeInitialDelaySeconds = firstDelaySeconds };
@@ -74,7 +78,7 @@ namespace Uptime.Connections
             { kind = ConnectionBehaviorKind.Waving, minimumLoadOffset = minimumOffset,
                 maximumLoadOffset = maximumOffset, wavePeriodSeconds = periodSeconds };
         public TimedModifierBehaviorDefinition Copy() => new TimedModifierBehaviorDefinition(
-            id, startAfterSeconds, stopAfterSeconds, workDelta, loadDelta)
+            id, startAfterSeconds, stopAfterSeconds, workDelta, loadDelta, nonproductiveLoad)
             { kind = kind, normalIntervalSeconds = normalIntervalSeconds,
                 elevatedIntervalSeconds = elevatedIntervalSeconds,
                 spikeInitialDelaySeconds = spikeInitialDelaySeconds,
@@ -89,17 +93,18 @@ namespace Uptime.Connections
     {
         internal ActiveRequirementModifier(string id, string sourceId, BehaviorScope scope,
             int operationIndex, float workDelta, float loadDelta, float workRateMultiplier,
-            bool dynamicLoad, bool signedLoad)
+            bool dynamicLoad, bool signedLoad, bool nonproductiveLoad)
         { Id = id; SourceId = sourceId; Scope = scope; OperationIndex = operationIndex;
             WorkDelta = workDelta; LoadDelta = loadDelta;
             WorkRateMultiplier = workRateMultiplier; DynamicLoad = dynamicLoad;
-            SignedLoad = signedLoad; }
+            SignedLoad = signedLoad; NonproductiveLoad = nonproductiveLoad; }
         public string Id { get; }
         public string SourceId { get; }
         public BehaviorScope Scope { get; }
         public int OperationIndex { get; }
         public float WorkDelta { get; }
         public float LoadDelta { get; }
+        public bool NonproductiveLoad { get; }
         public float WorkRateMultiplier { get; }
         internal bool DynamicLoad { get; }
         internal bool SignedLoad { get; }
@@ -113,7 +118,7 @@ namespace Uptime.Connections
         { TimeSeconds = time; Action = action; ModifierId = modifier.Id;
             SourceId = modifier.SourceId; Scope = modifier.Scope;
             OperationIndex = modifier.OperationIndex; WorkDelta = modifier.WorkDelta;
-            LoadDelta = modifier.LoadDelta; WorkRateMultiplier = modifier.WorkRateMultiplier; }
+            LoadDelta = modifier.LoadDelta; NonproductiveLoad = modifier.NonproductiveLoad; WorkRateMultiplier = modifier.WorkRateMultiplier; }
         public float TimeSeconds { get; }
         public ModifierChangeKind Action { get; }
         public string ModifierId { get; }
@@ -122,6 +127,7 @@ namespace Uptime.Connections
         public int OperationIndex { get; }
         public float WorkDelta { get; }
         public float LoadDelta { get; }
+        public bool NonproductiveLoad { get; }
         public float WorkRateMultiplier { get; }
     }
 
@@ -321,7 +327,24 @@ namespace Uptime.Connections
         }
 
         internal float EffectiveWork(int index) => Effective(index, true);
-        internal float EffectiveLoad(int index) => Effective(index, false);
+        internal float EffectiveProductiveLoad(int index) => Effective(index, false);
+        internal float EffectiveNonproductiveLoad(int index)
+        {
+            double value = 0;
+            foreach (var modifier in active)
+                if (modifier.NonproductiveLoad && modifier.AppliesTo(index))
+                    value += modifier.DynamicLoad ? dynamicLoadDeltas[modifier.Id].Delta : modifier.LoadDelta;
+            if (double.IsNaN(value) || double.IsInfinity(value) || value < 0 || value > float.MaxValue)
+                throw new InvalidOperationException("Nonproductive LOAD must be finite and nonnegative.");
+            return (float)value;
+        }
+        internal float EffectiveLoad(int index)
+        {
+            float productive = EffectiveProductiveLoad(index), excess = EffectiveNonproductiveLoad(index);
+            double total = (double)productive + excess;
+            if (total > float.MaxValue) throw new InvalidOperationException("Total LOAD must be finite.");
+            return excess == 0 ? productive : (float)total;
+        }
         internal float EffectiveWorkRateMultiplier(int index)
         {
             double value = 1d;
@@ -349,7 +372,7 @@ namespace Uptime.Connections
             // LOAD arithmetic and event semantics; their magnitude comes only from
             // the dynamic store. Unattributed samples such as noise are added below.
             foreach (ActiveRequirementModifier modifier in active)
-                if (modifier.AppliesTo(index))
+                if (modifier.AppliesTo(index) && (work || !modifier.NonproductiveLoad))
                 {
                     if (work) value += modifier.WorkDelta;
                     else if (modifier.DynamicLoad && !modifier.SignedLoad)
@@ -369,7 +392,7 @@ namespace Uptime.Connections
             {
                 double requested = value;
                 foreach (ActiveRequirementModifier modifier in active)
-                    if (modifier.SignedLoad && modifier.AppliesTo(index))
+                    if (modifier.SignedLoad && !modifier.NonproductiveLoad && modifier.AppliesTo(index))
                         requested += dynamicLoadDeltas[modifier.Id].Delta;
                 foreach (DynamicLoadContribution contribution in dynamicLoadDeltas.Values)
                     if (!contribution.Keyword) requested += contribution.Delta;
@@ -387,7 +410,7 @@ namespace Uptime.Connections
             var modifier = new ActiveRequirementModifier("m" + (++nextModifierId), definition.Id,
                 scope, index, definition.WorkDelta, definition.LoadDelta,
                 definition.WorkRateMultiplier, keyword,
-                definition.Kind == ConnectionBehaviorKind.Waving);
+                definition.Kind == ConnectionBehaviorKind.Waving, definition.NonproductiveLoad);
             active.Add(modifier);
             if (keyword) SetDynamicLoadDelta(modifier.Id, definition.LoadDelta, scope, true);
             // Validate the combined effective requirements before allocation.

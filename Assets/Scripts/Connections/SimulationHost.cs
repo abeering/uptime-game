@@ -1513,7 +1513,6 @@ namespace Uptime.Connections
                 !FiniteNonnegative(attack.spikeElevatedSeconds) ||
                 !Array.Exists(definition.BehaviorsAt(attack.attackOperationIndex),
                     behavior => behavior.Id == "LOADER_ACTIVE" &&
-                        behavior.WorkRateMultiplier == 0f &&
                         behavior.StartAfterSeconds == attack.onsetSeconds)))
                 throw new InvalidOperationException("Generated LOADER needs a valid attack plan and activation behavior.");
             var routeLinks = new PhysicalLinkReference[definition.Route.Length - 1];
@@ -1598,6 +1597,8 @@ namespace Uptime.Connections
                     float.IsNaN(behavior.WorkDelta) || float.IsInfinity(behavior.WorkDelta) ||
                     (scope == BehaviorScope.Connection && behavior.WorkDelta != 0f) ||
                     float.IsNaN(behavior.LoadDelta) || float.IsInfinity(behavior.LoadDelta) ||
+                    (behavior.NonproductiveLoad && (behavior.LoadDelta < 0f ||
+                        behavior.Kind == ConnectionBehaviorKind.Waving && behavior.MinimumLoadOffset < 0f)) ||
                     float.IsNaN(behavior.WorkRateMultiplier) ||
                     float.IsInfinity(behavior.WorkRateMultiplier) ||
                     behavior.WorkRateMultiplier < 0f ||

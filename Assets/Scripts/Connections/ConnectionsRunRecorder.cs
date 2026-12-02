@@ -192,6 +192,7 @@ namespace Uptime.Connections
         public float workDelta;
         public float loadDelta;
         public float workRateMultiplier;
+        public bool nonproductiveLoad;
     }
 
     [Serializable] public sealed class RunEvent
@@ -218,6 +219,8 @@ namespace Uptime.Connections
         public HackerOffensive hackerOffensive;
         public HackerTargetDecision hackerTarget;
         public int sequence;
+        public bool nonproductiveLoad, hasProductiveLoadBreakdown;
+        public float productiveRequestedLoad, nonproductiveRequestedLoad, productiveAllocatedLoad;
         public float timeSeconds;
         public string type;
         public int duelId;
@@ -606,6 +609,9 @@ namespace Uptime.Connections
         public int operationIndex;
         public string operationKind;
         public string target;
+        public bool hasProductiveLoadBreakdown;
+        // desiredLoad/allocatedLoad retain their combined-resource meanings.
+        public float productiveRequestedLoad, nonproductiveRequestedLoad, productiveAllocatedLoad;
         public float desiredLoad;
         public float baseLoad;
         public float naturalLoadDelta;
@@ -1341,6 +1347,10 @@ namespace Uptime.Connections
             entry.targetNodeId = state.TargetNode.NodeId; entry.operationRouting = Routing(state);
             entry.completedWork = state.CompletedWork;
             entry.desiredLoad = state.DesiredLoad;
+            entry.hasProductiveLoadBreakdown = true;
+            entry.productiveRequestedLoad = state.ProductiveRequestedLoad;
+            entry.nonproductiveRequestedLoad = state.NonproductiveRequestedLoad;
+            entry.productiveAllocatedLoad = state.ProductiveAllocatedLoad;
             CommitEvent(entry);
         }
 
@@ -1484,6 +1494,7 @@ namespace Uptime.Connections
             entry.workDelta = change.WorkDelta;
             entry.loadDelta = change.LoadDelta;
             entry.workRateMultiplier = change.WorkRateMultiplier;
+            entry.nonproductiveLoad = change.NonproductiveLoad;
             CommitEvent(entry);
         }
 
@@ -1978,6 +1989,9 @@ namespace Uptime.Connections
                     lifecycle = state.Lifecycle.ToString(), isDemanding = state.IsDemanding, operationIndex = state.CurrentOperationIndex,
                     operationKind = state.CurrentOperation.ToString(), target = state.TargetNode.NodeId,
                     desiredLoad = state.DesiredLoad, baseLoad = state.BaseLoad,
+                    hasProductiveLoadBreakdown = true, productiveRequestedLoad = state.ProductiveRequestedLoad,
+                    nonproductiveRequestedLoad = state.NonproductiveRequestedLoad,
+                    productiveAllocatedLoad = state.ProductiveAllocatedLoad,
                     naturalLoadDelta = state.NaturalLoadDelta,
                     allocatedLoad = state.AllocatedLoad,
                     completedWork = state.CompletedWork, totalWork = state.CurrentTotalWork,
@@ -2202,7 +2216,7 @@ namespace Uptime.Connections
                     maximumLoadOffset = source[i].MaximumLoadOffset,
                     wavePeriodSeconds = source[i].WavePeriodSeconds,
                     workDelta = source[i].WorkDelta, loadDelta = source[i].LoadDelta,
-                    workRateMultiplier = source[i].WorkRateMultiplier };
+                    workRateMultiplier = source[i].WorkRateMultiplier, nonproductiveLoad = source[i].NonproductiveLoad };
             return result;
         }
 

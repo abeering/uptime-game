@@ -34,8 +34,8 @@ namespace Uptime.Connections.Display
             {
                 identity = c.KnownIdentity, trafficClass = c.IsImportant ? DisplayTrafficClass.Important : DisplayTrafficClass.Ordinary,
                 operation = c.CurrentOperation, requestedLoad = c.DesiredLoad,
-                productiveSpeed = c.IsDemanding && c.DesiredLoad > .0001f ?
-                    Mathf.Max(0, c.ActualWorkRate / c.DesiredLoad) : 0,
+                productiveSpeed = c.IsDemanding && c.ProductiveRequestedLoad > .0001f ?
+                    Mathf.Max(0, c.ActualWorkRate / c.ProductiveRequestedLoad) : 0,
                 workProgress = required > 0 ? Mathf.Clamp01(c.CompletedWork / required) : 0,
                 resolution = Resolution(c), resolutionAge = age
             };

@@ -1,0 +1,1 @@
+Advanced seed 1745817519; actual FixedUpdate at 8x; API/CACHE product-lookup at 6s; duel overlays conceded (1); 334.9357s; ending=CoreBreached; creditedWORK=1183.41480255127; failureUnits=4; connection snapshots with excess=0.

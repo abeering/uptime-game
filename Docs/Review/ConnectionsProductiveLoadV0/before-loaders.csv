@@ -1,0 +1,15 @@
+scene,pattern,phase,sim_time,productive_requested,nonproductive_requested,total_requested,total_allocated,productive_allocated,rate_factor,actual_work_rate,heartbeat_speed,service_budget,at_risk,completed_work,resolution
+Connections,Immediate,first_attack,0.02,8.236216,0,8.236216,8.236216,8.236216,0,0,0,9.286437,True,0,
+Connections,Immediate,ended,31.52008,8.236216,0,8.236216,0,0,1,0,0,9.286437,False,0,Withdrawn
+Connections,Overload,first_attack,5.539996,8.236216,0,8.236216,8.236216,8.236216,0,0,0,54.73874,True,7.71296,
+Connections,Overload,ended,59.83966,1.397276,0,1.397276,0,0,1,0,0,54.73874,False,7.71296,Withdrawn
+Connections,Spiking,first_attack,5.539996,8.236216,0,8.236216,8.236216,8.236216,0,0,0,54.73874,True,7.71296,
+Connections,Spiking,first_quiet,7.579994,1.397276,0,1.397276,1.397276,1.397276,0,0,0,54.73874,True,7.71296,
+Connections,Spiking,ended,59.77966,1.397276,0,1.397276,0,0,1,0,0,54.73874,False,7.71296,Withdrawn
+ConnectionsAdvanced,Immediate,first_attack,0.02,8.201879,0,8.201879,8.201879,8.201879,0,0,0,7.388302,True,0,
+ConnectionsAdvanced,Immediate,ended,54.31974,8.201879,0,8.201879,0,0,1,0,0,7.388302,False,0,Withdrawn
+ConnectionsAdvanced,Overload,first_attack,13.10011,8.201879,0,8.201879,8.201879,8.201879,0,0,0,46.62569,True,16.99965,
+ConnectionsAdvanced,Overload,ended,55.69982,1.299669,0,1.299669,0,0,1,0,0,46.62569,False,16.99965,Withdrawn
+ConnectionsAdvanced,Spiking,first_attack,13.10011,8.201879,0,8.201879,8.201879,8.201879,0,0,0,46.62569,True,16.99965,
+ConnectionsAdvanced,Spiking,first_quiet,15.14016,1.299669,0,1.299669,1.299669,1.299669,0,0,0,46.62569,True,16.99965,
+ConnectionsAdvanced,Spiking,ended,55.73986,1.299669,0,1.299669,0,0,1,0,0,46.62569,False,16.99965,Withdrawn

@@ -1,5 +1,7 @@
 # Connections — Threat Tuning V1
 
+**Productive LOAD V0 follow-up in the same draft:** [The subsequent mechanics correction](connections-productive-load-v0.md) replaces generated LOADER zero-rate freezing with excess nonproductive demand and normal WORK. The exact tuning table below is unchanged; earlier mechanics/evidence statements here describe the tuning-only commit.
+
 Connections implementation based on consolidated main `741a06e20dc03b0a0c52974e61284100fc7deb7d`, including incremental recorder #144. This is a provisional tuning pass for the two canonical scenes, not threat-generation architecture or a human playtest acceptance verdict. Small remains the primary readable environment; Advanced retains mixed-activity pressure. [Measured evidence and manual review](../Review/ConnectionsThreatTuningV1/README.md).
 
 ## Exact authored settings

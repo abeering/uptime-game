@@ -1,0 +1,25 @@
+PASS isolated productive in both phases: Assets/Scenes/Connections.unity
+PASS isolated heartbeat/risk follows actual satisfaction: Assets/Scenes/Connections.unity
+PASS isolated productive in both phases: Assets/Scenes/Connections.unity
+PASS WORK continues through full elevated interval: Assets/Scenes/Connections.unity
+PASS observed elevated and quiet phases: isolated/Assets/Scenes/Connections.unity
+PASS contended productive in both phases: Assets/Scenes/Connections.unity
+PASS contended heartbeat/risk follows actual satisfaction: Assets/Scenes/Connections.unity
+PASS spike slows competing connection
+PASS contended productive in both phases: Assets/Scenes/Connections.unity
+PASS WORK continues through full elevated interval: Assets/Scenes/Connections.unity
+PASS observed elevated and quiet phases: contended/Assets/Scenes/Connections.unity
+PASS isolated productive in both phases: Assets/Scenes/ConnectionsAdvanced.unity
+PASS isolated heartbeat/risk follows actual satisfaction: Assets/Scenes/ConnectionsAdvanced.unity
+PASS isolated productive in both phases: Assets/Scenes/ConnectionsAdvanced.unity
+PASS WORK continues through full elevated interval: Assets/Scenes/ConnectionsAdvanced.unity
+PASS observed elevated and quiet phases: isolated/Assets/Scenes/ConnectionsAdvanced.unity
+PASS contended productive in both phases: Assets/Scenes/ConnectionsAdvanced.unity
+PASS contended heartbeat/risk follows actual satisfaction: Assets/Scenes/ConnectionsAdvanced.unity
+PASS spike slows competing connection
+PASS contended productive in both phases: Assets/Scenes/ConnectionsAdvanced.unity
+PASS WORK continues through full elevated interval: Assets/Scenes/ConnectionsAdvanced.unity
+PASS observed elevated and quiet phases: contended/Assets/Scenes/ConnectionsAdvanced.unity
+PASS natural Advanced seed uses ordinary tuning and systems
+PASS natural Advanced seed reaches ordinary ending
+FAIL natural recording includes active excess demand
