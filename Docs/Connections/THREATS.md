@@ -1,5 +1,105 @@
 # Connections — THREATS
 
+> **Current working design — December 1, 2026.** This opening section reconciles our threat construction discussion. It is the design authority for future ordinary hostile connection composition, not a claim that the runtime already implements this grammar or a request to refactor it wholesale. Inspect current runtime and serialized scenes for executable truth. The original design and implementation history is preserved below, including its existing section anchors.
+
+## Threat construction — current direction
+
+Uptime is a network-operations game with an adversary, not a game of inspecting every connection for hidden malign intent. The company's activity should occupy much of the operator's attention. Hostile activity should introduce readable, competing problems that can be recognized and handled. Reduce the cost of recognition when necessary and increase the number or variety of actionable encounters rather than manufacture difficulty through permanent congestion or ambiguous traffic.
+
+**Canonical PURPOSEs supply learnable business behavior. An attacker selects an objective, a cover, an attack structure, and a composition of unusual behaviors.** The implementation distinctions between static anomalies, timed LOAD modifiers, operation changes, and identity behavior should not split the design vocabulary into unrelated enemy generators.
+
+### Construction grammar
+
+| Step | Question | Responsibility |
+| --- | --- | --- |
+| 1. Objective | What is the threat trying to accomplish? | Select the attack's goal and required mechanics, including any effect or consequence it is trying to deliver. |
+| 2. Cover | What does it appear to be doing? | Choose a compatible canonical PURPOSE and sample its normal baseline, or intentionally choose an unfamiliar or overt claim. Resolve a legal origin, route and target. |
+| 3. Attack structure | Which operation or operations constitute the attack? | Decide where the attack occurs within the arc, whether normal operations are retained, replaced or followed by extra operations, and where objective-specific actions or effects belong. |
+| 4. Behavior composition | What makes this connection behave strangely? | Select zero or more compatible keywords and bind each to a valid connection or operation scope. |
+| 5. Instance parameters and validation | How does this particular threat actually behave? | Resolve magnitudes, timings, operation targets and other parameters; construct and validate a concrete plan, including a fair opportunity to act before preventable harm. |
+| Runtime outcome | What actually happened? | Resolve the objective and its effects truthfully through the existing host/lifecycle rules; interrupted work must not falsely claim successful delivery. |
+
+This is a conceptual dependency order, not a prescribed series of C# methods. An objective can require an early payload or target compatibility decision; a behavior can require a structural or parameter adjustment. Such dependencies should be explicit rather than force every threat into the same generator branch.
+
+Objective is broader than completion effect. A LOADER accomplishes interference during its active lifetime, while an INFECTOR delivers a persistent effect on successful completion. A connection may instead deliver a Payload or initiate an intrusion/duel. The threat's goal, observable behavior, delivery mechanism and consequence are related but not interchangeable. Keep objective-specific lifecycle responsibilities intact. Distinct non-connection attack surfaces (Payload, Worm, direct intrusion and future entities) need not be shoehorned into this connection grammar; see [attack pathways](connections-attack-pathways-and-surprise.md) and [ambient activity](connections-ambient-hostile-activity-v2.md).
+
+Cover is not ground truth. A recognizable PURPOSE remains a stable legitimate reference, not a random skin. Benign traffic may have genuine anomalies; a hostile connection may have convincing cover and no overt anomaly. Deliberate overt/unfamiliar claims are useful for teaching and low-recognition-cost encounters but do not need artificial benign lookalikes. Cover quality, recognition cost, urgency, interaction cost, attack frequency and severity are independently meaningful design levers.
+
+### Attack structure is independent of behavior
+
+For an ordinary INFECTOR, STANDARD begins from the sampled normal PURPOSE arc and applies its selected changes. DELAYED retains the full normal arc and appends an attack/delivery operation. For a LOADER, SINGLE selects a sampled PURPOSE operation; DELAYED preserves the normal arc and appends an attack operation. A delayed checkout can have a third operation, not necessarily a second.
+
+DELAYED is therefore a structural choice, not a timed LOAD keyword and not a separate objective. An appended operation can be immediately obvious or develop its own unusual temporal behavior. OVERLOAD/SPIKING onset is independent of that structural delay. A seemingly normal connection suddenly becoming dangerous is desirable surprise; it is not inherently an excessively subtle encounter. Future attack sequences involving multiple operations remain possible, not an implemented general grammar.
+
+### Unified keyword vocabulary
+
+**Treat static anomalies, temporal behaviors, operation mutations and identity behaviors as one composable design vocabulary.** Their runtime implementation need not be identical. A keyword may transform an authored plan, attach a scoped runtime behavior, or configure an existing identity mechanism. The distinction describes how it is executed, not a separate player-facing species of threat.
+
+The names below describe the current mechanics in this unified vocabulary; they do not assert that every entry is already a named, uniformly selectable keyword in code or visible in the terminal.
+
+| Behavior | Actual current mechanism / recorded vocabulary | Meaningful parameters and scope |
+| --- | --- | --- |
+| HIGH LOAD | Static `high-load` mutation; INFECTOR signature HighLoad | Operation demand multiplier (current anomalous INFECTOR 2.5–4×), with supporting WORK to preserve nominal delivery time. Benign static mutation does not necessarily adjust WORK. |
+| LOW LOAD | Static `low-load` mutation; LowLoad | Operation demand multiplier (current 0.2–0.5×); conspicuously low demand may conceal or delay progress. |
+| LONG WORK | Static `work-deviation` mutation; WorkLong | Operation required WORK multiplier (current INFECTOR 2–4×); LOAD can stay normal. Benign outliers can also shorten WORK. |
+| Operation deviation (keyword name TBD) | Static `operation-deviation`; OperationDeviation | Alter operation kind, or append an altered operation where the structure permits. Amount/type of change and affected operation matter. |
+| OVERLOAD | `Overload` runtime behavior; generated LOADER ID `LOADER_OVERLOAD` | Onset and sustained positive LOAD delta; operation or connection scope supported by executor. |
+| SPIKING | `Spiking` runtime behavior; generated LOADER ID `LOADER_SPIKING` | First onset, quiet interval, elevated interval, LOAD delta; operation or connection scope. |
+| WAVING | `Waving` runtime behavior; generated ID `WAVING` | Signed LOAD excursion bounds, period, onset; operation or connection scope. |
+| HOPPING | Continuous ID Hopping, selected identity mode | Connection-wide alias behavior, change interval and seed; current ambient generated interval 2s. |
+| Reactive misdirection (keyword name TBD) | Reactive identity mode | Connection-wide alias response to player action; no periodic timer. |
+
+Natural LOAD noise is normal background variation, not a selected anomaly keyword. LOADER's attack-active 0× productive-WORK rate and timed withdrawal are objective mechanics, not automatically separate observable anomaly keywords. SIGNALING is a documented proposed one-shot completion-linked tell, **not implemented** (see its retained section below). SURGING is not a distinct implemented Connections LOAD keyword. RAMPING, ACCELERATING, MIGRATING, PASS-THROUGH, PHASING and LINKED are possible future behaviors, not accepted mechanics or priorities. See the [attack-surface and anomaly catalogue](connections-attack-surface-and-anomaly-brainstorm.md).
+
+### Composition contract to work toward
+
+A keyword definition should describe its mechanical meaning, eligible objectives/entities, valid scope, parameters and sampling constraints, when it affects plan construction or runtime, compatible combinations, and the evidence a player can observe. Naming and exact data representation are still open. Composition should be understandable and bounded, not an unrestricted random pile of modifiers.
+
+Examples of meaningful combinations:
+
+- HIGH LOAD on an INFECTOR: recognizable abnormality and simple termination counterplay.
+- DELAYED structure plus a later SPIKING operation: initially credible traffic that surprises the player. This is a desired possible composition, not a claim that INFECTOR generation currently selects SPIKING.
+- HIGH LOAD plus HOPPING: obvious hostile evidence, harder identity addressing. Recognition and handling difficulty can differ.
+- An otherwise ordinary benign outlier with a permitted LOAD keyword: the same behavior is real without a hostile objective.
+
+Some combinations should be excluded because they conflict, erase useful evidence or produce accidental extremes. Others can be allowed with tuned parameters or scope constraints. For current INFECTORs, preserve the existing primary/optional secondary selection and compatibility semantics until deliberately revised; in particular, repeated HIGH LOAD can compound, WAVING excludes high/low LOAD and another WAVING, and unsupported optional secondary choices may resolve to none. Do not assume every design combination works with the current generator.
+
+Validate the resulting plan against real operation/route legality, finite nonnegative demand, positive work, effect applicability, timing, lifecycle, and fair intervention windows. An INFECTOR must be able to progress; raising its LOAD should not accidentally make delivery too quick to stop. A LOADER may pause productive WORK while attacking and then withdraw. Rules should come from objective/behavior semantics, not special-case compensation for a player's performance. Keep seeded generation reproducible for a given configuration, retain the sampled baseline, and record selected behaviors, parameters, scopes and resulting concrete plan.
+
+### Architecture direction — not a prescribed refactor
+
+We want to be able to add a behavior without scattering a new `IsThisSpecialThing()` test across generation, host, inspection, rendering, and recording.
+
+Prefer a shared **composition vocabulary and contract**, with appropriate implementation seams for each behavior. Static plan transforms, scoped runtime contributions, structural changes and identity mechanics can continue to have different executors. Reuse existing code when it works. A routing behavior needs routing access; a terminal-facing behavior may need presentation support. Those real dependencies should be explicit, not concealed in an over-generalized modifier engine.
+
+Future architectural review should identify which responsibilities are unnecessarily hard-coded in each objective's generation, which metadata can be represented generically, and which hooks are genuinely required by new mechanics. Prefer incremental migration with parity tests for existing behavior. Do not add a universal scripting language, generic entity-modifier graph, whole new director or wholesale runtime replacement merely to make the names uniform. No API/class/schema design is approved here.
+
+### Current implementation inventory and gaps
+
+At consolidated baseline `741a06e`:
+
+- Ordinary hostile generation already chooses objective before compatible PURPOSE. `ConnectionTrafficDirector.BuildPurposePlan`, `ComposeLoader`, `ComposeInfector`, `ApplyInfectorSignature`, `ApplyAnomaly`, `AddKeyword` and `AttachWaving` implement distinct selection paths. LOADER picks immediate/OVERLOAD/SPIKING independently of structure. INFECTOR picks among four static signatures and WAVING; OVERLOAD and SPIKING are not currently INFECTOR signature choices. Benign outliers use their own static/temporal recipe. Identity selection occurs separately after ordinary hostile construction.
+- `ConnectionBehaviorRuntime` already supports scoped timed adjustment, OVERLOAD, SPIKING and WAVING. Static changes are concrete plan values rather than active timed modifier entries. Identity modes use separate runtime machinery. These are useful existing seams, not evidence of a unified composer.
+- Generated connection LOGS inherit ordinary PURPOSE schedules. Static operation deviations may make an activity incongruous with the operation, but there is no general suspicious evidence generator. The manual zero-ambient-weight `logs-checkout-evidence` fixture demonstrates one deliberately suspicious entry. Meaningful evidence should be authored or composed with the final threat/cover/operation and become available in time to act; evidence is not a guaranteed automatic truth label. Preserve WORK-linked emission and ordinary benign logs. Successful LOGS reads are not currently recorded by the terminal, limiting observation of player investigations.
+- Current attack selection also includes reconnaissance, direct Payloads, Worms, Payload launchers, direct duels and connection-delivered duels. Their actual selection weights and successful admission are distinct from ordinary LOADER/INFECTOR generation. Do not replace these paths as an incidental consequence of unifying ordinary keywords.
+
+Sources: [Purpose and Anomaly Generation](connections-purpose-anomaly-generation-v0.md), [Behavior Foundation](connections-behavior-foundation-v0.md), [Generated Identity Behaviors](connections-generated-identity-v0.md), [PURPOSE LOGS](connections-purpose-logs-phase3-implementation.md), and the actual source/scene settings. Older numeric phase notes below are historical.
+
+### Current development boundary
+
+Human Advanced playtesting at 1.5× legitimate processing workload is encouraging. This is a provisional global calibration, **not a progression-time difficulty multiplier**; preserve stable PURPOSE mechanics and original business credit. Both committed scenes still author 2.5× at the inspected baseline. The separate tuning pass will adopt the provisional 1.5× in both scenes, modestly increase hostile opportunities, favor ordinary hostile connections, reduce direct intrusion frequency, and make Advanced anomalies less ambiguous. Retain DELAYED as an interesting surprise; do not arbitrarily amplify hostile LOAD to manufacture readability. Exact implemented settings belong to scene truth and focused tuning documentation, not this design grammar.
+
+The desired pressure comes from company demand and actionable threats working together. More recognizable hostile behavior can justify somewhat more encounters without greater total difficulty. Useful LOGS evidence is the next independent gameplay discussion; additional behavior variety and a possible bounded composer cleanup follow from this grammar, not from a commitment to implement the entire candidate catalogue. Direct intrusions should be relatively rare; preventable connection-delivered intrusions remain desirable.
+
+The next larger milestone is consecutive shifts and run progression. Do not make this reconciliation an open-ended prerequisite that delays playtesting. Existing company demand, scoring, topology and configuration mechanics remain outside the immediate threat tuning/design slice. See [#140](https://github.com/abeering/uptime-game/issues/140) for the broader progression and playtest context.
+
+---
+
+## Historical design and implementation provenance
+
+The entire previous THREATS document (except its repeated title) follows unchanged. Its sections preserve original discussion, decisions, examples, and inbound anchor links. Its older distinction between anomaly/signature and keyword describes the implementation and historical terminology; the unified design vocabulary above is the current direction. Historical scheduling, phase numbers, tuning values, and implementation proposals do not supersede current scene/runtime truth or authorize new work.
+
+
 > **Status:** Active working design foundation; original working baseline updated October 26, 2026, with a **November 4, 2026 disguise/difficulty design addendum** below. Captures current design agreements and unresolved questions. **Not** a claim that the proposed changes have been implemented, or that provisional tuning values are final.
 >
 > **Scope:** Uptime's **Connections** prototype. Packet remains separate and playable. This page is the conceptual entry point for ambient threat generation; the linked focused contracts and current runtime/serialized scene remain authoritative for implemented behavior.
