@@ -1,0 +1,12 @@
+PASS Unrelated working edit preserved byte-for-byte: Assets/Scenes/Connections.unity
+PASS Unrelated working edit preserved byte-for-byte: Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset
+PASS Unchanged against fd47193: Assets/Scenes/ConnectionsAdvanced.unity
+PASS Unchanged against fd47193: Assets/Scenes/GameScene.unity
+PASS Unchanged against fd47193: Assets/Scenes/ABScene.unity
+PASS Unchanged against fd47193: Docs/Connections/THREATS.md
+PASS Traffic Director unchanged outside ComposeLoader (cadence, workload multiplier, INFECTOR/anomaly weights, company recipes)
+PASS Unchanged: Assets/Scripts/Connections/HostileActivityDirector.cs
+PASS Unchanged: Assets/Scripts/Connections/SimulationHost.Service.cs
+PASS Unchanged: Assets/Scripts/Connections/SimulationHost.OperationRouting.cs
+PASS Unchanged: Assets/Scripts/Connections/CompanyOperationsDirector.cs
+PASS Unchanged: Assets/Scripts/Connections/InspectEntry.cs

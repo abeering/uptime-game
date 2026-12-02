@@ -1,0 +1,9 @@
+scene,fixture,phase,time,productive_request,nonproductive_request,total_request,total_allocation,productive_allocation,work_rate,heartbeat,at_risk,work
+Connections,isolated,elevated,5.539995,1.397276,6.83894,8.236216,8.236216,1.397276,1.397276,1,False,7.740905
+Connections,isolated,quiet,7.539993,1.397276,0,1.397276,1.397276,1.397276,1.397276,1,False,10.53546
+Connections,contended,elevated,5.539995,1.397276,6.83894,8.236216,5.785397,0.9814937,0.9814937,0.7024339,False,7.73259
+Connections,contended,quiet,7.539993,1.397276,0,1.397276,1.397276,1.397276,1.397276,1,False,9.70386
+ConnectionsAdvanced,isolated,elevated,13.12011,1.299669,6.90221,8.201879,8.201879,1.299669,1.299669,1,False,17.05163
+ConnectionsAdvanced,isolated,quiet,15.10015,1.299669,0,1.299669,1.299669,1.299669,1.299669,1,False,19.62497
+ConnectionsAdvanced,contended,elevated,13.10011,1.299669,6.90221,8.201879,5.775207,0.9151387,0.9151387,0.7041322,False,17.01795
+ConnectionsAdvanced,contended,quiet,15.10015,1.299669,0,1.299669,1.299669,1.299669,1.299669,1,False,18.85593

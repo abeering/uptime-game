@@ -1,0 +1,5 @@
+PASS Clock
+PASS Canonical new settings
+PASS INFECTOR historical composition
+PASS LOADER structures/patterns
+FAIL Direct/carrier consequences: ConsequenceWitness: four-node topology caps burst at two distinct internal targets

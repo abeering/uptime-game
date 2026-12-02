@@ -1,5 +1,7 @@
 # Connections — Small Parity & Readable Baseline V0
 
+**Threat Tuning V1 follow-up:** [Current provisional tuning](connections-threat-tuning-v1.md) uses 1.5× legitimate workload, 45s/25s hostile means and the agreed activity/readability mix. The original phase values and evidence below remain provenance; unchanged mechanics still apply.
+
 Connections implementation, stacked on unmerged #142 at `66a9cbcc4da17827f218a60e2cf35e543138c96a`. Small returns as the primary human-playtest environment; Advanced remains the accepted stress scenario. [Review evidence, limitations and Play Mode instructions](../Review/ConnectionsSmallReadableBaselineV0/README.md).
 
 ## Shared machinery, explicit content

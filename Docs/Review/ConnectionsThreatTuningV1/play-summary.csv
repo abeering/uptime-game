@@ -1,0 +1,4 @@
+scene,seed,simulation_seconds,ending,credited_work,failures,hostile_opportunities,ordinary_selected,direct_selected,carrier_selected,company_requests,concessions
+Connections,1701,263.034,ShiftComplete,1014.2134513855,0,4,4,0,0,6,0
+ConnectionsAdvanced,2046222214,233.5531,ShiftComplete,1533.66072845459,0,10,3,0,0,14,0
+ConnectionsAdvanced,992129755,274.8242,Fired,987.631740570068,10,14,6,1,1,13,2

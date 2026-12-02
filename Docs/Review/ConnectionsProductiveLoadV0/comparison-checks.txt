@@ -1,0 +1,9 @@
+PASS Connections/Immediate/first_attack: same total 8.236216; WORK/s 0 -> 1.397276; heartbeat 0 -> 1; risk True -> False
+PASS Connections/Overload/first_attack: same total 8.236216; WORK/s 0 -> 1.397276; heartbeat 0 -> 1; risk True -> False
+PASS Connections/Spiking/first_attack: same total 8.236216; WORK/s 0 -> 1.397276; heartbeat 0 -> 1; risk True -> False
+PASS Connections/Spiking/first_quiet: same total 1.397276; WORK/s 0 -> 1.397276; heartbeat 0 -> 1; risk True -> False
+PASS ConnectionsAdvanced/Immediate/first_attack: same total 8.201879; WORK/s 0 -> 1.299669; heartbeat 0 -> 1; risk True -> False
+PASS ConnectionsAdvanced/Overload/first_attack: same total 8.201879; WORK/s 0 -> 1.299669; heartbeat 0 -> 1; risk True -> False
+PASS ConnectionsAdvanced/Spiking/first_attack: same total 8.201879; WORK/s 0 -> 1.299669; heartbeat 0 -> 1; risk True -> False
+PASS ConnectionsAdvanced/Spiking/first_quiet: same total 1.299669; WORK/s 0 -> 1.299669; heartbeat 0 -> 1; risk True -> False
+PASS capture includes natural Completed and timed Withdrawn endings

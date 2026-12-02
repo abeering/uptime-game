@@ -1,0 +1,5 @@
+PASS Clock
+PASS Canonical new settings
+PASS INFECTOR historical composition
+PASS LOADER structures/patterns
+PASS Direct/carrier consequences

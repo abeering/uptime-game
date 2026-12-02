@@ -145,11 +145,12 @@ namespace Uptime.Connections.EditorTools
             LogicalConnectionState state = StepUntilAttack(host, plan.ConnectionId);
             LogicalConnectionState benign = host.FindConnection("peer");
             Check(state.IsActive && benign.IsActive &&
-                state.EffectiveWorkRateMultiplier == 0f && state.ActualWorkRate == 0f &&
+                state.EffectiveWorkRateMultiplier == 1f && state.ActualWorkRate > 0f &&
+                state.ProductiveAllocatedLoad > 0f &&
                 Approx(state.LoaderWithdrawAtSeconds - state.LoaderActivatedAtSeconds,
                     attack.durationSeconds) &&
                 attack.durationSeconds >= 30f && attack.durationSeconds <= 60f,
-                "attack activation pauses WORK and schedules duration from actual onset");
+                "attack activation consumes excess LOAD while processing and schedules maximum duration");
             if (pattern == LoaderPattern.Immediate || pattern == LoaderPattern.Overload ||
                 pattern == LoaderPattern.Spiking)
                 Check(Approx(state.DesiredLoad - state.NaturalLoadDelta, attack.attackLoad) &&
@@ -160,30 +161,32 @@ namespace Uptime.Connections.EditorTools
             {
                 float accomplished = state.CompletedWork;
                 host.StepSimulation(2.5f);
-                Check(state.IsActive && state.EffectiveWorkRateMultiplier == 0f &&
+                Check(state.IsActive && state.EffectiveWorkRateMultiplier == 1f &&
                     Approx(state.DesiredLoad - state.NaturalLoadDelta, attack.normalLoad) &&
-                    Approx(state.CompletedWork, accomplished),
-                    "SPIKING quiet phase keeps attack-active WORK paused");
+                    state.CompletedWork > accomplished && state.NonproductiveRequestedLoad == 0f,
+                    "SPIKING quiet phase keeps ordinary productive progress");
             }
             float untilWithdrawal = state.LoaderWithdrawAtSeconds - host.SimulationTimeSeconds;
             host.StepSimulation(untilWithdrawal + 0.1f);
-            Check(state.Resolution == ConnectionResolution.Withdrawn &&
-                state.TerminationCause == ConnectionTerminationCause.AttackerWithdrawal &&
+            bool withdrew = state.Resolution == ConnectionResolution.Withdrawn;
+            Check((withdrew ? state.TerminationCause == ConnectionTerminationCause.AttackerWithdrawal &&
+                    Approx(state.ResolvedAtSeconds, state.LoaderWithdrawAtSeconds) :
+                    state.Resolution == ConnectionResolution.Completed && state.ResolvedAtSeconds <= state.LoaderWithdrawAtSeconds + .01f &&
+                    state.CompletedWork + .001f >= state.TerminationRequiredWork) &&
                 state.HealthPenaltyAmount == 0f &&
                 state.Behaviors.ActiveModifiers.Count == 0 &&
                 !host.RuntimeConnections.Contains(state) &&
                 host.FindConnection(plan.ConnectionId) == state &&
-                Approx(state.ResolvedAtSeconds, state.LoaderWithdrawAtSeconds) &&
                 host.Occurrences.All(o => o.ConnectionId != plan.ConnectionId) &&
                 Approx(benign.AllocatedLoad, benign.DesiredLoad),
-                "withdrawal releases LOAD, retains inspect history, and avoids effects/penalty");
+                "first completion/withdrawal releases LOAD, retains history and avoids effects/penalty");
             Check(recorder.CurrentLog.events.Count(e => e.connectionId == plan.ConnectionId &&
                 e.type == "loader_activated") == 1 &&
                 recorder.CurrentLog.events.Count(e => e.connectionId == plan.ConnectionId &&
-                    e.type == "loader_withdrawal") == 1 &&
+                    e.type == "loader_withdrawal") == (withdrew ? 1 : 0) &&
                 recorder.CurrentLog.events.Count(e => e.connectionId == plan.ConnectionId &&
-                    e.type == "connection_resolved" && e.resolutionReason == "Withdrawn") == 1,
-                "activation, withdrawal, and distinct resolution each record once");
+                    e.type == "connection_resolved" && e.resolutionReason == (withdrew ? "Withdrawn" : "Completed")) == 1,
+                "activation and one truthful natural/timed resolution recorded exactly once");
             host.StepSimulation(2f);
             Check(!host.KillConnection(plan.ConnectionId) &&
                 recorder.CurrentLog.events.Count(e => e.connectionId == plan.ConnectionId &&

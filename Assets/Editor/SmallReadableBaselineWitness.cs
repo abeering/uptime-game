@@ -35,7 +35,7 @@ namespace Uptime.Connections.EditorTools
                 Check(refs.FindProperty("host").objectReferenceValue==h&&refs.FindProperty("traffic").objectReferenceValue==t&&refs.FindProperty("communications").objectReferenceValue==UnityEngine.Object.FindFirstObjectByType<TextCommunicationDirector>()&&refs.FindProperty("company").objectReferenceValue==UnityEngine.Object.FindFirstObjectByType<CompanyKillFeedback>().Company,"Small existing host/traffic/company/communication bindings");
                 Check(ops.Mode==CompanyOperationsMode.Disabled&&ops.ContentVariant==CompanyContentVariant.Small,"authored explicit Small content and Disabled opt-in default");
                 Check(h.Nodes.Select(n=>n.View.NodeId).OrderBy(x=>x).SequenceEqual(new[]{"API","AUTH","CACHE","DB","EXT1"})&&h.PhysicalLinks.Length==4,"Small retains its five nodes and four physical links");
-                Check(h.ShiftWorkTarget==1000&&h.BusinessFailureLimit==10&&h.ImportantFailureMultiplier==3&&t.LegitimateWorkloadMultiplier==2.5f&&Math.Abs(t.LegitimateMeanArrivalSeconds-23.225807f)<.001&&t.HostileMeanIntervalSeconds==54&&t.ImportantConnectionChance==.05f,"accepted goals/costs/capacity pacing/workload and requested ambient importance");
+                Check(h.ShiftWorkTarget==1000&&h.BusinessFailureLimit==10&&h.ImportantFailureMultiplier==3&&t.LegitimateWorkloadMultiplier==1.5f&&Math.Abs(t.LegitimateMeanArrivalSeconds-23.225807f)<.001&&t.HostileMeanIntervalSeconds==45&&t.ImportantConnectionChance==.05f,"accepted goals/costs/capacity pacing/workload and requested ambient importance");
                 Check(t.BenignOutlierChance==0&&t.SubtleDeliveryChance==0&&t.InfectorDelayedChance==.1f&&t.LoaderDelayedChance==.15f&&t.InfectorHighLoadWeight==60&&t.InfectorWavingWeight==40&&t.InfectorLowLoadWeight==0&&t.InfectorOperationWeight==0&&t.InfectorWorkLongWeight==0,"Small authored readable generation tuning");
                 var settings=(CompanyShiftSettings)typeof(CompanyOperationsDirector).GetField("proceduralShift",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(ops);
                 var promotion=ops.Configuration.settings;
@@ -55,7 +55,7 @@ namespace Uptime.Connections.EditorTools
                         foreach(var i in spawn)
                         {
                             var p=t.GenerateCompanyPlan(i.purposeId,1,i.importantChance,new System.Random(1),new System.Random(2));
-                            Check(!p.IsHostile&&p.Route.First().NodeId=="EXT1"&&p.Route.Last()==p.Target&&p.Target.NodeId==(i.purposeId=="order-submit"||i.purposeId=="cart-pricing"?"API":"DB")&&Math.Abs(p.BusinessWorkValue-p.Operations.Sum(o=>(double)o.TotalWork)/2.5)<.001,"canonical Small destination/route and unscaled credit: "+i.purposeId);
+                            Check(!p.IsHostile&&p.Route.First().NodeId=="EXT1"&&p.Route.Last()==p.Target&&p.Target.NodeId==(i.purposeId=="order-submit"||i.purposeId=="cart-pricing"?"API":"DB")&&Math.Abs(p.BusinessWorkValue-p.Operations.Sum(o=>(double)o.TotalWork)/t.LegitimateWorkloadMultiplier)<.001,"canonical Small destination/route and unscaled credit: "+i.purposeId);
                         }
                     }
                     settings.eventCount=3;bool rejected=false;try{CompanyShiftComposer.Compose(settings,1701,promotion,CompanyContentVariant.Small);}catch(ArgumentException){rejected=true;}Check(rejected,"Small event count cannot exceed its pool: "+c);settings.eventCount=2;
@@ -102,7 +102,7 @@ namespace Uptime.Connections.EditorTools
             Check(infectors.Select(p=>p.GenerationTrace.infector.primarySignature).Distinct().Count()==2,"both HIGH LOAD and WAVING appear in bounded seeded sample");
             var style=AssetDatabase.LoadAssetAtPath<ConnectionDisplayStyle>("Assets/Prefabs/Connections/Display/DisplayStyle.asset");
             Check(infectors.Where(p=>p.GenerationTrace.infector.primarySignature=="waving").All(p=>p.GenerationTrace.infector.secondarySignature=="none"),"optional secondary skips gracefully when WAVING has no compatible positive-weight choice");
-            contrast.Add("purpose,operation_index,secondary_signature,canonical_load,matched_legitimate_2_5x,high_load,high_vs_legitimate_ratio,legitimate_spacing,high_spacing");
+            contrast.Add("purpose,operation_index,secondary_signature,canonical_load,matched_legitimate_1_5x,high_load,high_vs_legitimate_ratio,legitimate_spacing,high_spacing");
             var waves=new List<string>{"purpose,operation_index,base_load,minimum_load,maximum_load,spacing_at_minimum,spacing_at_maximum"};
             foreach(var p in infectors.Where(p=>p.GenerationTrace.infector.primarySignature=="waving"))
                 for(int index=0;index<p.Operations.Length;index++)
@@ -116,8 +116,11 @@ namespace Uptime.Connections.EditorTools
             {
                 var normal=p.GenerationTrace.normalOperations;
                 int index=Enumerable.Range(0,p.Operations.Length).OrderByDescending(i=>p.Operations[i].DesiredLoad/normal[Math.Min(i,normal.Length-1)].desiredLoad).First();
-                float raw=normal[Math.Min(index,normal.Length-1)].desiredLoad,legit=raw*2.5f,hostile=p.Operations[index].DesiredLoad,ratio=hostile/legit;
-                Check(ratio>=.9999f&&ratio<=(p.GenerationTrace.infector.secondarySignature=="high-load"?6.4001f:1.6001f),"single/compounded HIGH LOAD contrast measured without changing multipliers: "+p.ProfileId);
+                float raw=normal[Math.Min(index,normal.Length-1)].desiredLoad,legit=raw*t.LegitimateWorkloadMultiplier,hostile=p.Operations[index].DesiredLoad,ratio=hostile/legit;
+                int changed=Enumerable.Range(0,p.Operations.Length).Count(i=>p.Operations[i].DesiredLoad/normal[Math.Min(i,normal.Length-1)].desiredLoad>1.0001f);
+                // Two HIGH LOAD picks may affect separate operations; only one changed operation means compounding.
+                bool compounded=p.GenerationTrace.infector.secondarySignature=="high-load"&&changed==1;
+                Check(ratio*t.LegitimateWorkloadMultiplier>=(compounded?6.25f:2.5f)-.001f&&ratio*t.LegitimateWorkloadMultiplier<=(compounded?16f:4f)+.001f,"single/separate-operation/compounded HIGH LOAD magnitude retained: "+p.ProfileId);
                 contrast.Add(FormattableString.Invariant($"{p.ProfileId},{index},{p.GenerationTrace.infector.secondarySignature},{raw},{legit},{hostile},{ratio},{style.Spacing(legit)},{style.Spacing(hostile)}"));
             }
         }

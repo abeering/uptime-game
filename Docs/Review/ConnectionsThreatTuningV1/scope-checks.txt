@@ -1,0 +1,7 @@
+PASS Connections: all bytes outside exact allowed tuning fields unchanged
+PASS ConnectionsAdvanced: all bytes outside exact allowed tuning fields unchanged
+PASS unchanged Docs/Connections/THREATS.md
+PASS unchanged Assets/Scripts/Connections/ConnectionTrafficDirector.cs
+PASS unchanged Assets/Scripts/Connections/HostileActivityDirector.cs
+PASS unchanged Assets/Scenes/GameScene.unity
+PASS unchanged Assets/Scenes/ABScene.unity

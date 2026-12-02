@@ -156,7 +156,7 @@ namespace Uptime.Connections.EditorTools
                 Time.timeScale=0;EditorSceneManager.LoadSceneInPlayMode(compositionScene,new LoadSceneParameters(LoadSceneMode.Single));yield return null;
                 yield return Scene(compositionScene);
                 var h=FindFirstObjectByType<SimulationHost>();var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
-                Check(h.enabled&&h.ShiftWorkTarget==(SmallBaseline?1000:1500)&&h.BusinessFailureLimit==10&&h.IntegrityEnabled&&t.AutoGenerationEnabled&&t.HostileGenerationEnabled&&Math.Abs(t.LegitimateMeanArrivalSeconds-(SmallBaseline?23.225807f:20f))<.001&&t.HostileMeanIntervalSeconds==(SmallBaseline?54:30)&&t.LegitimateWorkloadMultiplier==2.5f,"ordinary authored objectives/Integrity/traffic retained: "+circumstance);
+                Check(h.enabled&&h.ShiftWorkTarget==(SmallBaseline?1000:1500)&&h.BusinessFailureLimit==10&&h.IntegrityEnabled&&t.AutoGenerationEnabled&&t.HostileGenerationEnabled&&Math.Abs(t.LegitimateMeanArrivalSeconds-(SmallBaseline?23.225807f:20f))<.001&&t.HostileMeanIntervalSeconds==(SmallBaseline?45:25)&&t.LegitimateWorkloadMultiplier==1.5f,"ordinary authored objectives/Integrity/traffic retained: "+circumstance);
                 t.RandomizeSeed=false;t.Seed=1701;CompanyShiftCompositionWitness.Set(ops,"mode",CompanyOperationsMode.ProceduralShift);
                 var authored=ops.Configuration.proceduralShift;authored.forceCircumstance=circumstance;
                 CompanyShiftCompositionWitness.Set(ops,"proceduralShift",authored);h.ResetSimulation();

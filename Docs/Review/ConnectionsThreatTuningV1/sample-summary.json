@@ -1,0 +1,180 @@
+[
+  {
+    "scene": "Connections",
+    "phase": "after",
+    "batch": "128-infectors",
+    "seeds": 8,
+    "observations": 1024,
+    "counts": {
+      "decision:DELIVERY_ANOMALOUS": 1024,
+      "primary:high-load": 631,
+      "primary:waving": 393,
+      "secondary:high-load": 105,
+      "secondary:none": 919,
+      "structure:DELAYED": 111,
+      "structure:STANDARD": 913
+    }
+  },
+  {
+    "scene": "Connections",
+    "phase": "after",
+    "batch": "64-opportunities",
+    "seeds": 8,
+    "observations": 512,
+    "counts": {
+      "produced:connection_duel": 41,
+      "produced:direct_duel": 6,
+      "produced:ordinary": 221,
+      "produced:payload": 92,
+      "produced:payload_launcher": 35,
+      "produced:reconnaissance": 76,
+      "produced:worm": 39,
+      "rejected:direct_duel:duel_slot_occupied_by_pending": 2,
+      "selected:connection_duel": 41,
+      "selected:direct_duel": 8,
+      "selected:ordinary": 221,
+      "selected:payload": 92,
+      "selected:payload_launcher": 35,
+      "selected:reconnaissance": 76,
+      "selected:worm": 39
+    }
+  },
+  {
+    "scene": "Connections",
+    "phase": "before",
+    "batch": "128-infectors",
+    "seeds": 8,
+    "observations": 1024,
+    "counts": {
+      "decision:DELIVERY_ANOMALOUS": 1024,
+      "primary:high-load": 631,
+      "primary:waving": 393,
+      "secondary:high-load": 105,
+      "secondary:none": 919,
+      "structure:DELAYED": 111,
+      "structure:STANDARD": 913
+    }
+  },
+  {
+    "scene": "Connections",
+    "phase": "before",
+    "batch": "64-opportunities",
+    "seeds": 8,
+    "observations": 512,
+    "counts": {
+      "produced:connection_duel": 32,
+      "produced:direct_duel": 8,
+      "produced:ordinary": 178,
+      "produced:payload": 89,
+      "produced:payload_launcher": 36,
+      "produced:reconnaissance": 86,
+      "produced:worm": 46,
+      "rejected:direct_duel:duel_slot_occupied_by_pending": 37,
+      "selected:connection_duel": 32,
+      "selected:direct_duel": 45,
+      "selected:ordinary": 178,
+      "selected:payload": 89,
+      "selected:payload_launcher": 36,
+      "selected:reconnaissance": 86,
+      "selected:worm": 46
+    }
+  },
+  {
+    "scene": "ConnectionsAdvanced",
+    "phase": "after",
+    "batch": "128-infectors",
+    "seeds": 8,
+    "observations": 1024,
+    "counts": {
+      "decision:DELIVERY_ANOMALOUS": 999,
+      "decision:DELIVERY_SUBTLE": 25,
+      "primary:high-load": 590,
+      "primary:low-load": 55,
+      "primary:none": 25,
+      "primary:operation-deviation": 88,
+      "primary:waving": 209,
+      "primary:work-deviation": 57,
+      "secondary:high-load": 84,
+      "secondary:low-load": 2,
+      "secondary:none": 881,
+      "secondary:operation-deviation": 34,
+      "secondary:waving": 9,
+      "secondary:work-deviation": 14,
+      "structure:DELAYED": 356,
+      "structure:STANDARD": 668
+    }
+  },
+  {
+    "scene": "ConnectionsAdvanced",
+    "phase": "after",
+    "batch": "64-opportunities",
+    "seeds": 8,
+    "observations": 512,
+    "counts": {
+      "produced:connection_duel": 39,
+      "produced:direct_duel": 5,
+      "produced:ordinary": 225,
+      "produced:payload": 90,
+      "produced:payload_launcher": 36,
+      "produced:reconnaissance": 74,
+      "produced:worm": 42,
+      "rejected:direct_duel:duel_slot_occupied_by_pending": 1,
+      "selected:connection_duel": 39,
+      "selected:direct_duel": 6,
+      "selected:ordinary": 225,
+      "selected:payload": 90,
+      "selected:payload_launcher": 36,
+      "selected:reconnaissance": 74,
+      "selected:worm": 42
+    }
+  },
+  {
+    "scene": "ConnectionsAdvanced",
+    "phase": "before",
+    "batch": "128-infectors",
+    "seeds": 8,
+    "observations": 1024,
+    "counts": {
+      "decision:DELIVERY_ANOMALOUS": 929,
+      "decision:DELIVERY_SUBTLE": 95,
+      "primary:high-load": 485,
+      "primary:low-load": 91,
+      "primary:none": 95,
+      "primary:operation-deviation": 130,
+      "primary:waving": 147,
+      "primary:work-deviation": 76,
+      "secondary:high-load": 67,
+      "secondary:low-load": 7,
+      "secondary:none": 879,
+      "secondary:operation-deviation": 44,
+      "secondary:waving": 15,
+      "secondary:work-deviation": 12,
+      "structure:DELAYED": 305,
+      "structure:STANDARD": 719
+    }
+  },
+  {
+    "scene": "ConnectionsAdvanced",
+    "phase": "before",
+    "batch": "64-opportunities",
+    "seeds": 8,
+    "observations": 512,
+    "counts": {
+      "produced:connection_duel": 32,
+      "produced:direct_duel": 8,
+      "produced:ordinary": 181,
+      "produced:payload": 90,
+      "produced:payload_launcher": 36,
+      "produced:reconnaissance": 91,
+      "produced:worm": 41,
+      "rejected:direct_duel:duel_slot_occupied_by_pending": 33,
+      "selected:connection_duel": 32,
+      "selected:direct_duel": 41,
+      "selected:ordinary": 181,
+      "selected:payload": 90,
+      "selected:payload_launcher": 36,
+      "selected:reconnaissance": 91,
+      "selected:worm": 41
+    }
+  }
+]

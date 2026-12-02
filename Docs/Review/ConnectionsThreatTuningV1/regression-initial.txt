@@ -1,0 +1,15 @@
+PASS CACHE
+PASS API
+PASS Shift
+PASS Fragility
+PASS Demand
+PASS Workload
+PASS Integrity
+PASS Behavior
+PASS Traffic
+PASS Recorder
+FAIL Canonical: CanonicalSceneWitness FAIL: Assets/Scenes/Connections.unity generated scenario pressure/goal retained (seed fixed only by witness)
+PASS DuelConcession
+FAIL Resource: ResourceWitness failed: inspect header pill keeps authored large geometry and identity color
+FAIL Overclock: OverclockWitness FAILED: ConnectionsAdvanced compact three-tool row
+FAIL GeneratedIdentity: Generated Identity Witness: Connections hostile activity weights and arrival interval unchanged

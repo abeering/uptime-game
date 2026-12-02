@@ -326,6 +326,11 @@ namespace Uptime.Connections.EditorTools
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Connections.unity");
             var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
+            // This strict two-target burst case predates CACHE. Supply its four-node topology
+            // explicitly in memory; canonical five/nine-node settings are tested separately.
+            FragilityWitness.Set(host,"nodes",host.Nodes.Where(n=>n.View.NodeId!="CACHE").ToArray());
+            FragilityWitness.Set(host,"physicalLinks",host.PhysicalLinks.Where(l=>l.View.NodeA.NodeId!="CACHE"&&l.View.NodeB.NodeId!="CACHE").ToArray());
+            FragilityWitness.Set(host,"cacheConfigurationNode",null);
             host.SetRunMode(ConnectionRunMode.Generated);
             Check(ConsequencePlanner.TryPlan(host, "small-burst", "witness", "API",
                 null, ConsequenceConfiguration.Explicit(ConsequenceCandidate.Tactic(

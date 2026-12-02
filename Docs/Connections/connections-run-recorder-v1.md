@@ -1,5 +1,7 @@
 # Incremental Run Recorder & Performance V1
 
+**Productive LOAD V0 follow-up:** [Additive schema-4 fields and older-log fallback](connections-productive-load-v0.md#additive-recorder-fields-schema-4) distinguish productive/excess request and productive allocation, retain combined LOAD totals, and record behavior attribution/LOADER guard facts. Incremental storage, export and sampling cadence are unchanged.
+
 Connections engineering change based on consolidated `main` `4a6275a1a8ccfe3ede1d5b5c8a2c7678d105a144`. No gameplay, traffic, rendering, scoring, snapshot cadence or RNG changes. The [V0 contract](connections-run-recorder-v0.md) retains the complete gameplay field/event history. Schema **4** remains the ordinary JSON export schema; journal version **1** is a separate storage format.
 
 ## Locate and share
