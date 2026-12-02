@@ -21,7 +21,7 @@ namespace Uptime.Connections.EditorTools
                 naturalLoadNoise: noise, naturalLoadSeed: 99)));
         private static ConnectionsRunLog Read(SimulationHost h)
         {
-            Check(h.Recorder.Save(false), "actual run JSON saved");
+            Check(h.Recorder.FlushAndExportForDiagnostics(), "actual run JSON saved");
             return JsonUtility.FromJson<ConnectionsRunLog>(File.ReadAllText(h.Recorder.OutputPath));
         }
         [MenuItem("Tools/Connections/Run Recorder Policy Evidence Witness")]
@@ -59,7 +59,7 @@ namespace Uptime.Connections.EditorTools
                         Check(Math.Abs(op.naturalLoadDelta) > .00001 && a.Behaviors.ActiveModifiers.Count == 4 && Math.Abs(op.desiredLoad / factor - op.operationRouting.originalLoad) > 1, "test exercises genuine fixed/keyword/wave/rate/noise composition, not base-only demand");
                         Check(op.allocationWeight == 2 && op.allocationPolicyNodeId == "API" && op.operationRouting.workMultiplier == .25f && op.operationRouting.loadMultiplier == factor, "applied API weight and locked CACHE factors serialized");
                         Check(saved.events.Any(e => e.type == "operation_started" && e.connectionId == "a0") && saved.events.Count(e => e.type == "cache_policy_changed") == 1 && saved.events.Any(e => e.type == "api_policy_changed"), "existing operation/configuration timestamps present");
-                        Check(File.ReadAllText(h.Recorder.OutputPath).Contains("\"isDemanding\": true") && h.Recorder.SnapshotIntervalSeconds == 1, "new raw flag survives disk serialization without increasing sample frequency");
+                        Check(File.ReadAllText(h.Recorder.OutputPath).Contains("\"isDemanding\":true") && h.Recorder.SnapshotIntervalSeconds == 1, "new raw flag survives disk serialization without increasing sample frequency");
                         if (factor == .5f) File.WriteAllText(Evidence + "/" + h.gameObject.scene.name + "-sample.json", JsonUtility.ToJson(snapshot, true));
                     }
                     {

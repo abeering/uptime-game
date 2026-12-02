@@ -90,7 +90,7 @@ namespace Uptime.Connections.EditorTools
                 yield return new WaitForSecondsRealtime(4.5f); CheckColors(h, prefix + " resolved history"); Save(camera, target, prefix + "-resolved-four-units");
                 var panel = FindFirstObjectByType<NetworkHealthPanel>(); var counter = (TMP_Text)new SerializedObject(panel).FindProperty("businessFailureText").objectReferenceValue;
                 Check(counter.text == "FAILURES 4 / 100", prefix + " existing HUD displays four units");
-                h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds); Check(h.Recorder.Save(false), prefix + " ordinary gameplay recording saved");
+                h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds); Check(h.Recorder.FlushAndExportForDiagnostics(), prefix + " ordinary gameplay recording saved");
                 h.enabled = false; Destroy(camera.gameObject); Destroy(target); yield return null;
             }
             EditorSceneManager.LoadSceneInPlayMode(ConnectionDisplayLabAuthoring.ScenePath, new LoadSceneParameters(LoadSceneMode.Single)); yield return null;

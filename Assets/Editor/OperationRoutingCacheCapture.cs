@@ -143,7 +143,7 @@ namespace Uptime.Connections.EditorTools
                     Check(h.ApiFavoredPurposeId == "product-lookup" && h.CachePurposeId == "", prefix + " API keyboard policy remains independent of CACHE");
                     yield return new WaitForSecondsRealtime(.18f); yield return Press(Key.Escape); yield return null; yield return null;
                     Check(input.isFocused && !ssh.IsOpen, prefix + " API Escape restores focus after mixed routing");
-                    h.Recorder.Save(false);
+                    h.Recorder.FlushAndExportForDiagnostics();
                     var routeEvents = h.Recorder.CurrentLog.events.Where(e => e.type == "operation_route_committed").ToArray();
                     File.WriteAllText(OperationRoutingCacheWitness.Evidence + "/" + prefix + "-mixed-routes.json", JsonUtility.ToJson(new CacheRoutingEvidence { events = routeEvents }, true));
                     if (width == 1280)

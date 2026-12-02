@@ -240,7 +240,7 @@ namespace Uptime.Connections.EditorTools
             Check(selected.All(e => e.payloadLauncherActivityWeight == 1f &&
                 e.ordinaryActivityWeight == 4f && e.reconnaissanceActivityWeight == 2f &&
                 e.payloadActivityWeight == 2f && e.wormActivityWeight == 1f) &&
-                selected.All(e => e.success || e.reason != null),
+                selected.All(e => e.success || !string.IsNullOrEmpty(e.reason)),
                 "600-second selection evidence retains authored weights and outcomes");
             return string.Join("|", events.Where(e => e.type == "hostile_activity_selected" ||
                 e.type == "payload_launched" || e.type == "payload_spawner_attempt" ||

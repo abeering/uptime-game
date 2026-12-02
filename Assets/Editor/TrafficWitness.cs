@@ -710,7 +710,7 @@ namespace Uptime.Connections.EditorTools
                     }, true, new[] { TimedModifierBehaviorDefinition.Overload("OVERLOAD", 5f, 7f) });
                 director.QueueSpawnPlan(explicitPlan);
                 RunEvent explicitEntry = recorder.CurrentLog.events.Last();
-                Check(explicitEntry.source == "explicit" && explicitEntry.generation == null &&
+                Check(explicitEntry.source == "explicit" && string.IsNullOrEmpty(explicitEntry.generation?.purposeId) &&
                     host.FindConnection(explicitPlan.ConnectionId) == null,
                     "manual queue has full plan without fabricated generation choices");
                 CheckQueuedDefinition(explicitEntry, explicitPlan);
@@ -991,7 +991,7 @@ namespace Uptime.Connections.EditorTools
             Check(recorder.CurrentLog.events.Any(e => e.type == "hostile_opportunity" &&
                 e.nextHostileIntervalSeconds > 0f &&
                 e.nextHostileAtSeconds > e.scheduledSpawnTime &&
-                e.connectionId != null),
+                !string.IsNullOrEmpty(e.connectionId)),
                 "hostile schedule records its independent sampled next arrival");
             mix = string.Join("|", arrivals.Select(e => e.profileId));
             string signature = string.Join("|", recorder.CurrentLog.events.Where(e =>

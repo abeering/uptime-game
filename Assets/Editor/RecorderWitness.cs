@@ -34,7 +34,7 @@ namespace Uptime.Connections.EditorTools
                 host.SetRunMode(ConnectionRunMode.Generated);
                 recorder.BeginRun(); // Edit Mode witness; Play Mode calls this automatically from host reset.
                 recorder.CaptureSnapshot(host.SimulationTimeSeconds);
-                Check(recorder.Save(false), "initial Health snapshot saved");
+                Check(recorder.FlushAndExportForDiagnostics(), "initial Health snapshot saved");
                 string firstPath = recorder.OutputPath;
                 Check(File.Exists(firstPath) && firstPath.StartsWith(ConnectionsRunRecorder.LogDirectory),
                     "new recording is saved in the expected directory");
@@ -121,7 +121,7 @@ namespace Uptime.Connections.EditorTools
                     generation.definition.operations.Length == generated.Operations.Length &&
                     host.FindConnection(generated.ConnectionId) == null,
                     "queued generation decision retains normal and final values");
-                Check(recorder.Save(false), "generation event saved");
+                Check(recorder.FlushAndExportForDiagnostics(), "generation event saved");
                 RunEvent persistedPlan = Read(firstPath).events.Last(e => e.type == "plan_queued");
                 Check(persistedPlan.generation.purposeId == generated.ProfileId &&
                     persistedPlan.generation.generationDecision ==
@@ -141,7 +141,7 @@ namespace Uptime.Connections.EditorTools
                         new OperationStage(OperationKind.Read, 1f, 2f, "Read") });
                 director.QueueSpawnPlan(arc);
                 RunEvent queuedArc = recorder.CurrentLog.events.Last(e => e.type == "plan_queued");
-                Check(queuedArc.generation == null && queuedArc.definition.operations.Length == 2 &&
+                Check(string.IsNullOrEmpty(queuedArc.generation?.purposeId) && queuedArc.definition.operations.Length == 2 &&
                     queuedArc.definition.operations[1].kind == "Read" &&
                     queuedArc.definition.operations[1].desiredLoad == 2f &&
                     host.FindConnection("rec1") == null,
@@ -165,7 +165,7 @@ namespace Uptime.Connections.EditorTools
                     "legacy connection productive rate equals allocated LOAD");
                 Near(liveSnapshot.health.value, host.Health.Value, "live Health value snapshot");
                 Near(liveSnapshot.health.netRate, host.Health.NetRate, "live signed Health rate");
-                Check(recorder.Save(true) && Read(firstPath).snapshots.Any(s =>
+                Check(recorder.FlushAndExportForDiagnostics() && Read(firstPath).snapshots.Any(s =>
                     s.connections.Any(c => c.id == "rec1" && c.lifecycle == "Active")),
                     "partway-through save is valid and includes live state");
                 host.StepSimulation(0.5f);
@@ -201,6 +201,7 @@ namespace Uptime.Connections.EditorTools
 
                 string note = "DB suddenly red with two connections";
                 Check(recorder.Mark(note), "mark saved immediately");
+                Check(recorder.FlushAndExportForDiagnostics(), "queued mark reaches disk");
                 ConnectionsRunLog marked = Read(firstPath);
                 RunEvent marker = marked.events.Last(e => e.type == "marker");
                 Check(marker.note == note && marker.snapshotIndex >= 0 &&
@@ -208,13 +209,14 @@ namespace Uptime.Connections.EditorTools
                     "exact note links immediate persisted snapshot");
                 int savedEvents = marked.events.Count;
                 int savedSnapshots = marked.snapshots.Count;
-                Check(recorder.Save(true), "explicit save succeeded");
+                Check(recorder.FlushAndExportForDiagnostics(), "explicit save succeeded");
                 ConnectionsRunLog repeated = Read(firstPath);
                 Check(repeated.events.Count == savedEvents && repeated.snapshots.Count == savedSnapshots &&
                     recorder.OutputPath == firstPath, "repeat save updates one file without duplicate records");
 
                 recorder.RecordPlayerAction("kill missing", "missing", false);
                 recorder.SaveIfDue(Time.realtimeSinceStartupAsDouble + 31.0);
+                Check(recorder.FlushAndExportForDiagnostics(), "real-time flush reaches disk");
                 ConnectionsRunLog autosaved = Read(firstPath);
                 Check(autosaved.events.Count == savedEvents + 1 &&
                     autosaved.events.Last().command == "kill missing" &&
@@ -328,7 +330,7 @@ namespace Uptime.Connections.EditorTools
                 recorder.RecordingEnabled = true;
                 host.ResetSimulation();
                 recorder.BeginRun();
-                Check(recorder.OutputPath != firstPath && File.Exists(recorder.OutputPath) &&
+                Check(recorder.OutputPath != firstPath && recorder.FlushAndExportForDiagnostics() && File.Exists(recorder.OutputPath) &&
                     Read(recorder.OutputPath).run.runId != initial.run.runId,
                     "reset creates a distinct run file");
                 recorder.EndRun();
@@ -364,7 +366,7 @@ namespace Uptime.Connections.EditorTools
             host.ResetSimulation(); recorder.BeginRun();
             typeof(ConnectionTrafficDirector).GetField("nextBusinessDemandAt", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(director, 0d);
             host.StepSimulation(.1f); recorder.CaptureSnapshot(host.SimulationTimeSeconds);
-            Check(recorder.Save(true), "independent business demand saved");
+            Check(recorder.FlushAndExportForDiagnostics(), "independent business demand saved");
             var saved = Read(recorder.OutputPath);
             var arrival = saved.events.Single(e => e.type == "business_demand_arrived");
             var admitted = saved.events.Single(e => e.type == "business_demand_admitted");

@@ -210,7 +210,7 @@ namespace Uptime.Connections.EditorTools
                 started.scanScheduledCompletionAtSeconds == session.ScheduledCompletionAtSeconds &&
                 completed.scanCompletedAtSeconds == session.CompletedAtSeconds &&
                 completed.scanResult == "CLEAN", "linked recorder events");
-            Check(recorder.Save(false), "scan log saves");
+            Check(recorder.FlushAndExportForDiagnostics(), "scan log saves");
             ConnectionsRunLog saved = JsonUtility.FromJson<ConnectionsRunLog>(
                 File.ReadAllText(recorder.OutputPath));
             Check(saved.run.scanDurationSeconds == 8f &&

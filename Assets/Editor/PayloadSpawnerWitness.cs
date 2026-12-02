@@ -76,7 +76,7 @@ namespace Uptime.Connections.EditorTools
                 receipt.launchOriginNodeId == "API" &&
                 receipt.launchDestinationNodeId == first.FinalNode.NodeId &&
                 receipt.infectionKind == "PayloadSpawner" &&
-                receipt.sourceConnectionId == null && receipt.sourceOperationIndex == -1 &&
+                string.IsNullOrEmpty(receipt.sourceConnectionId) && receipt.sourceOperationIndex == -1 &&
                 receipt.infectionAppliedAtSeconds == 0f &&
                 Mathf.Abs(receipt.timeSeconds - 20f) < .001f,
                 scene + " launch receipt links debug infection and Payload");

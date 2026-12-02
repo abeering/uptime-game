@@ -191,8 +191,8 @@ namespace Uptime.Connections.EditorTools
                     queued.generation.infector.finalConservativeDeliverySeconds >= 25f - 0.001f,
                     "queued WAVING plan preserves operation, parameters, and corrected timing");
             }
-            Check(recorder.Save(false) && File.ReadAllText(recorder.OutputPath)
-                .Contains("\"hasInfector\": true") &&
+            Check(recorder.FlushAndExportForDiagnostics() && File.ReadAllText(recorder.OutputPath)
+                .Contains("\"hasInfector\":true") &&
                 File.ReadAllText(recorder.OutputPath).Contains("\"primarySignature\""),
                 "INFECTOR decisions persist in JSON");
             if (signature == InfectorSignature.Waving)

@@ -78,7 +78,7 @@ namespace Uptime.Connections.EditorTools
                 RouteIsPhysical(host, payloadState.Route),
                 "ambient Payload uses a reachable internal target and authored ingress");
             Check(recorder.CurrentLog.events.Any(e => e.type == "hostile_activity_selected" &&
-                e.success && e.payloadId == payload.PayloadId && e.connectionId == null &&
+                e.success && e.payloadId == payload.PayloadId && string.IsNullOrEmpty(e.connectionId) &&
                 e.activityOriginNodeId == payload.OriginNodeId &&
                 e.targetNodeId == payload.TargetNodeId && e.payloadProfile == "Variable" &&
                 e.payloadActivityWeight == 1f),
@@ -313,7 +313,7 @@ namespace Uptime.Connections.EditorTools
                     (minimumHealth > 0f || host.Health.Failed) &&
                     (host.Health.Failed == (firstFailedSampleSecond > 0)),
                     "sampled Health impacts and latched failure reporting");
-                Check(selected.All(e => e.success || e.reason != null) &&
+                Check(selected.All(e => e.success || !string.IsNullOrEmpty(e.reason)) &&
                     selected.All(e => e.ordinaryActivityWeight == 4f &&
                         e.reconnaissanceActivityWeight == 2f &&
                         e.payloadActivityWeight == 2f && e.wormActivityWeight == 1f),

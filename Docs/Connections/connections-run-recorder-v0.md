@@ -1,5 +1,7 @@
 # Connections Run Recorder V0
 
+**Incremental recorder V1:** [Current storage/lifecycle and sharing workflow](connections-run-recorder-v1.md) supersedes V0’s full-history in-memory ownership, repeated 30-second JSON replacement, synchronous mark/save receipts, and save mechanics below. The gameplay schema, field detail, cadence and historical phase record remain preserved here.
+
 **Business Importance V0:** Additive schema-4 assignment/selection evidence, frozen failure cost and weighted-unit totals preserve unsuccessful-job counts separately. HUD/shift failures are now units, with `failedJobs` separate. See [importance fields and historical-log interpretation](connections-business-importance-v0.md#recorder-additions-schema-4-observational). Cadence and observational recording remain unchanged.
 
 **API/CACHE completeness (PR #137):** Existing snapshots and lifecycle/configuration events support offline sampled allocation analysis. Additive `connections[].isDemanding` distinguishes held Active stage boundaries from allocation requests. Uncached composed LOAD, including active modifiers/noise, is `desiredLoad / operationRouting.loadMultiplier`, using the locked positive factor rather than base-only `originalLoad`. See the [field/event map, saved-JSON checks and boundary limitations](../Review/ConnectionsOperationRoutingCacheV0/RecorderCompleteness/README.md). No cadence increase or runtime counterfactual calculation.

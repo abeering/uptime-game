@@ -1,0 +1,8 @@
+RecorderWitness PASS: metadata, lifecycle, coherent LOAD/WORK, marker, JSON saves, autosave, kill, coverage evidence, distinct runs, authored mode, and enabled/disabled parity. /private/tmp/uptime-recorder-final/Logs/UptimeRuns/uptime_20261201_205453_seed-01701_607daef1.json
+RecorderPolicyEvidenceWitness PASS: 74 checks.
+IncrementalRecorderWitness PASS: 40 checks plus Recorder/Policy witnesses.
+InfectionWitness PASS: queued payload, interruption, completion, persistence, duplicate rejection, Blackout routing/Health, Spawner propagation/replay, clean commands, recorder JSON, and legacy profile.
+ScanWitness PASS: clean/infected, delivery/removal, multiple kinds, Blackout, contention, exact/coarse deadline, clean overlap, reset, recorder JSON, prefab and scene bindings.
+DuelConcessionWitness PASS: Assets/Scenes/Connections.unity
+DuelConcessionWitness PASS: Assets/Scenes/ConnectionsAdvanced.unity
+PayloadSpawnerWitness PASS: both scenes, cadence, destinations, red telegraph, interception, delivery, scan/CLEAN, in-flight independence, replay, coarse/fine positions, missing neighbors, recorder provenance.

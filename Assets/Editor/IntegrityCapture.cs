@@ -112,7 +112,7 @@ namespace Uptime.Connections.EditorTools
             host.StepSimulation(100);
             if (!host.RunEnded || host.SimulationTimeSeconds != time)
                 throw new InvalidOperationException("Visual witness did not freeze.");
-            host.Recorder.Save(false);
+            host.Recorder.FlushAndExportForDiagnostics();
             using (var source = File.OpenRead(host.Recorder.OutputPath))
             using (var file = File.Create(IntegrityWitness.Evidence + "/Captures/development-fixture.json.gz"))
             using (var gzip = new GZipStream(file, System.IO.Compression.CompressionLevel.Optimal))

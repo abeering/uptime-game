@@ -112,7 +112,7 @@ namespace Uptime.Connections.EditorTools
         }
         private static void Retain(SimulationHost h,string name)
         {
-            h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds);h.Recorder.Save(false);
+            h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds);h.Recorder.FlushAndExportForDiagnostics();
             File.WriteAllText(Evidence+"/"+name+".json",JsonUtility.ToJson(h.Recorder.CurrentLog,true));
         }
         public static void Regressions()

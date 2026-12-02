@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Text;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #if UNITY_EDITOR
@@ -37,6 +37,7 @@ namespace Uptime.Connections
         public ShiftSnapshot finalShift;
         public string runId;
         public string startedUtc;
+        public float recordingStartedAtSeconds;
         public string endedUtc;
         public string lastSavedUtc;
         public string hackerDirective;
@@ -644,34 +645,77 @@ namespace Uptime.Connections
         public float committedAtSeconds, workMultiplier, loadMultiplier, originalWork, originalLoad, processingWork, processingLoad;
     }
 
-    // Observes authoritative state and writes one replaceable JSON file per Play Mode run.
+    // Observes authoritative state. Only finalized, serialized records cross the journal boundary.
     public sealed class ConnectionsRunRecorder : MonoBehaviour
     {
         [SerializeField] private SimulationHost host;
         [SerializeField] private ConnectionTrafficDirector trafficDirector;
         [SerializeField] private bool recordingEnabled = true;
         [SerializeField, Min(0.1f)] private float snapshotIntervalSeconds = 1f;
-        [SerializeField, Min(1f)] private float autosaveIntervalSeconds = 30f;
 
-        private ConnectionsRunLog log;
+        private RunMetadata metadata;
+        private ConnectionsRunJournal journal;
+        private int eventCount, snapshotCount;
+        private string reportedError;
+        private string lastError;
+        private long serializationTicks, serializedCharacters;
         private readonly Dictionary<string, float> operationStartedAt =
             new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
         private string outputPath;
         private float nextSnapshotAt;
         private double nextAutosaveAt;
         private bool ended;
+        private bool observedRecordingEnabled;
 
         public bool RecordingEnabled
         {
             get => recordingEnabled;
-            set { if (!value && IsRecording) EndRun(); recordingEnabled = value; }
+            set
+            {
+                if (recordingEnabled == value) return;
+                if (!value) EndRun();
+                recordingEnabled = value; observedRecordingEnabled = value;
+                if (value && Application.isPlaying && isActiveAndEnabled && host != null) BeginRun();
+            }
         }
-        public bool IsRecording => recordingEnabled && log != null && !ended;
-        public ConnectionsRunLog CurrentLog => log;
+        public bool IsRecording => recordingEnabled && journal != null && !ended && journal.Error == null;
+        // Editor diagnostics deliberately materialize caller-owned history from disk. Gameplay
+        // never invokes this API; there is no retained history or growing cache in the recorder.
+#if UNITY_EDITOR
+        public ConnectionsRunLog CurrentLog => ReadLogForDiagnostics();
+        public ConnectionsRunLog ReadLogForDiagnostics()
+        {
+            if (metadata == null) return null;
+            if (!FlushAndExportForDiagnostics()) throw new IOException(LastError);
+            return JsonUtility.FromJson<ConnectionsRunLog>(File.ReadAllText(outputPath));
+        }
+        public bool FlushAndExportForDiagnostics()
+        {
+            if (journal == null) return false;
+            if (journal.Finished) return journal.Error == null && File.Exists(outputPath);
+            long ticket = journal.Append(null, flush: true, export: true);
+            bool ok = journal.WaitForFlush(ticket, 10000);
+            if (!ok) lastError = journal.Error ?? "Diagnostic export timed out.";
+            return ok;
+        }
+#endif
         public string OutputPath => outputPath;
-        public string LastError { get; private set; }
+        public string JournalPath { get; private set; }
+        public string LastError => journal?.Error ?? lastError;
+        public int EventCount => eventCount;
+        public int SnapshotCount => snapshotCount;
+        public int PendingRecords => journal?.PendingRecords ?? 0;
+        public long PendingBytes => journal?.PendingBytes ?? 0;
+        public long PeakPendingBytes => journal?.PeakPendingBytes ?? 0;
+        public int PeakPendingRecords => journal?.PeakPendingRecords ?? 0;
+        public long SerializationTicks => serializationTicks;
+        public long SerializedCharacters => serializedCharacters;
+        public long WriteTicks => journal?.WriteTicks ?? 0;
+        public long ExportTicks => journal?.ExportTicks ?? 0;
+        public long WrittenBytes => journal?.WrittenBytes ?? 0;
+        public bool WritesFinished => journal == null || journal.Finished;
         public float SnapshotIntervalSeconds => snapshotIntervalSeconds;
-        public float AutosaveIntervalSeconds => autosaveIntervalSeconds;
+        public float AutosaveIntervalSeconds => (float)ConnectionsRunJournal.FlushSeconds;
         public static string LogDirectory => Path.GetFullPath(Path.Combine(
 #if UNITY_EDITOR
             Application.dataPath, "..", "Logs", "UptimeRuns"));
@@ -681,12 +725,20 @@ namespace Uptime.Connections
 
         public void BeginRun()
         {
-            if (IsRecording) EndRun();
-            log = null;
-            outputPath = null;
+            EndRun();
+            // A timed-out writer retains its own bounded queue. Never accumulate workers on restart.
+            if (journal != null && !journal.Finished)
+            {
+                lastError = "Previous journal writer is still finishing; new recording could not start.";
+                ReportError(); return;
+            }
+            journal = null;
+            metadata = null;
+            outputPath = null; JournalPath = null;
             operationStartedAt.Clear();
             ended = false;
-            LastError = null;
+            lastError = null; reportedError = null;
+            eventCount = snapshotCount = 0; serializationTicks = serializedCharacters = 0;
             if (!recordingEnabled || host == null) return;
 
             DateTime started = DateTime.UtcNow;
@@ -695,49 +747,92 @@ namespace Uptime.Connections
             outputPath = Path.Combine(LogDirectory, "uptime_" +
                 started.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) +
                 "_seed-" + seed.ToString("00000", CultureInfo.InvariantCulture) + "_" + runId + ".json");
-            log = new ConnectionsRunLog { run = BuildMetadata(runId, started, seed) };
+            metadata = BuildMetadata(runId, started, seed);
             var directives = host.GetComponent<HackerDirectives>();
             if (directives != null && directives.isActiveAndEnabled && host.IntegrityEnabled)
             {
-                log.run.hackerDirective = directives.Directive.ToString();
-                log.run.hackerCommitmentSeconds = directives.CommitmentSeconds;
-                log.run.hackerPreferenceProbability = directives.PreferenceProbability;
+                metadata.hackerDirective = directives.Directive.ToString();
+                metadata.hackerCommitmentSeconds = directives.CommitmentSeconds;
+                metadata.hackerPreferenceProbability = directives.PreferenceProbability;
             }
-            log.run.cacheConfigurationNodeId = host.CacheConfigurationNode?.NodeId;
-            log.run.cachedWorkMultiplier = host.CachedWorkMultiplier; log.run.cachedLoadMultiplier = host.CachedLoadMultiplier;
-            log.run.companyOperations = host.GetComponent<CompanyOperationsDirector>()?.Configuration;
-            log.run.apiConfigurationNodeId = host.ApiConfigurationNode?.NodeId;
-            log.run.apiAllocationWeight = host.ApiAllocationWeight;
-            log.run.shiftEnabled = host.ShiftEnabled;
-            log.run.importantConnectionChance = trafficDirector != null ? trafficDirector.ImportantConnectionChance : 0;
-            log.run.importantFailureMultiplier = host.ImportantFailureMultiplier;
-            log.run.legitimateWorkloadMultiplier = trafficDirector != null ? trafficDirector.LegitimateWorkloadMultiplier : 1f;
-            log.run.shiftWorkTarget = host.ShiftWorkTarget;
-            log.run.businessFailureLimit = host.BusinessFailureLimit;
-            log.run.businessWorkPolicy = "completed_legitimate_connection_authored_work";
-            log.run.integrityEnabled = host.IntegrityEnabled;
+            metadata.cacheConfigurationNodeId = host.CacheConfigurationNode?.NodeId;
+            metadata.cachedWorkMultiplier = host.CachedWorkMultiplier; metadata.cachedLoadMultiplier = host.CachedLoadMultiplier;
+            metadata.companyOperations = host.GetComponent<CompanyOperationsDirector>()?.Configuration;
+            metadata.apiConfigurationNodeId = host.ApiConfigurationNode?.NodeId;
+            metadata.apiAllocationWeight = host.ApiAllocationWeight;
+            metadata.shiftEnabled = host.ShiftEnabled;
+            metadata.importantConnectionChance = trafficDirector != null ? trafficDirector.ImportantConnectionChance : 0;
+            metadata.importantFailureMultiplier = host.ImportantFailureMultiplier;
+            metadata.legitimateWorkloadMultiplier = trafficDirector != null ? trafficDirector.LegitimateWorkloadMultiplier : 1f;
+            metadata.shiftWorkTarget = host.ShiftWorkTarget;
+            metadata.businessFailureLimit = host.BusinessFailureLimit;
+            metadata.businessWorkPolicy = "completed_legitimate_connection_authored_work";
+            metadata.integrityEnabled = host.IntegrityEnabled;
             if (host.Integrity != null)
             {
-                log.run.maximumIntegrity = IntegrityState.Maximum;
-                log.run.integritySevereLoadRatio = host.Integrity.SevereLoadRatio;
-                log.run.integrityWarningSeconds = host.Integrity.WarningSeconds;
+                metadata.maximumIntegrity = IntegrityState.Maximum;
+                metadata.integritySevereLoadRatio = host.Integrity.SevereLoadRatio;
+                metadata.integrityWarningSeconds = host.Integrity.WarningSeconds;
             }
-            nextSnapshotAt = Mathf.Max(0.1f, snapshotIntervalSeconds);
-            nextAutosaveAt = Time.realtimeSinceStartupAsDouble + Mathf.Max(1f, autosaveIntervalSeconds);
-            Save(false); // Establish the file immediately, even before the first connection arrives.
+            metadata.recordingStartedAtSeconds = host.SimulationTimeSeconds;
+            if (metadata.recordingStartedAtSeconds > 0)
+                metadata.companyShift = host.GetComponent<CompanyOperationsDirector>()?.CurrentShiftPlan?.Record();
+            nextSnapshotAt = host.SimulationTimeSeconds + Mathf.Max(0.1f, snapshotIntervalSeconds);
+            nextAutosaveAt = Time.realtimeSinceStartupAsDouble + (float)ConnectionsRunJournal.FlushSeconds;
+            JournalPath = Path.ChangeExtension(outputPath, ".ndjson");
+            try
+            {
+                journal = new ConnectionsRunJournal(JournalPath, outputPath);
+                PublishMetadata();
+                // Enabling midway through a simulation must retain full existing definitions
+                // without inventing historical spawn/operation events or resetting game state.
+                if (metadata.recordingStartedAtSeconds > 0 && host.RuntimeConnections != null)
+                {
+                    foreach (var state in host.RuntimeConnections)
+                    {
+                        if (!state.IsPending && !state.IsLive) continue;
+                        var entry = CreateEvent("connection_observed", host.SimulationTimeSeconds);
+                        entry.connectionId = state.ConnectionId; entry.profileId = state.Definition.ProfileId;
+                        entry.definition = Definition(state.Definition);
+                        entry.attemptTimeSeconds = state.SpawnedAtSeconds;
+                        entry.established = state.HasEstablished; entry.establishedAtSeconds = state.EstablishedAtSeconds;
+                        entry.operationIndex = state.CurrentOperationIndex;
+                        entry.operationRouting = Routing(state); entry.rerouting = Rerouting(state);
+                        CommitEvent(entry);
+                    }
+                    CaptureSnapshot(host.SimulationTimeSeconds);
+                }
+                Save(false);
+            }
+            catch (Exception exception) { lastError = exception.Message; ended = true; ReportError(); }
         }
 
         public void EndRun()
         {
-            if (!IsRecording) return;
-            log.run.endedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
+            if (journal == null || ended) return;
+            // If a writer failed, preserve the interruption: never add an ordinary end record.
+            if (journal.Error == null)
+                journal.Append(ConnectionsRunJournal.Record("end", "\"" +
+                    DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture) + "\""));
             ended = true;
-            Save(false);
+            operationStartedAt.Clear();
+            journal.Complete();
+            // Finalization is the only gameplay lifecycle boundary that waits for disk/export.
+            // No Unity API is used by the worker, so joining here cannot deadlock on Unity.
+            if (!journal.Join(5000))
+                journal.Fail("Journal finalization exceeded 5 seconds; export may still be pending. Recover the journal if needed.");
+            ReportError();
         }
 
         private void OnApplicationQuit() => EndRun();
 #if UNITY_EDITOR
-        private void OnEnable() => EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+        private void OnEnable()
+        {
+            observedRecordingEnabled = recordingEnabled;
+            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+            AssemblyReloadEvents.beforeAssemblyReload += EndRun;
+            if (Application.isPlaying && host != null && metadata != null && ended) BeginRun();
+        }
         private void OnPlayModeStateChanged(PlayModeStateChange change)
         {
             if (change == PlayModeStateChange.ExitingPlayMode) EndRun();
@@ -745,74 +840,87 @@ namespace Uptime.Connections
         private void OnDisable()
         {
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+            AssemblyReloadEvents.beforeAssemblyReload -= EndRun;
             EndRun();
         }
 #else
+        private void OnEnable() { observedRecordingEnabled = recordingEnabled; if (Application.isPlaying && host != null && metadata != null && ended) BeginRun(); }
         private void OnDisable() => EndRun();
 #endif
+        private void Update()
+        {
+            // Also observes Inspector enable/disable edits, including while simulation is paused.
+            if (recordingEnabled != observedRecordingEnabled)
+            {
+                bool desired = recordingEnabled; recordingEnabled = observedRecordingEnabled;
+                RecordingEnabled = desired;
+            }
+            if (recordingEnabled && metadata == null && host != null) BeginRun();
+            SaveIfDue(Time.realtimeSinceStartupAsDouble);
+            ReportError();
+        }
 
-        private void Update() => SaveIfDue(Time.realtimeSinceStartupAsDouble);
-
-        // Real elapsed time remains independent of the simulation clock and Time.timeScale.
         public void SaveIfDue(double realtime)
         {
             if (IsRecording && realtime >= nextAutosaveAt)
             {
                 Save(false);
-                nextAutosaveAt = realtime +
-                    Mathf.Max(1f, autosaveIntervalSeconds);
+                nextAutosaveAt = realtime + ConnectionsRunJournal.FlushSeconds;
             }
         }
 
+        // Success means accepted for a background flush, never a synchronous disk receipt.
         public bool Save(bool explicitRequest)
         {
-            if (log == null || string.IsNullOrEmpty(outputPath))
+            if (journal != null && journal.Finished && journal.Error == null && File.Exists(outputPath))
+                return true;
+            if (!IsRecording)
             {
-                LastError = "No run recording is active.";
+                if (explicitRequest) lastError = "No run recording is active.";
                 return false;
             }
-            string temporary = outputPath + ".tmp";
+            bool ok = journal.Append(null, flush: true) != 0;
+            if (ok) lastError = null;
+            if (ok && explicitRequest) UnityEngine.Debug.Log("[ConnectionsRunRecorder] Flush queued: " + JournalPath);
+            ReportError(); return ok;
+        }
+
+        private void ReportError()
+        {
+            string error = LastError;
+            if (error == null || error == reportedError) return;
+            reportedError = error;
+            UnityEngine.Debug.LogError("[ConnectionsRunRecorder] " + error + " Journal: " + JournalPath);
+        }
+
+        private void PublishMetadata() => Submit("run", metadata);
+        private void Submit(string kind, object value)
+        {
+            if (journal == null || journal.Error != null) return;
             try
             {
-                Directory.CreateDirectory(LogDirectory);
-                log.run.lastSavedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
-                string json = JsonUtility.ToJson(log, true);
-                File.WriteAllText(temporary, json, new UTF8Encoding(false));
-                if (File.Exists(outputPath))
-                {
-                    try { File.Replace(temporary, outputPath, null); }
-                    catch (IOException)
-                    {
-                        // Some Windows Editor sessions refuse Replace on the existing log.
-                        // Preserve the current run by updating that file from the complete temp JSON.
-                        File.Copy(temporary, outputPath, true);
-                        File.Delete(temporary);
-                    }
-                }
-                else File.Move(temporary, outputPath);
-                LastError = null;
-                if (explicitRequest) Debug.Log("[ConnectionsRunRecorder] Saved " + outputPath);
-                return true;
+                long start = Stopwatch.GetTimestamp();
+                string json = JsonUtility.ToJson(value);
+                serializationTicks += Stopwatch.GetTimestamp() - start;
+                serializedCharacters += json.Length;
+                journal.Append(ConnectionsRunJournal.Record(kind, json));
             }
-            catch (Exception exception)
-            {
-                LastError = exception.Message;
-                Debug.LogError("[ConnectionsRunRecorder] Save failed at " + outputPath + ": " + exception);
-                return false;
-            }
+            catch (Exception exception) { journal.Fail("Record serialization failed: " + exception.Message); }
+            ReportError();
         }
 
         public bool Mark(string note)
         {
             if (!IsRecording || string.IsNullOrWhiteSpace(note))
             {
-                LastError = "A running recording and a note are required.";
+                lastError = "A running recording and a note are required.";
                 return false;
             }
             int snapshotIndex = CaptureSnapshot(host.SimulationTimeSeconds);
-            RunEvent marker = NewEvent("marker", host.SimulationTimeSeconds);
+            RunEvent marker = CreateEvent("marker", host.SimulationTimeSeconds);
             marker.note = note;
             marker.snapshotIndex = snapshotIndex;
+            CommitEvent(marker);
             return Save(true);
         }
 
@@ -840,21 +948,24 @@ namespace Uptime.Connections
         public void RecordCompanyShift(CompanyShiftRecord plan, float time)
         {
             if (!IsRecording) return;
-            log.run.companyShift = plan;
-            var entry = NewEvent("company_shift_planned", time); entry.companyShift = plan;
+            metadata.companyShift = plan;
+            var entry = CreateEvent("company_shift_planned", time); entry.companyShift = plan;
+            CommitEvent(entry);
+            PublishMetadata();
         }
 
         public void RecordCompanyOperation(string type, CompanyOperationRecord record, float time)
         {
             if (!IsRecording) return;
-            var entry = NewEvent(type,time); entry.companyOperation = record;
+            var entry = CreateEvent(type,time); entry.companyOperation = record;
             entry.companyEventTypeId = record.eventTypeId; entry.companyEventId = record.eventId; entry.companyInstructionId = record.instructionId; entry.connectionId = record.connectionId;
+            CommitEvent(entry);
         }
 
         public void RecordPlanQueued(ConnectionSpawnPlan plan, string source, float time, string companyEventId = null, string companyInstructionId = null, string companyEventTypeId = null)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("plan_queued", time);
+            RunEvent entry = CreateEvent("plan_queued", time);
             entry.companyEventId = companyEventId; entry.companyInstructionId = companyInstructionId; entry.companyEventTypeId = companyEventTypeId;
             entry.connectionId = plan.ConnectionId;
             entry.source = source;
@@ -867,13 +978,15 @@ namespace Uptime.Connections
             entry.parentInfectionAppliedAtSeconds = plan.ParentInfectionAppliedAtSeconds;
             // A queued plan is complete evidence even if the connection never spawns.
             entry.definition = Definition(LogicalConnectionDefinition.FromPlan(plan));
+            CommitEvent(entry);
         }
 
         public void RecordCachePolicyChange(string nodeId, string previous, string selected, float time)
         {
             if (!IsRecording) return;
-            var entry = NewEvent("cache_policy_changed", time); entry.policyNodeId = nodeId;
+            var entry = CreateEvent("cache_policy_changed", time); entry.policyNodeId = nodeId;
             entry.previousPurposeId = previous; entry.favoredPurposeId = selected;
+            CommitEvent(entry);
         }
         private OperationRoutingRecord Routing(LogicalConnectionState state, OperationRouteResolution resolution = null)
         {
@@ -897,53 +1010,59 @@ namespace Uptime.Connections
         public void RecordRerouting(string type, LogicalConnectionState state, float time)
         {
             if (!IsRecording) return;
-            var entry = NewEvent(type, time); entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
+            var entry = CreateEvent(type, time); entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
             entry.operationRouting = Routing(state); entry.rerouting = Rerouting(state); entry.targetNodeId = state.TargetNode.NodeId;
+            CommitEvent(entry);
         }
 
         public void RecordOperationRoute(LogicalConnectionState state, float time)
         {
             if (!IsRecording) return;
-            var entry = NewEvent("operation_route_committed", time); entry.connectionId = state.ConnectionId;
+            var entry = CreateEvent("operation_route_committed", time); entry.connectionId = state.ConnectionId;
             entry.operationIndex = state.CurrentOperationIndex; entry.targetNodeId = state.TargetNode.NodeId; entry.operationRouting = Routing(state);
+            CommitEvent(entry);
         }
 
         public void RecordCacheDeferred(LogicalConnectionState state, string selected, float time)
         {
             if (!IsRecording) return;
-            var entry = NewEvent("cache_reconfiguration_deferred", time);
+            var entry = CreateEvent("cache_reconfiguration_deferred", time);
             entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
             entry.favoredPurposeId = selected; entry.reason = "awaiting_traversal_boundary";
+            CommitEvent(entry);
         }
         public void RecordCacheReconfiguration(LogicalConnectionState state, OperationRouteResolution previous,
             OperationRouteResolution decision, bool changed, float completed, float required, float load, float time)
         {
             if (!IsRecording) return;
-            var entry = NewEvent("cache_operation_reconfigured", time);
+            var entry = CreateEvent("cache_operation_reconfigured", time);
             entry.connectionId = state.ConnectionId; entry.operationIndex = state.CurrentOperationIndex;
             entry.operationRouting = Routing(state); entry.rerouting = Rerouting(state);
             entry.cacheReconfiguration = new CacheReconfigurationRecord { previous = Routing(state, previous), decision = Routing(state, decision),
                 destinationChanged = changed, completedWorkBefore = completed, discardedWork = changed ? completed : 0,
                 requiredWorkBefore = required, requiredWorkAfter = state.CurrentTotalWork,
                 requestedLoadBefore = load, requestedLoadAfter = state.DesiredLoad };
+            CommitEvent(entry);
         }
 
         public void RecordApiPolicyChange(string nodeId, string previous, string selected, float weight, float time)
         {
             if (!IsRecording) return;
-            var entry = NewEvent("api_policy_changed", time); entry.policyNodeId = nodeId;
+            var entry = CreateEvent("api_policy_changed", time); entry.policyNodeId = nodeId;
             entry.previousPurposeId = previous; entry.favoredPurposeId = selected; entry.priorityWeight = weight;
             CaptureSnapshot(time);
+            CommitEvent(entry);
         }
 
         public void RecordBusinessDemand(string type, int sequence, float observedAt, double dueAt,
             float mean, double interval, double nextAt, string connectionId, string reason = null)
         {
             if (!IsRecording) return;
-            var entry = NewEvent(type, observedAt); entry.demandSequence = sequence;
+            var entry = CreateEvent(type, observedAt); entry.demandSequence = sequence;
             entry.demandDueAtSeconds = dueAt; entry.demandMeanSeconds = mean;
             entry.demandIntervalSeconds = interval; entry.demandNextAtSeconds = nextAt;
             entry.connectionId = connectionId; entry.reason = reason;
+            CommitEvent(entry);
         }
 
         public void RecordCoverageOpportunity(float time, int establishedBenign,
@@ -953,7 +1072,7 @@ namespace Uptime.Connections
             float nextAt, string connectionId, string reason)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("coverage_opportunity", time);
+            RunEvent entry = CreateEvent("coverage_opportunity", time);
             entry.connectionId = connectionId;
             entry.establishedBenign = establishedBenign;
             entry.anticipatedBenign = anticipatedBenign;
@@ -966,25 +1085,27 @@ namespace Uptime.Connections
             entry.nextCoverageIntervalSeconds = nextInterval;
             entry.nextCoverageAtSeconds = nextAt;
             entry.reason = reason;
+            CommitEvent(entry);
         }
 
         public void RecordHostileOpportunity(float time, float dueAt, float mean,
             float nextInterval, float nextAt, AmbientHostileActivityResult result)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("hostile_opportunity", time);
+            RunEvent entry = CreateEvent("hostile_opportunity", time);
             entry.scheduledSpawnTime = dueAt;
             entry.hostileMeanIntervalSeconds = mean;
             entry.nextHostileIntervalSeconds = nextInterval;
             entry.nextHostileAtSeconds = nextAt;
             CopyHostileResult(entry, result);
+            CommitEvent(entry);
         }
 
         public void RecordHostileActivity(float time, float dueAt,
             AmbientHostileActivityResult result, HostileActivityDirector director)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("hostile_activity_selected", time);
+            RunEvent entry = CreateEvent("hostile_activity_selected", time);
             entry.scheduledSpawnTime = dueAt;
             entry.ordinaryActivityWeight = director.OrdinaryWeight;
             entry.reconnaissanceActivityWeight = director.ReconnaissanceWeight;
@@ -996,6 +1117,7 @@ namespace Uptime.Connections
             entry.hostileActivityRoll = result.SelectionRoll;
             entry.source = "ambient";
             CopyHostileResult(entry, result);
+            CommitEvent(entry);
         }
 
         private static void CopyHostileResult(RunEvent entry,
@@ -1029,7 +1151,7 @@ namespace Uptime.Connections
             float followupAt = 0f)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.hostileEventId = eventId;
             entry.targetNodeId = targetNodeId;
             entry.scanConnectionId = scanId;
@@ -1038,12 +1160,13 @@ namespace Uptime.Connections
             entry.followupDelaySeconds = followupDelay;
             entry.followupAtSeconds = followupAt;
             entry.reason = reason;
+            CommitEvent(entry);
         }
 
         public void RecordCondition(string type, NodeCondition condition, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.targetNodeId = condition.Target.View.NodeId;
             entry.conditionKind = condition.Kind.ToString();
             entry.conditionAppliedAtSeconds = condition.AppliedAtSeconds;
@@ -1053,12 +1176,13 @@ namespace Uptime.Connections
             entry.sourceConnectionId = condition.SourceConnectionId;
             entry.sourceOperationIndex = condition.SourceOperationIndex;
             entry.sourceWormBranchId = condition.SourceWormBranchId;
+            CommitEvent(entry);
         }
 
         public void RecordWormOutbreak(string type, WormOutbreak outbreak, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.wormOutbreakId = outbreak.Id;
             entry.wormOriginNodeId = outbreak.Origin.NodeId;
             entry.wormEffect = outbreak.Effect.ToString();
@@ -1071,12 +1195,13 @@ namespace Uptime.Connections
             entry.wormActionSeconds = outbreak.Tuning.actionSeconds;
             entry.wormConditionSeconds = outbreak.Tuning.conditionSeconds;
             entry.wormBackdoorConditionSeconds = outbreak.Tuning.backdoorConditionSeconds;
+            CommitEvent(entry);
         }
 
         public void RecordWormBranch(string type, WormBranch branch, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.wormOutbreakId = branch.Outbreak.Id;
             entry.wormBranchId = branch.Id;
             entry.wormParentBranchId = branch.ParentId;
@@ -1088,6 +1213,7 @@ namespace Uptime.Connections
             entry.wormTravelSeconds = branch.Outbreak.Tuning.travelSeconds;
             entry.wormActionSeconds = branch.Outbreak.Tuning.actionSeconds;
             entry.reason = branch.TerminationReason;
+            CommitEvent(entry);
         }
 
         public void RecordWormDecision(WormOutbreak outbreak, WormBranch branch,
@@ -1095,7 +1221,7 @@ namespace Uptime.Connections
             string reason, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("worm_propagation_decision", time);
+            RunEvent entry = CreateEvent("worm_propagation_decision", time);
             entry.wormOutbreakId = outbreak.Id;
             entry.wormBranchId = branch.Id;
             entry.wormOriginNodeId = branch.CurrentNode.NodeId;
@@ -1106,12 +1232,13 @@ namespace Uptime.Connections
             entry.wormPropagationSelected = selected;
             entry.wormClaimedNodes = outbreak.ClaimedNodes.Count;
             entry.reason = reason;
+            CommitEvent(entry);
         }
 
         public void RecordIsolation(string type, IsolationState state, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.targetNodeId = state.Node.View.NodeId;
             entry.isolationActivatedAtSeconds = state.ActivatedAt;
             entry.isolationExpiresAtSeconds = state.ExpiresAt;
@@ -1119,12 +1246,13 @@ namespace Uptime.Connections
             entry.wormsKilled = state.WormsKilled;
             entry.connectionsCanceled = state.ConnectionsCanceled;
             entry.actionSequence = state.ActionSequence;
+            CommitEvent(entry);
         }
 
         public void RecordPayload(string type, PayloadState state, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.payloadId = state.Id;
             entry.payloadProfile = state.Profile.ToString();
             entry.payloadPhase = state.Phase.ToString();
@@ -1141,13 +1269,14 @@ namespace Uptime.Connections
                 entry.payloadEstablishSeconds = state.EstablishSeconds;
                 entry.infectionKind = InfectionKind.PhantomLoad.ToString();
             }
+            CommitEvent(entry);
         }
 
         public void RecordIntercept(string type, InterceptionState state, float time,
             float requested, float allocated, string interceptedPayloadId = null)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.payloadId = interceptedPayloadId ?? state.PayloadId;
             entry.interceptAllPayloads = state.AllPayloads;
             entry.interceptCaughtCount = state.CaughtCount;
@@ -1159,25 +1288,28 @@ namespace Uptime.Connections
             entry.defensiveAllocatedLoad = allocated;
             entry.success = state.Succeeded;
             entry.actionSequence = state.ActionSequence;
+            CommitEvent(entry);
         }
 
         public void RecordConnectionSpawned(LogicalConnectionState state, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("connection_spawned", time);
+            RunEvent entry = CreateEvent("connection_spawned", time);
             entry.importance = state.Importance.ToString(); entry.businessFailureCost = state.BusinessFailureCost;
             entry.connectionId = state.ConnectionId;
             entry.profileId = state.Definition.ProfileId;
             entry.definition = Definition(state.Definition);
+            CommitEvent(entry);
         }
 
         public void RecordIdentityAlias(LogicalConnectionState state, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("identity_alias_changed", time);
+            RunEvent entry = CreateEvent("identity_alias_changed", time);
             entry.connectionId = state.ConnectionId;
             entry.advertisedIdentity = state.Identity.AliasIdentity;
             entry.identityHopIndex = state.Identity.HopCount;
+            CommitEvent(entry);
         }
 
         public void RecordReactiveIdentityChange(LogicalConnectionState state,
@@ -1185,7 +1317,7 @@ namespace Uptime.Connections
             float time, int actionSequence)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("identity_alias_changed", time);
+            RunEvent entry = CreateEvent("identity_alias_changed", time);
             entry.connectionId = state.ConnectionId;
             entry.previousIdentity = previousAlias;
             entry.advertisedIdentity = state.Identity.AliasIdentity;
@@ -1193,6 +1325,7 @@ namespace Uptime.Connections
             entry.command = triggeringCommand;
             entry.actionSequence = actionSequence;
             entry.identityHopIndex = state.Identity.HopCount;
+            CommitEvent(entry);
         }
 
         public void RecordOperationStarted(LogicalConnectionState state, float time)
@@ -1200,20 +1333,21 @@ namespace Uptime.Connections
             if (!IsRecording) return;
             int index = state.CurrentOperationIndex;
             operationStartedAt[OperationKey(state.ConnectionId, index)] = time;
-            RunEvent entry = NewEvent("operation_started", time);
+            RunEvent entry = CreateEvent("operation_started", time);
             entry.connectionId = state.ConnectionId;
             entry.operationIndex = index;
             entry.operationKind = state.CurrentOperation.ToString();
             entry.targetNodeId = state.TargetNode.NodeId; entry.operationRouting = Routing(state);
             entry.completedWork = state.CompletedWork;
             entry.desiredLoad = state.DesiredLoad;
+            CommitEvent(entry);
         }
 
         public void RecordOperationCompleted(LogicalConnectionState state, int completedIndex,
             float completedWork, float requiredWork, float desiredLoad, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("operation_completed", time);
+            RunEvent entry = CreateEvent("operation_completed", time);
             entry.connectionId = state.ConnectionId;
             entry.operationIndex = completedIndex;
             entry.operationKind = state.Definition.OperationAt(completedIndex).ToString();
@@ -1222,12 +1356,14 @@ namespace Uptime.Connections
             entry.desiredLoad = desiredLoad;
             if (operationStartedAt.TryGetValue(OperationKey(state.ConnectionId, completedIndex), out float started))
                 entry.actualDurationSeconds = Mathf.Max(0f, time - started);
+            operationStartedAt.Remove(OperationKey(state.ConnectionId, completedIndex));
+            CommitEvent(entry);
         }
 
         public void RecordConnectionLog(EmittedConnectionLog emitted)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("connection_log_emitted", emitted.TimeSeconds);
+            RunEvent entry = CreateEvent("connection_log_emitted", emitted.TimeSeconds);
             entry.connectionId = emitted.ConnectionId;
             entry.operationIndex = emitted.OperationIndex;
             entry.operationKind = emitted.Operation.ToString();
@@ -1236,12 +1372,13 @@ namespace Uptime.Connections
             entry.logWorkThreshold = emitted.WorkThreshold;
             entry.logActivity = emitted.Activity;
             entry.logResult = emitted.Result;
+            CommitEvent(entry);
         }
 
         public void RecordEffect(ConnectionEffectOccurrence occurrence)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("effect", occurrence.TimeSeconds);
+            RunEvent entry = CreateEvent("effect", occurrence.TimeSeconds);
             entry.connectionId = occurrence.ConnectionId;
             entry.operationIndex = occurrence.OperationIndex;
             entry.effectType = occurrence.Type.ToString();
@@ -1254,12 +1391,13 @@ namespace Uptime.Connections
             entry.launchOriginNodeId = occurrence.Type == CompletionEffect.PayloadLaunch ?
                 occurrence.TargetNodeId : null;
             entry.launchDestinationNodeId = occurrence.LaunchSpec?.DestinationNodeId;
+            CommitEvent(entry);
         }
 
         public void RecordPayloadLaunch(ConnectionEffectOccurrence occurrence, PayloadState payload)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("payload_launched", occurrence.TimeSeconds);
+            RunEvent entry = CreateEvent("payload_launched", occurrence.TimeSeconds);
             entry.connectionId = occurrence.ConnectionId;
             entry.operationIndex = occurrence.OperationIndex;
             entry.effectType = occurrence.Type.ToString();
@@ -1268,13 +1406,14 @@ namespace Uptime.Connections
             entry.launchOriginNodeId = occurrence.TargetNodeId;
             entry.launchDestinationNodeId = occurrence.LaunchSpec.DestinationNodeId;
             entry.targetNodeId = occurrence.LaunchSpec.DestinationNodeId;
+            CommitEvent(entry);
         }
 
         public void RecordInfection(string type, NodeInfection infection, float time,
             string reason, int actionSequence = 0)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.connectionId = infection.SourceConnectionId;
             entry.operationIndex = infection.SourceOperationIndex;
             entry.targetNodeId = infection.Target.View.NodeId;
@@ -1289,13 +1428,14 @@ namespace Uptime.Connections
                 infection.SourceConnectionId == null ? "debug" : "delivery");
             entry.reason = reason;
             entry.actionSequence = actionSequence;
+            CommitEvent(entry);
         }
 
         public void RecordSpawnerAttempt(NodeInfection parent, ConnectionSpawnPlan child,
             string reason, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("spawner_attempt", time);
+            RunEvent entry = CreateEvent("spawner_attempt", time);
             entry.targetNodeId = parent.Target.View.NodeId;
             entry.sourceConnectionId = parent.SourceConnectionId;
             entry.infectionAppliedAtSeconds = parent.AppliedAtSeconds;
@@ -1308,13 +1448,14 @@ namespace Uptime.Connections
                 entry.generation = child.GenerationTrace?.Copy();
                 entry.infectionKind = child.Operations[child.Operations.Length - 1].InfectionPayload?.Kind.ToString();
             }
+            CommitEvent(entry);
         }
 
         public void RecordPayloadSpawnerAttempt(NodeInfection source, string destinationNodeId,
             PayloadState payload, string reason, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("payload_spawner_attempt", time);
+            RunEvent entry = CreateEvent("payload_spawner_attempt", time);
             entry.launchOriginNodeId = source.Target.View.NodeId;
             entry.launchDestinationNodeId = destinationNodeId;
             entry.targetNodeId = source.Target.View.NodeId;
@@ -1326,12 +1467,13 @@ namespace Uptime.Connections
             entry.payloadId = payload?.Id;
             entry.payloadProfile = payload?.Profile.ToString();
             entry.reason = reason;
+            CommitEvent(entry);
         }
 
         public void RecordModifierChange(LogicalConnectionState state, ModifierHistoryEntry change)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("modifier_" + change.Action.ToString().ToLowerInvariant(),
+            RunEvent entry = CreateEvent("modifier_" + change.Action.ToString().ToLowerInvariant(),
                 change.TimeSeconds);
             entry.connectionId = state.ConnectionId;
             entry.operationIndex = change.OperationIndex;
@@ -1341,12 +1483,13 @@ namespace Uptime.Connections
             entry.workDelta = change.WorkDelta;
             entry.loadDelta = change.LoadDelta;
             entry.workRateMultiplier = change.WorkRateMultiplier;
+            CommitEvent(entry);
         }
 
         public void RecordResolution(LogicalConnectionState state, ConnectionResolution reason, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("connection_resolved", time);
+            RunEvent entry = CreateEvent("connection_resolved", time);
             entry.connectionId = state.ConnectionId;
             entry.resolutionReason = reason.ToString();
             entry.serviceNominalDurationSeconds = state.ServiceNominalDurationSeconds;
@@ -1373,12 +1516,14 @@ namespace Uptime.Connections
             entry.elapsedLifetimeSeconds = Mathf.Max(0f, time - state.SpawnedAtSeconds);
             entry.loaderActivatedAtSeconds = state.LoaderActivatedAtSeconds;
             entry.loaderWithdrawAtSeconds = state.LoaderWithdrawAtSeconds;
+            operationStartedAt.Remove(OperationKey(state.ConnectionId, state.CurrentOperationIndex));
+            CommitEvent(entry);
         }
 
         public void RecordBusinessFailure(BusinessFailure failure)
         {
             if (!IsRecording) return;
-            var entry = NewEvent("business_failure", failure.TimeSeconds);
+            var entry = CreateEvent("business_failure", failure.TimeSeconds);
             entry.connectionId = failure.ConnectionId;
             entry.resolutionReason = failure.Resolution.ToString();
             entry.resolutionCause = failure.Cause.ToString();
@@ -1389,60 +1534,66 @@ namespace Uptime.Connections
             entry.operationIndex = failure.OperationIndex;
             entry.completedWork = failure.CompletedWork;
             entry.terminationRequiredWork = failure.RequiredWork;
+            CommitEvent(entry);
         }
 
         public void RecordLoaderActivated(LogicalConnectionState state, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("loader_activated", time);
+            RunEvent entry = CreateEvent("loader_activated", time);
             entry.connectionId = state.ConnectionId;
             entry.operationIndex = state.CurrentOperationIndex;
             entry.targetNodeId = state.TargetNode.NodeId;
             entry.loaderActivatedAtSeconds = time;
             entry.loaderWithdrawAtSeconds = state.LoaderWithdrawAtSeconds;
+            CommitEvent(entry);
         }
 
         public void RecordLoaderWithdrawal(LogicalConnectionState state, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("loader_withdrawal", time);
+            RunEvent entry = CreateEvent("loader_withdrawal", time);
             entry.connectionId = state.ConnectionId;
             entry.operationIndex = state.CurrentOperationIndex;
             entry.targetNodeId = state.TargetNode.NodeId;
             entry.loaderActivatedAtSeconds = state.LoaderActivatedAtSeconds;
             entry.loaderWithdrawAtSeconds = time;
+            CommitEvent(entry);
         }
 
         public void RecordNodeArrival(LogicalConnectionState state, string nodeId, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("connection_node_arrived", time);
+            RunEvent entry = CreateEvent("connection_node_arrived", time);
             entry.connectionId = state.ConnectionId;
             entry.targetNodeId = nodeId;
+            CommitEvent(entry);
         }
 
         public void RecordConnectionEstablished(LogicalConnectionState state, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("connection_established", time);
+            RunEvent entry = CreateEvent("connection_established", time);
             entry.connectionId = state.ConnectionId;
             entry.establishedAtSeconds = time;
             entry.serviceNominalDurationSeconds = state.ServiceNominalDurationSeconds;
             entry.serviceBudgetSeconds = state.ServiceBudgetSeconds;
             entry.serviceDeadlineSeconds = state.ServiceDeadlineSeconds;
+            CommitEvent(entry);
         }
 
         public int RecordPlayerAction(string command, string connectionId, bool success,
             string targetNodeId = null, string reason = null, string probeLinkId = null)
         {
             if (!IsRecording) return 0;
-            RunEvent entry = NewEvent("player_action", host.SimulationTimeSeconds);
+            RunEvent entry = CreateEvent("player_action", host.SimulationTimeSeconds);
             entry.command = command;
             entry.connectionId = connectionId;
             entry.targetNodeId = targetNodeId;
             entry.success = success;
             entry.reason = reason;
             entry.probeLinkId = probeLinkId;
+            CommitEvent(entry);
             return entry.sequence;
         }
 
@@ -1451,7 +1602,7 @@ namespace Uptime.Connections
             string reason = null, CommandRaceSession race = null)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.duelId = encounter?.Id ?? 0;
             entry.duelVariant = encounter?.Variant.ToString();
             entry.duelLifecycle = encounter?.Lifecycle.ToString();
@@ -1464,7 +1615,7 @@ namespace Uptime.Connections
             entry.duelIntegrityDamaged = encounter?.IntegrityDamaged == true;
             entry.consequencePlanId = encounter?.LossPlan?.Id;
             entry.consequenceSelected = encounter?.LossPlan?.SelectedCandidateId;
-            if (race == null) return;
+            if (race == null) { CommitEvent(entry); return; }
             entry.duelElapsedSeconds = race.ElapsedSeconds;
             entry.duelPlayerProgress = race.Player.Progress;
             entry.duelHackerProgress = race.Hacker.Progress;
@@ -1476,12 +1627,13 @@ namespace Uptime.Connections
             entry.duelPlayerCorrections = race.Player.Corrections;
             entry.duelHackerMistakes = race.Hacker.Mistakes;
             entry.duelHackerCorrections = race.Hacker.Corrections;
+            CommitEvent(entry);
         }
 
         public void RecordConsequencePlan(ConsequencePlan plan)
         {
             if (!IsRecording || plan == null) return;
-            RunEvent entry = NewEvent("consequence_planned", plan.ScheduledAtSeconds);
+            RunEvent entry = CreateEvent("consequence_planned", plan.ScheduledAtSeconds);
             entry.consequencePlanId = plan.Id;
             entry.source = plan.Source;
             entry.targetNodeId = plan.TargetNodeId;
@@ -1524,13 +1676,14 @@ namespace Uptime.Connections
                     wormBackdoorConditionSeconds = tuning?.backdoorConditionSeconds ?? 0f
                 };
             }
+            CommitEvent(entry);
         }
 
         public void RecordConsequenceComponent(ConsequencePlan plan,
             ConsequenceComponentResult result, float time)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("consequence_component_result", time);
+            RunEvent entry = CreateEvent("consequence_component_result", time);
             entry.consequencePlanId = plan.Id;
             entry.consequenceEffectIndex = result.Index;
             entry.effectType = result.Effect.Kind.ToString();
@@ -1543,58 +1696,63 @@ namespace Uptime.Connections
                 entry.wormOutbreakId = result.CreatedId;
             if (result.Effect.Kind == ConsequenceKind.Payload)
                 entry.payloadId = result.CreatedId;
+            CommitEvent(entry);
         }
 
         public void RecordConsequenceExecution(ConsequencePlan plan,
             ConsequenceExecution execution)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("consequence_executed", execution.ExecutedAtSeconds);
+            RunEvent entry = CreateEvent("consequence_executed", execution.ExecutedAtSeconds);
             entry.consequencePlanId = plan.Id;
             entry.consequenceSelected = plan.SelectedCandidateId;
             entry.targetNodeId = plan.TargetNodeId;
             entry.source = plan.Source;
             entry.success = execution.AnySucceeded;
             entry.consequenceScheduledAtSeconds = plan.ScheduledAtSeconds;
+            CommitEvent(entry);
         }
 
         public void RecordConsequencePrevented(ConsequencePlan plan, float time)
         {
             if (!IsRecording || plan == null) return;
-            RunEvent entry = NewEvent("consequence_prevented", time);
+            RunEvent entry = CreateEvent("consequence_prevented", time);
             entry.consequencePlanId = plan.Id;
             entry.consequenceSelected = plan.SelectedCandidateId;
             entry.targetNodeId = plan.TargetNodeId;
             entry.source = plan.Source;
             entry.consequenceScheduledAtSeconds = plan.ScheduledAtSeconds;
+            CommitEvent(entry);
         }
 
         public void RecordProbe(string type, string linkId, float time,
             float expiresAtSeconds, float cooldownUntilSeconds)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.probeLinkId = linkId;
             entry.success = true;
             entry.probeExpiresAtSeconds = expiresAtSeconds;
             entry.probeCooldownUntilSeconds = cooldownUntilSeconds;
+            CommitEvent(entry);
         }
 
         public void RecordScanStarted(NodeScanSession session)
         {
             if (!IsRecording || session == null) return;
-            RunEvent entry = NewEvent("scan_started", session.StartedAtSeconds);
+            RunEvent entry = CreateEvent("scan_started", session.StartedAtSeconds);
             entry.scanSessionId = session.Id;
             entry.targetNodeId = session.NodeId;
             entry.scanStartedAtSeconds = session.StartedAtSeconds;
             entry.scanScheduledCompletionAtSeconds = session.ScheduledCompletionAtSeconds;
             entry.actionSequence = session.ActionSequence;
+            CommitEvent(entry);
         }
 
         public void RecordScanCompleted(NodeScanSession session)
         {
             if (!IsRecording || session == null) return;
-            RunEvent entry = NewEvent("scan_completed", session.CompletedAtSeconds);
+            RunEvent entry = CreateEvent("scan_completed", session.CompletedAtSeconds);
             entry.scanSessionId = session.Id;
             entry.targetNodeId = session.NodeId;
             entry.scanStartedAtSeconds = session.StartedAtSeconds;
@@ -1602,13 +1760,14 @@ namespace Uptime.Connections
             entry.scanCompletedAtSeconds = session.CompletedAtSeconds;
             entry.scanResult = session.Result == NodeScanResult.Infected ? "INFECTED" : "CLEAN";
             entry.actionSequence = session.ActionSequence;
+            CommitEvent(entry);
         }
 
         public void RecordClean(string type, CleanSession session, float time,
             int selectedPid = 0, int removedCount = 0)
         {
             if (!IsRecording || session == null) return;
-            RunEvent entry = NewEvent(type, time);
+            RunEvent entry = CreateEvent(type, time);
             entry.cleanSessionId = session.Id;
             entry.targetNodeId = session.NodeId;
             entry.selectedPid = selectedPid;
@@ -1617,60 +1776,68 @@ namespace Uptime.Connections
             entry.removedInfectionCount = removedCount;
             entry.actionSequence = session.ActionSequence;
             entry.success = type == "clean_succeeded";
+            CommitEvent(entry);
         }
 
         public void RecordHealthPenalty(NetworkHealthEvent penalty, float resultingHealth)
         {
             if (!IsRecording || penalty == null) return;
-            RunEvent entry = NewEvent("health_penalty", penalty.TimeSeconds);
+            RunEvent entry = CreateEvent("health_penalty", penalty.TimeSeconds);
             entry.connectionId = penalty.ConnectionId;
             entry.targetNodeId = penalty.TargetNodeId;
             entry.reason = penalty.Reason;
             entry.healthPenaltyAmount = penalty.Amount;
             entry.healthAfter = resultingHealth;
+            CommitEvent(entry);
         }
 
         public void RecordHackerOffensive(HackerOffensive offensive)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("hacker_offensive_selected", offensive.selectedAt);
+            RunEvent entry = CreateEvent("hacker_offensive_selected", offensive.selectedAt);
             entry.hackerOffensive = offensive;
+            CommitEvent(entry);
         }
         public void RecordHackerTarget(HackerTargetDecision decision)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent("hacker_target_decision", decision.time);
+            RunEvent entry = CreateEvent("hacker_target_decision", decision.time);
             entry.hackerTarget = decision;
             entry.connectionId = decision.connectionId;
             entry.targetNodeId = decision.finalTarget;
             entry.reason = decision.reason;
+            CommitEvent(entry);
         }
 
         public void RecordWorkCredit(BusinessWorkCredit receipt)
         {
             if (!IsRecording) return;
-            var entry = NewEvent("business_work_credit", receipt.TimeSeconds);
+            var entry = CreateEvent("business_work_credit", receipt.TimeSeconds);
             entry.connectionId = receipt.ConnectionId;
             entry.operationIndex = -1; // Whole job, never an operation-credit key.
             entry.businessWork = receipt.Work; entry.creditedWork = receipt.CumulativeWork;
+            CommitEvent(entry);
         }
 
         public void RecordShiftEnded(ShiftSnapshot state)
         {
             if (!IsRecording) return;
-            var entry = NewEvent("shift_ended", state.timeSeconds);
+            var entry = CreateEvent("shift_ended", state.timeSeconds);
             entry.shift = state; entry.reason = state.ending;
-            log.run.finalShift = state;
+            metadata.finalShift = state;
+            CommitEvent(entry);
+            PublishMetadata();
         }
 
         public void RecordIntegrity(IntegrityEvent occurrence)
         {
             if (!IsRecording) return;
-            RunEvent entry = NewEvent(occurrence.type, occurrence.time);
+            RunEvent entry = CreateEvent(occurrence.type, occurrence.time);
             entry.targetNodeId = occurrence.target;
             entry.source = occurrence.source;
             entry.reason = occurrence.cause;
             entry.integrity = occurrence;
+            CommitEvent(entry);
         }
 
         public void CaptureDueSnapshot(float simulationTime)
@@ -1821,16 +1988,16 @@ namespace Uptime.Connections
                     performance = state.IsActive ? state.Performance.ToString() : null });
             }
             snapshot.connections = active.ToArray();
-            log.snapshots.Add(snapshot);
-            return log.snapshots.Count - 1;
+            int index = snapshotCount++;
+            Submit("snapshot", snapshot);
+            return index;
         }
 
-        private RunEvent NewEvent(string type, float time)
-        {
-            var entry = new RunEvent { sequence = log.events.Count + 1, timeSeconds = time, type = type };
-            log.events.Add(entry);
-            return entry;
-        }
+        private RunEvent CreateEvent(string type, float time) =>
+            new RunEvent { sequence = ++eventCount, timeSeconds = time, type = type };
+
+        // Call exactly once, after all fields are populated; callers never mutate after commit.
+        private void CommitEvent(RunEvent entry) => Submit("event", entry);
 
         private RunMetadata BuildMetadata(string runId, DateTime started, int seed)
         {

@@ -1,0 +1,8 @@
+{
+  "events": 2069,
+  "snapshots": 1338,
+  "ended": false,
+  "journal_bytes": 31084734,
+  "export_bytes": 30932011,
+  "python_tracemalloc_peak_bytes": 510042
+}

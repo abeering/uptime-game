@@ -271,7 +271,7 @@ namespace Uptime.Connections.EditorTools
                 !string.IsNullOrEmpty(l.nodeA) && !string.IsNullOrEmpty(l.nodeB)), "final telemetry includes all physical edge endpoints");
             Check(JsonUtility.FromJson<IntegritySnapshot>(JsonUtility.ToJson(host.Integrity.Snapshot())).breached,
                 "JSON round trip preserves explicit terminal flag despite Unity inline null serialization");
-            Check(host.Recorder.Save(false) && File.Exists(host.Recorder.OutputPath), "final telemetry saved");
+            Check(host.Recorder.FlushAndExportForDiagnostics() && File.Exists(host.Recorder.OutputPath), "final telemetry saved");
             host.ResetSimulation();
             Check(!JsonUtility.FromJson<IntegritySnapshot>(JsonUtility.ToJson(host.Integrity.Snapshot())).breached,
                 "reset graph JSON explicitly distinguishes no breach from an empty inline breach object");

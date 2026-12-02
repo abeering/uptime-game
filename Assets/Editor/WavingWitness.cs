@@ -102,7 +102,7 @@ namespace Uptime.Connections.EditorTools
             Check(host.FindConnection(moderate.ConnectionId)?.IsActive == true &&
                 host.FindConnection(strong.ConnectionId)?.IsActive == true,
                 "both authored-scene manual plans become real connections");
-            Check(recorder.Save(false), "WAVING run log saves");
+            Check(recorder.FlushAndExportForDiagnostics(), "WAVING run log saves");
             var saved = JsonUtility.FromJson<ConnectionsRunLog>(File.ReadAllText(recorder.OutputPath));
             Check(saved.events.Any(e => e.type == "plan_queued" &&
                 e.connectionId == strong.ConnectionId &&

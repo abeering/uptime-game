@@ -241,7 +241,7 @@ namespace Uptime.Connections.EditorTools
                     recorder.CurrentLog.events.Count(e => e.type == "connection_log_emitted" &&
                         e.connectionId == evidence.ConnectionId) == 24,
                     "later ordinary logs displace clue; final READ delivers once");
-                Check(recorder.Save(false), "evidence run recording saved");
+                Check(recorder.FlushAndExportForDiagnostics(), "evidence run recording saved");
                 ConnectionsRunLog saved = JsonUtility.FromJson<ConnectionsRunLog>(
                     File.ReadAllText(recorder.OutputPath));
                 Check(saved.events.Any(e => e.type == "plan_queued" &&

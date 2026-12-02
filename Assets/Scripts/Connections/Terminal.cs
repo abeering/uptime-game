@@ -775,7 +775,7 @@ namespace Uptime.Connections
                 case "mark":
                     string note = raw.TrimStart().Substring(tokens[0].Length).TrimStart(' ', '\t');
                     if (recorder != null && recorder.Mark(note))
-                        AppendText("MARK SAVED  " + System.IO.Path.GetFileName(recorder.OutputPath), normalColor);
+                        AppendText("MARK QUEUED  " + System.IO.Path.GetFileName(recorder.JournalPath), normalColor);
                     else AppendText("MARK  " + (recorder?.LastError ?? "recording unavailable"), CommandFailureColor());
                     break;
                 case "log":
@@ -792,7 +792,8 @@ namespace Uptime.Connections
                     else if (tokens[1].Equals("save", System.StringComparison.OrdinalIgnoreCase))
                     {
                         if (recorder != null && recorder.Save(true))
-                            AppendText("LOG SAVED  " + System.IO.Path.GetFileName(recorder.OutputPath), normalColor);
+                            AppendText(recorder.WritesFinished ? "LOG READY  " + System.IO.Path.GetFileName(recorder.OutputPath) :
+                                "LOG FLUSH QUEUED  " + System.IO.Path.GetFileName(recorder.JournalPath), normalColor);
                         else AppendText("LOG SAVE  " + (recorder?.LastError ?? "recording unavailable"), CommandFailureColor());
                     }
                     else AppendText("USAGE  log save | dir | folder", CommandFailureColor());
