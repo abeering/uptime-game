@@ -93,6 +93,7 @@ namespace Uptime.Connections
         public float payloadActivityWeight;
         public float wormActivityWeight;
         public float payloadLauncherActivityWeight;
+        public float directDuelActivityWeight, connectionDuelActivityWeight;
         public float variablePayloadChance;
         public float scanJammedWormChance;
         public float backdoorWormChance;
@@ -2080,6 +2081,8 @@ namespace Uptime.Connections
                 traffic.payloadActivityWeight = activities.PayloadWeight;
                 traffic.wormActivityWeight = activities.WormWeight;
                 traffic.payloadLauncherActivityWeight = activities.PayloadLauncherWeight;
+                traffic.directDuelActivityWeight = activities.DirectDuelWeight;
+                traffic.connectionDuelActivityWeight = activities.ConnectionDuelWeight;
                 traffic.variablePayloadChance = activities.VariablePayloadChance;
                 traffic.scanJammedWormChance = activities.ScanJammedWormChance;
                 traffic.backdoorWormChance = activities.BackdoorWormChance;

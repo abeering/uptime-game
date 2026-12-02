@@ -52,7 +52,7 @@ namespace Uptime.Connections.EditorTools
             {
                 Configuration(scene);
                 foreach (HackerDirective mode in new[] { HackerDirective.SPREAD, HackerDirective.BREACH })
-                    foreach (float interval in new[] { 54f, 8f })
+                    foreach (float interval in new[] { scene == CanonicalSceneAuthoring.Scenes[0] ? 45f : 25f, 8f })
                         foreach (string family in Families) Activity(scene, mode, interval, family);
                 KnowledgeAndEnding(scene);
             }
@@ -81,7 +81,7 @@ namespace Uptime.Connections.EditorTools
             Check(new SerializedObject(traffic).FindProperty("profiles").arraySize > 0 &&
                 traffic.Profiles.Count(p => p.purposeTemplate && traffic.EffectiveAmbientWeight(p.id) > 0) == (small ? 6 : 7), scene + " explicit legal canonical catalog");
             Check(traffic.AutoGenerationEnabled && traffic.HostileGenerationEnabled && traffic.RandomizeSeed == false &&
-                traffic.LegitimateMeanArrivalSeconds == (small ? 23.225807f : 20f) && traffic.HostileMeanIntervalSeconds == (small ? 54 : 30), scene + " generated scenario pressure/goal retained (seed fixed only by witness)");
+                traffic.LegitimateMeanArrivalSeconds == (small ? 23.225807f : 20f) && traffic.HostileMeanIntervalSeconds == (small ? 45 : 25), scene + " generated scenario pressure/goal retained (seed fixed only by witness)");
             Check(new[] { activity.OrdinaryWeight, activity.ReconnaissanceWeight, activity.PayloadWeight, activity.WormWeight,
                 activity.PayloadLauncherWeight, activity.DirectDuelWeight, activity.ConnectionDuelWeight }.All(w => w > 0) &&
                 traffic.PayloadSpawnerWeight > 0 && traffic.BackdoorWeight > 0, scene + " every ambient activity/infection family enabled");

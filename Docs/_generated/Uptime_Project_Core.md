@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:db6421bdb2608b4f0c546fba26f55862f16d7cdd4145c41d76b6174e3a66bc6d`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:b361f7b6dcfe707df8f36dadd2fac501145b6f796f9a5e99fac94ffd60743f9c`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -90,6 +90,8 @@ When any of those five source documents changes, regenerate the Core and commit 
 Canonical file: [`Docs/Uptime_Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Uptime_Current_State.md).
 
 # Uptime — Current State
+
+**Connections tuning follow-up:** [Threat Tuning V1](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-threat-tuning-v1.md), based on consolidated main `741a06e`, provisionally calibrates both scenes to 1.5× legitimate processing demand and the agreed hostile frequency/mix/readability settings. It retains business value, service budgets, company operations and mechanics; the December 1 2.5× checkpoint below is historical. Human playtesting will judge the new balance.
 
 **Consolidated gameplay checkpoint — December 1, 2026:** #139, #141, #142 and #143 merged normally into `main` at `4eb1dba719f03e69e545227ef4ab9acf609b4225`, preserving the complete accepted #143 tree. Small is the primary human-playtest scene; Advanced remains the stress scenario. Both support Company Operations modes and retain 2.5× legitimate workload with unscaled business value. API priority and reactive CACHE retain their existing mechanics. Mechanics acceptance does not settle balance. [Roadmap #140](https://github.com/abeering/uptime-game/issues/140) remains open. Earlier phase entries below retain their original branch statuses/tuning as history; they are not the current PR queue.
 
@@ -373,6 +375,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Threat Tuning V1 — implementation branch:** Based on consolidated main `741a06e`, both canonical scenes now use provisional 1.5× legitimate processing demand; hostile means are Small 45s/Advanced 25s and activity weights are 5/2/2/1/1/0.25/1. Small readability and both DELAYED probabilities remain; Advanced outlier/subtle chances are 2% and INFECTOR weights 60/5/10/5/20. Canonical recipes, business/service semantics, company content and all mechanics are unchanged. This is global calibration, not run-varying difficulty. [Exact table, boundaries and manual seeds](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-threat-tuning-v1.md); earlier tuning snapshots below remain history.
 
 **Consolidated gameplay checkpoint — December 1, 2026:** #139, #141, #142 and #143 merged normally into `main` at `4eb1dba719f03e69e545227ef4ab9acf609b4225`, preserving the complete accepted #143 tree. Small is the primary human-playtest scene; Advanced remains the stress scenario. Both support Company Operations modes and retain 2.5× legitimate workload with unscaled business value. API priority and reactive CACHE retain their existing mechanics. Mechanics acceptance does not settle balance. [Roadmap #140](https://github.com/abeering/uptime-game/issues/140) remains open. Earlier phase entries below retain their original branch statuses/tuning as history; they are not the current PR queue.
 

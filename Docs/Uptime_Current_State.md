@@ -1,5 +1,7 @@
 # Uptime — Current State
 
+**Connections tuning follow-up:** [Threat Tuning V1](Connections/connections-threat-tuning-v1.md), based on consolidated main `741a06e`, provisionally calibrates both scenes to 1.5× legitimate processing demand and the agreed hostile frequency/mix/readability settings. It retains business value, service budgets, company operations and mechanics; the December 1 2.5× checkpoint below is historical. Human playtesting will judge the new balance.
+
 **Consolidated gameplay checkpoint — December 1, 2026:** #139, #141, #142 and #143 merged normally into `main` at `4eb1dba719f03e69e545227ef4ab9acf609b4225`, preserving the complete accepted #143 tree. Small is the primary human-playtest scene; Advanced remains the stress scenario. Both support Company Operations modes and retain 2.5× legitimate workload with unscaled business value. API priority and reactive CACHE retain their existing mechanics. Mechanics acceptance does not settle balance. [Roadmap #140](https://github.com/abeering/uptime-game/issues/140) remains open. Earlier phase entries below retain their original branch statuses/tuning as history; they are not the current PR queue.
 
 For current Connections implementation details, use [Connections Current State](Connections/Current_State.md); the dated snapshots below remain provenance.

@@ -1,5 +1,7 @@
 # Connections — Legitimate Workload Increase V0
 
+**Threat Tuning V1 follow-up:** [Current provisional tuning](connections-threat-tuning-v1.md) uses 1.5× legitimate workload, 45s/25s hostile means and the agreed activity/readability mix. The original phase values and evidence below remain provenance; unchanged mechanics still apply.
+
 Based on accepted, human-playtested #132, normally merged at `9ceff51e5e1b4a6a4dd7b6ae61c25a94b54a82fc`. Scope: Small `Connections.unity` and Advanced `ConnectionsAdvanced.unity`. Accepted provisional **Legitimate Workload Multiplier = 2.5** in each scene. This is incremental gameplay tuning, not final difficulty balance or a new demand scheduler.
 
 Human playtesting of #134 accepted the implementation and selected 2.5× for both canonical scenes after observing brief legitimate overload. The earlier 1.5× evidence remains historical; final balance is open. Focused acceptance checks additionally cover the authored 2.5×, unchanged nominal budget/business value and real queued completion.

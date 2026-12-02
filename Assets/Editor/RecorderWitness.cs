@@ -47,7 +47,7 @@ namespace Uptime.Connections.EditorTools
                     initial.run.seed == director.Seed && initial.run.mode == "Generated" &&
                     initial.run.nodes.Length == 5 && initial.run.traffic.profiles.Length == 21 &&
                     initial.run.traffic.hostileGenerationEnabled &&
-                    initial.run.traffic.hostileMeanIntervalSeconds == 54f &&
+                    initial.run.traffic.hostileMeanIntervalSeconds == 45f &&
                     initial.run.traffic.normalWorkSpread == 0.25f &&
                     initial.run.traffic.benignOutlierChance == 0f &&
                     initial.run.traffic.subtleDeliveryChance == 0f &&

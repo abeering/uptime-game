@@ -1,5 +1,7 @@
 # Connections — Ambient Hostile Activity V2
 
+**Threat Tuning V1 follow-up:** [Current provisional tuning](connections-threat-tuning-v1.md) uses 1.5× legitimate workload, 45s/25s hostile means and the agreed activity/readability mix. The original phase values and evidence below remain provenance; unchanged mechanics still apply.
+
 **Current reconciliation — December 1, 2026:** The V2 phase description below is historical. The current director retains one independent seeded exponential hostile clock and one weighted activity choice per opportunity; legitimate traffic now uses [independent business demand](connections-independent-business-demand-v0.md), not occupancy/coverage feedback. [Small](connections-small-readable-baseline-v0.md) is five nodes with a 54s hostile mean; Advanced is nine nodes with a 30s mean. Current selectors also include Payload Launcher and the direct/carrier Duel routes from [Surprise V0](connections-surprise-v0.md), according to scene weights. Existing events, spawners and compound consequences can already create several objects or follow-ups from one selection. That fan-out and incidental overlap are distinct from deliberately adding a new ambient cluster sampler. No clock, recipe, weight or tuning change is selected here.
 
 **Later integration:** [Ambient Payload Threats V0](connections-ambient-payload-threats-v0.md) adds a fifth Advanced activity, Payload Launcher, while retaining this opportunity clock and the four earlier outcomes.

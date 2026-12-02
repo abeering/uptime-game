@@ -78,7 +78,7 @@ namespace Uptime.Connections.EditorTools
                 foreach (string scene in CanonicalSceneAuthoring.Scenes)
                 {
                     EditorSceneManager.OpenScene(scene); var authored = UnityEngine.Object.FindFirstObjectByType<SimulationHost>(); var traffic = authored.GetComponent<ConnectionTrafficDirector>();
-                    Check(traffic.LegitimateWorkloadMultiplier == 2.5f && traffic.LegitimateMeanArrivalSeconds == (scene == CanonicalSceneAuthoring.Scenes[0] ? 23.225807f : 20f) &&
+                    Check(traffic.LegitimateWorkloadMultiplier == 1.5f && traffic.LegitimateMeanArrivalSeconds == (scene == CanonicalSceneAuthoring.Scenes[0] ? 23.225807f : 20f) &&
                         authored.ShiftEnabled && authored.BusinessFailureLimit == 10 && authored.ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 1000 : 1500), scene + " accepted authored rates, workload and shift objectives");
                     var baseline = Scenario(scene, "healthy"); var schedule = Schedule(baseline); var recipes = Recipes(baseline); Retain(baseline, "healthy");
                     Check(schedule.Length > 1 && baseline.WorkCreditCount > 0, scene + " healthy real lifecycle completes jobs and earns business WORK");
@@ -95,7 +95,7 @@ namespace Uptime.Connections.EditorTools
                     var replay = Scenario(scene, "healthy");
                     Check(schedule.SequenceEqual(Schedule(replay)) && recipes.SequenceEqual(Recipes(replay)), scene + " reset/same seed exact replay");
                     Check(replay.Recorder.CurrentLog.run.traffic.legitimateArrivalPolicy == "IndependentBusinessDemand" &&
-                        replay.Recorder.CurrentLog.run.legitimateWorkloadMultiplier == 2.5f, scene + " effective recorder policy/mean/workload");
+                        replay.Recorder.CurrentLog.run.legitimateWorkloadMultiplier == 1.5f, scene + " effective recorder policy/mean/workload");
                     var due = replay.Recorder.CurrentLog.events.Where(e => e.type == "business_demand_arrived").Select(e => e.demandIntervalSeconds).ToArray();
                     Check(due.Distinct().Count() > 1, scene + " stochastic waits retain bursts/lulls rather than fixed cadence");
                     double firstDue = replay.Recorder.CurrentLog.events.First(e => e.type == "business_demand_arrived").demandDueAtSeconds;
