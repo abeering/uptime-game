@@ -135,6 +135,9 @@ namespace Uptime.Connections
         public float infectorOperationWeight;
         public float infectorWorkLongWeight;
         public float infectorWavingWeight;
+        public float infectorSpikingWeight;
+        public float infectorOverloadWeight;
+        public OvertThreatTuningSnapshot overtThreatTuning;
         public float phantomLoadWeight;
         public float blackoutWeight;
         public float spawnerWeight;
@@ -2081,6 +2084,9 @@ namespace Uptime.Connections
                 infectorOperationWeight = trafficDirector.InfectorOperationWeight,
                 infectorWorkLongWeight = trafficDirector.InfectorWorkLongWeight,
                 infectorWavingWeight = trafficDirector.InfectorWavingWeight,
+                infectorSpikingWeight = trafficDirector.InfectorSpikingWeight,
+                infectorOverloadWeight = trafficDirector.InfectorOverloadWeight,
+                overtThreatTuning = trafficDirector.CaptureOvertThreatTuning(),
                 phantomLoadWeight = trafficDirector.PhantomLoadWeight,
                 blackoutWeight = trafficDirector.BlackoutWeight,
                 spawnerWeight = trafficDirector.SpawnerWeight,

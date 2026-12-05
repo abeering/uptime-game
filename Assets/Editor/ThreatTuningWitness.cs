@@ -31,10 +31,14 @@ namespace Uptime.Connections.EditorTools
         {
             var t=h.GetComponent<ConnectionTrafficDirector>();var a=h.GetComponent<HostileActivityDirector>();bool small=h.Nodes.Length==5;
             Set(t,"legitimateWorkloadMultiplier",2.5f);t.HostileMeanIntervalSeconds=small?54:30;a.OrdinaryWeight=4;a.DirectDuelWeight=1;
+            if(small)
+            {
+                Set(t,"infectorHighLoadWeight",60f);Set(t,"infectorWavingWeight",40f);Set(t,"infectorSpikingWeight",0f);Set(t,"infectorOverloadWeight",0f);
+            }
             if(!small)
             {
                 Set(t,"benignOutlierChance",.08f);Set(t,"subtleDeliveryChance",.1f);
-                Set(t,"infectorHighLoadWeight",50f);Set(t,"infectorLowLoadWeight",10f);Set(t,"infectorOperationWeight",15f);Set(t,"infectorWorkLongWeight",10f);Set(t,"infectorWavingWeight",15f);
+                Set(t,"infectorHighLoadWeight",50f);Set(t,"infectorLowLoadWeight",10f);Set(t,"infectorOperationWeight",15f);Set(t,"infectorWorkLongWeight",10f);Set(t,"infectorWavingWeight",15f);Set(t,"infectorSpikingWeight",0f);Set(t,"infectorOverloadWeight",0f);
             }
         }
         public static void Authored(SimulationHost h)
@@ -43,7 +47,7 @@ namespace Uptime.Connections.EditorTools
             Check(t.LegitimateWorkloadMultiplier==1.5f&&t.HostileMeanIntervalSeconds==(small?45:25),h.gameObject.scene.name+" authored 1.5x workload and hostile mean");
             Check(a.OrdinaryWeight==5&&a.ReconnaissanceWeight==2&&a.PayloadWeight==2&&a.WormWeight==1&&a.PayloadLauncherWeight==1&&a.DirectDuelWeight==.25f&&a.ConnectionDuelWeight==1,"all seven authored relative activity weights");
             Check(t.BenignOutlierChance==(small?0:.02f)&&t.SubtleDeliveryChance==(small?0:.02f)&&t.InfectorDelayedChance==(small?.1f:.33f)&&t.LoaderDelayedChance==(small?.15f:.35f),"readability rates and retained DELAYED probabilities");
-            Check(t.InfectorHighLoadWeight==60&&t.InfectorLowLoadWeight==(small?0:5)&&t.InfectorOperationWeight==(small?0:10)&&t.InfectorWorkLongWeight==(small?0:5)&&t.InfectorWavingWeight==(small?40:20),"exact INFECTOR signature weights");
+            Check(t.InfectorHighLoadWeight==35&&t.InfectorLowLoadWeight==(small?0:3)&&t.InfectorOperationWeight==(small?0:5)&&t.InfectorWorkLongWeight==(small?0:2)&&t.InfectorWavingWeight==(small?25:20)&&t.InfectorSpikingWeight==(small?25:20)&&t.InfectorOverloadWeight==15,"exact INFECTOR signature weights");
             Check(t.ImportantConnectionChance==.05f&&h.ImportantFailureMultiplier==3&&h.BusinessFailureLimit==10&&h.ShiftWorkTarget==(small?1000:1500)&&t.LegitimateMeanArrivalSeconds==(small?23.225807f:20f),"business pacing, objectives and importance unchanged");
         }
         private static string Digest(string text)=>BitConverter.ToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-","");
