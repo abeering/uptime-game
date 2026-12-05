@@ -1,5 +1,7 @@
 # Connections — Threat Tuning V1
 
+**Overt Threats V1 follow-up:** [The subsequent generation pass](connections-overt-threats-v1.md) supersedes this page's INFECTOR signature weights, HIGH LOAD multiplier and generated hostile WAVING parameters. The table below remains the exact earlier tuning commit and provenance.
+
 **Productive LOAD V0 follow-up in the same draft:** [The subsequent mechanics correction](connections-productive-load-v0.md) replaces generated LOADER zero-rate freezing with excess nonproductive demand and normal WORK. The exact tuning table below is unchanged; earlier mechanics/evidence statements here describe the tuning-only commit.
 
 Connections implementation based on consolidated main `741a06e20dc03b0a0c52974e61284100fc7deb7d`, including incremental recorder #144. This is a provisional tuning pass for the two canonical scenes, not threat-generation architecture or a human playtest acceptance verdict. Small remains the primary readable environment; Advanced retains mixed-activity pressure. [Measured evidence and manual review](../Review/ConnectionsThreatTuningV1/README.md).

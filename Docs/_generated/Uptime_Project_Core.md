@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:4b9c5082171c77bad2e3c0d13bc02622a9291b207db6fcb53f01575b03b2bfb8`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:34ba46195e7c95f3a1ea2f879c009788cbaf97f37efaa47ea3a04829c4c779d2`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -377,6 +377,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Overt Threats V1 — implementation branch based on draft #146:** Generated INFECTORs add SPIKING/OVERLOAD and stronger HIGH LOAD plus positive-only excess WAVING. Small and Advanced have separate provisional primary weights; only one LOAD-pattern signature is selected per plan. Ambient Payload Launcher, Reconnaissance and Duel intrusion carriers gain short, equally selected excess LOAD rhythms. Productive WORK, effects, existing pacing and benign/authored behavior retain their owners. See [exact generation contract](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-overt-threats-v1.md) and [validation and manual review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsOvertThreatsV1/README.md). Earlier tuning entries below retain their phase provenance.
 
 **Productive LOAD V0 — draft #146 follow-up:** Generated LOADERs consume excess nonproductive LOAD while normal productive demand advances WORK; allocation still uses one total-demand pool. Heartbeat uses productive demand, deadlines use authored productive requirements, and actual contention/risk remain visible. Neutral activation replaces the generated 0× pause; natural completion can precede the unchanged 30–60s maximum withdrawal. Temporal generation guards only the first meaningful window. CACHE/API/BACKDOOR and existing scope/accounting rules remain. Threat Tuning V1 values are retained. See [mechanics, additive recorder fields and manual fixtures](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-productive-load-v0.md) and [before/after and validation](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsProductiveLoadV0/README.md). Older formula/pause descriptions below retain phase provenance.
 
