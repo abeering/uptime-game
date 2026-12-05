@@ -54,11 +54,15 @@ namespace Uptime.Connections.EditorTools
                     initial.run.traffic.infectorDelayedChance == .1f &&
                     initial.run.traffic.loaderDelayedChance == .15f &&
                     initial.run.traffic.benignWavingOutlierChance == 0.3f &&
-                    initial.run.traffic.infectorHighLoadWeight == 60f &&
+                    initial.run.traffic.infectorHighLoadWeight == 35f &&
                     initial.run.traffic.infectorLowLoadWeight == 0f &&
                     initial.run.traffic.infectorOperationWeight == 0f &&
                     initial.run.traffic.infectorWorkLongWeight == 0f &&
-                    initial.run.traffic.infectorWavingWeight == 40f &&
+                    initial.run.traffic.infectorWavingWeight == 25f &&
+                    initial.run.traffic.infectorSpikingWeight == 25f &&
+                    initial.run.traffic.infectorOverloadWeight == 15f &&
+                    initial.run.traffic.overtThreatTuning != null &&
+                    initial.run.traffic.overtThreatTuning.highLoadMultiplier[0] == 4f &&
                     initial.run.traffic.legitimateArrivalPolicy == "IndependentBusinessDemand" &&
                     initial.run.traffic.legitimateMeanArrivalSeconds > 0,
                     "copied run metadata and generator configuration");

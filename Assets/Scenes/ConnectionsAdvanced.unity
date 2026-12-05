@@ -16231,11 +16231,13 @@ MonoBehaviour:
   infectorDelayedChance: 0.33
   infectorMinDeliverySeconds: 25
   infectorMinFinalEvidenceSeconds: 18
-  infectorHighLoadWeight: 60
-  infectorLowLoadWeight: 5
-  infectorOperationWeight: 10
-  infectorWorkLongWeight: 5
+  infectorHighLoadWeight: 35
+  infectorLowLoadWeight: 3
+  infectorOperationWeight: 5
+  infectorWorkLongWeight: 2
   infectorWavingWeight: 20
+  infectorSpikingWeight: 20
+  infectorOverloadWeight: 15
   phantomLoadWeight: 1
   blackoutWeight: 1
   spawnerWeight: 1

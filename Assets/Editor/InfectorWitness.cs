@@ -22,7 +22,8 @@ namespace Uptime.Connections.EditorTools
             LegacyMechanicWitness.Configure(host);
             // Historical composition witness; current Small/Advanced tuning is checked independently.
             foreach (var pair in new (string field, float value)[] { ("infectorDelayedChance",.33f), ("subtleDeliveryChance",.1f), ("benignOutlierChance",.08f),
-                ("infectorHighLoadWeight",50), ("infectorLowLoadWeight",10), ("infectorOperationWeight",15), ("infectorWorkLongWeight",10), ("infectorWavingWeight",15) })
+                ("infectorHighLoadWeight",50), ("infectorLowLoadWeight",10), ("infectorOperationWeight",15), ("infectorWorkLongWeight",10), ("infectorWavingWeight",15),
+                ("infectorSpikingWeight",0), ("infectorOverloadWeight",0) })
                 FragilityWitness.Set(director,pair.field,pair.value);
             bool oldAuto = director.AutoGenerationEnabled;
             bool oldRandomize = director.RandomizeSeed;
@@ -132,8 +133,8 @@ namespace Uptime.Connections.EditorTools
                     trace.normalOperations.Last().desiredLoad : trace.normalOperations[0].desiredLoad;
                 float elevated = structure == InfectorStructure.Delayed ?
                     plan.Operations.Last().DesiredLoad : plan.Operations[0].DesiredLoad;
-                Check(elevated >= normalLoad * 2.5f - 0.001f &&
-                    elevated <= normalLoad * 4f + 0.001f &&
+                Check(elevated >= normalLoad * 4f - 0.001f &&
+                    elevated <= normalLoad * 5f + 0.001f &&
                     infector.finalNominalDeliverySeconds >= infector.normalNominalDeliverySeconds - 0.01f,
                     "high LOAD raises demand without compressing delivery time");
             }
@@ -163,11 +164,12 @@ namespace Uptime.Connections.EditorTools
                     "WAVING signature, natural noise, and conservative delivery evidence");
                 var wave = plan.Operations[selections[0].operationIndex].Behaviors.Single(b =>
                     b.Kind == ConnectionBehaviorKind.Waving);
-                Check(wave.MinimumLoadOffset < 0f && wave.MaximumLoadOffset >= 0.4f &&
+                Check(wave.MinimumLoadOffset == 0f && wave.MaximumLoadOffset >= 3f &&
+                    wave.MaximumLoadOffset <= 5f && wave.NonproductiveLoad &&
                     wave.StartAfterSeconds >= 2f && wave.StartAfterSeconds <= 5f &&
-                    wave.WavePeriodSeconds >= 15f && wave.WavePeriodSeconds <= 30f &&
+                    wave.WavePeriodSeconds >= 12f && wave.WavePeriodSeconds <= 20f &&
                     wave.WorkRateMultiplier == 1f,
-                    "WAVING sampled bounds, period, onset, and productive WORK");
+                    "WAVING sampled excess bounds, period, onset, and normal WORK factor");
             }
             }
             director.QueueSpawnPlan(plan, "infector-witness");
@@ -416,8 +418,9 @@ namespace Uptime.Connections.EditorTools
             }
             Check(ordinary + outliers == 2500 && outliers > 160 && outliers < 240 &&
                 waves > outliers * 0.23f && waves < outliers * 0.37f &&
-                Mathf.Abs(benignMaximums.Average() - hostileMaximums.Average()) < 0.25f,
-                "8% total benign outliers; about 30% WAVING, sampled like INFECTOR WAVING");
+                hostileMaximums.All(max => max >= 3f && max <= 5f) &&
+                benignMaximums.All(max => max <= 1.5f),
+                "8% benign outliers; about 30% retain signed WAVING while INFECTOR uses excess WAVING");
             Debug.Log($"InfectorWitness benign sample: outliers={outliers}/2500, " +
                 $"waves={waves}/{outliers}, benignWaveMaxMean={benignMaximums.Average():F2}, " +
                 $"infectorWaveMaxMean={hostileMaximums.Average():F2}");
@@ -432,14 +435,20 @@ namespace Uptime.Connections.EditorTools
             TimedModifierBehaviorDefinition wave = stage.Behaviors.Single(b =>
                 b.Kind == ConnectionBehaviorKind.Waving);
             float negativeBase = Mathf.Min(stage.DesiredLoad, 2f);
-            Check(wave.MinimumLoadOffset <= -negativeBase * 0.4f + 0.001f &&
+            Check(plan.IsHostile ?
+                wave.NonproductiveLoad && wave.MinimumLoadOffset == 0f &&
+                wave.MaximumLoadOffset >= 3f && wave.MaximumLoadOffset <= 5f &&
+                wave.WavePeriodSeconds >= 12f && wave.WavePeriodSeconds <= 20f &&
+                wave.StartAfterSeconds >= 2f && wave.StartAfterSeconds <= 5f :
+                !wave.NonproductiveLoad &&
+                wave.MinimumLoadOffset <= -negativeBase * 0.4f + 0.001f &&
                 wave.MinimumLoadOffset >= -negativeBase * 0.75f - 0.001f &&
                 wave.MaximumLoadOffset >= 0.4f - 0.001f &&
                 wave.MaximumLoadOffset <= Mathf.Max(0.4f,
                     Mathf.Min(1.5f, stage.DesiredLoad * 0.75f)) + 0.001f &&
                 wave.WavePeriodSeconds >= 15f && wave.WavePeriodSeconds <= 30f &&
                 wave.StartAfterSeconds >= 2f && wave.StartAfterSeconds <= 5f,
-                "shared waveform sampler respects base-relative bounds, period, and onset");
+                "hostile excess and benign signed WAVING retain their separate ranges");
             maximums.Add(wave.MaximumLoadOffset);
         }
 
@@ -503,9 +512,10 @@ namespace Uptime.Connections.EditorTools
             float onset = corrected.Operations[last].Behaviors.Single(b =>
                 b.Kind == ConnectionBehaviorKind.Waving).StartAfterSeconds;
             Check(decision.deliveryWindowCorrectionReason ==
-                    "waving_conservative_delivery_window" &&
+                    "temporal_productive_delivery_window" &&
                 decision.finalConservativeDeliverySeconds >= 25f - 0.001f &&
-                decision.finalOperationConservativeSeconds >= onset + 18f - 0.001f &&
+                decision.finalOperationConservativeSeconds >= onset +
+                    corrected.Operations[last].Behaviors.Single(b => b.Kind == ConnectionBehaviorKind.Waving).WavePeriodSeconds * .5f + 18f - 0.001f &&
                 corrected.Operations[0].TotalWork ==
                     corrected.GenerationTrace.normalOperations[0].totalWork &&
                 corrected.Operations[last].TotalWork >

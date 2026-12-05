@@ -171,7 +171,7 @@ namespace Uptime.Connections
     public enum LoaderStructure { Single, Delayed }
     public enum LoaderPattern { Immediate, Overload, Spiking }
     public enum InfectorStructure { Standard, Delayed }
-    public enum InfectorSignature { None, HighLoad, LowLoad, OperationDeviation, WorkLong, Waving }
+    public enum InfectorSignature { None, HighLoad, LowLoad, OperationDeviation, WorkLong, Waving, Spiking, Overload }
 
     // Internal generation evidence; the concrete operation plan remains authoritative.
     [Serializable]
@@ -180,6 +180,11 @@ namespace Uptime.Connections
         public string structure;
         public string primarySignature;
         public string secondarySignature;
+        public int[] normalSourceOperationIndexes;
+        public int temporalOperationIndex = -1;
+        public float temporalVisibleAtSeconds;
+        public float temporalStageConservativeSeconds;
+        public float temporalPostExcursionSeconds;
         public int deliveryOperationIndex;
         public float normalNominalDeliverySeconds;
         public float composedNominalDeliverySeconds;
@@ -191,7 +196,13 @@ namespace Uptime.Connections
         public float deliveryWindowWorkAdded;
         public string deliveryWindowCorrectionReason;
 
-        public InfectorGenerationRecord Copy() => (InfectorGenerationRecord)MemberwiseClone();
+        public InfectorGenerationRecord Copy()
+        {
+            var copy = (InfectorGenerationRecord)MemberwiseClone();
+            copy.normalSourceOperationIndexes = normalSourceOperationIndexes == null ? null :
+                (int[])normalSourceOperationIndexes.Clone();
+            return copy;
+        }
     }
 
     // Internal, concrete attack intent; ordinary inspection never reads this plan.

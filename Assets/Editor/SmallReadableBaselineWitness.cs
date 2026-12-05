@@ -36,7 +36,7 @@ namespace Uptime.Connections.EditorTools
                 Check(ops.Mode==CompanyOperationsMode.Disabled&&ops.ContentVariant==CompanyContentVariant.Small,"authored explicit Small content and Disabled opt-in default");
                 Check(h.Nodes.Select(n=>n.View.NodeId).OrderBy(x=>x).SequenceEqual(new[]{"API","AUTH","CACHE","DB","EXT1"})&&h.PhysicalLinks.Length==4,"Small retains its five nodes and four physical links");
                 Check(h.ShiftWorkTarget==1000&&h.BusinessFailureLimit==10&&h.ImportantFailureMultiplier==3&&t.LegitimateWorkloadMultiplier==1.5f&&Math.Abs(t.LegitimateMeanArrivalSeconds-23.225807f)<.001&&t.HostileMeanIntervalSeconds==45&&t.ImportantConnectionChance==.05f,"accepted goals/costs/capacity pacing/workload and requested ambient importance");
-                Check(t.BenignOutlierChance==0&&t.SubtleDeliveryChance==0&&t.InfectorDelayedChance==.1f&&t.LoaderDelayedChance==.15f&&t.InfectorHighLoadWeight==60&&t.InfectorWavingWeight==40&&t.InfectorLowLoadWeight==0&&t.InfectorOperationWeight==0&&t.InfectorWorkLongWeight==0,"Small authored readable generation tuning");
+                Check(t.BenignOutlierChance==0&&t.SubtleDeliveryChance==0&&t.InfectorDelayedChance==.1f&&t.LoaderDelayedChance==.15f&&t.InfectorHighLoadWeight==35&&t.InfectorWavingWeight==25&&t.InfectorSpikingWeight==25&&t.InfectorOverloadWeight==15&&t.InfectorLowLoadWeight==0&&t.InfectorOperationWeight==0&&t.InfectorWorkLongWeight==0,"Small authored readable generation tuning");
                 var settings=(CompanyShiftSettings)typeof(CompanyOperationsDirector).GetField("proceduralShift",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(ops);
                 var promotion=ops.Configuration.settings;
                 Check(settings.eventCount==2&&settings.firstEventMinSeconds==45&&settings.firstEventMaxSeconds==60&&settings.eventGapMinSeconds==65&&settings.eventGapMaxSeconds==85,"Small default two events with recovery gap65–85s");
@@ -98,10 +98,10 @@ namespace Uptime.Connections.EditorTools
             var benign=Enumerable.Range(0,32).Select(i=>t.GenerateBenignPlan(i)).ToArray();
             Check(benign.All(p=>!p.IsHostile&&p.GenerationTrace.generationDecision=="BENIGN_NORMAL"&&p.GenerationTrace.anomalies.Length==0)&&benign.SelectMany(p=>p.Operations).Select(o=>o.TotalWork).Distinct().Count()>1,"authored benign outliers absent while seeded WORK/LOAD variation remains");
             t.ResetDirector();var infectors=Enumerable.Range(0,48).Select(i=>t.GenerateInfectorPlanForWitness(i)).ToArray();
-            Check(infectors.All(p=>p.GenerationTrace.generationDecision=="DELIVERY_ANOMALOUS"&&new[]{"high-load","waving"}.Contains(p.GenerationTrace.infector.primarySignature)&&new[]{"none","high-load","waving"}.Contains(p.GenerationTrace.infector.secondarySignature)),"authored infector sampling contains no subtle/low-load/operation/work-long signature");
-            Check(infectors.Select(p=>p.GenerationTrace.infector.primarySignature).Distinct().Count()==2,"both HIGH LOAD and WAVING appear in bounded seeded sample");
+            Check(infectors.All(p=>p.GenerationTrace.generationDecision=="DELIVERY_ANOMALOUS"&&new[]{"high-load","waving","spiking","overload"}.Contains(p.GenerationTrace.infector.primarySignature)&&p.GenerationTrace.infector.secondarySignature=="none"),"authored infector sampling contains one overt LOAD pattern and no subtle/low-load/operation/work-long signature");
+            Check(infectors.Select(p=>p.GenerationTrace.infector.primarySignature).Distinct().Count()==4,"all four overt LOAD signatures appear in bounded seeded sample");
             var style=AssetDatabase.LoadAssetAtPath<ConnectionDisplayStyle>("Assets/Prefabs/Connections/Display/DisplayStyle.asset");
-            Check(infectors.Where(p=>p.GenerationTrace.infector.primarySignature=="waving").All(p=>p.GenerationTrace.infector.secondarySignature=="none"),"optional secondary skips gracefully when WAVING has no compatible positive-weight choice");
+            Check(infectors.All(p=>p.GenerationTrace.infector.secondarySignature=="none"),"optional secondary skips gracefully when no compatible positive-weight choice remains");
             contrast.Add("purpose,operation_index,secondary_signature,canonical_load,matched_legitimate_1_5x,high_load,high_vs_legitimate_ratio,legitimate_spacing,high_spacing");
             var waves=new List<string>{"purpose,operation_index,base_load,minimum_load,maximum_load,spacing_at_minimum,spacing_at_maximum"};
             foreach(var p in infectors.Where(p=>p.GenerationTrace.infector.primarySignature=="waving"))
@@ -118,9 +118,7 @@ namespace Uptime.Connections.EditorTools
                 int index=Enumerable.Range(0,p.Operations.Length).OrderByDescending(i=>p.Operations[i].DesiredLoad/normal[Math.Min(i,normal.Length-1)].desiredLoad).First();
                 float raw=normal[Math.Min(index,normal.Length-1)].desiredLoad,legit=raw*t.LegitimateWorkloadMultiplier,hostile=p.Operations[index].DesiredLoad,ratio=hostile/legit;
                 int changed=Enumerable.Range(0,p.Operations.Length).Count(i=>p.Operations[i].DesiredLoad/normal[Math.Min(i,normal.Length-1)].desiredLoad>1.0001f);
-                // Two HIGH LOAD picks may affect separate operations; only one changed operation means compounding.
-                bool compounded=p.GenerationTrace.infector.secondarySignature=="high-load"&&changed==1;
-                Check(ratio*t.LegitimateWorkloadMultiplier>=(compounded?6.25f:2.5f)-.001f&&ratio*t.LegitimateWorkloadMultiplier<=(compounded?16f:4f)+.001f,"single/separate-operation/compounded HIGH LOAD magnitude retained: "+p.ProfileId);
+                Check(changed>=1&&ratio*t.LegitimateWorkloadMultiplier>=4f-.001f&&ratio*t.LegitimateWorkloadMultiplier<=5f+.001f,"single HIGH LOAD magnitude retained: "+p.ProfileId);
                 contrast.Add(FormattableString.Invariant($"{p.ProfileId},{index},{p.GenerationTrace.infector.secondarySignature},{raw},{legit},{hostile},{ratio},{style.Spacing(legit)},{style.Spacing(hostile)}"));
             }
         }
