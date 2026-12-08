@@ -49,7 +49,7 @@ namespace Uptime.Connections.EditorTools
         private IEnumerator Capture()
         {
             var h=FindFirstObjectByType<SimulationHost>();var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
-            Check(!ops.PromotionalEmailEnabled&&h.ShiftWorkTarget==1500&&t.LegitimateWorkloadMultiplier==2.5f,"authored Advanced opt-in off; objectives and workload unchanged");
+            Check(!ops.PromotionalEmailEnabled&&h.ShiftWorkTarget==1250&&t.LegitimateWorkloadMultiplier==2.5f,"authored Advanced opt-in off; shift credit objective and workload");
             Time.timeScale=0;CompanyOperationsWitness.Configure(h,true,false,false,true);
             // Production reset seam, rather than calling BeginRun after resetting the recorder ourselves.
             h.ResetSimulation();

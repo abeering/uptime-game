@@ -48,7 +48,7 @@ namespace Uptime.Connections.EditorTools
             Check(a.OrdinaryWeight==5&&a.ReconnaissanceWeight==2&&a.PayloadWeight==2&&a.WormWeight==1&&a.PayloadLauncherWeight==1&&a.DirectDuelWeight==.25f&&a.ConnectionDuelWeight==1,"all seven authored relative activity weights");
             Check(t.BenignOutlierChance==(small?0:.02f)&&t.SubtleDeliveryChance==(small?0:.02f)&&t.InfectorDelayedChance==(small?.1f:.33f)&&t.LoaderDelayedChance==(small?.15f:.35f),"readability rates and retained DELAYED probabilities");
             Check(t.InfectorHighLoadWeight==35&&t.InfectorLowLoadWeight==(small?0:3)&&t.InfectorOperationWeight==(small?0:5)&&t.InfectorWorkLongWeight==(small?0:2)&&t.InfectorWavingWeight==(small?25:20)&&t.InfectorSpikingWeight==(small?25:20)&&t.InfectorOverloadWeight==15,"exact INFECTOR signature weights");
-            Check(t.ImportantConnectionChance==.05f&&h.ImportantFailureMultiplier==3&&h.BusinessFailureLimit==10&&h.ShiftWorkTarget==(small?1000:1500)&&t.LegitimateMeanArrivalSeconds==(small?23.225807f:20f),"business pacing, objectives and importance unchanged");
+            Check(t.ImportantConnectionChance==.05f&&h.ImportantFailureMultiplier==3&&h.BusinessFailureLimit==10&&h.ShiftWorkTarget==(small?800:1250)&&t.LegitimateMeanArrivalSeconds==(small?23.225807f:20f),"business pacing, shift-credit objectives and importance");
         }
         private static string Digest(string text)=>BitConverter.ToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-","");
         private static string ActivityTrace(SimulationHost h,Dictionary<string,int> counts)

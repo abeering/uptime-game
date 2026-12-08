@@ -76,7 +76,7 @@ namespace Uptime.Connections.EditorTools
                     h=Open(scene);a=Add(h,stages:new[]{new OperationStage(OperationKind.Write,.4f,4,"First"),new OperationStage(OperationKind.Read,100,4,"Second")});
                     Until(h,()=>a.CurrentOperationIndex==1&&a.CompletedWork>1);var firstDestination=a.OperationDestinationAt(0);deadline=a.ServiceDeadlineSeconds;
                     h.TrySetCachePurpose("product-lookup",out _);Check(a.CompletedOperationCount==1&&a.OperationDestinationAt(0)==firstDestination&&a.ServiceDeadlineSeconds==deadline&&a.CompletedWork==0,"prior operation history survives reactive later READ reset");
-                    Until(h,()=>a.IsComplete);Check(h.WorkCreditCount==1&&Math.Abs(h.CreditedWork-100.4)<.001,"multi-operation job retains original business value once");
+                    Until(h,()=>a.IsComplete);Check(h.WorkCreditCount==1&&Math.Abs(h.CreditedWork-25.1)<.001,"multi-operation job retains original shift credit once");
                     // Timeout and blackout keep existing interruption/accounting behavior during intervention.
                     h=Open(scene);a=Add(h);Until(h,()=>a.CompletedWork>1);deadline=a.ServiceDeadlineSeconds;h.TrySetCachePurpose("product-lookup",out _);h.TryInjectInfection("API",InfectionKind.Blackout,0,out _);
                     Check(a.Resolution==ConnectionResolution.Canceled&&a.TerminationPhase==Lifecycle.Rerouting&&h.LegitimateFailureCount==1&&h.CreditedWork==0,"retained-prefix blackout interrupts reactive reroute once");

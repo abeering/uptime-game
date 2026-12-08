@@ -32,7 +32,7 @@ namespace Uptime.Connections
     {
         [Header("Business reliability / single shift (opt out for historical fixtures)")]
         [SerializeField] private bool shiftEnabled;
-        [SerializeField, Min(.01f)] private float shiftWorkTarget = 1000f;
+        [SerializeField, Min(.01f)] private float shiftWorkTarget = 800f;
         [SerializeField, Min(1)] private int businessFailureLimit = 10;
         private readonly Dictionary<string, BusinessWorkCredit> workCredits =
             new Dictionary<string, BusinessWorkCredit>(StringComparer.OrdinalIgnoreCase);
@@ -95,7 +95,7 @@ namespace Uptime.Connections
             runEnding = RunEnding.None; creditedWork = 0; workCredits.Clear();
             businessFailures.Clear(); LastWorkCredit = 0; WorkCreditRevision = 0;
             if (float.IsNaN(shiftWorkTarget) || float.IsInfinity(shiftWorkTarget) || shiftWorkTarget <= 0)
-                throw new InvalidOperationException("WORK target must be finite and positive.");
+                throw new InvalidOperationException("SHIFT CREDIT target must be finite and positive.");
             if (importantFailureMultiplier < 1) throw new InvalidOperationException("IMPORTANT failure multiplier must be positive.");
             if (businessFailureLimit < 1) throw new InvalidOperationException("Failure limit must be positive.");
         }

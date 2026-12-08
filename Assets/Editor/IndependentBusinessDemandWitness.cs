@@ -79,7 +79,7 @@ namespace Uptime.Connections.EditorTools
                 {
                     EditorSceneManager.OpenScene(scene); var authored = UnityEngine.Object.FindFirstObjectByType<SimulationHost>(); var traffic = authored.GetComponent<ConnectionTrafficDirector>();
                     Check(traffic.LegitimateWorkloadMultiplier == 1.5f && traffic.LegitimateMeanArrivalSeconds == (scene == CanonicalSceneAuthoring.Scenes[0] ? 23.225807f : 20f) &&
-                        authored.ShiftEnabled && authored.BusinessFailureLimit == 10 && authored.ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 1000 : 1500), scene + " accepted authored rates, workload and shift objectives");
+                        authored.ShiftEnabled && authored.BusinessFailureLimit == 10 && authored.ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 800 : 1250), scene + " authored rates, workload and shift-credit objectives");
                     var baseline = Scenario(scene, "healthy"); var schedule = Schedule(baseline); var recipes = Recipes(baseline); Retain(baseline, "healthy");
                     Check(schedule.Length > 1 && baseline.WorkCreditCount > 0, scene + " healthy real lifecycle completes jobs and earns business WORK");
                     foreach (string condition in new[] { "congested", "kill", "outage" })
@@ -135,8 +135,9 @@ namespace Uptime.Connections.EditorTools
             t.Profiles.Single(p => p.id == "product-lookup").operations[0].meanWork = 0;
             Set(t, "nextBusinessDemandAt", 0d); h.StepSimulation(.02f);
             Check(t.BusinessDemand.arrived == 1 && t.BusinessDemand.admitted == 0 && t.BusinessDemand.unadmitted == 1 &&
-                h.Recorder.CurrentLog.events.Any(e => e.type == "business_demand_unadmitted" && e.reason.StartsWith("queue_failed:")),
-                scene + " invalid concrete plan records queue rejection without phantom admission");
+                h.Recorder.CurrentLog.events.Any(e => e.type == "business_demand_unadmitted" &&
+                    (e.reason.StartsWith("generation_failed:") || e.reason.StartsWith("queue_failed:"))),
+                scene + " invalid concrete plan records rejection without phantom admission");
             h = Open(scene); t = h.GetComponent<ConnectionTrafficDirector>(); t.AutoGenerationEnabled = false; h.StepSimulation(120);
             Check(t.BusinessDemand.arrived == 0, scene + " explicit ambient disable creates no demand");
             t.AutoGenerationEnabled = true; h.StepSimulation(.02f); Check(t.BusinessDemand.arrived == 0 && t.BusinessDemand.nextArrivalAtSeconds > h.SimulationTimeSeconds,

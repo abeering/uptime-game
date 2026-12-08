@@ -85,7 +85,7 @@ namespace Uptime.Connections
         private void RenderShift()
         {
             if (clockText != null) clockText.text = "UPTIME " + SimulationHost.FormatUptime(host.SimulationTimeSeconds);
-            if (valueText != null) valueText.text = $"WORK {System.Math.Floor(host.CreditedWork):0} / {host.ShiftWorkTarget:0.##}";
+            if (valueText != null) valueText.text = $"CREDIT {System.Math.Floor(host.CreditedWork):0} / {host.ShiftWorkTarget:0.##}";
             if (businessFailureText != null)
             {
                 businessFailureText.text = $"FAILURES {host.BusinessFailureUnits} / {host.BusinessFailureLimit}";
@@ -110,7 +110,7 @@ namespace Uptime.Connections
             }
             if (rateText != null)
             {
-                rateText.text = Time.unscaledTimeAsDouble < creditVisibleUntil ? $"+{receiptDelta:0.##} WORK" : "";
+                rateText.text = Time.unscaledTimeAsDouble < creditVisibleUntil ? $"+{receiptDelta:0.##} CREDIT" : "";
                 rateText.color = recoveringColor;
             }
         }

@@ -82,7 +82,7 @@ namespace Uptime.Connections.EditorTools
                     foreach (var plan in new[] { a, b })
                     {
                         var c = h.FindConnection(plan.ConnectionId);
-                        Check(c.IsActive && c.DesiredLoad == 5 * multiplier && c.CurrentTotalWork == 100 * multiplier && c.BusinessWorkValue == 100 &&
+                        Check(c.IsActive && c.DesiredLoad == 5 * multiplier && c.CurrentTotalWork == 100 * multiplier && c.BusinessWorkValue == 20 &&
                             Math.Abs(c.ServiceBudgetSeconds - 30) < .001 && h.CreditedWork == 0,
                             scene + " " + multiplier + "x two real queued jobs: scaled processing, same business value/budget, no partial credit");
                         Check(Math.Abs(c.AllocatedLoad - 5) < .001 && c.Performance == (multiplier == 1 ? LoadPerformance.AtSpeed : LoadPerformance.Slowed),

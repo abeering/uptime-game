@@ -776,7 +776,7 @@ namespace Uptime.Connections
             metadata.legitimateWorkloadMultiplier = trafficDirector != null ? trafficDirector.LegitimateWorkloadMultiplier : 1f;
             metadata.shiftWorkTarget = host.ShiftWorkTarget;
             metadata.businessFailureLimit = host.BusinessFailureLimit;
-            metadata.businessWorkPolicy = "completed_legitimate_connection_authored_work";
+            metadata.businessWorkPolicy = "completed_legitimate_connection_nominal_duration_credit_v0";
             metadata.integrityEnabled = host.IntegrityEnabled;
             if (host.Integrity != null)
             {
@@ -2174,7 +2174,8 @@ namespace Uptime.Connections
             result.target = result.route[result.route.Length - 1];
             for (int i = 0; i < result.operations.Length; i++)
             {
-                if (!definition.BusinessWorkValue.HasValue) result.businessWorkValue += definition.WorkAt(i);
+                if (!definition.BusinessWorkValue.HasValue)
+                    result.businessWorkValue += ConnectionSpawnPlan.CreditFor(definition.WorkAt(i), definition.LoadAt(i));
                 float load = definition.LoadAt(i);
                 result.operations[i] = new OperationRecord { intendedDestinationNodeId = definition.DestinationAt(i)?.NodeId, kind = definition.OperationAt(i).ToString(),
                     completionEffect = definition.EffectAt(i).ToString(),

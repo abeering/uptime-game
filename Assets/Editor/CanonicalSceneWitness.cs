@@ -70,7 +70,7 @@ namespace Uptime.Connections.EditorTools
                 authoredDirective.Directive == HackerDirective.SPREAD && authoredDirective.CommitmentSeconds == 60 &&
                 authoredDirective.PreferenceProbability == .7f && authored.GetComponent<SimulationHost>().ShiftEnabled &&
                 authored.GetComponent<SimulationHost>().BusinessFailureLimit == 10 &&
-                authored.GetComponent<SimulationHost>().ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 1000 : 1500),
+                authored.GetComponent<SimulationHost>().ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 800 : 1250),
                 scene + " actual authored generation/catalog/directive and independent shift objectives before fixture overrides");
             var host = Open(scene, auto: true); bool small = scene == CanonicalSceneAuthoring.Scenes[0];
             var traffic = host.GetComponent<ConnectionTrafficDirector>();

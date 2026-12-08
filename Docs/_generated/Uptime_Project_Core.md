@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:34ba46195e7c95f3a1ea2f879c009788cbaf97f37efaa47ea3a04829c4c779d2`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:36ac86f056a8e7d46f8c83dceedc900d33ca0dd8596114f4c9d1850a1b0c4147`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -377,6 +377,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Shift Credit V0 — stacked implementation on #147:** Successful legitimate connections now grant immutable shift credit equal to the sum of each concrete base operation's `TotalWork / DesiredLoad`, captured after sampling and anomaly composition and before legitimate workload scaling. Processing WORK, requested LOAD, service budgets, failure units, importance treatment, company events, CACHE and routing retain their mechanics. Small requires 800 CREDIT; Advanced requires 1250 CREDIT. The strip, result and receipt delta say CREDIT, while inspect and `work` retain processing WORK. Recorder schema 4 keeps its existing numeric fields and sets `run.businessWorkPolicy = completed_legitimate_connection_nominal_duration_credit_v0` for new runs. Prior raw-WORK recordings retain their original policy and meaning. See [Shift Credit follow-up](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-business-reliability-shift-v0.md#shift-credit-v0-follow-up) and [validation and manual review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsShiftCreditV0/README.md). Earlier entries below retain their source-phase tuning and provenance.
 
 **Overt Threats V1 — implementation branch based on draft #146:** Generated INFECTORs add SPIKING/OVERLOAD and stronger HIGH LOAD plus positive-only excess WAVING. Small and Advanced have separate provisional primary weights; only one LOAD-pattern signature is selected per plan. Ambient Payload Launcher, Reconnaissance and Duel intrusion carriers gain short, equally selected excess LOAD rhythms. Productive WORK, effects, existing pacing and benign/authored behavior retain their owners. See [exact generation contract](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-overt-threats-v1.md) and [validation and manual review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsOvertThreatsV1/README.md). Earlier tuning entries below retain their phase provenance.
 

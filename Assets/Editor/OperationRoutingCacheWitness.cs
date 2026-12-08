@@ -45,17 +45,17 @@ namespace Uptime.Connections.EditorTools
                 {
                     var h = Open(scene); var a = Add(h, "empty"); h.StepSimulation(4);
                     Check(!a.IsCached && a.TargetNode.NodeId == "DB" && a.Route.SequenceEqual(a.Definition.Route), scene + " empty policy retains original authored physical route");
-                    Near(a.DesiredLoad, 5, "empty requested LOAD"); Near(a.CurrentTotalWork, 100, "empty processing WORK"); Near(a.BusinessWorkValue, 100, "empty business value"); Near(a.ServiceBudgetSeconds, 30, "empty service budget");
+                    Near(a.DesiredLoad, 5, "empty requested LOAD"); Near(a.CurrentTotalWork, 100, "empty processing WORK"); Near(a.BusinessWorkValue, 20, "empty shift credit"); Near(a.ServiceBudgetSeconds, 30, "empty service budget");
                     h = Open(scene); Check(h.TrySetCachePurpose("PRODUCT-LOOKUP", out _), "known stable read PURPOSE canonicalized");
                     a = Add(h, "cached", new[] { new OperationStage(OperationKind.Read, 100, 5, "Read with evidence", logs: new[] {
                         new PlannedOperationLog(.1f, "first"), new PlannedOperationLog(.5f, "middle"), new PlannedOperationLog(1, "last") }) });
                     Check(a.IsCached && a.TargetNode == h.CacheConfigurationNode && a.Routing.IntendedDestination.NodeId == "DB", scene + " READ redirects before traversal");
-                    Near(a.CurrentTotalWork, 25, "cached WORK25"); Near(a.DesiredLoad, 2.5, "cached LOAD2.5"); Near(a.BusinessWorkValue, 100, "cached original business100");
+                    Near(a.CurrentTotalWork, 25, "cached WORK25"); Near(a.DesiredLoad, 2.5, "cached LOAD2.5"); Near(a.BusinessWorkValue, 20, "cached original credit20");
                     Check(a.Definition.WorkAt(0) == 100 && a.Definition.LoadAt(0) == 5, "concrete source definition remains unmodified");
                     var locked = a.Routing; var lockedRoute = a.Route; h.StepSimulation(4); Near(a.ServiceBudgetSeconds, 30, "cached retains original30 service budget");
                     h.TrySetCachePurpose("product-lookup", out _); h.StepSimulation(.02f);
                     Check(ReferenceEquals(a.Routing, locked) && ReferenceEquals(a.Route, lockedRoute) && a.IsCached && a.CurrentTotalWork == 25, "unchanged policy never reroutes/reprices committed READ");
-                    Until(h, () => a.IsComplete); Near(h.CreditedWork, 100, "whole cached job credits original business value");
+                    Until(h, () => a.IsComplete); Near(h.CreditedWork, 20, "whole cached job credits original shift credit");
                     Check(h.WorkCreditCount == 1 && h.LegitimateFailureCount == 0 && a.EmittedLogs.Select(l => l.Activity).SequenceEqual(new[] { "first", "middle", "last" }) && a.EmittedLogs.Last().WorkThreshold == 25, "cached completion preserves every earned evidence milestone and exact-once credit");
                     var routing = h.Recorder.CurrentLog.events.Single(e => e.type == "operation_route_committed").operationRouting;
                     Check(routing.cached && routing.selectedCachePurpose == "product-lookup" && routing.actualDestination == "CACHE" && routing.intendedDestination == "DB" && routing.processingWork == 25 && routing.processingLoad == 2.5 && routing.originalWork == 100 && routing.route.Last() == "CACHE" && h.Recorder.CurrentLog.run.cachedWorkMultiplier == .25f, "recorder joins original requirements, committed path, locked efficiency and metadata");
@@ -82,7 +82,7 @@ namespace Uptime.Connections.EditorTools
                     Check(a.HasEstablished && a.ServiceDeadlineSeconds == deadline && a.BusinessWorkValue == business && h.CreditedWork == 0, "route traversal retains original deadline/value and no partial credit");
                     h.TrySetCachePurpose("product-lookup", out _); Until(h, () => a.CurrentOperationIndex == 2 && a.Routing != null);
                     Check(a.IsCached && a.TargetNode.NodeId == "CACHE" && a.IsRerouting && a.ServiceDeadlineSeconds == deadline, "next READ independently uses then-current policy");
-                    Until(h, () => a.IsComplete); Check(a.Resolution == ConnectionResolution.Completed && h.CreditedWork == 36 && h.WorkCreditCount == 1, "mixed arc credits once only after final operation");
+                    Until(h, () => a.IsComplete); Check(a.Resolution == ConnectionResolution.Completed && h.CreditedWork == 9 && h.WorkCreditCount == 1, "mixed arc credits once only after final operation");
                     Check(h.Recorder.CurrentLog.events.Count(e => e.type == "operation_route_committed") == 3 && h.Recorder.CurrentLog.events.Count(e => e.type == "operation_started") == 3 && h.Recorder.CurrentLog.events.Count(e => e.type == "connection_established") == 1, "three operation decisions/starts, one persistent connection establishment");
                     h = Open(scene); h.TrySetCachePurpose("product-lookup", out _); var peers = Enumerable.Range(0, 3).Select(i => Add(h, "cache" + i, new[] { new OperationStage(OperationKind.Read, 1000, 8, "Contended") })).ToArray();
                     var ordinary = Add(h, "ordinary", new[] { new OperationStage(OperationKind.Read, 1000, 8, "DB") }, purpose: "sales-export"); h.StepSimulation(4);
@@ -135,7 +135,7 @@ namespace Uptime.Connections.EditorTools
                     {
                         h = Open(scene); LoadBenefit(h); if (enabled) h.TrySetCachePurpose("product-lookup", out _); h.StepSimulation(40);
                         a = h.FindConnection(FixtureProduct); var b = h.FindConnection(FixtureSales);
-                        Check(enabled ? h.Ending == RunEnding.ShiftComplete && h.CreditedWork == 64 && h.WorkCreditCount == 2 && h.LegitimateFailureCount == 0 : h.Ending == RunEnding.Fired && h.CreditedWork == 0 && h.LegitimateFailureCount == 2, scene + " generated controlled CACHE " + enabled + " saves identical64 business value or loses both");
+                        Check(enabled ? h.Ending == RunEnding.ShiftComplete && Math.Abs(h.CreditedWork - 20) < .001 && h.WorkCreditCount == 2 && h.LegitimateFailureCount == 0 : h.Ending == RunEnding.Fired && h.CreditedWork == 0 && h.LegitimateFailureCount == 2, scene + " generated controlled CACHE " + enabled + " saves identical20 shift credit or loses both");
                         outcomes.Add(FormattableString.Invariant($"{Path.GetFileNameWithoutExtension(scene)},{enabled},{a.Resolution},{b.Resolution},{h.CreditedWork},{h.LegitimateFailureCount},{h.Ending}"));
                         Check(!h.TrySetCachePurpose("sales-export", out _), "ending gates configuration"); h.ResetSimulation(); Check(h.CachePurposeId == "" && h.ApiFavoredPurposeId == "" && h.CreditedWork == 0 && h.LegitimateFailureCount == 0, "restart clears both configurations and accounting");
                     }
@@ -150,7 +150,7 @@ namespace Uptime.Connections.EditorTools
         {
             var t = h.GetComponent<ConnectionTrafficDirector>(); t.AutoGenerationEnabled = t.HostileGenerationEnabled = false; t.RandomizeSeed = false; t.Seed = 1701;
             Set(t, "ambientOrigins", Array.Empty<AmbientOriginWeight>()); Set(t, "purposeTargetOverrides", Array.Empty<PurposeTargetOverride>()); Set(t, "normalWorkSpread", 0f); Set(t, "benignOutlierChance", 0f); Set(t, "legitimateWorkloadMultiplier", 2.5f); Set(h, "naturalLoadNoiseEnabled", false);
-            Set(h, "shiftEnabled", true); Set(h, "shiftWorkTarget", 64f); Set(h, "businessFailureLimit", 2);
+            Set(h, "shiftEnabled", true); Set(h, "shiftWorkTarget", 19.99f); Set(h, "businessFailureLimit", 2);
             foreach (var n in h.Nodes) { Set(n, "loadCapacity", 10f); Set(n, "baselineLoad", 0f); }
             foreach (string id in new[] { "product-lookup", "sales-export" })
             {
@@ -188,7 +188,7 @@ namespace Uptime.Connections.EditorTools
         {
             if (!Application.isPlaying) throw new InvalidOperationException("Enter canonical Play Mode first.");
             LoadBenefit(UnityEngine.Object.FindFirstObjectByType<SimulationHost>());
-            Debug.Log("CACHE fixture: eight seconds to ssh cache / select product-lookup / Enter / Escape. Empty policy loses both jobs; configured CACHE saves both for64 business WORK. Product=" + FixtureProduct + " Sales=" + FixtureSales + ". Stop/reload to discard temporary settings.");
+            Debug.Log("CACHE fixture: eight seconds to ssh cache / select product-lookup / Enter / Escape. Empty policy loses both jobs; configured CACHE saves both for20 shift credit. Product=" + FixtureProduct + " Sales=" + FixtureSales + ". Stop/reload to discard temporary settings.");
         }
         public static void Regressions()
         {
