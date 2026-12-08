@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace Uptime.Connections.EditorTools
     public static class CompanyShiftCompositionWitness
     {
         public const string Evidence="Docs/Review/ConnectionsProceduralShiftV0";
+        private const string CurrentEvidence="Docs/Review/ConnectionsContinuousCompanyOperationsV0";
         private static readonly List<string> checks=new();
         private static void Check(bool ok,string message){checks.Add((ok?"PASS ":"FAIL ")+message);if(!ok)throw new Exception(message);}
         public static void Set(object obj,string field,object value)=>CompanyOperationsWitness.Set(obj,field,value);
@@ -19,13 +21,13 @@ namespace Uptime.Connections.EditorTools
         public static SimulationHost Open(CompanyCircumstance force=CompanyCircumstance.ProductLaunch)
         {
             var h=CompanyOperationsWitness.Open(false,false);var ops=h.GetComponent<CompanyOperationsDirector>();
-            Set(ops,"mode",CompanyOperationsMode.ProceduralShift);Set(ops,"proceduralShift",new CompanyShiftSettings {forceCircumstance=force});
+            Set(ops,"mode",CompanyOperationsMode.ProceduralShift);Set(ops,"proceduralShift",new CompanyShiftSettings {forceCircumstance=force,eventCount=2});
             h.ResetSimulation();h.Recorder.BeginRun();ops.BeginRun();return h;
         }
         [MenuItem("Tools/Connections/Run Company Shift Composition Witness")]
         public static void Run()
         {
-            checks.Clear();Directory.CreateDirectory(Evidence);
+            checks.Clear();Directory.CreateDirectory(CurrentEvidence);
             try
             {
                 var selections=new HashSet<string>();
@@ -34,9 +36,10 @@ namespace Uptime.Connections.EditorTools
                     var a=CompanyShiftComposer.Compose(new CompanyShiftSettings(),seed,new PromotionalEmailSettings());
                     var b=CompanyShiftComposer.Compose(new CompanyShiftSettings(),seed,new PromotionalEmailSettings());
                     Check(Trace(a)==Trace(b),"same-seed circumstance/composition/arrival replay "+seed);selections.Add(Trace(a));
-                    Check(a.Events.Count==2&&a.Events.Select(p=>p.EventTypeId).Distinct().Count()==2&&a.Events.Select(p=>p.Id).Distinct().Count()==2,"two distinct types and instance IDs "+seed);
-                    Check(a.Events[0].StartsAtSeconds>=45&&a.Events[0].StartsAtSeconds<=60&&a.Events[1].StartsAtSeconds-a.Events[0].StartsAtSeconds>=45&&a.Events[1].StartsAtSeconds-a.Events[0].StartsAtSeconds<=70,"authored placement bounds "+seed);
-                    var r=a.Record();Check(r.events.All(e=>e.plannedRequestCount>0&&e.firstTrafficAtSeconds>=e.startsAtSeconds&&e.lastTrafficAtSeconds>=e.firstTrafficAtSeconds)&&a.Briefing.StartsAtSeconds==5,"manifest records planned traffic bounds and one delayed briefing "+seed);
+                    Check(a.Events.Count==20&&a.Events.Select(p=>p.Id).Distinct().Count()==20&&a.ArrivalSeeds.Distinct().Count()==20,"20-event horizon with unique instance IDs and arrival seeds "+seed);
+                    Check(a.Events[0].StartsAtSeconds>=45&&a.Events[0].StartsAtSeconds<=60&&
+                        Enumerable.Range(1,19).All(i=>a.Events[i].StartsAtSeconds-a.Events[i-1].StartsAtSeconds>=45&&a.Events[i].StartsAtSeconds-a.Events[i-1].StartsAtSeconds<=70),"authored placement bounds through long schedule "+seed);
+                    var r=a.Record();Check(r.compositionPolicy==CompanyShiftComposer.CompositionPolicy&&r.events.All(e=>e.plannedRequestCount>0&&e.firstTrafficAtSeconds>=e.startsAtSeconds&&e.lastTrafficAtSeconds>=e.firstTrafficAtSeconds)&&a.Briefing.StartsAtSeconds==5,"manifest records policy, planned traffic and one delayed briefing "+seed);
                 }
                 Check(selections.Count>1,"different seeds vary frozen composition");
                 Check(CompanyShiftComposer.Compose(new CompanyShiftSettings(),1569938791,new PromotionalEmailSettings()).CircumstanceId=="product-launch" &&
@@ -46,14 +49,83 @@ namespace Uptime.Connections.EditorTools
                 {
                     var settings=new CompanyShiftSettings {forceCircumstance=c,eventCount=3};
                     var plan=CompanyShiftComposer.Compose(settings,1701,new PromotionalEmailSettings());
-                    Check(plan.CircumstanceId==CompanyBusinessEvents.CircumstanceId(c)&&plan.Events.Select(p=>p.EventTypeId).OrderBy(x=>x).SequenceEqual(CompanyBusinessEvents.Pool(c).OrderBy(x=>x)),"forced circumstance selects its complete eligible pool: "+c);
+                    var opening=CompanyBusinessEvents.Opening(c);
+                    Check(plan.CircumstanceId==CompanyBusinessEvents.CircumstanceId(c)&&plan.Events.Take(opening.Length).Select(p=>p.EventTypeId).SequenceEqual(opening),"forced circumstance follows authored opening: "+c);
                     string frozen=Trace(plan);settings.eventCount=1;settings.firstEventMinSeconds=999;Check(Trace(plan)==frozen,"Inspector settings cannot mutate composed plan: "+c);
                     Check(plan.Events.All(p=>p.Instructions.Count(i=>i.kind==CompanyInstructionKind.InstantMessage)==1)&&plan.Briefing.Instructions.Count==1,"one shift briefing plus each event's contextual cue: "+c);
                 }
-                Content();Overlap();Endings();
+                LongSchedules();OptionalOnce();Content();Overlap();Endings();
             }
-            finally{File.WriteAllLines(Evidence+"/composition-checks.txt",checks);}
+            finally{File.WriteAllLines(CurrentEvidence+"/composition-checks.txt",checks);}
             Debug.Log("CompanyShiftCompositionWitness PASS: "+checks.Count+" assertions.");
+        }
+        private static void LongSchedules()
+        {
+            foreach(var variant in new[]{CompanyContentVariant.Advanced,CompanyContentVariant.Small})
+            foreach(var c in new[]{CompanyCircumstance.ProductLaunch,CompanyCircumstance.FinancialAudit,CompanyCircumstance.AccidentalVirality})
+            {
+                var settings=new CompanyShiftSettings { forceCircumstance=c,eventCount=20 };
+                if(variant==CompanyContentVariant.Small){settings.eventGapMinSeconds=65;settings.eventGapMaxSeconds=85;}
+                var plan=CompanyShiftComposer.Compose(settings,1701,new PromotionalEmailSettings(),variant);
+                var record=plan.Record();var opening=CompanyBusinessEvents.Opening(c,variant);
+                var catalog=CompanyBusinessEvents.Catalog(c,variant);
+                Check(plan.Events.Count==20&&plan.Events.Take(opening.Length).Select(e=>e.EventTypeId).SequenceEqual(opening)&&
+                    plan.Events.Last().StartsAtSeconds>400&&plan.Events.All(e=>catalog.Any(type=>type.Id==e.EventTypeId)),
+                    variant+"/"+c+" opening prefix, eligible catalog and finite horizon beyond plausible shift");
+                Check(catalog.Where(type=>!type.Repeatable).All(type=>plan.Events.Count(e=>e.EventTypeId==type.Id)<=1)&&
+                    plan.Events.Skip(opening.Length).Any(e=>catalog.Single(type=>type.Id==e.EventTypeId).Repeatable)&&
+                    record.events.Select(e=>e.arrivalSeed).Distinct().Count()==20&&record.events.Select(e=>e.instanceId).Distinct().Count()==20,
+                    variant+"/"+c+" once-only scope, repeatable continuation and independent instance seeds");
+                Check(record.openingEventTypeIds.SequenceEqual(opening)&&
+                    record.events.Take(Math.Min(opening.Length,20)).Select((e,i)=>e.openingSequenceIndex==i&&e.selectionSource=="opening").All(x=>x)&&
+                    record.events.Skip(opening.Length).All(e=>e.openingSequenceIndex==-1&&e.selectionSource!="opening"),
+                    variant+"/"+c+" frozen recurrence and opening provenance");
+            }
+            var h=CompanyOperationsWitness.Open(false,false);var ops=h.GetComponent<CompanyOperationsDirector>();
+            Set(ops,"mode",CompanyOperationsMode.ProceduralShift);
+            Set(ops,"proceduralShift",new CompanyShiftSettings {forceCircumstance=CompanyCircumstance.FinancialAudit,eventCount=20});
+            var timer=System.Diagnostics.Stopwatch.StartNew();h.ResetSimulation();h.Recorder.BeginRun();ops.BeginRun();timer.Stop();
+            var manifest=ops.CurrentShiftPlan.Record();
+            Check(manifest.events.Length==20&&Events(h,"company_event_planned").Length==21&&
+                Events(h,"company_request_generated").Length==0&&h.RuntimeConnections.Count==0&&
+                ops.PendingInstructionCount>20&&timer.Elapsed.TotalSeconds<30,
+                "20-event initialization freezes manifest and instructions without early request materialization ("+timer.ElapsedMilliseconds+" ms)");
+            timer.Restart();bool exported=h.Recorder.FlushAndExportForDiagnostics();timer.Stop();
+            Check(exported&&File.Exists(h.Recorder.OutputPath)&&h.Recorder.CurrentLog.run.companyShift.events.Length==20&&timer.Elapsed.TotalSeconds<30,
+                "20-event manifest survives recorder diagnostic export ("+timer.ElapsedMilliseconds+" ms; "+new FileInfo(h.Recorder.OutputPath).Length+" bytes)");
+            File.WriteAllText(CurrentEvidence+"/financial-audit-manifest.json",JsonUtility.ToJson(manifest,true));
+        }
+        private static void OptionalOnce()
+        {
+            var select=typeof(CompanyShiftComposer).GetMethod("SelectEventTypes",BindingFlags.Static|BindingFlags.NonPublic);
+            var catalog=new[]{new CompanyEventTypeDefinition("repeat-a",true),new CompanyEventTypeDefinition("repeat-b",true),
+                new CompanyEventTypeDefinition("once-a",false),new CompanyEventTypeDefinition("once-b",false)};
+            List<CompanyEventSelection> Choose(CompanyEventTypeDefinition[] types,string[] opening,int count,int seed)
+                =>(List<CompanyEventSelection>)select.Invoke(null,new object[]{types,opening,count,new System.Random(seed)});
+            bool optionalLater=false;
+            for(int seed=0;seed<64;seed++)
+            {
+                var choices=Choose(catalog,new[]{"repeat-a"},20,seed);
+                optionalLater|=choices.Skip(3).Any(e=>e.Source.StartsWith("optional_once"));
+                Check(choices.Count(e=>e.TypeId=="once-a")<=1&&choices.Count(e=>e.TypeId=="once-b")<=1&&
+                    Enumerable.Range(1,choices.Count-1).All(i=>choices[i].TypeId!=choices[i-1].TypeId),
+                    "optional once-only and avoidable repetition, synthetic seed "+seed);
+            }
+            Check(optionalLater,"optional once-only developments can occur after the opening rather than front-loading");
+            var single=Choose(new[]{new CompanyEventTypeDefinition("repeat",true)},Array.Empty<string>(),20,1701);
+            Check(single.Count==20&&single.All(e=>e.TypeId=="repeat"),"single-repeatable pool continues without exhaustion");
+            bool invalid=false;
+            try{Choose(catalog,new[]{"missing"},3,1);}catch(TargetInvocationException){invalid=true;}
+            Check(invalid,"opening reference outside eligible catalog is rejected");
+            invalid=false;
+            try{Choose(catalog,new[]{"once-a","once-a"},3,1);}catch(TargetInvocationException){invalid=true;}
+            Check(invalid,"opening cannot repeat a once-only type");
+            invalid=false;
+            try{Choose(catalog,new[]{"repeat-a","repeat-a"},3,1);}catch(TargetInvocationException){invalid=true;}
+            Check(invalid,"opening cannot repeat a type when another type is eligible");
+            var exhausted=Choose(new[]{new CompanyEventTypeDefinition("repeat",true),new CompanyEventTypeDefinition("once",false)},
+                new[]{"once","repeat","repeat"},3,1);
+            Check(exhausted.Count==3&&exhausted[2].TypeId=="repeat", "opening may repeat its sole remaining eligible type");
         }
         private static void Content()
         {
@@ -116,7 +188,7 @@ namespace Uptime.Connections.EditorTools
         private static void Retain(SimulationHost h,string name)
         {
             h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds);h.Recorder.FlushAndExportForDiagnostics();
-            File.WriteAllText(Evidence+"/"+name+".json",JsonUtility.ToJson(h.Recorder.CurrentLog,true));
+            File.WriteAllText(CurrentEvidence+"/"+name+".json",JsonUtility.ToJson(h.Recorder.CurrentLog,true));
         }
         public static void Regressions()
         {

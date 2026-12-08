@@ -1,5 +1,7 @@
 # Uptime — Current State
 
+**Connections continuous operations and opening pacing (implementation branch from `969ec4f`):** Both Connections scenes now schedule first generated ordinary demand within the 3–10-second opening window, then resume their existing exponential means. Procedural Shift mode precomposes 20 company event instances with authored opening and recurrence rules; the scenes still default to Disabled mode. This changes pacing without changing CREDIT goals, workload, threats, recipes, caps or Packet. See [Connections Current State](Connections/Current_State.md) for the active implementation contract and historical provenance.
+
 **Connections productive LOAD follow-up (draft #146):** [Productive LOAD V0](Connections/connections-productive-load-v0.md) separates productive WORK demand from extra consumption in the existing node pool. Generated LOADERs process rather than artificially freeze; normal completion may precede timed withdrawal. Threat Tuning V1 settings and Packet remain unchanged.
 
 **Connections tuning follow-up:** [Threat Tuning V1](Connections/connections-threat-tuning-v1.md), based on consolidated main `741a06e`, provisionally calibrates both scenes to 1.5× legitimate processing demand and the agreed hostile frequency/mix/readability settings. It retains business value, service budgets, company operations and mechanics; the December 1 2.5× checkpoint below is historical. Human playtesting will judge the new balance.

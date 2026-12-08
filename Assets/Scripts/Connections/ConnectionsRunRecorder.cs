@@ -79,6 +79,8 @@ namespace Uptime.Connections
     [Serializable] public sealed class TrafficConfiguration
     {
         public string legitimateArrivalPolicy;
+        public string openingArrivalPolicy;
+        public float openingArrivalWindowSeconds;
         public float legitimateMeanArrivalSeconds;
         public bool autoGenerationEnabled;
         public string ambientOriginId;
@@ -2060,6 +2062,8 @@ namespace Uptime.Connections
                 ambientIdentityHopChance = trafficDirector.AmbientIdentityHopChance,
                 ambientIdentityReactiveChance = trafficDirector.AmbientIdentityReactiveChance,
                 legitimateArrivalPolicy = "IndependentBusinessDemand",
+                openingArrivalPolicy = trafficDirector.OpeningArrivalPolicy.ToString(),
+                openingArrivalWindowSeconds = trafficDirector.OpeningArrivalWindowSeconds,
                 legitimateMeanArrivalSeconds = trafficDirector.LegitimateMeanArrivalSeconds,
                 deliveryChance = trafficDirector.DeliveryChance,
                 benignOutlierChance = trafficDirector.BenignOutlierChance,

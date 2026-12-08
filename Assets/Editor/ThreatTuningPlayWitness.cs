@@ -42,7 +42,10 @@ namespace Uptime.Connections.EditorTools
             {
                 Time.timeScale=0;EditorSceneManager.LoadSceneInPlayMode(fixture.Item1,new LoadSceneParameters(LoadSceneMode.Single));yield return null;
                 var h=FindFirstObjectByType<SimulationHost>();var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
-                t.RandomizeSeed=false;t.Seed=fixture.Item2;ThreatTuningWitness.Set(ops,"mode",CompanyOperationsMode.ProceduralShift);h.ResetSimulation();
+                t.RandomizeSeed=false;t.Seed=fixture.Item2;ThreatTuningWitness.Set(ops,"mode",CompanyOperationsMode.ProceduralShift);
+                // Retain the historical two-event threat-tuning capture independently of current scene defaults.
+                var historical=ops.Configuration.proceduralShift;historical.eventCount=2;
+                ThreatTuningWitness.Set(ops,"proceduralShift",historical);h.ResetSimulation();
                 Check(h.enabled&&t.AutoGenerationEnabled&&t.HostileGenerationEnabled&&h.ShiftEnabled&&h.IntegrityEnabled&&t.LegitimateWorkloadMultiplier==1.5f,"ordinary generated shift enabled: "+fixture.Item1+"/"+fixture.Item2);
                 Check(ops.CurrentShiftPlan!=null&&ops.CurrentShiftPlan.Events.Count==2&&h.Recorder.IsRecording,"procedural company manifest and journal active");
                 int policy=0,concessions=0;Time.timeScale=8;double deadline=Time.realtimeSinceStartupAsDouble+180;

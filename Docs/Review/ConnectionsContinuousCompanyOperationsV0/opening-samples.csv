@@ -1,0 +1,7 @@
+scene,seed,policy,first_ideal_due_seconds,first_spawn_seconds,arrivals_in_180s,longest_due_gap_seconds,gaps_over_30s
+Assets/Scenes/Connections.unity,961175309,UniformWindow,4.7099034249363,4.719996,8,61.1329210200189,1
+Assets/Scenes/Connections.unity,1215891385,UniformWindow,9.68554826671516,9.700032,4,40.3523690416489,3
+Assets/Scenes/Connections.unity,190528411,UniformWindow,9.39111982816417,9.400025,10,48.9947563770149,2
+Assets/Scenes/ConnectionsAdvanced.unity,961175309,UniformWindow,4.7099034249363,4.719996,8,52.6422358715646,1
+Assets/Scenes/ConnectionsAdvanced.unity,1215891385,UniformWindow,9.68554826671516,9.700032,6,59.8691822100565,2
+Assets/Scenes/ConnectionsAdvanced.unity,190528411,UniformWindow,9.39111982816417,9.400025,10,42.1899277612478,1

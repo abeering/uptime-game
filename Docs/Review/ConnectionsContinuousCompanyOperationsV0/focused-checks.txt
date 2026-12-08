@@ -1,0 +1,209 @@
+PASS Small existing host/traffic/company/communication bindings
+PASS authored explicit Small content and Disabled opt-in default
+PASS Small retains its five nodes and four physical links
+PASS accepted goals/costs/capacity pacing/workload and requested ambient importance
+PASS Small authored readable generation tuning
+PASS Small default 20-event horizon with recovery gap 65-85s
+PASS Small deterministic forced composition and variant manifest: ProductLaunch
+PASS Small long schedule, opening order, eligible types and once-only scope: ProductLaunch
+PASS Small authored quantities/eligible PURPOSEs/modest cap: promotional-email
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: conversion-push
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small short fixture truncates authored opening: ProductLaunch
+PASS Small deterministic forced composition and variant manifest: FinancialAudit
+PASS Small long schedule, opening order, eligible types and once-only scope: FinancialAudit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: sales-history-export
+PASS canonical Small destination/route and shift credit: sales-export
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small authored quantities/eligible PURPOSEs/modest cap: inventory-verification
+PASS canonical Small destination/route and shift credit: inventory-sync
+PASS Small short fixture truncates authored opening: FinancialAudit
+PASS Small deterministic forced composition and variant manifest: AccidentalVirality
+PASS Small long schedule, opening order, eligible types and once-only scope: AccidentalVirality
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small authored quantities/eligible PURPOSEs/modest cap: product-curiosity
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS canonical Small destination/route and shift credit: product-lookup
+PASS Small authored quantities/eligible PURPOSEs/modest cap: impulse-purchases
+PASS canonical Small destination/route and shift credit: cart-pricing
+PASS canonical Small destination/route and shift credit: order-submit
+PASS Small short fixture truncates authored opening: AccidentalVirality
+PASS unavailable Storefront PURPOSE rejected before automatic scheduling without substitution
+PASS Small standalone modest3 lookup/1 checkout fixture and both IM instructions
+PASS standalone variant recorded; cap released
+PASS Small reset clears requests/owners and replays composed plan
+PASS Small Disabled mode emits no automatic company activity
+PASS authored benign outliers absent while seeded WORK/LOAD variation remains
+PASS authored infector sampling contains one overt LOAD pattern and no subtle/low-load/operation/work-long signature
+PASS all four overt LOAD signatures appear in bounded seeded sample
+PASS optional secondary skips gracefully when no compatible positive-weight choice remains
+PASS single HIGH LOAD magnitude retained: order-submit
+PASS single HIGH LOAD magnitude retained: order-submit
+PASS single HIGH LOAD magnitude retained: inventory-sync
+PASS single HIGH LOAD magnitude retained: product-lookup
+PASS single HIGH LOAD magnitude retained: inventory-sync
+PASS single HIGH LOAD magnitude retained: cart-pricing
+PASS single HIGH LOAD magnitude retained: customer-login
+PASS single HIGH LOAD magnitude retained: product-lookup
+PASS single HIGH LOAD magnitude retained: customer-login
+PASS single HIGH LOAD magnitude retained: inventory-sync
+PASS single HIGH LOAD magnitude retained: sales-export
+PASS single HIGH LOAD magnitude retained: cart-pricing
+PASS single HIGH LOAD magnitude retained: inventory-sync
+PASS single HIGH LOAD magnitude retained: product-lookup

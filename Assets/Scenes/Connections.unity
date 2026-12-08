@@ -9290,6 +9290,8 @@ MonoBehaviour:
   randomizeSeed: 1
   initialGraceSeconds: 3
   legitimateMeanArrivalSeconds: 23.225807
+  openingArrivalPolicy: 1
+  openingArrivalWindowSeconds: 7
   ambientOriginId: EXT1
   ambientOrigins: []
   purposeTargetOverrides: []
@@ -11728,7 +11730,7 @@ MonoBehaviour:
   contentVariant: 1
   proceduralShift:
     forceCircumstance: 0
-    eventCount: 2
+    eventCount: 20
     briefingDelaySeconds: 5
     firstEventMinSeconds: 45
     firstEventMaxSeconds: 60

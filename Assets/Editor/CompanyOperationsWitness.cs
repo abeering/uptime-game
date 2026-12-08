@@ -14,6 +14,7 @@ namespace Uptime.Connections.EditorTools
     {
         public const string Scene="Assets/Scenes/ConnectionsAdvanced.unity";
         public const string Evidence="Docs/Review/ConnectionsCompanyOperationsV0";
+        private const string CurrentEvidence="Docs/Review/ConnectionsContinuousCompanyOperationsV0";
         private static readonly List<string> checks=new(),comparison=new();
         public static void Set(object o,string name,object value)=>o.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(o,value);
         private static void Check(bool ok,string message){checks.Add((ok?"PASS ":"FAIL ")+message);if(!ok)throw new Exception(message);}
@@ -42,10 +43,13 @@ namespace Uptime.Connections.EditorTools
         [MenuItem("Tools/Connections/Run Company Operations Witness")]
         public static void Run()
         {
-            checks.Clear();comparison.Clear();Directory.CreateDirectory(Evidence);
+            checks.Clear();comparison.Clear();Directory.CreateDirectory(CurrentEvidence);
             try
             {
                 var h=Open(false,true);Check(!h.GetComponent<CompanyOperationsDirector>().PromotionalEmailEnabled,"Advanced authors opt-in off by default");
+                Check(h.GetComponent<ConnectionTrafficDirector>().OpeningArrivalPolicy==BusinessOpeningArrivalPolicy.UniformWindow&&
+                    h.Recorder.CurrentLog.run.traffic.openingArrivalPolicy=="UniformWindow",
+                    "disabled and standalone company modes retain the authored opening demand policy");
                 Until(h,125);var schedule=Demand(h);var recipes=Events(h,"plan_queued").Select(e=>e.connectionId+JsonUtility.ToJson(e.definition)+JsonUtility.ToJson(e.generation)).ToArray();
                 Check(!h.Recorder.CurrentLog.events.Any(e=>e.type.StartsWith("company_")||e.type.StartsWith("ambient_rate_cap")),"disabled feature emits no company actions/caps");
                 h=Open(false,true);UnityEngine.Object.DestroyImmediate(h.GetComponent<CompanyOperationsDirector>());Until(h,125);
@@ -55,7 +59,7 @@ namespace Uptime.Connections.EditorTools
                 h=Open(false,false);UnityEngine.Object.DestroyImmediate(h.GetComponent<CompanyOperationsDirector>());Set(h,"shiftEnabled",false);h.StepSimulation(4);Near(h.SimulationTimeSeconds,coarseTime,"disabled coarse-clock parity");
                 Caps();Generation();Independence();Construction();Timeline();Endings();Benefit();
             }
-            finally{File.WriteAllLines(Evidence+"/checks.txt",checks);File.WriteAllLines(Evidence+"/cache-comparison.csv",comparison);}
+            finally{File.WriteAllLines(CurrentEvidence+"/company-operations-checks.txt",checks);File.WriteAllLines(CurrentEvidence+"/cache-comparison.csv",comparison);}
             Debug.Log("CompanyOperationsWitness PASS: "+checks.Count+" assertions.");
         }
         private static void Caps()

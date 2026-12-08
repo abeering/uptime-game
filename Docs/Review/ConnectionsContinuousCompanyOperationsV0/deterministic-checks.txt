@@ -1,0 +1,1097 @@
+PASS Assets/Scenes/Connections.unity authored rates, workload and shift-credit objectives
+PASS Assets/Scenes/Connections.unity authored uniform opening after 3s grace within 7s
+PASS Assets/Scenes/Connections.unity opening bound seed 0
+PASS Assets/Scenes/Connections.unity reset replays opening seed 0
+PASS Assets/Scenes/Connections.unity opening bound seed 1
+PASS Assets/Scenes/Connections.unity reset replays opening seed 1
+PASS Assets/Scenes/Connections.unity opening bound seed 2
+PASS Assets/Scenes/Connections.unity reset replays opening seed 2
+PASS Assets/Scenes/Connections.unity opening bound seed 3
+PASS Assets/Scenes/Connections.unity reset replays opening seed 3
+PASS Assets/Scenes/Connections.unity opening bound seed 4
+PASS Assets/Scenes/Connections.unity reset replays opening seed 4
+PASS Assets/Scenes/Connections.unity opening bound seed 5
+PASS Assets/Scenes/Connections.unity reset replays opening seed 5
+PASS Assets/Scenes/Connections.unity opening bound seed 6
+PASS Assets/Scenes/Connections.unity reset replays opening seed 6
+PASS Assets/Scenes/Connections.unity opening bound seed 7
+PASS Assets/Scenes/Connections.unity reset replays opening seed 7
+PASS Assets/Scenes/Connections.unity opening bound seed 8
+PASS Assets/Scenes/Connections.unity reset replays opening seed 8
+PASS Assets/Scenes/Connections.unity opening bound seed 9
+PASS Assets/Scenes/Connections.unity reset replays opening seed 9
+PASS Assets/Scenes/Connections.unity opening bound seed 10
+PASS Assets/Scenes/Connections.unity reset replays opening seed 10
+PASS Assets/Scenes/Connections.unity opening bound seed 11
+PASS Assets/Scenes/Connections.unity reset replays opening seed 11
+PASS Assets/Scenes/Connections.unity opening bound seed 12
+PASS Assets/Scenes/Connections.unity reset replays opening seed 12
+PASS Assets/Scenes/Connections.unity opening bound seed 13
+PASS Assets/Scenes/Connections.unity reset replays opening seed 13
+PASS Assets/Scenes/Connections.unity opening bound seed 14
+PASS Assets/Scenes/Connections.unity reset replays opening seed 14
+PASS Assets/Scenes/Connections.unity opening bound seed 15
+PASS Assets/Scenes/Connections.unity reset replays opening seed 15
+PASS Assets/Scenes/Connections.unity opening bound seed 16
+PASS Assets/Scenes/Connections.unity reset replays opening seed 16
+PASS Assets/Scenes/Connections.unity opening bound seed 17
+PASS Assets/Scenes/Connections.unity reset replays opening seed 17
+PASS Assets/Scenes/Connections.unity opening bound seed 18
+PASS Assets/Scenes/Connections.unity reset replays opening seed 18
+PASS Assets/Scenes/Connections.unity opening bound seed 19
+PASS Assets/Scenes/Connections.unity reset replays opening seed 19
+PASS Assets/Scenes/Connections.unity opening bound seed 20
+PASS Assets/Scenes/Connections.unity reset replays opening seed 20
+PASS Assets/Scenes/Connections.unity opening bound seed 21
+PASS Assets/Scenes/Connections.unity reset replays opening seed 21
+PASS Assets/Scenes/Connections.unity opening bound seed 22
+PASS Assets/Scenes/Connections.unity reset replays opening seed 22
+PASS Assets/Scenes/Connections.unity opening bound seed 23
+PASS Assets/Scenes/Connections.unity reset replays opening seed 23
+PASS Assets/Scenes/Connections.unity opening bound seed 24
+PASS Assets/Scenes/Connections.unity reset replays opening seed 24
+PASS Assets/Scenes/Connections.unity opening bound seed 25
+PASS Assets/Scenes/Connections.unity reset replays opening seed 25
+PASS Assets/Scenes/Connections.unity opening bound seed 26
+PASS Assets/Scenes/Connections.unity reset replays opening seed 26
+PASS Assets/Scenes/Connections.unity opening bound seed 27
+PASS Assets/Scenes/Connections.unity reset replays opening seed 27
+PASS Assets/Scenes/Connections.unity opening bound seed 28
+PASS Assets/Scenes/Connections.unity reset replays opening seed 28
+PASS Assets/Scenes/Connections.unity opening bound seed 29
+PASS Assets/Scenes/Connections.unity reset replays opening seed 29
+PASS Assets/Scenes/Connections.unity opening bound seed 30
+PASS Assets/Scenes/Connections.unity reset replays opening seed 30
+PASS Assets/Scenes/Connections.unity opening bound seed 31
+PASS Assets/Scenes/Connections.unity reset replays opening seed 31
+PASS Assets/Scenes/Connections.unity opening bound seed 32
+PASS Assets/Scenes/Connections.unity reset replays opening seed 32
+PASS Assets/Scenes/Connections.unity opening bound seed 33
+PASS Assets/Scenes/Connections.unity reset replays opening seed 33
+PASS Assets/Scenes/Connections.unity opening bound seed 34
+PASS Assets/Scenes/Connections.unity reset replays opening seed 34
+PASS Assets/Scenes/Connections.unity opening bound seed 35
+PASS Assets/Scenes/Connections.unity reset replays opening seed 35
+PASS Assets/Scenes/Connections.unity opening bound seed 36
+PASS Assets/Scenes/Connections.unity reset replays opening seed 36
+PASS Assets/Scenes/Connections.unity opening bound seed 37
+PASS Assets/Scenes/Connections.unity reset replays opening seed 37
+PASS Assets/Scenes/Connections.unity opening bound seed 38
+PASS Assets/Scenes/Connections.unity reset replays opening seed 38
+PASS Assets/Scenes/Connections.unity opening bound seed 39
+PASS Assets/Scenes/Connections.unity reset replays opening seed 39
+PASS Assets/Scenes/Connections.unity opening bound seed 40
+PASS Assets/Scenes/Connections.unity reset replays opening seed 40
+PASS Assets/Scenes/Connections.unity opening bound seed 41
+PASS Assets/Scenes/Connections.unity reset replays opening seed 41
+PASS Assets/Scenes/Connections.unity opening bound seed 42
+PASS Assets/Scenes/Connections.unity reset replays opening seed 42
+PASS Assets/Scenes/Connections.unity opening bound seed 43
+PASS Assets/Scenes/Connections.unity reset replays opening seed 43
+PASS Assets/Scenes/Connections.unity opening bound seed 44
+PASS Assets/Scenes/Connections.unity reset replays opening seed 44
+PASS Assets/Scenes/Connections.unity opening bound seed 45
+PASS Assets/Scenes/Connections.unity reset replays opening seed 45
+PASS Assets/Scenes/Connections.unity opening bound seed 46
+PASS Assets/Scenes/Connections.unity reset replays opening seed 46
+PASS Assets/Scenes/Connections.unity opening bound seed 47
+PASS Assets/Scenes/Connections.unity reset replays opening seed 47
+PASS Assets/Scenes/Connections.unity opening bound seed 48
+PASS Assets/Scenes/Connections.unity reset replays opening seed 48
+PASS Assets/Scenes/Connections.unity opening bound seed 49
+PASS Assets/Scenes/Connections.unity reset replays opening seed 49
+PASS Assets/Scenes/Connections.unity opening bound seed 50
+PASS Assets/Scenes/Connections.unity reset replays opening seed 50
+PASS Assets/Scenes/Connections.unity opening bound seed 51
+PASS Assets/Scenes/Connections.unity reset replays opening seed 51
+PASS Assets/Scenes/Connections.unity opening bound seed 52
+PASS Assets/Scenes/Connections.unity reset replays opening seed 52
+PASS Assets/Scenes/Connections.unity opening bound seed 53
+PASS Assets/Scenes/Connections.unity reset replays opening seed 53
+PASS Assets/Scenes/Connections.unity opening bound seed 54
+PASS Assets/Scenes/Connections.unity reset replays opening seed 54
+PASS Assets/Scenes/Connections.unity opening bound seed 55
+PASS Assets/Scenes/Connections.unity reset replays opening seed 55
+PASS Assets/Scenes/Connections.unity opening bound seed 56
+PASS Assets/Scenes/Connections.unity reset replays opening seed 56
+PASS Assets/Scenes/Connections.unity opening bound seed 57
+PASS Assets/Scenes/Connections.unity reset replays opening seed 57
+PASS Assets/Scenes/Connections.unity opening bound seed 58
+PASS Assets/Scenes/Connections.unity reset replays opening seed 58
+PASS Assets/Scenes/Connections.unity opening bound seed 59
+PASS Assets/Scenes/Connections.unity reset replays opening seed 59
+PASS Assets/Scenes/Connections.unity opening bound seed 60
+PASS Assets/Scenes/Connections.unity reset replays opening seed 60
+PASS Assets/Scenes/Connections.unity opening bound seed 61
+PASS Assets/Scenes/Connections.unity reset replays opening seed 61
+PASS Assets/Scenes/Connections.unity opening bound seed 62
+PASS Assets/Scenes/Connections.unity reset replays opening seed 62
+PASS Assets/Scenes/Connections.unity opening bound seed 63
+PASS Assets/Scenes/Connections.unity reset replays opening seed 63
+PASS Assets/Scenes/Connections.unity opening bound seed 64
+PASS Assets/Scenes/Connections.unity reset replays opening seed 64
+PASS Assets/Scenes/Connections.unity opening bound seed 65
+PASS Assets/Scenes/Connections.unity reset replays opening seed 65
+PASS Assets/Scenes/Connections.unity opening bound seed 66
+PASS Assets/Scenes/Connections.unity reset replays opening seed 66
+PASS Assets/Scenes/Connections.unity opening bound seed 67
+PASS Assets/Scenes/Connections.unity reset replays opening seed 67
+PASS Assets/Scenes/Connections.unity opening bound seed 68
+PASS Assets/Scenes/Connections.unity reset replays opening seed 68
+PASS Assets/Scenes/Connections.unity opening bound seed 69
+PASS Assets/Scenes/Connections.unity reset replays opening seed 69
+PASS Assets/Scenes/Connections.unity opening bound seed 70
+PASS Assets/Scenes/Connections.unity reset replays opening seed 70
+PASS Assets/Scenes/Connections.unity opening bound seed 71
+PASS Assets/Scenes/Connections.unity reset replays opening seed 71
+PASS Assets/Scenes/Connections.unity opening bound seed 72
+PASS Assets/Scenes/Connections.unity reset replays opening seed 72
+PASS Assets/Scenes/Connections.unity opening bound seed 73
+PASS Assets/Scenes/Connections.unity reset replays opening seed 73
+PASS Assets/Scenes/Connections.unity opening bound seed 74
+PASS Assets/Scenes/Connections.unity reset replays opening seed 74
+PASS Assets/Scenes/Connections.unity opening bound seed 75
+PASS Assets/Scenes/Connections.unity reset replays opening seed 75
+PASS Assets/Scenes/Connections.unity opening bound seed 76
+PASS Assets/Scenes/Connections.unity reset replays opening seed 76
+PASS Assets/Scenes/Connections.unity opening bound seed 77
+PASS Assets/Scenes/Connections.unity reset replays opening seed 77
+PASS Assets/Scenes/Connections.unity opening bound seed 78
+PASS Assets/Scenes/Connections.unity reset replays opening seed 78
+PASS Assets/Scenes/Connections.unity opening bound seed 79
+PASS Assets/Scenes/Connections.unity reset replays opening seed 79
+PASS Assets/Scenes/Connections.unity opening bound seed 80
+PASS Assets/Scenes/Connections.unity reset replays opening seed 80
+PASS Assets/Scenes/Connections.unity opening bound seed 81
+PASS Assets/Scenes/Connections.unity reset replays opening seed 81
+PASS Assets/Scenes/Connections.unity opening bound seed 82
+PASS Assets/Scenes/Connections.unity reset replays opening seed 82
+PASS Assets/Scenes/Connections.unity opening bound seed 83
+PASS Assets/Scenes/Connections.unity reset replays opening seed 83
+PASS Assets/Scenes/Connections.unity opening bound seed 84
+PASS Assets/Scenes/Connections.unity reset replays opening seed 84
+PASS Assets/Scenes/Connections.unity opening bound seed 85
+PASS Assets/Scenes/Connections.unity reset replays opening seed 85
+PASS Assets/Scenes/Connections.unity opening bound seed 86
+PASS Assets/Scenes/Connections.unity reset replays opening seed 86
+PASS Assets/Scenes/Connections.unity opening bound seed 87
+PASS Assets/Scenes/Connections.unity reset replays opening seed 87
+PASS Assets/Scenes/Connections.unity opening bound seed 88
+PASS Assets/Scenes/Connections.unity reset replays opening seed 88
+PASS Assets/Scenes/Connections.unity opening bound seed 89
+PASS Assets/Scenes/Connections.unity reset replays opening seed 89
+PASS Assets/Scenes/Connections.unity opening bound seed 90
+PASS Assets/Scenes/Connections.unity reset replays opening seed 90
+PASS Assets/Scenes/Connections.unity opening bound seed 91
+PASS Assets/Scenes/Connections.unity reset replays opening seed 91
+PASS Assets/Scenes/Connections.unity opening bound seed 92
+PASS Assets/Scenes/Connections.unity reset replays opening seed 92
+PASS Assets/Scenes/Connections.unity opening bound seed 93
+PASS Assets/Scenes/Connections.unity reset replays opening seed 93
+PASS Assets/Scenes/Connections.unity opening bound seed 94
+PASS Assets/Scenes/Connections.unity reset replays opening seed 94
+PASS Assets/Scenes/Connections.unity opening bound seed 95
+PASS Assets/Scenes/Connections.unity reset replays opening seed 95
+PASS Assets/Scenes/Connections.unity opening bound seed 96
+PASS Assets/Scenes/Connections.unity reset replays opening seed 96
+PASS Assets/Scenes/Connections.unity opening bound seed 97
+PASS Assets/Scenes/Connections.unity reset replays opening seed 97
+PASS Assets/Scenes/Connections.unity opening bound seed 98
+PASS Assets/Scenes/Connections.unity reset replays opening seed 98
+PASS Assets/Scenes/Connections.unity opening bound seed 99
+PASS Assets/Scenes/Connections.unity reset replays opening seed 99
+PASS Assets/Scenes/Connections.unity opening bound seed 100
+PASS Assets/Scenes/Connections.unity reset replays opening seed 100
+PASS Assets/Scenes/Connections.unity opening bound seed 101
+PASS Assets/Scenes/Connections.unity reset replays opening seed 101
+PASS Assets/Scenes/Connections.unity opening bound seed 102
+PASS Assets/Scenes/Connections.unity reset replays opening seed 102
+PASS Assets/Scenes/Connections.unity opening bound seed 103
+PASS Assets/Scenes/Connections.unity reset replays opening seed 103
+PASS Assets/Scenes/Connections.unity opening bound seed 104
+PASS Assets/Scenes/Connections.unity reset replays opening seed 104
+PASS Assets/Scenes/Connections.unity opening bound seed 105
+PASS Assets/Scenes/Connections.unity reset replays opening seed 105
+PASS Assets/Scenes/Connections.unity opening bound seed 106
+PASS Assets/Scenes/Connections.unity reset replays opening seed 106
+PASS Assets/Scenes/Connections.unity opening bound seed 107
+PASS Assets/Scenes/Connections.unity reset replays opening seed 107
+PASS Assets/Scenes/Connections.unity opening bound seed 108
+PASS Assets/Scenes/Connections.unity reset replays opening seed 108
+PASS Assets/Scenes/Connections.unity opening bound seed 109
+PASS Assets/Scenes/Connections.unity reset replays opening seed 109
+PASS Assets/Scenes/Connections.unity opening bound seed 110
+PASS Assets/Scenes/Connections.unity reset replays opening seed 110
+PASS Assets/Scenes/Connections.unity opening bound seed 111
+PASS Assets/Scenes/Connections.unity reset replays opening seed 111
+PASS Assets/Scenes/Connections.unity opening bound seed 112
+PASS Assets/Scenes/Connections.unity reset replays opening seed 112
+PASS Assets/Scenes/Connections.unity opening bound seed 113
+PASS Assets/Scenes/Connections.unity reset replays opening seed 113
+PASS Assets/Scenes/Connections.unity opening bound seed 114
+PASS Assets/Scenes/Connections.unity reset replays opening seed 114
+PASS Assets/Scenes/Connections.unity opening bound seed 115
+PASS Assets/Scenes/Connections.unity reset replays opening seed 115
+PASS Assets/Scenes/Connections.unity opening bound seed 116
+PASS Assets/Scenes/Connections.unity reset replays opening seed 116
+PASS Assets/Scenes/Connections.unity opening bound seed 117
+PASS Assets/Scenes/Connections.unity reset replays opening seed 117
+PASS Assets/Scenes/Connections.unity opening bound seed 118
+PASS Assets/Scenes/Connections.unity reset replays opening seed 118
+PASS Assets/Scenes/Connections.unity opening bound seed 119
+PASS Assets/Scenes/Connections.unity reset replays opening seed 119
+PASS Assets/Scenes/Connections.unity opening bound seed 120
+PASS Assets/Scenes/Connections.unity reset replays opening seed 120
+PASS Assets/Scenes/Connections.unity opening bound seed 121
+PASS Assets/Scenes/Connections.unity reset replays opening seed 121
+PASS Assets/Scenes/Connections.unity opening bound seed 122
+PASS Assets/Scenes/Connections.unity reset replays opening seed 122
+PASS Assets/Scenes/Connections.unity opening bound seed 123
+PASS Assets/Scenes/Connections.unity reset replays opening seed 123
+PASS Assets/Scenes/Connections.unity opening bound seed 124
+PASS Assets/Scenes/Connections.unity reset replays opening seed 124
+PASS Assets/Scenes/Connections.unity opening bound seed 125
+PASS Assets/Scenes/Connections.unity reset replays opening seed 125
+PASS Assets/Scenes/Connections.unity opening bound seed 126
+PASS Assets/Scenes/Connections.unity reset replays opening seed 126
+PASS Assets/Scenes/Connections.unity opening bound seed 127
+PASS Assets/Scenes/Connections.unity reset replays opening seed 127
+PASS Assets/Scenes/Connections.unity opening bound seed 128
+PASS Assets/Scenes/Connections.unity reset replays opening seed 128
+PASS Assets/Scenes/Connections.unity opening bound seed 129
+PASS Assets/Scenes/Connections.unity reset replays opening seed 129
+PASS Assets/Scenes/Connections.unity opening bound seed 130
+PASS Assets/Scenes/Connections.unity reset replays opening seed 130
+PASS Assets/Scenes/Connections.unity opening bound seed 131
+PASS Assets/Scenes/Connections.unity reset replays opening seed 131
+PASS Assets/Scenes/Connections.unity opening bound seed 132
+PASS Assets/Scenes/Connections.unity reset replays opening seed 132
+PASS Assets/Scenes/Connections.unity opening bound seed 133
+PASS Assets/Scenes/Connections.unity reset replays opening seed 133
+PASS Assets/Scenes/Connections.unity opening bound seed 134
+PASS Assets/Scenes/Connections.unity reset replays opening seed 134
+PASS Assets/Scenes/Connections.unity opening bound seed 135
+PASS Assets/Scenes/Connections.unity reset replays opening seed 135
+PASS Assets/Scenes/Connections.unity opening bound seed 136
+PASS Assets/Scenes/Connections.unity reset replays opening seed 136
+PASS Assets/Scenes/Connections.unity opening bound seed 137
+PASS Assets/Scenes/Connections.unity reset replays opening seed 137
+PASS Assets/Scenes/Connections.unity opening bound seed 138
+PASS Assets/Scenes/Connections.unity reset replays opening seed 138
+PASS Assets/Scenes/Connections.unity opening bound seed 139
+PASS Assets/Scenes/Connections.unity reset replays opening seed 139
+PASS Assets/Scenes/Connections.unity opening bound seed 140
+PASS Assets/Scenes/Connections.unity reset replays opening seed 140
+PASS Assets/Scenes/Connections.unity opening bound seed 141
+PASS Assets/Scenes/Connections.unity reset replays opening seed 141
+PASS Assets/Scenes/Connections.unity opening bound seed 142
+PASS Assets/Scenes/Connections.unity reset replays opening seed 142
+PASS Assets/Scenes/Connections.unity opening bound seed 143
+PASS Assets/Scenes/Connections.unity reset replays opening seed 143
+PASS Assets/Scenes/Connections.unity opening bound seed 144
+PASS Assets/Scenes/Connections.unity reset replays opening seed 144
+PASS Assets/Scenes/Connections.unity opening bound seed 145
+PASS Assets/Scenes/Connections.unity reset replays opening seed 145
+PASS Assets/Scenes/Connections.unity opening bound seed 146
+PASS Assets/Scenes/Connections.unity reset replays opening seed 146
+PASS Assets/Scenes/Connections.unity opening bound seed 147
+PASS Assets/Scenes/Connections.unity reset replays opening seed 147
+PASS Assets/Scenes/Connections.unity opening bound seed 148
+PASS Assets/Scenes/Connections.unity reset replays opening seed 148
+PASS Assets/Scenes/Connections.unity opening bound seed 149
+PASS Assets/Scenes/Connections.unity reset replays opening seed 149
+PASS Assets/Scenes/Connections.unity opening bound seed 150
+PASS Assets/Scenes/Connections.unity reset replays opening seed 150
+PASS Assets/Scenes/Connections.unity opening bound seed 151
+PASS Assets/Scenes/Connections.unity reset replays opening seed 151
+PASS Assets/Scenes/Connections.unity opening bound seed 152
+PASS Assets/Scenes/Connections.unity reset replays opening seed 152
+PASS Assets/Scenes/Connections.unity opening bound seed 153
+PASS Assets/Scenes/Connections.unity reset replays opening seed 153
+PASS Assets/Scenes/Connections.unity opening bound seed 154
+PASS Assets/Scenes/Connections.unity reset replays opening seed 154
+PASS Assets/Scenes/Connections.unity opening bound seed 155
+PASS Assets/Scenes/Connections.unity reset replays opening seed 155
+PASS Assets/Scenes/Connections.unity opening bound seed 156
+PASS Assets/Scenes/Connections.unity reset replays opening seed 156
+PASS Assets/Scenes/Connections.unity opening bound seed 157
+PASS Assets/Scenes/Connections.unity reset replays opening seed 157
+PASS Assets/Scenes/Connections.unity opening bound seed 158
+PASS Assets/Scenes/Connections.unity reset replays opening seed 158
+PASS Assets/Scenes/Connections.unity opening bound seed 159
+PASS Assets/Scenes/Connections.unity reset replays opening seed 159
+PASS Assets/Scenes/Connections.unity opening bound seed 160
+PASS Assets/Scenes/Connections.unity reset replays opening seed 160
+PASS Assets/Scenes/Connections.unity opening bound seed 161
+PASS Assets/Scenes/Connections.unity reset replays opening seed 161
+PASS Assets/Scenes/Connections.unity opening bound seed 162
+PASS Assets/Scenes/Connections.unity reset replays opening seed 162
+PASS Assets/Scenes/Connections.unity opening bound seed 163
+PASS Assets/Scenes/Connections.unity reset replays opening seed 163
+PASS Assets/Scenes/Connections.unity opening bound seed 164
+PASS Assets/Scenes/Connections.unity reset replays opening seed 164
+PASS Assets/Scenes/Connections.unity opening bound seed 165
+PASS Assets/Scenes/Connections.unity reset replays opening seed 165
+PASS Assets/Scenes/Connections.unity opening bound seed 166
+PASS Assets/Scenes/Connections.unity reset replays opening seed 166
+PASS Assets/Scenes/Connections.unity opening bound seed 167
+PASS Assets/Scenes/Connections.unity reset replays opening seed 167
+PASS Assets/Scenes/Connections.unity opening bound seed 168
+PASS Assets/Scenes/Connections.unity reset replays opening seed 168
+PASS Assets/Scenes/Connections.unity opening bound seed 169
+PASS Assets/Scenes/Connections.unity reset replays opening seed 169
+PASS Assets/Scenes/Connections.unity opening bound seed 170
+PASS Assets/Scenes/Connections.unity reset replays opening seed 170
+PASS Assets/Scenes/Connections.unity opening bound seed 171
+PASS Assets/Scenes/Connections.unity reset replays opening seed 171
+PASS Assets/Scenes/Connections.unity opening bound seed 172
+PASS Assets/Scenes/Connections.unity reset replays opening seed 172
+PASS Assets/Scenes/Connections.unity opening bound seed 173
+PASS Assets/Scenes/Connections.unity reset replays opening seed 173
+PASS Assets/Scenes/Connections.unity opening bound seed 174
+PASS Assets/Scenes/Connections.unity reset replays opening seed 174
+PASS Assets/Scenes/Connections.unity opening bound seed 175
+PASS Assets/Scenes/Connections.unity reset replays opening seed 175
+PASS Assets/Scenes/Connections.unity opening bound seed 176
+PASS Assets/Scenes/Connections.unity reset replays opening seed 176
+PASS Assets/Scenes/Connections.unity opening bound seed 177
+PASS Assets/Scenes/Connections.unity reset replays opening seed 177
+PASS Assets/Scenes/Connections.unity opening bound seed 178
+PASS Assets/Scenes/Connections.unity reset replays opening seed 178
+PASS Assets/Scenes/Connections.unity opening bound seed 179
+PASS Assets/Scenes/Connections.unity reset replays opening seed 179
+PASS Assets/Scenes/Connections.unity opening bound seed 180
+PASS Assets/Scenes/Connections.unity reset replays opening seed 180
+PASS Assets/Scenes/Connections.unity opening bound seed 181
+PASS Assets/Scenes/Connections.unity reset replays opening seed 181
+PASS Assets/Scenes/Connections.unity opening bound seed 182
+PASS Assets/Scenes/Connections.unity reset replays opening seed 182
+PASS Assets/Scenes/Connections.unity opening bound seed 183
+PASS Assets/Scenes/Connections.unity reset replays opening seed 183
+PASS Assets/Scenes/Connections.unity opening bound seed 184
+PASS Assets/Scenes/Connections.unity reset replays opening seed 184
+PASS Assets/Scenes/Connections.unity opening bound seed 185
+PASS Assets/Scenes/Connections.unity reset replays opening seed 185
+PASS Assets/Scenes/Connections.unity opening bound seed 186
+PASS Assets/Scenes/Connections.unity reset replays opening seed 186
+PASS Assets/Scenes/Connections.unity opening bound seed 187
+PASS Assets/Scenes/Connections.unity reset replays opening seed 187
+PASS Assets/Scenes/Connections.unity opening bound seed 188
+PASS Assets/Scenes/Connections.unity reset replays opening seed 188
+PASS Assets/Scenes/Connections.unity opening bound seed 189
+PASS Assets/Scenes/Connections.unity reset replays opening seed 189
+PASS Assets/Scenes/Connections.unity opening bound seed 190
+PASS Assets/Scenes/Connections.unity reset replays opening seed 190
+PASS Assets/Scenes/Connections.unity opening bound seed 191
+PASS Assets/Scenes/Connections.unity reset replays opening seed 191
+PASS Assets/Scenes/Connections.unity opening bound seed 192
+PASS Assets/Scenes/Connections.unity reset replays opening seed 192
+PASS Assets/Scenes/Connections.unity opening bound seed 193
+PASS Assets/Scenes/Connections.unity reset replays opening seed 193
+PASS Assets/Scenes/Connections.unity opening bound seed 194
+PASS Assets/Scenes/Connections.unity reset replays opening seed 194
+PASS Assets/Scenes/Connections.unity opening bound seed 195
+PASS Assets/Scenes/Connections.unity reset replays opening seed 195
+PASS Assets/Scenes/Connections.unity opening bound seed 196
+PASS Assets/Scenes/Connections.unity reset replays opening seed 196
+PASS Assets/Scenes/Connections.unity opening bound seed 197
+PASS Assets/Scenes/Connections.unity reset replays opening seed 197
+PASS Assets/Scenes/Connections.unity opening bound seed 198
+PASS Assets/Scenes/Connections.unity reset replays opening seed 198
+PASS Assets/Scenes/Connections.unity opening bound seed 199
+PASS Assets/Scenes/Connections.unity reset replays opening seed 199
+PASS Assets/Scenes/Connections.unity opening bound seed 200
+PASS Assets/Scenes/Connections.unity reset replays opening seed 200
+PASS Assets/Scenes/Connections.unity opening bound seed 201
+PASS Assets/Scenes/Connections.unity reset replays opening seed 201
+PASS Assets/Scenes/Connections.unity opening bound seed 202
+PASS Assets/Scenes/Connections.unity reset replays opening seed 202
+PASS Assets/Scenes/Connections.unity opening bound seed 203
+PASS Assets/Scenes/Connections.unity reset replays opening seed 203
+PASS Assets/Scenes/Connections.unity opening bound seed 204
+PASS Assets/Scenes/Connections.unity reset replays opening seed 204
+PASS Assets/Scenes/Connections.unity opening bound seed 205
+PASS Assets/Scenes/Connections.unity reset replays opening seed 205
+PASS Assets/Scenes/Connections.unity opening bound seed 206
+PASS Assets/Scenes/Connections.unity reset replays opening seed 206
+PASS Assets/Scenes/Connections.unity opening bound seed 207
+PASS Assets/Scenes/Connections.unity reset replays opening seed 207
+PASS Assets/Scenes/Connections.unity opening bound seed 208
+PASS Assets/Scenes/Connections.unity reset replays opening seed 208
+PASS Assets/Scenes/Connections.unity opening bound seed 209
+PASS Assets/Scenes/Connections.unity reset replays opening seed 209
+PASS Assets/Scenes/Connections.unity opening bound seed 210
+PASS Assets/Scenes/Connections.unity reset replays opening seed 210
+PASS Assets/Scenes/Connections.unity opening bound seed 211
+PASS Assets/Scenes/Connections.unity reset replays opening seed 211
+PASS Assets/Scenes/Connections.unity opening bound seed 212
+PASS Assets/Scenes/Connections.unity reset replays opening seed 212
+PASS Assets/Scenes/Connections.unity opening bound seed 213
+PASS Assets/Scenes/Connections.unity reset replays opening seed 213
+PASS Assets/Scenes/Connections.unity opening bound seed 214
+PASS Assets/Scenes/Connections.unity reset replays opening seed 214
+PASS Assets/Scenes/Connections.unity opening bound seed 215
+PASS Assets/Scenes/Connections.unity reset replays opening seed 215
+PASS Assets/Scenes/Connections.unity opening bound seed 216
+PASS Assets/Scenes/Connections.unity reset replays opening seed 216
+PASS Assets/Scenes/Connections.unity opening bound seed 217
+PASS Assets/Scenes/Connections.unity reset replays opening seed 217
+PASS Assets/Scenes/Connections.unity opening bound seed 218
+PASS Assets/Scenes/Connections.unity reset replays opening seed 218
+PASS Assets/Scenes/Connections.unity opening bound seed 219
+PASS Assets/Scenes/Connections.unity reset replays opening seed 219
+PASS Assets/Scenes/Connections.unity opening bound seed 220
+PASS Assets/Scenes/Connections.unity reset replays opening seed 220
+PASS Assets/Scenes/Connections.unity opening bound seed 221
+PASS Assets/Scenes/Connections.unity reset replays opening seed 221
+PASS Assets/Scenes/Connections.unity opening bound seed 222
+PASS Assets/Scenes/Connections.unity reset replays opening seed 222
+PASS Assets/Scenes/Connections.unity opening bound seed 223
+PASS Assets/Scenes/Connections.unity reset replays opening seed 223
+PASS Assets/Scenes/Connections.unity opening bound seed 224
+PASS Assets/Scenes/Connections.unity reset replays opening seed 224
+PASS Assets/Scenes/Connections.unity opening bound seed 225
+PASS Assets/Scenes/Connections.unity reset replays opening seed 225
+PASS Assets/Scenes/Connections.unity opening bound seed 226
+PASS Assets/Scenes/Connections.unity reset replays opening seed 226
+PASS Assets/Scenes/Connections.unity opening bound seed 227
+PASS Assets/Scenes/Connections.unity reset replays opening seed 227
+PASS Assets/Scenes/Connections.unity opening bound seed 228
+PASS Assets/Scenes/Connections.unity reset replays opening seed 228
+PASS Assets/Scenes/Connections.unity opening bound seed 229
+PASS Assets/Scenes/Connections.unity reset replays opening seed 229
+PASS Assets/Scenes/Connections.unity opening bound seed 230
+PASS Assets/Scenes/Connections.unity reset replays opening seed 230
+PASS Assets/Scenes/Connections.unity opening bound seed 231
+PASS Assets/Scenes/Connections.unity reset replays opening seed 231
+PASS Assets/Scenes/Connections.unity opening bound seed 232
+PASS Assets/Scenes/Connections.unity reset replays opening seed 232
+PASS Assets/Scenes/Connections.unity opening bound seed 233
+PASS Assets/Scenes/Connections.unity reset replays opening seed 233
+PASS Assets/Scenes/Connections.unity opening bound seed 234
+PASS Assets/Scenes/Connections.unity reset replays opening seed 234
+PASS Assets/Scenes/Connections.unity opening bound seed 235
+PASS Assets/Scenes/Connections.unity reset replays opening seed 235
+PASS Assets/Scenes/Connections.unity opening bound seed 236
+PASS Assets/Scenes/Connections.unity reset replays opening seed 236
+PASS Assets/Scenes/Connections.unity opening bound seed 237
+PASS Assets/Scenes/Connections.unity reset replays opening seed 237
+PASS Assets/Scenes/Connections.unity opening bound seed 238
+PASS Assets/Scenes/Connections.unity reset replays opening seed 238
+PASS Assets/Scenes/Connections.unity opening bound seed 239
+PASS Assets/Scenes/Connections.unity reset replays opening seed 239
+PASS Assets/Scenes/Connections.unity opening bound seed 240
+PASS Assets/Scenes/Connections.unity reset replays opening seed 240
+PASS Assets/Scenes/Connections.unity opening bound seed 241
+PASS Assets/Scenes/Connections.unity reset replays opening seed 241
+PASS Assets/Scenes/Connections.unity opening bound seed 242
+PASS Assets/Scenes/Connections.unity reset replays opening seed 242
+PASS Assets/Scenes/Connections.unity opening bound seed 243
+PASS Assets/Scenes/Connections.unity reset replays opening seed 243
+PASS Assets/Scenes/Connections.unity opening bound seed 244
+PASS Assets/Scenes/Connections.unity reset replays opening seed 244
+PASS Assets/Scenes/Connections.unity opening bound seed 245
+PASS Assets/Scenes/Connections.unity reset replays opening seed 245
+PASS Assets/Scenes/Connections.unity opening bound seed 246
+PASS Assets/Scenes/Connections.unity reset replays opening seed 246
+PASS Assets/Scenes/Connections.unity opening bound seed 247
+PASS Assets/Scenes/Connections.unity reset replays opening seed 247
+PASS Assets/Scenes/Connections.unity opening bound seed 248
+PASS Assets/Scenes/Connections.unity reset replays opening seed 248
+PASS Assets/Scenes/Connections.unity opening bound seed 249
+PASS Assets/Scenes/Connections.unity reset replays opening seed 249
+PASS Assets/Scenes/Connections.unity opening bound seed 250
+PASS Assets/Scenes/Connections.unity reset replays opening seed 250
+PASS Assets/Scenes/Connections.unity opening bound seed 251
+PASS Assets/Scenes/Connections.unity reset replays opening seed 251
+PASS Assets/Scenes/Connections.unity opening bound seed 252
+PASS Assets/Scenes/Connections.unity reset replays opening seed 252
+PASS Assets/Scenes/Connections.unity opening bound seed 253
+PASS Assets/Scenes/Connections.unity reset replays opening seed 253
+PASS Assets/Scenes/Connections.unity opening bound seed 254
+PASS Assets/Scenes/Connections.unity reset replays opening seed 254
+PASS Assets/Scenes/Connections.unity opening bound seed 255
+PASS Assets/Scenes/Connections.unity reset replays opening seed 255
+PASS Assets/Scenes/Connections.unity opening bound seed 961175309
+PASS Assets/Scenes/Connections.unity reset replays opening seed 961175309
+PASS Assets/Scenes/Connections.unity opening bound seed 1215891385
+PASS Assets/Scenes/Connections.unity reset replays opening seed 1215891385
+PASS Assets/Scenes/Connections.unity opening bound seed 190528411
+PASS Assets/Scenes/Connections.unity reset replays opening seed 190528411
+PASS Assets/Scenes/Connections.unity broad seeds produce variable uniform opening times
+PASS Assets/Scenes/Connections.unity historical/accepted seed opening and stochastic continuation 961175309
+PASS Assets/Scenes/Connections.unity historical/accepted seed opening and stochastic continuation 1215891385
+PASS Assets/Scenes/Connections.unity historical/accepted seed opening and stochastic continuation 190528411
+PASS Assets/Scenes/Connections.unity historical fixture explicitly retains exponential first wait
+PASS Assets/Scenes/Connections.unity opening policy does not perturb hostile opportunity clock
+PASS Assets/Scenes/Connections.unity healthy real lifecycle completes jobs and earns business WORK
+PASS Assets/Scenes/Connections.unity identical ideal schedules and complete recipes through 120s: healthy vs congested
+PASS Assets/Scenes/Connections.unity actual congestion/interruption with existing resolution ledger: congested
+PASS Assets/Scenes/Connections.unity concrete queued registrations admitted even under congested
+PASS Assets/Scenes/Connections.unity identical ideal schedules and complete recipes through 120s: healthy vs kill
+PASS Assets/Scenes/Connections.unity actual congestion/interruption with existing resolution ledger: kill
+PASS Assets/Scenes/Connections.unity concrete queued registrations admitted even under kill
+PASS Assets/Scenes/Connections.unity identical ideal schedules and complete recipes through 120s: healthy vs outage
+PASS Assets/Scenes/Connections.unity actual congestion/interruption with existing resolution ledger: outage
+PASS Assets/Scenes/Connections.unity concrete queued registrations admitted even under outage
+PASS Assets/Scenes/Connections.unity reset/same seed exact replay
+PASS Assets/Scenes/Connections.unity effective recorder policy/mean/workload
+PASS Assets/Scenes/Connections.unity stochastic waits retain bursts/lulls rather than fixed cadence
+PASS Assets/Scenes/Connections.unity reset of previously active host clears counters and restores the same first due time/seed
+PASS Assets/Scenes/Connections.unity no-purpose generation failure recorded honestly, not a fabricated connection failure
+PASS Assets/Scenes/Connections.unity finite IDs do not stop demand clock or invent a waiting queue
+PASS Assets/Scenes/Connections.unity invalid concrete plan records rejection without phantom admission
+PASS Assets/Scenes/Connections.unity explicit ambient disable creates no demand
+PASS Assets/Scenes/Connections.unity re-enable samples fresh wait, no disabled-period catch-up
+PASS Assets/Scenes/Connections.unity authoritative demand works without recording
+PASS Assets/Scenes/Connections.unity real independent demand reaches SHIFT COMPLETE and freezes clock/recorder exactly once
+PASS Assets/Scenes/Connections.unity real independent demand reaches FIRED and freezes clock/recorder exactly once
+PASS Assets/Scenes/ConnectionsAdvanced.unity authored rates, workload and shift-credit objectives
+PASS Assets/Scenes/ConnectionsAdvanced.unity authored uniform opening after 3s grace within 7s
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 0
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 0
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 1
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 1
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 2
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 2
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 3
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 3
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 4
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 4
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 5
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 5
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 6
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 6
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 7
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 7
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 8
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 8
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 9
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 9
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 10
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 10
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 11
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 11
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 12
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 12
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 13
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 13
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 14
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 14
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 15
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 15
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 16
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 16
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 17
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 17
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 18
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 18
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 19
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 19
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 20
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 20
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 21
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 21
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 22
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 22
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 23
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 23
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 24
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 24
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 25
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 25
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 26
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 26
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 27
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 27
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 28
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 28
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 29
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 29
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 30
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 30
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 31
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 31
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 32
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 32
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 33
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 33
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 34
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 34
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 35
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 35
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 36
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 36
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 37
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 37
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 38
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 38
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 39
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 39
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 40
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 40
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 41
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 41
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 42
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 42
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 43
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 43
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 44
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 44
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 45
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 45
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 46
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 46
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 47
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 47
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 48
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 48
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 49
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 49
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 50
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 50
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 51
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 51
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 52
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 52
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 53
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 53
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 54
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 54
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 55
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 55
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 56
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 56
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 57
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 57
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 58
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 58
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 59
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 59
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 60
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 60
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 61
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 61
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 62
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 62
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 63
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 63
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 64
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 64
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 65
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 65
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 66
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 66
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 67
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 67
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 68
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 68
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 69
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 69
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 70
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 70
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 71
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 71
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 72
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 72
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 73
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 73
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 74
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 74
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 75
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 75
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 76
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 76
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 77
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 77
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 78
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 78
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 79
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 79
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 80
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 80
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 81
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 81
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 82
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 82
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 83
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 83
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 84
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 84
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 85
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 85
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 86
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 86
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 87
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 87
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 88
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 88
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 89
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 89
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 90
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 90
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 91
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 91
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 92
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 92
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 93
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 93
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 94
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 94
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 95
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 95
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 96
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 96
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 97
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 97
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 98
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 98
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 99
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 99
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 100
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 100
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 101
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 101
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 102
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 102
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 103
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 103
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 104
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 104
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 105
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 105
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 106
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 106
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 107
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 107
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 108
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 108
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 109
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 109
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 110
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 110
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 111
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 111
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 112
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 112
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 113
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 113
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 114
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 114
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 115
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 115
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 116
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 116
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 117
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 117
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 118
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 118
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 119
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 119
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 120
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 120
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 121
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 121
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 122
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 122
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 123
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 123
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 124
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 124
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 125
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 125
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 126
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 126
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 127
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 127
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 128
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 128
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 129
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 129
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 130
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 130
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 131
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 131
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 132
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 132
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 133
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 133
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 134
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 134
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 135
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 135
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 136
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 136
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 137
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 137
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 138
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 138
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 139
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 139
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 140
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 140
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 141
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 141
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 142
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 142
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 143
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 143
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 144
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 144
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 145
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 145
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 146
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 146
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 147
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 147
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 148
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 148
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 149
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 149
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 150
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 150
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 151
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 151
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 152
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 152
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 153
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 153
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 154
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 154
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 155
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 155
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 156
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 156
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 157
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 157
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 158
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 158
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 159
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 159
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 160
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 160
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 161
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 161
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 162
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 162
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 163
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 163
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 164
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 164
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 165
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 165
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 166
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 166
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 167
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 167
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 168
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 168
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 169
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 169
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 170
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 170
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 171
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 171
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 172
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 172
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 173
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 173
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 174
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 174
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 175
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 175
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 176
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 176
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 177
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 177
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 178
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 178
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 179
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 179
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 180
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 180
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 181
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 181
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 182
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 182
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 183
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 183
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 184
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 184
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 185
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 185
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 186
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 186
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 187
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 187
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 188
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 188
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 189
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 189
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 190
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 190
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 191
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 191
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 192
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 192
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 193
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 193
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 194
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 194
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 195
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 195
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 196
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 196
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 197
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 197
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 198
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 198
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 199
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 199
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 200
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 200
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 201
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 201
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 202
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 202
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 203
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 203
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 204
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 204
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 205
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 205
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 206
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 206
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 207
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 207
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 208
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 208
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 209
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 209
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 210
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 210
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 211
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 211
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 212
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 212
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 213
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 213
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 214
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 214
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 215
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 215
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 216
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 216
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 217
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 217
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 218
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 218
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 219
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 219
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 220
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 220
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 221
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 221
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 222
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 222
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 223
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 223
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 224
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 224
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 225
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 225
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 226
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 226
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 227
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 227
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 228
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 228
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 229
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 229
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 230
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 230
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 231
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 231
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 232
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 232
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 233
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 233
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 234
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 234
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 235
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 235
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 236
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 236
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 237
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 237
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 238
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 238
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 239
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 239
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 240
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 240
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 241
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 241
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 242
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 242
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 243
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 243
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 244
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 244
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 245
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 245
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 246
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 246
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 247
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 247
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 248
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 248
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 249
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 249
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 250
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 250
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 251
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 251
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 252
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 252
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 253
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 253
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 254
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 254
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 255
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 255
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 961175309
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 961175309
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 1215891385
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 1215891385
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening bound seed 190528411
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset replays opening seed 190528411
+PASS Assets/Scenes/ConnectionsAdvanced.unity broad seeds produce variable uniform opening times
+PASS Assets/Scenes/ConnectionsAdvanced.unity historical/accepted seed opening and stochastic continuation 961175309
+PASS Assets/Scenes/ConnectionsAdvanced.unity historical/accepted seed opening and stochastic continuation 1215891385
+PASS Assets/Scenes/ConnectionsAdvanced.unity historical/accepted seed opening and stochastic continuation 190528411
+PASS Assets/Scenes/ConnectionsAdvanced.unity historical fixture explicitly retains exponential first wait
+PASS Assets/Scenes/ConnectionsAdvanced.unity opening policy does not perturb hostile opportunity clock
+PASS Assets/Scenes/ConnectionsAdvanced.unity healthy real lifecycle completes jobs and earns business WORK
+PASS Assets/Scenes/ConnectionsAdvanced.unity identical ideal schedules and complete recipes through 120s: healthy vs congested
+PASS Assets/Scenes/ConnectionsAdvanced.unity actual congestion/interruption with existing resolution ledger: congested
+PASS Assets/Scenes/ConnectionsAdvanced.unity concrete queued registrations admitted even under congested
+PASS Assets/Scenes/ConnectionsAdvanced.unity identical ideal schedules and complete recipes through 120s: healthy vs kill
+PASS Assets/Scenes/ConnectionsAdvanced.unity actual congestion/interruption with existing resolution ledger: kill
+PASS Assets/Scenes/ConnectionsAdvanced.unity concrete queued registrations admitted even under kill
+PASS Assets/Scenes/ConnectionsAdvanced.unity identical ideal schedules and complete recipes through 120s: healthy vs outage
+PASS Assets/Scenes/ConnectionsAdvanced.unity actual congestion/interruption with existing resolution ledger: outage
+PASS Assets/Scenes/ConnectionsAdvanced.unity concrete queued registrations admitted even under outage
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset/same seed exact replay
+PASS Assets/Scenes/ConnectionsAdvanced.unity effective recorder policy/mean/workload
+PASS Assets/Scenes/ConnectionsAdvanced.unity stochastic waits retain bursts/lulls rather than fixed cadence
+PASS Assets/Scenes/ConnectionsAdvanced.unity reset of previously active host clears counters and restores the same first due time/seed
+PASS Assets/Scenes/ConnectionsAdvanced.unity no-purpose generation failure recorded honestly, not a fabricated connection failure
+PASS Assets/Scenes/ConnectionsAdvanced.unity finite IDs do not stop demand clock or invent a waiting queue
+PASS Assets/Scenes/ConnectionsAdvanced.unity invalid concrete plan records rejection without phantom admission
+PASS Assets/Scenes/ConnectionsAdvanced.unity explicit ambient disable creates no demand
+PASS Assets/Scenes/ConnectionsAdvanced.unity re-enable samples fresh wait, no disabled-period catch-up
+PASS Assets/Scenes/ConnectionsAdvanced.unity authoritative demand works without recording
+PASS Assets/Scenes/ConnectionsAdvanced.unity real independent demand reaches SHIFT COMPLETE and freezes clock/recorder exactly once
+PASS Assets/Scenes/ConnectionsAdvanced.unity real independent demand reaches FIRED and freezes clock/recorder exactly once
+PASS ordinary hostile clock and complete recipes unchanged at equivalent .02s boundaries/capacities when legitimate jobs are killed

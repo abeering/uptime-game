@@ -1,0 +1,62 @@
+PASS Advanced authors opt-in off by default
+PASS disabled and standalone company modes retain the authored opening demand policy
+PASS disabled feature emits no company actions/caps
+PASS disabled versus absent component preserves exact seeded demand, recipes, IDs and importance
+PASS disabled coarse-clock parity: expected 4, observed 4
+PASS first cap acquired
+PASS first cap effective mean: expected 60, observed 60
+PASS remaining exponential wait scales with rate without redrawing: expected 25.81971432819018, observed 25.81971432819018
+PASS overlap cap acquired
+PASS stronger cap preserves sampled wait: expected 51.63942865638036, observed 51.63942865638036
+PASS duplicate acquisition and foreign release rejected
+PASS release one owner
+PASS another owner's cap remains: expected 120, observed 120
+PASS unchanged effective rate leaves due time exact: expected 51.63942865638036, observed 51.63942865638036
+PASS last cap released
+PASS uncapped wait restored with no extra draw: expected 8.60657144273006, observed 8.60657144273006
+PASS raw cap ownership/effective mean/wait evidence
+PASS reset clears cap owners
+PASS reset deterministic original wait: expected 8.60657144273006, observed 8.60657144273006
+PASS nonzero-time acquisition
+PASS only remaining wait is rescaled: expected 24.319715222259852, observed 24.319715222259852
+PASS event generation is legitimate and uses explicit importance probability
+PASS event generation is legitimate and uses explicit importance probability
+PASS event generation is legitimate and uses explicit importance probability
+PASS event generation is legitimate and uses explicit importance probability
+PASS event generation is legitimate and uses explicit importance probability
+PASS event generation is legitimate and uses explicit importance probability
+PASS event generation is legitimate and uses explicit importance probability
+PASS event generation is legitimate and uses explicit importance probability
+PASS event recipe/importance draws do not perturb ambient or hostile recipe streams (IDs intentionally shared)
+PASS hostile/fixed profiles cannot be used as company PURPOSE traffic
+PASS enabled event/caps preserve independent hostile clock at equivalent execution boundaries
+PASS cap acquire/release consumes no extra arrival RNG draws, including subsequent waits
+PASS same-seed frozen irregular schedule replays; another seed varies bounded times
+PASS later Inspector edits cannot mutate concrete arrival plan
+PASS authored sustained PURPOSE frequency freezes independent exponential single arrivals in its window
+PASS constructor freezes ten instructions; each dispatches exactly once
+PASS 3+2 lookups and two checkouts use existing queue/lifecycle
+PASS two immediate lookups and bounded irregular later group arrivals
+PASS opening IM delayed to five simulation seconds
+PASS observed instructions execute within one fixed simulation quantum
+PASS headless delivery failures recorded honestly; planned IM text/times retained
+PASS named canonical PURPOSE operation arcs preserved
+PASS 2.5x processing, shift credit and event importance evidence preserved
+PASS event releases cap at 120; authored base rate stays20
+PASS reset/replay same event IDs, requests and importance rolls
+PASS generation failures retain planned quantities and honest failure receipts
+PASS admission failure recorded separately without fabricated admission or duplicate model
+PASS same-time plans use stable scheduling order with independent cap ownership
+PASS duplicate concrete event ID cannot dispatch twice
+PASS disable callback releases only its owned caps, preserves external cap and cancels pending actions
+PASS validation reaches existing failure ending
+PASS no scheduled actions/recording after shift termination
+PASS controlled target prevents premature termination / CACHE=0
+PASS event and peer whole-job WORK credited exactly once at original value / CACHE=0
+PASS failure receipts agree with existing business accounting / CACHE=0
+PASS controlled target prevents premature termination / CACHE=1
+PASS event and peer whole-job WORK credited exactly once at original value / CACHE=1
+PASS failure receipts agree with existing business accounting / CACHE=1
+PASS CACHE changes neither concrete event generation nor importance assignment
+PASS CACHE materially improves product READ completion by t120: off=0, on=3
+PASS CACHE relieves DB peer processing by t120: off=472.260101318359, on=681.863403320313

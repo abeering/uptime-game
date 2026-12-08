@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace Uptime.Connections
 {
+    public enum BusinessOpeningArrivalPolicy { Exponential, UniformWindow }
+
     [Serializable]
     public sealed class ConnectionOperationProfile
     {
@@ -82,6 +84,8 @@ namespace Uptime.Connections
         [SerializeField, Min(0f)] private float initialGraceSeconds = 3f;
         [Header("Independent business demand (restart after edits)")]
         [SerializeField, Min(.01f)] private float legitimateMeanArrivalSeconds = 23.225807f;
+        [SerializeField] private BusinessOpeningArrivalPolicy openingArrivalPolicy;
+        [SerializeField, Min(0f)] private float openingArrivalWindowSeconds = 7f;
         [SerializeField] private string ambientOriginId = "EXT1";
         [Tooltip("Optional weighted ambient origins. Empty preserves the legacy single ambientOriginId with no new random draws.")]
         [SerializeField] private AmbientOriginWeight[] ambientOrigins;
@@ -226,6 +230,8 @@ namespace Uptime.Connections
             set => hostileMeanIntervalSeconds = Mathf.Max(.01f, value);
         }
         public float LegitimateMeanArrivalSeconds => legitimateMeanArrivalSeconds;
+        public BusinessOpeningArrivalPolicy OpeningArrivalPolicy => openingArrivalPolicy;
+        public float OpeningArrivalWindowSeconds => openingArrivalWindowSeconds;
         public BusinessDemandSnapshot BusinessDemand => new BusinessDemandSnapshot
         { arrived = demandArrived, admitted = demandAdmitted, waiting = pendingBusinessDemand.Count,
             unadmitted = demandArrived - demandAdmitted - pendingBusinessDemand.Count,
@@ -305,14 +311,18 @@ namespace Uptime.Connections
         public void ResetDirector()
         {
             if (!float.IsFinite(legitimateWorkloadMultiplier) || legitimateWorkloadMultiplier <= 0f ||
-                !float.IsFinite(legitimateMeanArrivalSeconds) || legitimateMeanArrivalSeconds <= 0f)
-                throw new InvalidOperationException("Business demand interval and workload multiplier must be finite and positive.");
+                !float.IsFinite(legitimateMeanArrivalSeconds) || legitimateMeanArrivalSeconds <= 0f ||
+                !float.IsFinite(initialGraceSeconds) || initialGraceSeconds < 0f ||
+                !float.IsFinite(openingArrivalWindowSeconds) || openingArrivalWindowSeconds < 0f ||
+                !Enum.IsDefined(typeof(BusinessOpeningArrivalPolicy), openingArrivalPolicy))
+                throw new InvalidOperationException("Business demand mean/workload must be positive; opening grace/window and policy must be valid.");
             if (!float.IsFinite(importantConnectionChance) || importantConnectionChance < 0 || importantConnectionChance > 1)
                 throw new InvalidOperationException("IMPORTANT probability must be between zero and one.");
             legitimateRateCaps.Clear();
             importanceRandom = new System.Random(unchecked(seed ^ (int)0x1B057A1));
             businessDemandRandom = new System.Random(unchecked(seed ^ (int)0x1B3D4A7));
-            nextBusinessDemandAt = initialGraceSeconds + BusinessDemandDelay();
+            nextBusinessDemandAt = initialGraceSeconds + (openingArrivalPolicy == BusinessOpeningArrivalPolicy.UniformWindow ?
+                businessDemandRandom.NextDouble() * openingArrivalWindowSeconds : BusinessDemandDelay());
             businessClockPaused = false;
             demandArrived = demandAdmitted = 0; pendingBusinessDemand.Clear();
             random = new System.Random(seed);

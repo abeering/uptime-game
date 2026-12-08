@@ -1,0 +1,208 @@
+PASS same-seed circumstance/composition/arrival replay 0
+PASS 20-event horizon with unique instance IDs and arrival seeds 0
+PASS authored placement bounds through long schedule 0
+PASS manifest records policy, planned traffic and one delayed briefing 0
+PASS same-seed circumstance/composition/arrival replay 1
+PASS 20-event horizon with unique instance IDs and arrival seeds 1
+PASS authored placement bounds through long schedule 1
+PASS manifest records policy, planned traffic and one delayed briefing 1
+PASS same-seed circumstance/composition/arrival replay 2
+PASS 20-event horizon with unique instance IDs and arrival seeds 2
+PASS authored placement bounds through long schedule 2
+PASS manifest records policy, planned traffic and one delayed briefing 2
+PASS same-seed circumstance/composition/arrival replay 3
+PASS 20-event horizon with unique instance IDs and arrival seeds 3
+PASS authored placement bounds through long schedule 3
+PASS manifest records policy, planned traffic and one delayed briefing 3
+PASS same-seed circumstance/composition/arrival replay 42
+PASS 20-event horizon with unique instance IDs and arrival seeds 42
+PASS authored placement bounds through long schedule 42
+PASS manifest records policy, planned traffic and one delayed briefing 42
+PASS same-seed circumstance/composition/arrival replay 99
+PASS 20-event horizon with unique instance IDs and arrival seeds 99
+PASS authored placement bounds through long schedule 99
+PASS manifest records policy, planned traffic and one delayed briefing 99
+PASS same-seed circumstance/composition/arrival replay 1701
+PASS 20-event horizon with unique instance IDs and arrival seeds 1701
+PASS authored placement bounds through long schedule 1701
+PASS manifest records policy, planned traffic and one delayed briefing 1701
+PASS same-seed circumstance/composition/arrival replay 2026
+PASS 20-event horizon with unique instance IDs and arrival seeds 2026
+PASS authored placement bounds through long schedule 2026
+PASS manifest records policy, planned traffic and one delayed briefing 2026
+PASS different seeds vary frozen composition
+PASS requested Advanced seeds select product launch and financial audit
+PASS forced circumstance follows authored opening: ProductLaunch
+PASS Inspector settings cannot mutate composed plan: ProductLaunch
+PASS one shift briefing plus each event's contextual cue: ProductLaunch
+PASS forced circumstance follows authored opening: FinancialAudit
+PASS Inspector settings cannot mutate composed plan: FinancialAudit
+PASS one shift briefing plus each event's contextual cue: FinancialAudit
+PASS forced circumstance follows authored opening: AccidentalVirality
+PASS Inspector settings cannot mutate composed plan: AccidentalVirality
+PASS one shift briefing plus each event's contextual cue: AccidentalVirality
+PASS Advanced/ProductLaunch opening prefix, eligible catalog and finite horizon beyond plausible shift
+PASS Advanced/ProductLaunch once-only scope, repeatable continuation and independent instance seeds
+PASS Advanced/ProductLaunch frozen recurrence and opening provenance
+PASS Advanced/FinancialAudit opening prefix, eligible catalog and finite horizon beyond plausible shift
+PASS Advanced/FinancialAudit once-only scope, repeatable continuation and independent instance seeds
+PASS Advanced/FinancialAudit frozen recurrence and opening provenance
+PASS Advanced/AccidentalVirality opening prefix, eligible catalog and finite horizon beyond plausible shift
+PASS Advanced/AccidentalVirality once-only scope, repeatable continuation and independent instance seeds
+PASS Advanced/AccidentalVirality frozen recurrence and opening provenance
+PASS Small/ProductLaunch opening prefix, eligible catalog and finite horizon beyond plausible shift
+PASS Small/ProductLaunch once-only scope, repeatable continuation and independent instance seeds
+PASS Small/ProductLaunch frozen recurrence and opening provenance
+PASS Small/FinancialAudit opening prefix, eligible catalog and finite horizon beyond plausible shift
+PASS Small/FinancialAudit once-only scope, repeatable continuation and independent instance seeds
+PASS Small/FinancialAudit frozen recurrence and opening provenance
+PASS Small/AccidentalVirality opening prefix, eligible catalog and finite horizon beyond plausible shift
+PASS Small/AccidentalVirality once-only scope, repeatable continuation and independent instance seeds
+PASS Small/AccidentalVirality frozen recurrence and opening provenance
+PASS 20-event initialization freezes manifest and instructions without early request materialization (29 ms)
+PASS 20-event manifest survives recorder diagnostic export (26 ms; 265797 bytes)
+PASS optional once-only and avoidable repetition, synthetic seed 0
+PASS optional once-only and avoidable repetition, synthetic seed 1
+PASS optional once-only and avoidable repetition, synthetic seed 2
+PASS optional once-only and avoidable repetition, synthetic seed 3
+PASS optional once-only and avoidable repetition, synthetic seed 4
+PASS optional once-only and avoidable repetition, synthetic seed 5
+PASS optional once-only and avoidable repetition, synthetic seed 6
+PASS optional once-only and avoidable repetition, synthetic seed 7
+PASS optional once-only and avoidable repetition, synthetic seed 8
+PASS optional once-only and avoidable repetition, synthetic seed 9
+PASS optional once-only and avoidable repetition, synthetic seed 10
+PASS optional once-only and avoidable repetition, synthetic seed 11
+PASS optional once-only and avoidable repetition, synthetic seed 12
+PASS optional once-only and avoidable repetition, synthetic seed 13
+PASS optional once-only and avoidable repetition, synthetic seed 14
+PASS optional once-only and avoidable repetition, synthetic seed 15
+PASS optional once-only and avoidable repetition, synthetic seed 16
+PASS optional once-only and avoidable repetition, synthetic seed 17
+PASS optional once-only and avoidable repetition, synthetic seed 18
+PASS optional once-only and avoidable repetition, synthetic seed 19
+PASS optional once-only and avoidable repetition, synthetic seed 20
+PASS optional once-only and avoidable repetition, synthetic seed 21
+PASS optional once-only and avoidable repetition, synthetic seed 22
+PASS optional once-only and avoidable repetition, synthetic seed 23
+PASS optional once-only and avoidable repetition, synthetic seed 24
+PASS optional once-only and avoidable repetition, synthetic seed 25
+PASS optional once-only and avoidable repetition, synthetic seed 26
+PASS optional once-only and avoidable repetition, synthetic seed 27
+PASS optional once-only and avoidable repetition, synthetic seed 28
+PASS optional once-only and avoidable repetition, synthetic seed 29
+PASS optional once-only and avoidable repetition, synthetic seed 30
+PASS optional once-only and avoidable repetition, synthetic seed 31
+PASS optional once-only and avoidable repetition, synthetic seed 32
+PASS optional once-only and avoidable repetition, synthetic seed 33
+PASS optional once-only and avoidable repetition, synthetic seed 34
+PASS optional once-only and avoidable repetition, synthetic seed 35
+PASS optional once-only and avoidable repetition, synthetic seed 36
+PASS optional once-only and avoidable repetition, synthetic seed 37
+PASS optional once-only and avoidable repetition, synthetic seed 38
+PASS optional once-only and avoidable repetition, synthetic seed 39
+PASS optional once-only and avoidable repetition, synthetic seed 40
+PASS optional once-only and avoidable repetition, synthetic seed 41
+PASS optional once-only and avoidable repetition, synthetic seed 42
+PASS optional once-only and avoidable repetition, synthetic seed 43
+PASS optional once-only and avoidable repetition, synthetic seed 44
+PASS optional once-only and avoidable repetition, synthetic seed 45
+PASS optional once-only and avoidable repetition, synthetic seed 46
+PASS optional once-only and avoidable repetition, synthetic seed 47
+PASS optional once-only and avoidable repetition, synthetic seed 48
+PASS optional once-only and avoidable repetition, synthetic seed 49
+PASS optional once-only and avoidable repetition, synthetic seed 50
+PASS optional once-only and avoidable repetition, synthetic seed 51
+PASS optional once-only and avoidable repetition, synthetic seed 52
+PASS optional once-only and avoidable repetition, synthetic seed 53
+PASS optional once-only and avoidable repetition, synthetic seed 54
+PASS optional once-only and avoidable repetition, synthetic seed 55
+PASS optional once-only and avoidable repetition, synthetic seed 56
+PASS optional once-only and avoidable repetition, synthetic seed 57
+PASS optional once-only and avoidable repetition, synthetic seed 58
+PASS optional once-only and avoidable repetition, synthetic seed 59
+PASS optional once-only and avoidable repetition, synthetic seed 60
+PASS optional once-only and avoidable repetition, synthetic seed 61
+PASS optional once-only and avoidable repetition, synthetic seed 62
+PASS optional once-only and avoidable repetition, synthetic seed 63
+PASS optional once-only developments can occur after the opening rather than front-loading
+PASS single-repeatable pool continues without exhaustion
+PASS opening reference outside eligible catalog is rejected
+PASS opening cannot repeat a once-only type
+PASS opening cannot repeat a type when another type is eligible
+PASS opening may repeat its sole remaining eligible type
+PASS authored quantity and separate type/instance: promotional-email
+PASS circumstance importance character: promotional-email
+PASS canonical legitimate recipe, Advanced destination and shift credit: promotional-email/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: promotional-email/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: promotional-email/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: promotional-email/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: promotional-email/order-submit
+PASS canonical legitimate recipe, Advanced destination and shift credit: promotional-email/order-submit
+PASS authored quantity and separate type/instance: advertising-campaign
+PASS circumstance importance character: advertising-campaign
+PASS canonical legitimate recipe, Advanced destination and shift credit: advertising-campaign/storefront-page
+PASS canonical legitimate recipe, Advanced destination and shift credit: advertising-campaign/storefront-page
+PASS canonical legitimate recipe, Advanced destination and shift credit: advertising-campaign/storefront-page
+PASS canonical legitimate recipe, Advanced destination and shift credit: advertising-campaign/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: advertising-campaign/product-lookup
+PASS authored quantity and separate type/instance: conversion-push
+PASS circumstance importance character: conversion-push
+PASS canonical legitimate recipe, Advanced destination and shift credit: conversion-push/order-submit
+PASS canonical legitimate recipe, Advanced destination and shift credit: conversion-push/order-submit
+PASS canonical legitimate recipe, Advanced destination and shift credit: conversion-push/order-submit
+PASS canonical legitimate recipe, Advanced destination and shift credit: conversion-push/cart-pricing
+PASS canonical legitimate recipe, Advanced destination and shift credit: conversion-push/cart-pricing
+PASS authored quantity and separate type/instance: sales-history-export
+PASS circumstance importance character: sales-history-export
+PASS canonical legitimate recipe, Advanced destination and shift credit: sales-history-export/sales-export
+PASS canonical legitimate recipe, Advanced destination and shift credit: sales-history-export/sales-export
+PASS canonical legitimate recipe, Advanced destination and shift credit: sales-history-export/sales-export
+PASS authored quantity and separate type/instance: inventory-verification
+PASS circumstance importance character: inventory-verification
+PASS canonical legitimate recipe, Advanced destination and shift credit: inventory-verification/inventory-sync
+PASS canonical legitimate recipe, Advanced destination and shift credit: inventory-verification/inventory-sync
+PASS canonical legitimate recipe, Advanced destination and shift credit: inventory-verification/inventory-sync
+PASS canonical legitimate recipe, Advanced destination and shift credit: inventory-verification/inventory-sync
+PASS authored quantity and separate type/instance: revenue-reconciliation
+PASS circumstance importance character: revenue-reconciliation
+PASS canonical legitimate recipe, Advanced destination and shift credit: revenue-reconciliation/sales-export
+PASS canonical legitimate recipe, Advanced destination and shift credit: revenue-reconciliation/sales-export
+PASS authored quantity and separate type/instance: storefront-surge
+PASS circumstance importance character: storefront-surge
+PASS canonical legitimate recipe, Advanced destination and shift credit: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and shift credit: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and shift credit: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and shift credit: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and shift credit: storefront-surge/storefront-page
+PASS canonical legitimate recipe, Advanced destination and shift credit: storefront-surge/storefront-page
+PASS authored quantity and separate type/instance: product-curiosity
+PASS circumstance importance character: product-curiosity
+PASS canonical legitimate recipe, Advanced destination and shift credit: product-curiosity/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: product-curiosity/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: product-curiosity/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: product-curiosity/product-lookup
+PASS canonical legitimate recipe, Advanced destination and shift credit: product-curiosity/product-lookup
+PASS authored quantity and separate type/instance: impulse-purchases
+PASS circumstance importance character: impulse-purchases
+PASS canonical legitimate recipe, Advanced destination and shift credit: impulse-purchases/order-submit
+PASS canonical legitimate recipe, Advanced destination and shift credit: impulse-purchases/order-submit
+PASS canonical legitimate recipe, Advanced destination and shift credit: impulse-purchases/order-submit
+PASS canonical legitimate recipe, Advanced destination and shift credit: impulse-purchases/cart-pricing
+PASS canonical legitimate recipe, Advanced destination and shift credit: impulse-purchases/cart-pricing
+PASS overlapping same-type instances acquire distinct owned caps
+PASS first release leaves overlapping second instance's cap intact
+PASS second release restores ordinary mean
+PASS same-type instance provenance reaches queue and actual admission
+PASS owner-qualified instructions dispatch once without collisions
+PASS reset clears prior owners/requests and reconstructs deterministic shift
+PASS existing Fired can end before event starts
+PASS future undispatched requests are never counted as business failures
+PASS no dispatch/recording after early Fired
+PASS existing ShiftComplete can end before event starts
+PASS future undispatched requests are never counted as business failures
+PASS no dispatch/recording after early ShiftComplete
+PASS failed shift preserves partial dispatch and outstanding generated work
+PASS success can retain unfinished event work and undispatched future requests without a completion gate
+PASS all traffic can dispatch while generated connections remain outstanding
+PASS terminal generation retains ordinary resolution and business accounting
