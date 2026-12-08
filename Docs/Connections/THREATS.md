@@ -1,6 +1,6 @@
 # Connections — THREATS
 
-> **Current working design — December 1, 2026.** This opening section reconciles our threat construction discussion. It is the design authority for future ordinary hostile connection composition, not a claim that the runtime already implements this grammar or a request to refactor it wholesale. Inspect current runtime and serialized scenes for executable truth. The original design and implementation history is preserved below, including its existing section anchors.
+> **Current working design — December 8, 2026.** This opening section reconciles our threat construction discussion. It is the design authority for future ordinary hostile connection composition, not a claim that the runtime already implements this grammar or a request to refactor it wholesale. Inspect current runtime and serialized scenes for executable truth. The original design and implementation history is preserved below, including its existing section anchors.
 
 ## Threat construction — current direction
 
@@ -39,17 +39,17 @@ The names below describe the current mechanics in this unified vocabulary; they 
 
 | Behavior | Actual current mechanism / recorded vocabulary | Meaningful parameters and scope |
 | --- | --- | --- |
-| HIGH LOAD | Static `high-load` mutation; INFECTOR signature HighLoad | Operation demand multiplier (current anomalous INFECTOR 2.5–4×), with supporting WORK to preserve nominal delivery time. Benign static mutation does not necessarily adjust WORK. |
+| HIGH LOAD | Static `high-load` mutation; INFECTOR signature HighLoad | Operation demand multiplier (current anomalous INFECTOR 4–5×), with supporting WORK to preserve nominal delivery time. Benign static mutation does not necessarily adjust WORK. |
 | LOW LOAD | Static `low-load` mutation; LowLoad | Operation demand multiplier (current 0.2–0.5×); conspicuously low demand may conceal or delay progress. |
 | LONG WORK | Static `work-deviation` mutation; WorkLong | Operation required WORK multiplier (current INFECTOR 2–4×); LOAD can stay normal. Benign outliers can also shorten WORK. |
 | Operation deviation (keyword name TBD) | Static `operation-deviation`; OperationDeviation | Alter operation kind, or append an altered operation where the structure permits. Amount/type of change and affected operation matter. |
-| OVERLOAD | `Overload` runtime behavior; generated LOADER ID `LOADER_OVERLOAD` | Onset and sustained positive LOAD delta; operation or connection scope supported by executor. |
-| SPIKING | `Spiking` runtime behavior; generated LOADER ID `LOADER_SPIKING` | First onset, quiet interval, elevated interval, LOAD delta; operation or connection scope. |
-| WAVING | `Waving` runtime behavior; generated ID `WAVING` | Signed LOAD excursion bounds, period, onset; operation or connection scope. |
+| OVERLOAD | `Overload` runtime behavior; generated LOADER ID `LOADER_OVERLOAD` | Onset and sustained positive LOAD delta; generated LOADER, INFECTOR and ambient carrier excess is nonproductive. Operation or connection scope supported by executor. |
+| SPIKING | `Spiking` runtime behavior; generated LOADER ID `LOADER_SPIKING` | First onset, quiet interval, elevated interval, LOAD delta; generated LOADER, INFECTOR and ambient carrier excess is nonproductive. Operation or connection scope. |
+| WAVING | `Waving` runtime behavior; generated ID `WAVING` | Signed productive LOAD excursion bounds for authored/benign WAVING; positive-only nonproductive excess for generated INFECTORs and ambient carriers. Period, onset, operation or connection scope. |
 | HOPPING | Continuous ID Hopping, selected identity mode | Connection-wide alias behavior, change interval and seed; current ambient generated interval 2s. |
 | Reactive misdirection (keyword name TBD) | Reactive identity mode | Connection-wide alias response to player action; no periodic timer. |
 
-Natural LOAD noise is normal background variation, not a selected anomaly keyword. LOADER's attack-active 0× productive-WORK rate and timed withdrawal are objective mechanics, not automatically separate observable anomaly keywords. SIGNALING is a documented proposed one-shot completion-linked tell, **not implemented** (see its retained section below). SURGING is not a distinct implemented Connections LOAD keyword. RAMPING, ACCELERATING, MIGRATING, PASS-THROUGH, PHASING and LINKED are possible future behaviors, not accepted mechanics or priorities. See the [attack-surface and anomaly catalogue](connections-attack-surface-and-anomaly-brainstorm.md).
+Natural LOAD noise is normal background variation, not a selected anomaly keyword. Generated LOADERs preserve productive WORK and request extra nonproductive LOAD from the same pool; attack activation and maximum-duration withdrawal are objective mechanics, not separate observable anomaly keywords. Ordinary completion, withdrawal or intervention ends the attack. Explicit authored zero-rate behavior remains available. SIGNALING is a documented proposed one-shot completion-linked tell, **not implemented** (see its retained section below). SURGING is not a distinct implemented Connections LOAD keyword. RAMPING, ACCELERATING, MIGRATING, PASS-THROUGH, PHASING and LINKED are possible future behaviors, not accepted mechanics or priorities. See the [attack-surface and anomaly catalogue](connections-attack-surface-and-anomaly-brainstorm.md).
 
 ### Composition contract to work toward
 
@@ -58,13 +58,13 @@ A keyword definition should describe its mechanical meaning, eligible objectives
 Examples of meaningful combinations:
 
 - HIGH LOAD on an INFECTOR: recognizable abnormality and simple termination counterplay.
-- DELAYED structure plus a later SPIKING operation: initially credible traffic that surprises the player. This is a desired possible composition, not a claim that INFECTOR generation currently selects SPIKING.
+- DELAYED structure plus a later SPIKING operation: initially credible traffic that surprises the player. Overt Threats V1 now supports this composition.
 - HIGH LOAD plus HOPPING: obvious hostile evidence, harder identity addressing. Recognition and handling difficulty can differ.
 - An otherwise ordinary benign outlier with a permitted LOAD keyword: the same behavior is real without a hostile objective.
 
-Some combinations should be excluded because they conflict, erase useful evidence or produce accidental extremes. Others can be allowed with tuned parameters or scope constraints. For current INFECTORs, preserve the existing primary/optional secondary selection and compatibility semantics until deliberately revised; in particular, repeated HIGH LOAD can compound, WAVING excludes high/low LOAD and another WAVING, and unsupported optional secondary choices may resolve to none. Do not assume every design combination works with the current generator.
+Some combinations should be excluded because they conflict, erase useful evidence or produce accidental extremes. Others can be allowed with tuned parameters or scope constraints. Current Overt Threats V1 retains primary/optional secondary selection but temporarily permits only one of HIGH LOAD, LOW LOAD, WAVING, SPIKING or OVERLOAD per generated INFECTOR plan, including secondary selection. Repeated HIGH LOAD is excluded. Operation deviation and LONG WORK retain their existing compatibility constraints; unsupported optional secondary choices may resolve to none. Do not assume every design combination works with the current generator.
 
-Validate the resulting plan against real operation/route legality, finite nonnegative demand, positive work, effect applicability, timing, lifecycle, and fair intervention windows. An INFECTOR must be able to progress; raising its LOAD should not accidentally make delivery too quick to stop. A LOADER may pause productive WORK while attacking and then withdraw. Rules should come from objective/behavior semantics, not special-case compensation for a player's performance. Keep seeded generation reproducible for a given configuration, retain the sampled baseline, and record selected behaviors, parameters, scopes and resulting concrete plan.
+Validate the resulting plan against real operation/route legality, finite nonnegative demand, positive work, effect applicability, timing, lifecycle, and fair intervention windows. An INFECTOR must be able to progress; raising its LOAD should not accidentally make delivery too quick to stop. A generated LOADER retains productive WORK while requesting excess nonproductive LOAD and can complete naturally or withdraw at its maximum lifetime. Rules should come from objective/behavior semantics, not special-case compensation for a player's performance. Keep seeded generation reproducible for a given configuration, retain the sampled baseline, and record selected behaviors, parameters, scopes and resulting concrete plan.
 
 ### Architecture direction — not a prescribed refactor
 
@@ -76,7 +76,7 @@ Future architectural review should identify which responsibilities are unnecessa
 
 ### Current implementation inventory and gaps
 
-At consolidated baseline `741a06e`:
+Historical implementation inventory at `741a06e` (before Productive LOAD and Overt Threats V1):
 
 - Ordinary hostile generation already chooses objective before compatible PURPOSE. `ConnectionTrafficDirector.BuildPurposePlan`, `ComposeLoader`, `ComposeInfector`, `ApplyInfectorSignature`, `ApplyAnomaly`, `AddKeyword` and `AttachWaving` implement distinct selection paths. LOADER picks immediate/OVERLOAD/SPIKING independently of structure. INFECTOR picks among four static signatures and WAVING; OVERLOAD and SPIKING are not currently INFECTOR signature choices. Benign outliers use their own static/temporal recipe. Identity selection occurs separately after ordinary hostile construction.
 - `ConnectionBehaviorRuntime` already supports scoped timed adjustment, OVERLOAD, SPIKING and WAVING. Static changes are concrete plan values rather than active timed modifier entries. Identity modes use separate runtime machinery. These are useful existing seams, not evidence of a unified composer.
@@ -87,11 +87,13 @@ Sources: [Purpose and Anomaly Generation](connections-purpose-anomaly-generation
 
 ### Current development boundary
 
-Human Advanced playtesting at 1.5× legitimate processing workload is encouraging. This is a provisional global calibration, **not a progression-time difficulty multiplier**; preserve stable PURPOSE mechanics and original business credit. Both committed scenes still author 2.5× at the inspected baseline. The separate tuning pass will adopt the provisional 1.5× in both scenes, modestly increase hostile opportunities, favor ordinary hostile connections, reduce direct intrusion frequency, and make Advanced anomalies less ambiguous. Retain DELAYED as an interesting surprise; do not arbitrarily amplify hostile LOAD to manufacture readability. Exact implemented settings belong to scene truth and focused tuning documentation, not this design grammar.
+The December 8 accepted gameplay baseline includes [Threat Tuning V1](connections-threat-tuning-v1.md), [Productive LOAD V0](connections-productive-load-v0.md), [Overt Threats V1](connections-overt-threats-v1.md) and [Shift Credit V0](connections-business-reliability-shift-v0.md). Both canonical scenes author 1.5× legitimate processing workload. Generated temporal INFECTORs and ambient reconnaissance, launcher and duel carriers now use overt nonproductive LOAD signatures. Exact implemented weights, magnitudes, evidence windows and scope are in the focused contracts and serialized scenes, not this design grammar. Shift completion uses fixed nominal-duration CREDIT rather than raw WORK, without changing processing or importance failure costs.
 
-The desired pressure comes from company demand and actionable threats working together. More recognizable hostile behavior can justify somewhat more encounters without greater total difficulty. Useful LOGS evidence is the next independent gameplay discussion; additional behavior variety and a possible bounded composer cleanup follow from this grammar, not from a commitment to implement the entire candidate catalogue. Direct intrusions should be relatively rare; preventable connection-delivered intrusions remain desirable.
+Advanced human playtests on December 8 (seeds 961175309 and 1215891385) completed product launch and financial audit respectively with zero legitimate failures; the player reported rewarding skill and attention and accepted the gameplay stack for merge. These are encouraging expert-player observations, not final difficulty calibration or novice-player evidence. Automated Play Mode attempts for Shift Credit V0 remained blocked by Editor Search startup; do not describe those attempts as passes.
 
-The next larger milestone is consecutive shifts and run progression. Do not make this reconciliation an open-ended prerequisite that delays playtesting. Existing company demand, scoring, topology and configuration mechanics remain outside the immediate threat tuning/design slice. See [#140](https://github.com/abeering/uptime-game/issues/140) for the broader progression and playtest context.
+The desired pressure comes from company demand and actionable threats working together. Keep the accepted baseline while exploring operational pacing/pressure and actionable generated LOGS evidence as independent design slices. Do not infer a need for higher difficulty merely from successful expert play. Additional behavior variety, composer cleanup, performance tool redesign and subtler threats remain later design space. Direct intrusions should remain relatively rare; preventable connection-delivered intrusions remain desirable.
+
+The next larger milestone is consecutive shifts and run progression. Do not make reconciliation an open-ended prerequisite. See [#140](https://github.com/abeering/uptime-game/issues/140) for the broader progression and playtest context.
 
 ---
 
