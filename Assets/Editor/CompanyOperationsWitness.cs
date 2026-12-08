@@ -26,6 +26,8 @@ namespace Uptime.Connections.EditorTools
         public static void Configure(SimulationHost h,bool enabled,bool ambient,bool hostile,bool presentation)
         {
             var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
+            // Preserve this historical 2.5x company/CACHE fixture; current authored tuning is checked separately.
+            Set(t,"legitimateWorkloadMultiplier",2.5f);
             Set(ops,"mode",CompanyOperationsMode.Disabled);t.RandomizeSeed=false;t.Seed=1701;t.AutoGenerationEnabled=ambient;t.HostileGenerationEnabled=hostile;
             Set(h,"shiftWorkTarget",100000f);Set(h,"businessFailureLimit",1000);Set(h,"integrityTuning",new IntegrityTuning { enabled=false });
             var messages=UnityEngine.Object.FindFirstObjectByType<TextCommunicationDirector>();messages.enabled=presentation;

@@ -19,6 +19,11 @@ namespace Uptime.Connections.EditorTools
             var director = UnityEngine.Object.FindFirstObjectByType<ConnectionTrafficDirector>();
             var recorder = UnityEngine.Object.FindFirstObjectByType<ConnectionsRunRecorder>();
             Check(host != null && director != null && recorder != null, "scene bindings");
+            LegacyMechanicWitness.Configure(host);
+            // Historical composition witness; current Small/Advanced tuning is checked independently.
+            foreach (var pair in new (string field, float value)[] { ("infectorDelayedChance",.33f), ("subtleDeliveryChance",.1f), ("benignOutlierChance",.08f),
+                ("infectorHighLoadWeight",50), ("infectorLowLoadWeight",10), ("infectorOperationWeight",15), ("infectorWorkLongWeight",10), ("infectorWavingWeight",15) })
+                FragilityWitness.Set(director,pair.field,pair.value);
             bool oldAuto = director.AutoGenerationEnabled;
             bool oldRandomize = director.RandomizeSeed;
             bool oldRecording = recorder.RecordingEnabled;
@@ -38,7 +43,7 @@ namespace Uptime.Connections.EditorTools
                 Check(director.InfectorDelayedChance == 0.33f &&
                     director.InfectorMinDeliverySeconds == 25f &&
                     director.InfectorMinFinalEvidenceSeconds == 18f,
-                    "authored provisional INFECTOR tuning");
+                    "explicit historical INFECTOR tuning");
                 foreach (string purpose in new[] { "product-lookup", "order-submit" })
                 {
                     SelectPurpose(host, director, overrides, purpose);

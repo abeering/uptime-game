@@ -204,6 +204,7 @@ namespace Uptime.Connections
         public float targetCapacity;
         public float normalLoad;
         public float attackLoad;
+        public float normalWork, attackWork, initialActiveWindowSeconds;
         public float onsetSeconds;
         public float spikeQuietSeconds;
         public float spikeElevatedSeconds;

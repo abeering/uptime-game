@@ -10388,14 +10388,14 @@ MonoBehaviour:
         hasWorkRateMultiplier: 0
         workRateMultiplier: 1
       logs: []
-  legitimateWorkloadMultiplier: 2.5
+  legitimateWorkloadMultiplier: 1.5
   importantConnectionChance: 0.05
   identityHopIntervalSeconds: 2
   ambientIdentityHopChance: 0.1
   ambientIdentityReactiveChance: 0.1
   ambientWeightOverrides: []
   hostileGenerationEnabled: 1
-  hostileMeanIntervalSeconds: 54
+  hostileMeanIntervalSeconds: 45
   deliveryChance: 0.5
   benignOutlierChance: 0
   benignWavingOutlierChance: 0.3
@@ -10455,12 +10455,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.HostileActivityDirector
   host: {fileID: 1996901015}
   traffic: {fileID: 1996901017}
-  ordinaryWeight: 4
+  ordinaryWeight: 5
   reconnaissanceWeight: 2
   payloadWeight: 2
   wormWeight: 1
   payloadLauncherWeight: 1
-  directDuelWeight: 1
+  directDuelWeight: 0.25
   connectionDuelWeight: 1
   variablePayloadChance: 0.5
   scanJammedWormChance: 0.7

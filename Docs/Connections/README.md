@@ -1,5 +1,7 @@
 # Connections documentation
 
+- [Threat Tuning V1](connections-threat-tuning-v1.md) — current provisional 1.5× workload and bounded scene-authored hostile frequency/mix/readability calibration; no construction architecture changes.
+
 Connections is Uptime's active gameplay prototype, separate from the retained Packet prototype. **Executable behavior** is defined by runtime code and the serialized Unity scene. Treat working ideas as hypotheses rather than implemented mechanics.
 
 ## Core working design

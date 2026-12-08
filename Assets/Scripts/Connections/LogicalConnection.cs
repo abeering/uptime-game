@@ -516,6 +516,19 @@ namespace Uptime.Connections
         internal bool CacheReevaluationPending { get; set; }
         public float CurrentTotalWork => Behaviors.EffectiveWork(CurrentOperationIndex) * WorkMultiplier;
         public float DesiredLoad => Behaviors.EffectiveLoad(CurrentOperationIndex) * LoadMultiplier;
+        public float ProductiveRequestedLoad => Behaviors.EffectiveProductiveLoad(CurrentOperationIndex) * LoadMultiplier;
+        public float NonproductiveRequestedLoad => Behaviors.EffectiveNonproductiveLoad(CurrentOperationIndex) * LoadMultiplier;
+        public float ProductiveAllocatedLoad
+        {
+            get
+            {
+                float total = DesiredLoad;
+                if (total <= 0f) return 0f;
+                // Keep the legacy numerical path exact when all demand is productive.
+                return NonproductiveRequestedLoad == 0f ? AllocatedLoad :
+                    ProductiveRequestedLoad * (AllocatedLoad / total);
+            }
+        }
         public string ActivityDescription => Definition.ActivityAt(CurrentOperationIndex);
         public NodeView TargetNode => TargetResources.View;
         public float CompletedWork { get; internal set; }
@@ -532,7 +545,7 @@ namespace Uptime.Connections
         {
             get
             {
-                float rate = AllocatedLoad * EffectiveWorkRateMultiplier;
+                float rate = ProductiveAllocatedLoad * EffectiveWorkRateMultiplier;
                 if (float.IsNaN(rate) || float.IsInfinity(rate))
                     throw new InvalidOperationException("Actual WORK rate must be finite.");
                 return rate;

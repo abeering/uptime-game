@@ -1145,19 +1145,27 @@ namespace Uptime.Connections
             float onset = pattern == LoaderPattern.Immediate ? 0f :
                 Range(loaderMinOnsetSeconds, loaderMaxOnsetSeconds);
             float duration = Range(loaderMinDurationSeconds, loaderMaxDurationSeconds);
-            float work = Mathf.Max(source.TotalWork,
-                source.DesiredLoad * (onset + 1f) + 0.01f);
-            var behaviors = new List<TimedModifierBehaviorDefinition>();
+            // Preserve sampled productive requirements unless a temporal attack would finish
+            // before its first meaningful window. One elevated interval is the bounded window;
+            // the extra second covers the host's existing coarse LOADER segment boundary.
+            float initialWindow = pattern == LoaderPattern.Immediate ? 0f : loaderSpikeElevatedSeconds;
+            float productiveCeiling = source.DesiredLoad * (1f + (host.NaturalLoadNoiseEnabled ? host.NaturalLoadNoiseAmplitude : 0f));
+            float work = pattern == LoaderPattern.Immediate ? source.TotalWork : Mathf.Max(source.TotalWork,
+                productiveCeiling * (onset + initialWindow + 1f) + 0.01f);
+            var behaviors = new List<TimedModifierBehaviorDefinition>(source.Behaviors);
+            if (pattern == LoaderPattern.Immediate)
+                behaviors.Add(new TimedModifierBehaviorDefinition("LOADER_LOAD", 0, 0, 0,
+                    attackLoad - source.DesiredLoad, nonproductiveLoad: true));
             if (pattern == LoaderPattern.Overload)
                 behaviors.Add(TimedModifierBehaviorDefinition.Overload("LOADER_OVERLOAD",
-                    onset, attackLoad - source.DesiredLoad));
+                    onset, attackLoad - source.DesiredLoad, nonproductiveLoad: true));
             if (pattern == LoaderPattern.Spiking)
                 behaviors.Add(TimedModifierBehaviorDefinition.Spiking("LOADER_SPIKING",
                     loaderSpikeQuietSeconds, loaderSpikeElevatedSeconds,
-                    attackLoad - source.DesiredLoad, onset));
-            behaviors.Add(TimedModifierBehaviorDefinition.Rate("LOADER_ACTIVE", onset, 0f, 0f));
+                    attackLoad - source.DesiredLoad, onset, nonproductiveLoad: true));
+            behaviors.Add(new TimedModifierBehaviorDefinition("LOADER_ACTIVE", onset, 0, 0, 0));
             stages[attackIndex] = new OperationStage(source.Operation, work,
-                pattern == LoaderPattern.Immediate ? attackLoad : source.DesiredLoad,
+                source.DesiredLoad,
                 source.ActivityDescription, CompletionEffect.None, behaviors.ToArray(),
                 logs: source.PlannedLogs);
             return new LoaderAttackPlan
@@ -1165,6 +1173,7 @@ namespace Uptime.Connections
                 structure = structure, pattern = pattern,
                 attackOperationIndex = attackIndex, targetCapacity = capacity,
                 normalLoad = source.DesiredLoad, attackLoad = attackLoad,
+                normalWork = source.TotalWork, attackWork = work, initialActiveWindowSeconds = initialWindow,
                 onsetSeconds = onset, spikeQuietSeconds = pattern == LoaderPattern.Spiking ?
                     loaderSpikeQuietSeconds : 0f,
                 spikeElevatedSeconds = pattern == LoaderPattern.Spiking ?

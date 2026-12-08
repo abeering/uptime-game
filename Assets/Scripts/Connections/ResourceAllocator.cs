@@ -117,7 +117,7 @@ namespace Uptime.Connections
                 float infectionAllocated = Mathf.Min(available, infectionDemand[node]);
                 node.SetInfectionUsage(infectionDemand[node], infectionAllocated);
                 // Baseline and infection retain their previous priority. Defense takes
-                // the next share, before proportional allocation to productive WORK.
+                // the next share, before proportional allocation to combined connection demand.
                 float requestedDefense = Mathf.Max(0f, defensiveDemand?.Invoke(node.View) ?? 0f);
                 node.SetDefensiveUsage(requestedDefense,
                     Mathf.Min(requestedDefense, available - infectionAllocated));

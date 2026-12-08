@@ -1,0 +1,226 @@
+PASS combined allocator demand: expected 2, observed 2
+PASS productive request: expected 2, observed 2
+PASS nonproductive request: expected 0, observed 0
+PASS numerical productive WORK/s: expected 2, observed 2
+PASS productive allocation at neutral factor: expected 2, observed 2
+PASS capacity conserved
+PASS service duration uses authored productive demand: expected 50, observed 50
+PASS combined allocator demand: expected 10, observed 10
+PASS productive request: expected 2, observed 2
+PASS nonproductive request: expected 8, observed 8
+PASS numerical productive WORK/s: expected 2, observed 2
+PASS productive allocation at neutral factor: expected 2, observed 2
+PASS capacity conserved
+PASS service duration uses authored productive demand: expected 50, observed 50
+PASS combined allocator demand: expected 10, observed 10
+PASS productive request: expected 2, observed 2
+PASS nonproductive request: expected 8, observed 8
+PASS numerical productive WORK/s: expected 1.6, observed 1.6
+PASS productive allocation at neutral factor: expected 1.6, observed 1.6
+PASS capacity conserved
+PASS service duration uses authored productive demand: expected 50, observed 50
+PASS combined allocator demand: expected 10, observed 10
+PASS productive request: expected 2, observed 2
+PASS nonproductive request: expected 8, observed 8
+PASS numerical productive WORK/s: expected 0, observed 0
+PASS productive allocation at neutral factor: expected 0, observed 0
+PASS capacity conserved
+PASS service duration uses authored productive demand: expected 50, observed 50
+PASS combined allocator demand: expected 8, observed 8
+PASS productive request: expected 0, observed 0
+PASS nonproductive request: expected 8, observed 8
+PASS numerical productive WORK/s: expected 0, observed 0
+PASS productive allocation at neutral factor: expected 0, observed 0
+PASS capacity conserved
+PASS combined allocator demand: expected 0, observed 0
+PASS productive request: expected 0, observed 0
+PASS nonproductive request: expected 0, observed 0
+PASS numerical productive WORK/s: expected 0, observed 0
+PASS productive allocation at neutral factor: expected 0, observed 0
+PASS capacity conserved
+PASS shared total-demand allocation A: expected 8.333333, observed 8.333333
+PASS productive share A: expected 1.666667, observed 1.666667
+PASS productive share B: expected 1.666667, observed 1.666667
+PASS kill releases its allocation
+PASS peer receives released capacity next step: expected 2, observed 2
+PASS disk snapshots carry authoritative breakdown and rate
+PASS independent DB pool is fully satisfied: expected 10, observed 10
+PASS independent AUTH pool is fully satisfied: expected 2, observed 2
+PASS nonproductive legitimate completion credits original whole-job WORK once
+PASS LOGS follow productive WORK milestones exactly once
+PASS natural completion releases combined allocation: expected 0, observed 0
+PASS later steps cannot resolve or credit again
+PASS existing OVERLOAD remains productive by default: expected 3, observed 3
+PASS both excess scopes compose: expected 8, observed 8
+PASS excess does not accelerate WORK: expected 3, observed 3
+PASS operation productive cleanup: expected 2, observed 2
+PASS connection excess survives operation transition: expected 3, observed 3
+PASS all scopes release on kill
+PASS older serialized behavior stays productive
+PASS explicit capability survives copy and serialization
+PASS invalid negative excess rejected
+PASS CACHE discards only current processing WORK
+PASS rerouting performs no productive WORK
+PASS reroute productive scaling: expected 1, observed 1
+PASS operation excess timer advances through rerouting: expected 4, observed 4
+PASS resumed productive rate after route scaling: expected 1, observed 1
+PASS rerouting retains scope clock, modifier identity and deadline
+PASS uncached productive restoration: expected 2, observed 2
+PASS uncached excess restoration without compounding: expected 8, observed 8
+PASS blocking cancels and releases both portions
+PASS natural variation stays wholly productive: expected 2, observed 2
+PASS legacy no-excess rate parity with noise: expected 2, observed 2
+PASS natural noise does not perturb excess: expected 8, observed 8
+PASS natural variation remains productive alongside excess: expected 2, observed 2
+PASS old snapshot is distinguishable from explicit zero productive demand
+PASS API weights use total demand: expected 9.090909, observed 9.090909
+PASS API productive progress uses same satisfaction: expected 1.818182, observed 1.818182
+PASS API peer conservation: expected 0.9090909, observed 0.9090909
+PASS CACHE redirects eligible READ
+PASS CACHE combined scaling: expected 5, observed 5
+PASS CACHE productive scaling: expected 1, observed 1
+PASS CACHE nonproductive scaling: expected 4, observed 4
+PASS CACHE productive allocation: expected 1, observed 1
+PASS CACHE WORK scaling: expected 250, observed 250
+PASS CACHE preserves original whole-connection budget: expected 750, observed 750
+PASS defense reserve accepted
+PASS baseline/infection/defense keep allocation priority: expected 3, observed 3
+PASS reservations reduce productive allocation proportionally: expected 0.6, observed 0.6
+PASS Overclock accepted
+PASS Overclock capacity feeds same pool: expected 7.5, observed 7.5
+PASS Overclock satisfaction feeds productive rate: expected 1.5, observed 1.5
+PASS healthy full-allocation progress: expected 2, observed 2
+PASS heartbeat uses productive reference: expected 1, observed 1
+PASS healthy full request creates no artificial risk/verbose stall
+PASS real contention produces risk and slowdown
+PASS explicit pause consumes LOAD: expected 10, observed 10
+PASS explicit zero factor still pauses: expected 0, observed 0
+PASS explicit pause stays stalled: expected 0, observed 0
+PASS existing paused ETA retained
+PASS BACKDOOR accelerates productive portion only: expected 4, observed 4
+PASS BACKDOOR adds no demand: expected 10, observed 10
+PASS accelerated productive heartbeat: expected 2, observed 2
+PASS Assets/Scenes/Connections.unity Single/Immediate attack remains productive
+PASS sampled productive LOAD retained: expected 1.397276, observed 1.397276
+PASS capacity attack represented as excess: expected 6.83894, observed 6.83894
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 36.49249, observed 36.49249
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/Connections.unity Single/Overload attack remains productive
+PASS sampled productive LOAD retained: expected 1.397276, observed 1.397276
+PASS capacity attack represented as excess: expected 6.83894, observed 6.83894
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 36.49249, observed 36.49249
+PASS temporal viability reaches full initial attack window
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/Connections.unity Single/Spiking attack remains productive
+PASS sampled productive LOAD retained: expected 1.397276, observed 1.397276
+PASS capacity attack represented as excess: expected 6.83894, observed 6.83894
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 36.49249, observed 36.49249
+PASS temporal viability reaches full initial attack window
+PASS first quiet interval processes ordinary WORK
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/Connections.unity Delayed/Immediate attack remains productive
+PASS sampled productive LOAD retained: expected 1.397276, observed 1.397276
+PASS capacity attack represented as excess: expected 7.335831, observed 7.335831
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 72.98499, observed 72.98499
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/Connections.unity Delayed/Overload attack remains productive
+PASS sampled productive LOAD retained: expected 1.397276, observed 1.397276
+PASS capacity attack represented as excess: expected 7.335831, observed 7.335831
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 72.98499, observed 72.98499
+PASS temporal viability reaches full initial attack window
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/Connections.unity Delayed/Spiking attack remains productive
+PASS sampled productive LOAD retained: expected 1.397276, observed 1.397276
+PASS capacity attack represented as excess: expected 7.335831, observed 7.335831
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 72.98499, observed 72.98499
+PASS temporal viability reaches full initial attack window
+PASS first quiet interval processes ordinary WORK
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/ConnectionsAdvanced.unity Single/Immediate attack remains productive
+PASS sampled productive LOAD retained: expected 1.299669, observed 1.299669
+PASS capacity attack represented as excess: expected 6.90221, observed 6.90221
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 31.08379, observed 31.08379
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/ConnectionsAdvanced.unity Single/Overload attack remains productive
+PASS sampled productive LOAD retained: expected 1.299669, observed 1.299669
+PASS capacity attack represented as excess: expected 6.90221, observed 6.90221
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 31.08379, observed 31.08379
+PASS temporal viability reaches full initial attack window
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/ConnectionsAdvanced.unity Single/Spiking attack remains productive
+PASS sampled productive LOAD retained: expected 1.299669, observed 1.299669
+PASS capacity attack represented as excess: expected 6.90221, observed 6.90221
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 31.08379, observed 31.08379
+PASS temporal viability reaches full initial attack window
+PASS first quiet interval processes ordinary WORK
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/ConnectionsAdvanced.unity Delayed/Immediate attack remains productive
+PASS sampled productive LOAD retained: expected 1.299669, observed 1.299669
+PASS capacity attack represented as excess: expected 6.936547, observed 6.936547
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 62.16758, observed 62.16758
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/ConnectionsAdvanced.unity Delayed/Overload attack remains productive
+PASS sampled productive LOAD retained: expected 1.299669, observed 1.299669
+PASS capacity attack represented as excess: expected 6.936547, observed 6.936547
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 62.16758, observed 62.16758
+PASS temporal viability reaches full initial attack window
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS Assets/Scenes/ConnectionsAdvanced.unity Delayed/Spiking attack remains productive
+PASS sampled productive LOAD retained: expected 1.299669, observed 1.299669
+PASS capacity attack represented as excess: expected 6.936547, observed 6.936547
+PASS unchanged maximum duration range
+PASS fixed budget uses authored productive stages: expected 62.16758, observed 62.16758
+PASS temporal viability reaches full initial attack window
+PASS first quiet interval processes ordinary WORK
+PASS DELAYED retains full preparation arc
+PASS excess behavior activation recorded
+PASS short-WORK fixture actually exercises temporal guard: Assets/Scenes/Connections.unity
+PASS guard bounds first window, not withdrawal duration: expected 13.08175, observed 13.08175
+PASS guarded noisy sample reaches entire first elevated interval and quiet phase
+PASS short-WORK fixture actually exercises temporal guard: Assets/Scenes/ConnectionsAdvanced.unity
+PASS guard bounds first window, not withdrawal duration: expected 22.98921, observed 22.98921
+PASS guarded noisy sample reaches entire first elevated interval and quiet phase
+PASS explicit long-work attack withdraws at maximum duration
+PASS withdrawal releases resources: expected 0, observed 0
+PASS timed resolution claimed exactly once
+PASS generated lifetime resolves naturally or by maximum duration
+PASS natural/timed receipts are exactly once
+PASS generated lifetime resolves naturally or by maximum duration
+PASS natural/timed receipts are exactly once
+PASS generated lifetime resolves naturally or by maximum duration
+PASS unmodified generated attack can finish before withdrawal
+PASS natural/timed receipts are exactly once
+PASS generated lifetime resolves naturally or by maximum duration
+PASS natural/timed receipts are exactly once
+PASS generated lifetime resolves naturally or by maximum duration
+PASS natural/timed receipts are exactly once
+PASS generated lifetime resolves naturally or by maximum duration
+PASS natural/timed receipts are exactly once
+PASS generated lifetime resolves naturally or by maximum duration
+PASS unmodified generated attack can finish before withdrawal
+PASS natural/timed receipts are exactly once
+PASS generated lifetime resolves naturally or by maximum duration
+PASS natural/timed receipts are exactly once
+PASS bounded ordinary generation contains actual natural completions

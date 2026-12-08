@@ -16205,19 +16205,19 @@ MonoBehaviour:
       - workFraction: 0.94
         activity: storefront.page.serve
         result: OK
-  legitimateWorkloadMultiplier: 2.5
+  legitimateWorkloadMultiplier: 1.5
   importantConnectionChance: 0.05
   identityHopIntervalSeconds: 2
   ambientIdentityHopChance: 0.1
   ambientIdentityReactiveChance: 0.1
   ambientWeightOverrides: []
   hostileGenerationEnabled: 1
-  hostileMeanIntervalSeconds: 30
+  hostileMeanIntervalSeconds: 25
   deliveryChance: 0.5
-  benignOutlierChance: 0.08
+  benignOutlierChance: 0.02
   benignWavingOutlierChance: 0.3
   secondAnomalyChance: 0.15
-  subtleDeliveryChance: 0.1
+  subtleDeliveryChance: 0.02
   normalWorkSpread: 0.25
   loaderDelayedChance: 0.35
   loaderMinAttackCapacityFraction: 0.8
@@ -16231,11 +16231,11 @@ MonoBehaviour:
   infectorDelayedChance: 0.33
   infectorMinDeliverySeconds: 25
   infectorMinFinalEvidenceSeconds: 18
-  infectorHighLoadWeight: 50
-  infectorLowLoadWeight: 10
-  infectorOperationWeight: 15
-  infectorWorkLongWeight: 10
-  infectorWavingWeight: 15
+  infectorHighLoadWeight: 60
+  infectorLowLoadWeight: 5
+  infectorOperationWeight: 10
+  infectorWorkLongWeight: 5
+  infectorWavingWeight: 20
   phantomLoadWeight: 1
   blackoutWeight: 1
   spawnerWeight: 1
@@ -16272,12 +16272,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.HostileActivityDirector
   host: {fileID: 1996901015}
   traffic: {fileID: 1996901017}
-  ordinaryWeight: 4
+  ordinaryWeight: 5
   reconnaissanceWeight: 2
   payloadWeight: 2
   wormWeight: 1
   payloadLauncherWeight: 1
-  directDuelWeight: 1
+  directDuelWeight: 0.25
   connectionDuelWeight: 1
   variablePayloadChance: 0.5
   scanJammedWormChance: 0.7

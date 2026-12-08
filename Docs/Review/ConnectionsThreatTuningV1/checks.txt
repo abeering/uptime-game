@@ -1,0 +1,126 @@
+PASS Connections authored 1.5x workload and hostile mean
+PASS all seven authored relative activity weights
+PASS readability rates and retained DELAYED probabilities
+PASS exact INFECTOR signature weights
+PASS business pacing, objectives and importance unchanged
+PASS disk metadata includes tested workload, interval and both duel weights
+PASS actual selection event matches complete configured weights
+PASS legitimate processing scales, original value and nominal duration: Connections/0
+PASS legitimate processing scales, original value and nominal duration: Connections/1
+PASS legitimate processing scales, original value and nominal duration: Connections/2
+PASS legitimate processing scales, original value and nominal duration: Connections/3
+PASS legitimate processing scales, original value and nominal duration: Connections/4
+PASS legitimate processing scales, original value and nominal duration: Connections/5
+PASS legitimate processing scales, original value and nominal duration: Connections/6
+PASS legitimate processing scales, original value and nominal duration: Connections/7
+PASS legitimate processing scales, original value and nominal duration: Connections/8
+PASS legitimate processing scales, original value and nominal duration: Connections/9
+PASS legitimate processing scales, original value and nominal duration: Connections/10
+PASS legitimate processing scales, original value and nominal duration: Connections/11
+PASS legitimate processing scales, original value and nominal duration: Connections/12
+PASS legitimate processing scales, original value and nominal duration: Connections/13
+PASS legitimate processing scales, original value and nominal duration: Connections/14
+PASS legitimate processing scales, original value and nominal duration: Connections/15
+PASS legitimate processing scales, original value and nominal duration: Connections/16
+PASS legitimate processing scales, original value and nominal duration: Connections/17
+PASS legitimate processing scales, original value and nominal duration: Connections/18
+PASS legitimate processing scales, original value and nominal duration: Connections/19
+PASS legitimate processing scales, original value and nominal duration: Connections/20
+PASS legitimate processing scales, original value and nominal duration: Connections/21
+PASS legitimate processing scales, original value and nominal duration: Connections/22
+PASS legitimate processing scales, original value and nominal duration: Connections/23
+PASS exact activity replay and weighted intervals: Connections/before/1701
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/before/1701
+PASS exact activity replay and weighted intervals: Connections/before/1702
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/before/1702
+PASS exact activity replay and weighted intervals: Connections/before/3141
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/before/3141
+PASS exact activity replay and weighted intervals: Connections/before/9001
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/before/9001
+PASS exact activity replay and weighted intervals: Connections/before/42
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/before/42
+PASS exact activity replay and weighted intervals: Connections/before/2026
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/before/2026
+PASS exact activity replay and weighted intervals: Connections/before/2046222214
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/before/2046222214
+PASS exact activity replay and weighted intervals: Connections/before/992129755
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/before/992129755
+PASS exact activity replay and weighted intervals: Connections/after/1701
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/after/1701
+PASS exact activity replay and weighted intervals: Connections/after/1702
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/after/1702
+PASS exact activity replay and weighted intervals: Connections/after/3141
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/after/3141
+PASS exact activity replay and weighted intervals: Connections/after/9001
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/after/9001
+PASS exact activity replay and weighted intervals: Connections/after/42
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/after/42
+PASS exact activity replay and weighted intervals: Connections/after/2026
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/after/2026
+PASS exact activity replay and weighted intervals: Connections/after/2046222214
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/after/2046222214
+PASS exact activity replay and weighted intervals: Connections/after/992129755
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: Connections/after/992129755
+PASS ConnectionsAdvanced authored 1.5x workload and hostile mean
+PASS all seven authored relative activity weights
+PASS readability rates and retained DELAYED probabilities
+PASS exact INFECTOR signature weights
+PASS business pacing, objectives and importance unchanged
+PASS disk metadata includes tested workload, interval and both duel weights
+PASS actual selection event matches complete configured weights
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/0
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/1
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/2
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/3
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/4
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/5
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/6
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/7
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/8
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/9
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/10
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/11
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/12
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/13
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/14
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/15
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/16
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/17
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/18
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/19
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/20
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/21
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/22
+PASS legitimate processing scales, original value and nominal duration: ConnectionsAdvanced/23
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/before/1701
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/before/1701
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/before/1702
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/before/1702
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/before/3141
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/before/3141
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/before/9001
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/before/9001
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/before/42
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/before/42
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/before/2026
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/before/2026
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/before/2046222214
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/before/2046222214
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/before/992129755
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/before/992129755
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/after/1701
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/after/1701
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/after/1702
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/after/1702
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/after/3141
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/after/3141
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/after/9001
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/after/9001
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/after/42
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/after/42
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/after/2026
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/after/2026
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/after/2046222214
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/after/2046222214
+PASS exact activity replay and weighted intervals: ConnectionsAdvanced/after/992129755
+PASS exact INFECTOR trace replay, compatible secondary and DELAYED arcs: ConnectionsAdvanced/after/992129755
