@@ -159,7 +159,7 @@ namespace Uptime.Connections
                             break;
                         case "payload_launcher":
                             ConnectionSpawnPlan launcherPlan =
-                                PreferPlan(traffic.GeneratePayloadLauncherPlan(atTime), result, atTime, "fixed_launcher_destination");
+                                PreferPlan(traffic.GeneratePayloadLauncherPlan(atTime, overtBehavior: true), result, atTime, "fixed_launcher_destination");
                             if (launcherPlan != null)
                             {
                                 traffic.QueueSpawnPlan(launcherPlan, "ambient_payload_launcher");
@@ -171,7 +171,7 @@ namespace Uptime.Connections
                             SpawnDirectDuel(result, atTime);
                             break;
                         case "connection_duel":
-                            result.ConnectionPlan = PreferPlan(traffic.GenerateDuelCarrierPlan(atTime), result, atTime);
+                            result.ConnectionPlan = PreferPlan(traffic.GenerateDuelCarrierPlan(atTime, overtBehavior: true), result, atTime);
                             if (result.ConnectionPlan != null)
                                 traffic.QueueSpawnPlan(result.ConnectionPlan,
                                     "ambient_duel_carrier");
@@ -351,7 +351,8 @@ namespace Uptime.Connections
             if (random == null) ResetActivity(traffic.Seed);
             float scheduled = atTime ?? host.SimulationTimeSeconds;
             ConnectionSpawnPlan scan = traffic.GeneratePortScanPlan(scheduled,
-                portScanLoad, portScanWork, portScannedSeconds, targetNodeId);
+                portScanLoad, portScanWork, portScannedSeconds, targetNodeId,
+                overtBehavior: atTime.HasValue);
             if (ambientResult != null) scan = PreferPlan(scan, ambientResult, scheduled);
             if (scan == null) return null;
             var item = new ReconEvent

@@ -62,6 +62,15 @@ namespace Uptime.Connections
         public int rateCapCount;
     }
 
+    [Serializable] public sealed class OvertThreatTuningSnapshot
+    {
+        public float[] highLoadMultiplier, spikeLoad, spikeOnset, spikeQuiet, spikeElevated;
+        public float[] overloadLoad, overloadOnset, wavePeak, waveOnset, wavePeriod;
+        public float minTemporalExcursionSeconds;
+        public float[] carrierExcessLoad, carrierOnset, carrierWavePeriod;
+        public float carrierSpikeQuiet, carrierSpikeElevated;
+    }
+
     // Owns only generation and scheduling. SimulationHost owns every live connection.
     public sealed partial class ConnectionTrafficDirector : MonoBehaviour
     {
@@ -118,11 +127,30 @@ namespace Uptime.Connections
         [SerializeField, Range(0f, 1f)] private float infectorDelayedChance = 0.33f;
         [SerializeField, Min(0f)] private float infectorMinDeliverySeconds = 25f;
         [SerializeField, Min(0f)] private float infectorMinFinalEvidenceSeconds = 18f;
-        [SerializeField, Min(0f)] private float infectorHighLoadWeight = 50f;
-        [SerializeField, Min(0f)] private float infectorLowLoadWeight = 10f;
-        [SerializeField, Min(0f)] private float infectorOperationWeight = 15f;
-        [SerializeField, Min(0f)] private float infectorWorkLongWeight = 10f;
-        [SerializeField, Min(0f)] private float infectorWavingWeight = 15f;
+        [SerializeField, Min(0f)] private float infectorHighLoadWeight = 35f;
+        [SerializeField, Min(0f)] private float infectorLowLoadWeight = 3f;
+        [SerializeField, Min(0f)] private float infectorOperationWeight = 5f;
+        [SerializeField, Min(0f)] private float infectorWorkLongWeight = 2f;
+        [SerializeField, Min(0f)] private float infectorWavingWeight = 20f;
+        [SerializeField, Min(0f)] private float infectorSpikingWeight = 20f;
+        [SerializeField, Min(0f)] private float infectorOverloadWeight = 15f;
+        [Header("Overt hostile LOAD patterns (provisional)")]
+        [SerializeField, Min(.01f)] private float infectorHighLoadMinMultiplier = 4f;
+        [SerializeField, Min(.01f)] private float infectorHighLoadMaxMultiplier = 5f;
+        [SerializeField, Min(0f)] private float infectorSpikeMinLoad = 4f, infectorSpikeMaxLoad = 6f;
+        [SerializeField, Min(0f)] private float infectorSpikeMinOnset = 2f, infectorSpikeMaxOnset = 5f;
+        [SerializeField, Min(.01f)] private float infectorSpikeMinQuiet = 4f, infectorSpikeMaxQuiet = 6f;
+        [SerializeField, Min(.01f)] private float infectorSpikeMinElevated = 2f, infectorSpikeMaxElevated = 3f;
+        [SerializeField, Min(0f)] private float infectorOverloadMinLoad = 3f, infectorOverloadMaxLoad = 5f;
+        [SerializeField, Min(0f)] private float infectorOverloadMinOnset = 3f, infectorOverloadMaxOnset = 8f;
+        [SerializeField, Min(0f)] private float infectorWaveMinPeak = 3f, infectorWaveMaxPeak = 5f;
+        [SerializeField, Min(0f)] private float infectorWaveMinOnset = 2f, infectorWaveMaxOnset = 5f;
+        [SerializeField, Min(.01f)] private float infectorWaveMinPeriod = 12f, infectorWaveMaxPeriod = 20f;
+        [SerializeField, Min(0f)] private float infectorMinTemporalExcursionSeconds = 2f;
+        [SerializeField, Min(0f)] private float carrierMinExcessLoad = 3f, carrierMaxExcessLoad = 5f;
+        [SerializeField, Min(0f)] private float carrierMinOnset = .5f, carrierMaxOnset = 1.5f;
+        [SerializeField, Min(.01f)] private float carrierSpikeQuiet = 2f, carrierSpikeElevated = 2f;
+        [SerializeField, Min(.01f)] private float carrierMinWavePeriod = 4f, carrierMaxWavePeriod = 6f;
         [Header("Delivery infection weights")]
         [SerializeField, Min(0f)] private float phantomLoadWeight = 1f;
         [SerializeField, Min(0f)] private float blackoutWeight = 1f;
@@ -234,6 +262,29 @@ namespace Uptime.Connections
         public float InfectorOperationWeight => infectorOperationWeight;
         public float InfectorWorkLongWeight => infectorWorkLongWeight;
         public float InfectorWavingWeight => infectorWavingWeight;
+        public float InfectorSpikingWeight => infectorSpikingWeight;
+        public float InfectorOverloadWeight => infectorOverloadWeight;
+        public float InfectorHighLoadMinMultiplier => infectorHighLoadMinMultiplier;
+        public float InfectorHighLoadMaxMultiplier => infectorHighLoadMaxMultiplier;
+        public OvertThreatTuningSnapshot CaptureOvertThreatTuning() => new OvertThreatTuningSnapshot
+        {
+            highLoadMultiplier = new[] { infectorHighLoadMinMultiplier, infectorHighLoadMaxMultiplier },
+            spikeLoad = new[] { infectorSpikeMinLoad, infectorSpikeMaxLoad },
+            spikeOnset = new[] { infectorSpikeMinOnset, infectorSpikeMaxOnset },
+            spikeQuiet = new[] { infectorSpikeMinQuiet, infectorSpikeMaxQuiet },
+            spikeElevated = new[] { infectorSpikeMinElevated, infectorSpikeMaxElevated },
+            overloadLoad = new[] { infectorOverloadMinLoad, infectorOverloadMaxLoad },
+            overloadOnset = new[] { infectorOverloadMinOnset, infectorOverloadMaxOnset },
+            wavePeak = new[] { infectorWaveMinPeak, infectorWaveMaxPeak },
+            waveOnset = new[] { infectorWaveMinOnset, infectorWaveMaxOnset },
+            wavePeriod = new[] { infectorWaveMinPeriod, infectorWaveMaxPeriod },
+            minTemporalExcursionSeconds = infectorMinTemporalExcursionSeconds,
+            carrierExcessLoad = new[] { carrierMinExcessLoad, carrierMaxExcessLoad },
+            carrierOnset = new[] { carrierMinOnset, carrierMaxOnset },
+            carrierWavePeriod = new[] { carrierMinWavePeriod, carrierMaxWavePeriod },
+            carrierSpikeQuiet = carrierSpikeQuiet,
+            carrierSpikeElevated = carrierSpikeElevated
+        };
         public float PhantomLoadWeight => phantomLoadWeight;
         public float BlackoutWeight => blackoutWeight;
         public float SpawnerWeight => spawnerWeight;
@@ -690,14 +741,14 @@ namespace Uptime.Connections
 
         // Ambient selection uses the authored launcher profile at the opportunity time.
         // Queueing and recording are owned by HostileActivityDirector.
-        public ConnectionSpawnPlan GeneratePayloadLauncherPlan(float atTime)
+        public ConnectionSpawnPlan GeneratePayloadLauncherPlan(float atTime, bool overtBehavior = false)
         {
             if (random == null) ResetDirector();
             ConnectionTrafficProfile profile = Array.Find(profiles, p => p != null &&
                 string.Equals(p.id, "payload-launcher", StringComparison.OrdinalIgnoreCase));
             if (profile == null)
                 throw new InvalidOperationException("Payload Launcher profile unavailable.");
-            return BuildPlan(profile, atTime);
+            return BuildPlan(profile, atTime, overtCarrier: overtBehavior);
         }
 
         private void EffectiveIdentityChances(out float hop, out float reactive)
@@ -714,7 +765,7 @@ namespace Uptime.Connections
 
         public ConnectionSpawnPlan GeneratePortScanPlan(float atTime,
             float requestedLoad, float totalWork, float conditionSeconds,
-            string targetNodeId = null)
+            string targetNodeId = null, bool overtBehavior = false)
         {
             if (random == null) ResetDirector();
             NodeView origin = ChooseAmbientOrigin();
@@ -738,12 +789,16 @@ namespace Uptime.Connections
             var stage = new OperationStage(OperationKind.Read, totalWork, requestedLoad,
                 "Retrieving service metadata", CompletionEffect.ConditionApplication,
                 condition: new ConditionPayload(ConditionKind.PortScanned, conditionSeconds));
+            OperationStage normal = stage;
+            GeneratedKeywordSelection keyword = null;
+            if (overtBehavior) stage = AttachCarrierBehavior(stage, out keyword);
             return new ConnectionSpawnPlan(atTime, id, selected.route, "port-scan",
-                "Service Metadata Retrieval", new[] { stage }, true);
+                "Service Metadata Retrieval", new[] { stage }, true,
+                generationTrace: overtBehavior ? CarrierTrace("port-scan", normal, stage, keyword) : null);
         }
 
         public ConnectionSpawnPlan GenerateDuelCarrierPlan(float atTime,
-            string targetNodeId = null)
+            string targetNodeId = null, bool overtBehavior = false)
         {
             if (random == null) ResetDirector();
             NodeView origin = ChooseAmbientOrigin();
@@ -764,8 +819,12 @@ namespace Uptime.Connections
             if (id == null) return null;
             var stage = new OperationStage(OperationKind.Read, 40f, 4f,
                 "Retrieving authentication controls", CompletionEffect.DuelSchedule);
+            OperationStage normal = stage;
+            GeneratedKeywordSelection keyword = null;
+            if (overtBehavior) stage = AttachCarrierBehavior(stage, out keyword);
             return new ConnectionSpawnPlan(atTime, id, selected.route, "duel-carrier",
-                "Authentication Control Review", new[] { stage }, true);
+                "Authentication Control Review", new[] { stage }, true,
+                generationTrace: overtBehavior ? CarrierTrace("duel-carrier", normal, stage, keyword) : null);
         }
 
         public ConnectionSpawnPlan GenerateTargetedInfectorPlan(float atTime,
@@ -984,7 +1043,8 @@ namespace Uptime.Connections
             InfectorSignature? infectorPrimary = null,
             InfectorSignature? infectorSecondary = null,
             InfectionKind? selectedInfectionKind = null, bool manualIdentityHop = false,
-            bool manualIdentityReactive = false, float? importanceChanceOverride = null, System.Random importanceStream = null)
+            bool manualIdentityReactive = false, float? importanceChanceOverride = null, System.Random importanceStream = null,
+            bool overtCarrier = false)
         {
             string id = NewId();
             if (id == null) return null;
@@ -1008,6 +1068,14 @@ namespace Uptime.Connections
                             host.DefaultPhantomLoad) : null,
                     launch: spec.launchSpec, logs: spec.logs);
             }
+            OperationStage[] normalCarrier = overtCarrier ? (OperationStage[])stages.Clone() : null;
+            GeneratedKeywordSelection carrierKeyword = null;
+            if (overtCarrier)
+            {
+                if (selected.id != "payload-launcher")
+                    throw new InvalidOperationException("Overt carrier behavior requires the launcher profile.");
+                stages[0] = AttachCarrierBehavior(stages[0], out carrierKeyword);
+            }
             ConnectionSpawnPlan plan;
             if (selected.purposeTemplate)
                 plan = BuildPurposePlan(selected, atTime, id, route, stages, ambient,
@@ -1016,6 +1084,7 @@ namespace Uptime.Connections
             else plan = new ConnectionSpawnPlan(atTime, id, route, selected.id,
                 selected.claimedPurpose, stages, selected.isHostile,
                 selected.connectionBehaviors,
+                generationTrace: overtCarrier ? CarrierTrace(selected.id, normalCarrier[0], stages[0], carrierKeyword) : null,
                 identityHopSeconds: manualIdentityHop ? identityHopIntervalSeconds : 0f,
                 identitySeed: manualIdentityHop || manualIdentityReactive ? IdentitySeed(seed, id) : 0,
                 identityMode: manualIdentityReactive ? ConnectionIdentityMode.ReactiveMisdirection :
@@ -1188,6 +1257,8 @@ namespace Uptime.Connections
             InfectorSignature? forcedPrimary, InfectorSignature? forcedSecondary)
         {
             float normalNominal = NominalSeconds(stages);
+            var normalSources = new List<int>();
+            for (int i = 0; i < stages.Count; i++) normalSources.Add(i);
             InfectorStructure structure = forcedStructure ?? (subtle ? InfectorStructure.Standard :
                 random.NextDouble() < infectorDelayedChance ?
                     InfectorStructure.Delayed : InfectorStructure.Standard);
@@ -1205,16 +1276,17 @@ namespace Uptime.Connections
                     OperationKind kind = (OperationKind)random.Next(3);
                     stages.Add(Changed(last, kind: kind,
                         description: kind == last.Operation ? last.ActivityDescription : Activity(kind)));
+                    normalSources.Add(normalSources[normalSources.Count - 1]);
                     earliestChange = stages.Count - 1;
                 }
                 primary = forcedPrimary ?? ChooseInfectorSignature(InfectorSignature.None);
                 if (primary == InfectorSignature.None)
                     throw new ArgumentException("An anomalous INFECTOR needs a signature.");
                 earliestChange = Mathf.Min(earliestChange,
-                    ApplyInfectorSignature(stages, structure, primary));
+                    ApplyInfectorSignature(stages, normalSources, structure, primary));
                 anomalies.Add(SignatureId(primary));
-                if (primary == InfectorSignature.Waving)
-                    selectedKeywords.Add(WavingSelection(earliestChange));
+                if (IsTemporal(primary))
+                    selectedKeywords.Add(TemporalSelection(primary, earliestChange));
                 if (forcedSecondary.HasValue || random.NextDouble() < secondAnomalyChance)
                 {
                     secondary = forcedSecondary ?? ChooseInfectorSignature(primary);
@@ -1222,14 +1294,14 @@ namespace Uptime.Connections
                     {
                         if (!CompatibleSignatures(primary, secondary))
                             throw new ArgumentException("INFECTOR signatures conflict.");
-                        int generatedWaveIndex = primary == InfectorSignature.Waving ?
+                        int generatedTemporalIndex = IsTemporal(primary) ?
                             selectedKeywords[0].operationIndex : -1;
-                        int secondaryIndex = ApplyInfectorSignature(stages, structure, secondary,
-                            generatedWaveIndex);
+                        int secondaryIndex = ApplyInfectorSignature(stages, normalSources, structure, secondary,
+                            generatedTemporalIndex);
                         earliestChange = Mathf.Min(earliestChange, secondaryIndex);
                         anomalies.Add(SignatureId(secondary));
-                        if (secondary == InfectorSignature.Waving)
-                            selectedKeywords.Add(WavingSelection(secondaryIndex));
+                        if (IsTemporal(secondary))
+                            selectedKeywords.Add(TemporalSelection(secondary, secondaryIndex));
                     }
                 }
             }
@@ -1237,29 +1309,28 @@ namespace Uptime.Connections
             float composedNominal = NominalSeconds(stages);
             float finalNominal = stages[deliveryIndex].TotalWork /
                 stages[deliveryIndex].DesiredLoad;
-            bool hasWave = primary == InfectorSignature.Waving ||
-                secondary == InfectorSignature.Waving;
-            float conservativeTotal = hasWave ? ConservativeWavingSeconds(stages) : composedNominal;
-            float conservativeFinal = hasWave ? ConservativeWavingSeconds(stages[deliveryIndex]) : finalNominal;
+            bool temporal = IsTemporal(primary) || IsTemporal(secondary);
+            float conservativeTotal = temporal ? ConservativeProductiveSeconds(stages) : composedNominal;
+            float conservativeFinal = temporal ? ConservativeProductiveSeconds(stages[deliveryIndex]) : finalNominal;
             float workAdded = 0f;
             string reason = "none";
             if (!subtle)
             {
-                if (hasWave)
+                if (temporal)
                 {
                     OperationStage last = stages[deliveryIndex];
-                    float upperLoad = WavingUpperLoad(last);
+                    float upperLoad = ProductiveCeiling(last);
                     float neededForTotal = Mathf.Max(0f,
                         infectorMinDeliverySeconds - (conservativeTotal - conservativeFinal)) * upperLoad;
-                    float onset = WavingOnset(last);
+                    float visibleAfter = TemporalVisibleAfter(last);
                     float neededForFinal = earliestChange == deliveryIndex ?
-                        (infectorMinFinalEvidenceSeconds + onset) * upperLoad : 0f;
+                        (infectorMinFinalEvidenceSeconds + visibleAfter) * upperLoad : 0f;
                     workAdded = Mathf.Max(0f,
                         Mathf.Max(neededForTotal, neededForFinal) - last.TotalWork);
                     if (workAdded > 0f)
                     {
                         stages[deliveryIndex] = Changed(last, work: last.TotalWork + workAdded);
-                        reason = "waving_conservative_delivery_window";
+                        reason = "temporal_productive_delivery_window";
                     }
                 }
                 else
@@ -1281,11 +1352,25 @@ namespace Uptime.Connections
             }
             else if (composedNominal < infectorMinDeliverySeconds)
                 reason = "subtle_natural_baseline";
+            int temporalIndex = -1;
+            foreach (GeneratedKeywordSelection keyword in selectedKeywords)
+                if (IsGeneratedTemporalId(keyword.behaviorId))
+                    temporalIndex = keyword.operationIndex;
+            float visibleAt = temporalIndex < 0 ? 0f :
+                TemporalVisibleAfter(stages[temporalIndex]);
+            float temporalStageSeconds = temporalIndex < 0 ? 0f :
+                ConservativeProductiveSeconds(stages[temporalIndex]);
             return new InfectorGenerationRecord
             {
                 structure = structure.ToString().ToUpperInvariant(),
                 primarySignature = SignatureId(primary),
                 secondarySignature = SignatureId(secondary),
+                normalSourceOperationIndexes = normalSources.ToArray(),
+                temporalOperationIndex = temporalIndex,
+                temporalVisibleAtSeconds = visibleAt,
+                temporalStageConservativeSeconds = temporalStageSeconds,
+                temporalPostExcursionSeconds = temporalIndex < 0 ? 0f :
+                    temporalStageSeconds - visibleAt,
                 deliveryOperationIndex = deliveryIndex,
                 normalNominalDeliverySeconds = normalNominal,
                 composedNominalDeliverySeconds = composedNominal,
@@ -1293,10 +1378,10 @@ namespace Uptime.Connections
                 finalOperationNominalSeconds = stages[deliveryIndex].TotalWork /
                     stages[deliveryIndex].DesiredLoad,
                 composedConservativeDeliverySeconds = conservativeTotal,
-                finalConservativeDeliverySeconds = hasWave ?
-                    ConservativeWavingSeconds(stages) : NominalSeconds(stages),
-                finalOperationConservativeSeconds = hasWave ?
-                    ConservativeWavingSeconds(stages[deliveryIndex]) :
+                finalConservativeDeliverySeconds = temporal ?
+                    ConservativeProductiveSeconds(stages) : NominalSeconds(stages),
+                finalOperationConservativeSeconds = temporal ?
+                    ConservativeProductiveSeconds(stages[deliveryIndex]) :
                     stages[deliveryIndex].TotalWork / stages[deliveryIndex].DesiredLoad,
                 deliveryWindowWorkAdded = workAdded,
                 deliveryWindowCorrectionReason = reason
@@ -1315,7 +1400,11 @@ namespace Uptime.Connections
                 Mathf.Max(0f, infectorWorkLongWeight) : 0f;
             float waving = CompatibleSignatures(previous, InfectorSignature.Waving) ?
                 Mathf.Max(0f, infectorWavingWeight) : 0f;
-            float total = high + low + operation + work + waving;
+            float spiking = CompatibleSignatures(previous, InfectorSignature.Spiking) ?
+                Mathf.Max(0f, infectorSpikingWeight) : 0f;
+            float overload = CompatibleSignatures(previous, InfectorSignature.Overload) ?
+                Mathf.Max(0f, infectorOverloadWeight) : 0f;
+            float total = high + low + operation + work + waving + spiking + overload;
             if (total <= 0f)
             {
                 // An optional secondary signature may have no compatible authored choice (e.g. WAVING-only remainder).
@@ -1327,18 +1416,14 @@ namespace Uptime.Connections
                 draw < high + low ? InfectorSignature.LowLoad :
                 draw < high + low + operation ? InfectorSignature.OperationDeviation :
                 draw < high + low + operation + work ? InfectorSignature.WorkLong :
-                InfectorSignature.Waving;
+                draw < high + low + operation + work + waving ? InfectorSignature.Waving :
+                draw < high + low + operation + work + waving + spiking ? InfectorSignature.Spiking :
+                InfectorSignature.Overload;
         }
 
         private static bool CompatibleSignatures(InfectorSignature first, InfectorSignature next) =>
             next != InfectorSignature.None &&
-            !(first == InfectorSignature.Waving && next == InfectorSignature.Waving) &&
-            !(first == InfectorSignature.Waving &&
-                (next == InfectorSignature.HighLoad || next == InfectorSignature.LowLoad) ||
-              next == InfectorSignature.Waving &&
-                (first == InfectorSignature.HighLoad || first == InfectorSignature.LowLoad) ||
-              first == InfectorSignature.HighLoad && next == InfectorSignature.LowLoad ||
-              first == InfectorSignature.LowLoad && next == InfectorSignature.HighLoad ||
+            !(IsLoadSignature(first) && IsLoadSignature(next) ||
               first == InfectorSignature.WorkLong &&
                   (next == InfectorSignature.HighLoad || next == InfectorSignature.LowLoad) ||
               next == InfectorSignature.WorkLong &&
@@ -1346,9 +1431,18 @@ namespace Uptime.Connections
               first == InfectorSignature.OperationDeviation &&
                   next == InfectorSignature.OperationDeviation);
 
-        private int ApplyInfectorSignature(List<OperationStage> stages,
+        private static bool IsLoadSignature(InfectorSignature signature) =>
+            signature == InfectorSignature.HighLoad || signature == InfectorSignature.LowLoad ||
+            signature == InfectorSignature.Waving || signature == InfectorSignature.Spiking ||
+            signature == InfectorSignature.Overload;
+
+        private static bool IsTemporal(InfectorSignature signature) =>
+            signature == InfectorSignature.Waving || signature == InfectorSignature.Spiking ||
+            signature == InfectorSignature.Overload;
+
+        private int ApplyInfectorSignature(List<OperationStage> stages, List<int> normalSources,
             InfectorStructure structure, InfectorSignature signature,
-            int generatedWaveOperationIndex = -1)
+            int generatedTemporalOperationIndex = -1)
         {
             int index = structure == InfectorStructure.Delayed ? stages.Count - 1 :
                 random.Next(stages.Count);
@@ -1356,7 +1450,8 @@ namespace Uptime.Connections
             switch (signature)
             {
                 case InfectorSignature.HighLoad:
-                    float highLoad = stage.DesiredLoad * Range(2.5f, 4f);
+                    float highLoad = stage.DesiredLoad * Range(infectorHighLoadMinMultiplier,
+                        infectorHighLoadMaxMultiplier);
                     stages[index] = Changed(stage, load: highLoad,
                         work: stage.TotalWork * (highLoad / stage.DesiredLoad));
                     break;
@@ -1368,20 +1463,25 @@ namespace Uptime.Connections
                     stages[index] = Changed(stage, work: stage.TotalWork * Range(2f, 4f));
                     break;
                 case InfectorSignature.Waving:
-                    stages[index] = AttachWaving(stage);
+                    stages[index] = AttachInfectorTemporal(stage, signature);
+                    break;
+                case InfectorSignature.Spiking:
+                case InfectorSignature.Overload:
+                    stages[index] = AttachInfectorTemporal(stage, signature);
                     break;
                 case InfectorSignature.OperationDeviation:
                     OperationKind other = (OperationKind)(((int)stage.Operation +
                         1 + random.Next(2)) % 3);
                     if (structure == InfectorStructure.Standard && random.NextDouble() < 0.5)
                     {
-                        // An appended operation copies the source's authored behaviors, but
-                        // the generated WAVING signature belongs only to its selected stage.
+                        // An appended operation copies authored behaviors, but the generated
+                        // temporal signature belongs only to its selected stage.
                         TimedModifierBehaviorDefinition[] behaviors =
-                            index == generatedWaveOperationIndex ?
-                                WithoutAppendedGeneratedWave(stage) : stage.Behaviors;
+                            index == generatedTemporalOperationIndex ?
+                                WithoutAppendedGeneratedTemporal(stage) : stage.Behaviors;
                         stages.Add(Changed(stage, kind: other,
                             description: Activity(other), behaviors: behaviors));
+                        normalSources.Add(normalSources[index]);
                         index = stages.Count - 1;
                     }
                     else stages[index] = Changed(stage, kind: other,
@@ -1393,26 +1493,72 @@ namespace Uptime.Connections
             return index;
         }
 
-        private static TimedModifierBehaviorDefinition[] WithoutAppendedGeneratedWave(
+        private static TimedModifierBehaviorDefinition[] WithoutAppendedGeneratedTemporal(
             OperationStage source)
         {
             TimedModifierBehaviorDefinition[] behaviors = source.Behaviors;
             int generatedIndex = behaviors.Length - 1;
             if (generatedIndex < 0 || behaviors[generatedIndex] == null ||
-                behaviors[generatedIndex].Kind != ConnectionBehaviorKind.Waving ||
-                behaviors[generatedIndex].Id != "WAVING")
-                throw new InvalidOperationException("Generated WAVING must be the last source behavior.");
+                !behaviors[generatedIndex].NonproductiveLoad ||
+                !IsGeneratedTemporalId(behaviors[generatedIndex].Id))
+                throw new InvalidOperationException("Generated temporal behavior must be the last source behavior.");
             var retained = new TimedModifierBehaviorDefinition[generatedIndex];
             Array.Copy(behaviors, retained, generatedIndex);
             return retained;
         }
+
+        private static bool IsGeneratedTemporalId(string id) =>
+            id == "WAVING" || id == "SPIKING" || id == "OVERLOAD";
 
         private static string SignatureId(InfectorSignature signature) =>
             signature == InfectorSignature.HighLoad ? "high-load" :
             signature == InfectorSignature.LowLoad ? "low-load" :
             signature == InfectorSignature.OperationDeviation ? "operation-deviation" :
             signature == InfectorSignature.WorkLong ? "work-deviation" :
-            signature == InfectorSignature.Waving ? "waving" : "none";
+            signature == InfectorSignature.Waving ? "waving" :
+            signature == InfectorSignature.Spiking ? "spiking" :
+            signature == InfectorSignature.Overload ? "overload" : "none";
+
+        private OperationStage AttachInfectorTemporal(OperationStage stage,
+            InfectorSignature signature)
+        {
+            TimedModifierBehaviorDefinition behavior;
+            if (signature == InfectorSignature.Spiking)
+                behavior = TimedModifierBehaviorDefinition.Spiking("SPIKING",
+                    Range(infectorSpikeMinQuiet, infectorSpikeMaxQuiet),
+                    Range(infectorSpikeMinElevated, infectorSpikeMaxElevated),
+                    Range(infectorSpikeMinLoad, infectorSpikeMaxLoad),
+                    Range(infectorSpikeMinOnset, infectorSpikeMaxOnset),
+                    nonproductiveLoad: true);
+            else if (signature == InfectorSignature.Overload)
+                behavior = TimedModifierBehaviorDefinition.Overload("OVERLOAD",
+                    Range(infectorOverloadMinOnset, infectorOverloadMaxOnset),
+                    Range(infectorOverloadMinLoad, infectorOverloadMaxLoad),
+                    nonproductiveLoad: true);
+            else if (signature == InfectorSignature.Waving)
+                behavior = TimedModifierBehaviorDefinition.Waving("WAVING",
+                    Range(infectorWaveMinOnset, infectorWaveMaxOnset), 0f,
+                    Range(infectorWaveMinPeak, infectorWaveMaxPeak),
+                    Range(infectorWaveMinPeriod, infectorWaveMaxPeriod),
+                    nonproductiveLoad: true);
+            else throw new ArgumentOutOfRangeException(nameof(signature));
+            var behaviors = new List<TimedModifierBehaviorDefinition>(stage.Behaviors) { behavior };
+            var changed = Changed(stage, behaviors: behaviors.ToArray());
+            float minimumWork = ProductiveCeiling(changed) *
+                (TemporalVisibleAfter(changed) + infectorMinTemporalExcursionSeconds) + .01f;
+            return changed.TotalWork < minimumWork ?
+                Changed(changed, work: minimumWork) : changed;
+        }
+
+        private static GeneratedKeywordSelection TemporalSelection(InfectorSignature signature,
+            int index) => new GeneratedKeywordSelection
+            {
+                operationIndex = index,
+                behaviorId = signature == InfectorSignature.Spiking ? "SPIKING" :
+                    signature == InfectorSignature.Overload ? "OVERLOAD" : "WAVING",
+                behaviorKind = signature == InfectorSignature.Spiking ? "Spiking" :
+                    signature == InfectorSignature.Overload ? "Overload" : "Waving"
+            };
 
         private OperationStage AttachWaving(OperationStage stage)
         {
@@ -1441,32 +1587,87 @@ namespace Uptime.Connections
                 operationIndex = index, behaviorId = "WAVING", behaviorKind = "Waving"
             };
 
-        private float WavingUpperLoad(OperationStage stage)
+        private OperationStage AttachCarrierBehavior(OperationStage stage,
+            out GeneratedKeywordSelection selection)
+        {
+            float load = Range(carrierMinExcessLoad, carrierMaxExcessLoad);
+            float onset = Range(carrierMinOnset, carrierMaxOnset);
+            TimedModifierBehaviorDefinition behavior;
+            switch (random.Next(3))
+            {
+                case 0:
+                    behavior = TimedModifierBehaviorDefinition.Spiking("SPIKING",
+                        carrierSpikeQuiet, carrierSpikeElevated, load, onset,
+                        nonproductiveLoad: true);
+                    break;
+                case 1:
+                    behavior = TimedModifierBehaviorDefinition.Overload("OVERLOAD", onset,
+                        load, nonproductiveLoad: true);
+                    break;
+                default:
+                    behavior = TimedModifierBehaviorDefinition.Waving("WAVING", onset,
+                        0f, load, Range(carrierMinWavePeriod, carrierMaxWavePeriod),
+                        nonproductiveLoad: true);
+                    break;
+            }
+            var behaviors = new List<TimedModifierBehaviorDefinition>(stage.Behaviors) { behavior };
+            selection = new GeneratedKeywordSelection
+            {
+                operationIndex = 0, behaviorId = behavior.Id,
+                behaviorKind = behavior.Kind.ToString()
+            };
+            return Changed(stage, behaviors: behaviors.ToArray());
+        }
+
+        private static ConnectionGenerationTrace CarrierTrace(string profileId,
+            OperationStage normal, OperationStage final, GeneratedKeywordSelection keyword) =>
+            new ConnectionGenerationTrace
+            {
+                purposeId = profileId, objective = "CARRIER",
+                generationDecision = "AMBIENT_CARRIER_BEHAVIOR",
+                selectedKeywords = new[] { keyword },
+                anomalies = new[] { keyword.behaviorKind.ToLowerInvariant() },
+                normalOperations = ConnectionGenerationTrace.Capture(new[] { normal }),
+                finalOperations = ConnectionGenerationTrace.Capture(new[] { final })
+            };
+
+        private float ProductiveCeiling(OperationStage stage)
         {
             float upper = stage.DesiredLoad * (host.NaturalLoadNoiseEnabled ?
                 1f + host.NaturalLoadNoiseAmplitude : 1f);
             foreach (TimedModifierBehaviorDefinition behavior in stage.Behaviors)
-                if (behavior.Kind == ConnectionBehaviorKind.Waving)
-                    upper += behavior.MaximumLoadOffset;
+                if (!behavior.NonproductiveLoad)
+                    upper += behavior.Kind == ConnectionBehaviorKind.Waving ?
+                        Mathf.Max(0f, behavior.MaximumLoadOffset) :
+                        Mathf.Max(0f, behavior.LoadDelta);
             return upper;
         }
 
-        private static float WavingOnset(OperationStage stage)
+        private static float TemporalVisibleAfter(OperationStage stage)
         {
+            float latest = 0f;
             foreach (TimedModifierBehaviorDefinition behavior in stage.Behaviors)
-                if (behavior.Kind == ConnectionBehaviorKind.Waving)
-                    return behavior.StartAfterSeconds;
-            return 0f;
+                if (behavior.NonproductiveLoad && IsGeneratedTemporalId(behavior.Id))
+                {
+                    float excursion = behavior.Kind == ConnectionBehaviorKind.Waving ?
+                        behavior.WavePeriodSeconds * .5f :
+                        behavior.Kind == ConnectionBehaviorKind.Spiking ?
+                            behavior.ElevatedIntervalSeconds * .5f : 0f;
+                    latest = Mathf.Max(latest, behavior.Kind == ConnectionBehaviorKind.Spiking ?
+                        behavior.SpikeInitialDelaySeconds + excursion :
+                        behavior.StartAfterSeconds + excursion);
+                }
+            return latest;
         }
 
-        private float ConservativeWavingSeconds(OperationStage stage) =>
-            stage.TotalWork / WavingUpperLoad(stage);
+        private float ConservativeProductiveSeconds(OperationStage stage) =>
+            stage.TotalWork / ProductiveCeiling(stage);
 
-        private float ConservativeWavingSeconds(IEnumerable<OperationStage> stages)
+        private float ConservativeProductiveSeconds(IEnumerable<OperationStage> stages)
         {
             float seconds = 0f;
             foreach (OperationStage stage in stages)
-                seconds += ConservativeWavingSeconds(stage);
+                seconds += ConservativeProductiveSeconds(stage);
             return seconds;
         }
 

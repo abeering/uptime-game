@@ -73,8 +73,9 @@ namespace Uptime.Connections
                     elevatedIntervalSeconds = elevatedSeconds,
                     spikeInitialDelaySeconds = firstDelaySeconds };
         public static TimedModifierBehaviorDefinition Waving(string id, float onsetSeconds,
-            float minimumOffset, float maximumOffset, float periodSeconds) =>
-            new TimedModifierBehaviorDefinition(id, onsetSeconds, 0f, 0f, 0f)
+            float minimumOffset, float maximumOffset, float periodSeconds,
+            bool nonproductiveLoad = false) =>
+            new TimedModifierBehaviorDefinition(id, onsetSeconds, 0f, 0f, 0f, nonproductiveLoad)
             { kind = ConnectionBehaviorKind.Waving, minimumLoadOffset = minimumOffset,
                 maximumLoadOffset = maximumOffset, wavePeriodSeconds = periodSeconds };
         public TimedModifierBehaviorDefinition Copy() => new TimedModifierBehaviorDefinition(
