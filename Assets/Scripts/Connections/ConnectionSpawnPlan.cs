@@ -91,7 +91,10 @@ namespace Uptime.Connections
                     stage.ConditionPayload, stage.LaunchSpec, stage.PlannedLogs, stage.IntendedDestination);
             }
             if (businessWorkValue.HasValue) BusinessWorkValue = businessWorkValue.Value;
-            else foreach (var stage in Operations) BusinessWorkValue += stage?.TotalWork ?? 0f;
+            else foreach (var stage in Operations)
+                BusinessWorkValue += CreditFor(stage?.TotalWork ?? 0f, stage?.DesiredLoad ?? 0f);
+            if (double.IsNaN(BusinessWorkValue) || double.IsInfinity(BusinessWorkValue) || BusinessWorkValue <= 0)
+                throw new ArgumentOutOfRangeException(nameof(businessWorkValue), "Shift credit must be finite and positive.");
             ConnectionBehaviors = OperationStage.CopyBehaviors(connectionBehaviors);
             GenerationTrace = generationTrace?.Copy();
             LoaderAttack = loaderAttack?.Copy();
@@ -105,6 +108,15 @@ namespace Uptime.Connections
             IdentitySeed = identitySeed;
             IdentityMode = identityMode == ConnectionIdentityMode.Normal && identityHopSeconds > 0f ?
                 ConnectionIdentityMode.ContinuousHopping : identityMode;
+        }
+
+        // Capture from the concrete sampled operation values before legitimate workload scaling.
+        internal static double CreditFor(float work, float load)
+        {
+            if (float.IsNaN(work) || float.IsInfinity(work) || work <= 0f ||
+                float.IsNaN(load) || float.IsInfinity(load) || load <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(work), "Shift credit requires finite positive WORK and LOAD.");
+            return (double)work / load;
         }
 
         // Only the traffic generator exposes retargeting; its validation preserves legal hostile routes.

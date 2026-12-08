@@ -91,17 +91,17 @@ namespace Uptime.Connections.EditorTools
                     h.TrySetApiPurpose("product-lookup", out _); Establish(h); Near(a.AllocatedLoad, 7.5, scene + " configurable3x weight"); Near(b.AllocatedLoad, 2.5, scene + " configurable3x ordinary peer");
                     Check(h.KillConnection("weight3") && h.LegitimateFailureCount == 1 && h.CreditedWork == 0, scene + " favored kill retains exact-once failure and zero business credit");
                     h.StepSimulation(.02f); Near(b.AllocatedLoad, 8, scene + " killed favored releases all target resources");
-                    h = Open(scene); LoadFixture(h); Set(h, "shiftWorkTarget", 32f); h.TrySetApiPurpose("product-lookup", out _); h.StepSimulation(30);
-                    Check(h.Ending == RunEnding.ShiftComplete && h.CreditedWork == 32 && h.WorkCreditCount == 1 && h.LegitimateFailureCount == 0 &&
+                    h = Open(scene); LoadFixture(h); Set(h, "shiftWorkTarget", 9.99f); h.TrySetApiPurpose("product-lookup", out _); h.StepSimulation(30);
+                    Check(h.Ending == RunEnding.ShiftComplete && Math.Abs(h.CreditedWork - 10) < .001 && h.WorkCreditCount == 1 && h.LegitimateFailureCount == 0 &&
                         !h.TrySetApiPurpose("sales-export", out _), scene + " favored unscaled whole-job credit ends shift and freezes unfinished peer without fabricated failure");
                     foreach (string selected in new[] { "", "product-lookup", "sales-export" })
                     {
                         h = Open(scene); LoadFixture(h); if (selected != "") h.TrySetApiPurpose(selected, out _); h.StepSimulation(30);
                         var product = h.FindConnection(FixtureProduct); var sales = h.FindConnection(FixtureSales);
                         Check(selected == "" ? h.Ending == RunEnding.Fired && h.CreditedWork == 0 && h.LegitimateFailureCount == 2 :
-                            h.Ending == RunEnding.None && Math.Abs(h.CreditedWork - 32) < .001 && h.LegitimateFailureCount == 1 &&
+                            h.Ending == RunEnding.None && Math.Abs(h.CreditedWork - 10) < .001 && h.LegitimateFailureCount == 1 &&
                             (selected == "product-lookup" ? product.Resolution == ConnectionResolution.Completed && sales.Resolution == ConnectionResolution.TimedOut : sales.Resolution == ConnectionResolution.Completed && product.Resolution == ConnectionResolution.TimedOut),
-                            scene + " generated 2.5x tradeoff: " + (selected == "" ? "NONE loses both/FIRED" : selected + " saved32 business WORK at expense of peer"));
+                            scene + " generated 2.5x tradeoff: " + (selected == "" ? "NONE loses both/FIRED" : selected + " saved10 shift CREDIT at expense of peer"));
                         outcomes.Add(FormattableString.Invariant($"{Path.GetFileNameWithoutExtension(scene)},{selected},{product.Resolution},{sales.Resolution},{h.CreditedWork},{h.LegitimateFailureCount},{h.Ending}"));
                         if (h.RunEnded) Check(!h.TrySetApiPurpose("product-lookup", out _), scene + " terminal outcome rejects policy mutation");
                     }
@@ -117,7 +117,7 @@ namespace Uptime.Connections.EditorTools
             var t = h.GetComponent<ConnectionTrafficDirector>(); t.AutoGenerationEnabled = t.HostileGenerationEnabled = false; t.RandomizeSeed = false; t.Seed = 1701;
             Set(t, "ambientOrigins", Array.Empty<AmbientOriginWeight>()); Set(t, "purposeTargetOverrides", Array.Empty<PurposeTargetOverride>());
             Set(t, "legitimateWorkloadMultiplier", 2.5f); Set(t, "normalWorkSpread", 0f); Set(t, "benignOutlierChance", 0f); Set(h, "naturalLoadNoiseEnabled", false);
-            Set(h, "shiftEnabled", true); Set(h, "shiftWorkTarget", 64f); Set(h, "businessFailureLimit", 2);
+            Set(h, "shiftEnabled", true); Set(h, "shiftWorkTarget", 19.99f); Set(h, "businessFailureLimit", 2);
             foreach (var n in h.Nodes) { Set(n, "loadCapacity", 10f); Set(n, "baselineLoad", 0f); }
             foreach (string id in new[] { "product-lookup", "sales-export" })
             {

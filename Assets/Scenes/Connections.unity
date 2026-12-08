@@ -7573,7 +7573,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 11181005706070839, guid: 32b61b31280e7524789d280679e51428, type: 3}
       propertyPath: m_text
-      value: WORK 0 / 1000
+      value: CREDIT 0 / 800
       objectReference: {fileID: 0}
     - target: {fileID: 11181005706070839, guid: 32b61b31280e7524789d280679e51428, type: 3}
       propertyPath: m_fontSize
@@ -9094,7 +9094,7 @@ MonoBehaviour:
   serviceTimeoutTolerance: 1.5
   importantFailureMultiplier: 3
   shiftEnabled: 1
-  shiftWorkTarget: 1000
+  shiftWorkTarget: 800
   businessFailureLimit: 10
   nodes:
   - view: {fileID: 458374168}

@@ -113,13 +113,13 @@ namespace Uptime.Connections.EditorTools
                     Check(!ssh.IsOpen && input.isFocused && input.interactable && h.CachePurposeId == "product-lookup", prefix + " Escape returns terminal focus and preserves CACHE slot");
                     OperationRoutingCacheWitness.Until(h, () => h.RuntimeConnections.Count(c => c.IsActive) == 2);
                     var product = h.FindConnection(OperationRoutingCacheWitness.FixtureProduct); var sales = h.FindConnection(OperationRoutingCacheWitness.FixtureSales);
-                    Check(product.IsCached && product.TargetNode.NodeId == "CACHE" && product.CurrentTotalWork == 20 && product.DesiredLoad == 4 && product.AllocatedLoad == 4 && sales.TargetNode.NodeId == "DB" && sales.AllocatedLoad == 8 && product.BusinessWorkValue == 32 && product.ServiceBudgetSeconds == 15, prefix + " actual generated efficiency relieves DB without changing value/budget");
+                    Check(product.IsCached && product.TargetNode.NodeId == "CACHE" && product.CurrentTotalWork == 20 && product.DesiredLoad == 4 && product.AllocatedLoad == 4 && sales.TargetNode.NodeId == "DB" && sales.AllocatedLoad == 8 && Math.Abs(product.BusinessWorkValue - 10) < .001 && product.ServiceBudgetSeconds == 15, prefix + " actual generated efficiency relieves DB without changing credit/budget");
                     input.onSubmit.Invoke("inspect -v " + product.ConnectionId + " " + sales.ConnectionId); yield return null; yield return null;
                     Check(FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Any(t => t.text.Contains("CACHE · Product")) && FindObjectsByType<InspectOperationToken>(FindObjectsSortMode.None).Any(t => t.Text.Contains("READ → CACHE")), prefix + " inspect explains cached identity, actual destination and requirements");
                     Save(camera, viewport, prefix + "-cache-allocation"); h.Recorder.CaptureSnapshot(h.SimulationTimeSeconds);
                     File.WriteAllText(OperationRoutingCacheWitness.Evidence + "/" + prefix + "-allocation.json", JsonUtility.ToJson(h.Recorder.CurrentLog.snapshots.Last(), true));
                     h.StepSimulation(40); yield return null; yield return null;
-                    Check(h.Ending == RunEnding.ShiftComplete && h.CreditedWork == 64 && h.WorkCreditCount == 2 && h.LegitimateFailureCount == 0, prefix + " actual CACHE shift delivers unchanged64 WORK in two whole credits");
+                    Check(h.Ending == RunEnding.ShiftComplete && Math.Abs(h.CreditedWork - 20) < .001 && h.WorkCreditCount == 2 && h.LegitimateFailureCount == 0, prefix + " actual CACHE shift delivers unchanged20 CREDIT in two whole receipts");
                     if (width == 1280) Save(camera, viewport, prefix + "-cache-outcome");
                     // A mixed route fixture uses WEB's short bypass in Advanced to exercise different segment counts.
                     string target = scene == CanonicalSceneAuthoring.Scenes[0] ? "DB" : "WEB";

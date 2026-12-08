@@ -293,7 +293,7 @@ namespace Uptime.Connections
 
         public string ConnectionId => connectionId;
         public string ProfileId => profileId;
-        // Generated plans carry their pre-workload-scaling job value; authored definitions use the sum below.
+        // Generated plans carry pre-workload-scaling credit; authored definitions calculate it from their operations.
         public double? BusinessWorkValue { get; private set; }
         public bool IsHostile => isHostile;
         public string ClaimedPurpose => claimedPurpose;
@@ -408,7 +408,10 @@ namespace Uptime.Connections
             Importance = definition.Importance;
             BusinessFailureCost = definition.IsHostile ? 0 : Importance == BusinessImportance.Important ? importantFailureUnits : 1;
             if (definition.BusinessWorkValue.HasValue) BusinessWorkValue = definition.BusinessWorkValue.Value;
-            else for (int i = 0; i < definition.OperationCount; i++) BusinessWorkValue += definition.WorkAt(i);
+            else for (int i = 0; i < definition.OperationCount; i++)
+                BusinessWorkValue += ConnectionSpawnPlan.CreditFor(definition.WorkAt(i), definition.LoadAt(i));
+            if (double.IsNaN(BusinessWorkValue) || double.IsInfinity(BusinessWorkValue) || BusinessWorkValue <= 0)
+                throw new InvalidOperationException("Shift credit must be finite and positive.");
             RouteLinks = routeLinks;
             Route = definition.Route;
             TargetResources = targetResources;
@@ -445,7 +448,7 @@ namespace Uptime.Connections
         public bool IsImportant => Importance == BusinessImportance.Important;
         public int BusinessFailureCost { get; }
 
-        // Fixed concrete job value, including sampled anomalies, before workload scaling/runtime modifiers.
+        // Fixed sum of base operation WORK / LOAD, including sampled anomalies, before workload scaling/runtime modifiers.
         public double BusinessWorkValue { get; }
 
         private readonly bool[] deliveredEffects;

@@ -156,7 +156,7 @@ namespace Uptime.Connections.EditorTools
                 Time.timeScale=0;EditorSceneManager.LoadSceneInPlayMode(compositionScene,new LoadSceneParameters(LoadSceneMode.Single));yield return null;
                 yield return Scene(compositionScene);
                 var h=FindFirstObjectByType<SimulationHost>();var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
-                Check(h.enabled&&h.ShiftWorkTarget==(SmallBaseline?1000:1500)&&h.BusinessFailureLimit==10&&h.IntegrityEnabled&&t.AutoGenerationEnabled&&t.HostileGenerationEnabled&&Math.Abs(t.LegitimateMeanArrivalSeconds-(SmallBaseline?23.225807f:20f))<.001&&t.HostileMeanIntervalSeconds==(SmallBaseline?45:25)&&t.LegitimateWorkloadMultiplier==1.5f,"ordinary authored objectives/Integrity/traffic retained: "+circumstance);
+                Check(h.enabled&&h.ShiftWorkTarget==(SmallBaseline?800:1250)&&h.BusinessFailureLimit==10&&h.IntegrityEnabled&&t.AutoGenerationEnabled&&t.HostileGenerationEnabled&&Math.Abs(t.LegitimateMeanArrivalSeconds-(SmallBaseline?23.225807f:20f))<.001&&t.HostileMeanIntervalSeconds==(SmallBaseline?45:25)&&t.LegitimateWorkloadMultiplier==1.5f,"ordinary authored objectives/Integrity/traffic retained: "+circumstance);
                 t.RandomizeSeed=false;t.Seed=1701;CompanyShiftCompositionWitness.Set(ops,"mode",CompanyOperationsMode.ProceduralShift);
                 var authored=ops.Configuration.proceduralShift;authored.forceCircumstance=circumstance;
                 CompanyShiftCompositionWitness.Set(ops,"proceduralShift",authored);h.ResetSimulation();
@@ -187,7 +187,7 @@ namespace Uptime.Connections.EditorTools
                 yield return Wait(h,()=>h.SimulationTimeSeconds>=(SmallBaseline?360:240)||h.RunEnded,120);
                 yield return new WaitForSecondsRealtime(.25f);Save(prefix+"-outcome");Receipt(h,prefix+"-gameplay");
                 var log=h.Recorder.CurrentLog;
-                Check(log.run.shiftWorkTarget==(SmallBaseline?1000:1500)&&log.run.businessFailureLimit==10&&log.run.traffic.autoGenerationEnabled&&log.run.traffic.hostileGenerationEnabled,"recorded ordinary configuration remains truthful: "+prefix);
+                Check(log.run.shiftWorkTarget==(SmallBaseline?800:1250)&&log.run.businessFailureLimit==10&&log.run.traffic.autoGenerationEnabled&&log.run.traffic.hostileGenerationEnabled,"recorded ordinary configuration remains truthful: "+prefix);
                 Check(log.events.Any(e=>e.type=="hostile_opportunity")&&log.events.Any(e=>e.type=="business_demand_arrived"),"actual ambient and hostile opportunities: "+prefix);
                 Debug.Log((SmallBaseline?"Small baseline outcome ":"Composed ordinary outcome ")+prefix+": "+h.SimulationTimeSeconds+"s / "+h.Ending+" / WORK="+h.CreditedWork+" / failures="+h.BusinessFailureUnits+" / event requests="+log.events.Count(e=>e.type=="company_request_generated"));
                 if(SmallBaseline)Debug.Log("Small observed signals "+prefix+": contention="+capturedContention+" recovery="+capturedRecovery+" signatures="+string.Join(",",capturedThreats));
@@ -217,7 +217,7 @@ namespace Uptime.Connections.EditorTools
             // Reload Advanced so ALL temporary fixture tuning is discarded before ordinary play.
             EditorSceneManager.LoadSceneInPlayMode(CompanyOperationsWitness.Scene,new LoadSceneParameters(LoadSceneMode.Single));yield return null;
             yield return Scene(CompanyOperationsWitness.Scene);var host=FindFirstObjectByType<SimulationHost>();var traffic=host.GetComponent<ConnectionTrafficDirector>();var ops=host.GetComponent<CompanyOperationsDirector>();
-            Check(host.enabled&&host.ShiftWorkTarget==1500&&host.BusinessFailureLimit==10&&host.IntegrityEnabled&&traffic.AutoGenerationEnabled&&traffic.HostileGenerationEnabled&&traffic.ImportantConnectionChance==.05f,"ordinary Advanced tuning restored, ambient/hostiles/Integrity/objectives enabled");
+            Check(host.enabled&&host.ShiftWorkTarget==1250&&host.BusinessFailureLimit==10&&host.IntegrityEnabled&&traffic.AutoGenerationEnabled&&traffic.HostileGenerationEnabled&&traffic.ImportantConnectionChance==.05f,"ordinary Advanced tuning restored, ambient/hostiles/Integrity/objectives enabled");
             traffic.RandomizeSeed=false;traffic.Seed=1701;CompanyOperationsWitness.Set(ops,"mode",CompanyOperationsMode.StandalonePromotion);host.ResetSimulation();
             Check(!host.Recorder.CurrentLog.events.Any(e=>e.type=="company_instruction_executed"),"ordinary opening not dispatched at reset");
             yield return Wait(host,()=>host.SimulationTimeSeconds>=5.1f);Check(host.Recorder.CurrentLog.events.Single(e=>e.type=="company_instruction_executed").companyOperation.delivered,"ordinary opening IM delivered after five simulation seconds");Save("Advanced-ordinary-opening");

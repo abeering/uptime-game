@@ -82,11 +82,11 @@ namespace Uptime.Connections.EditorTools
                 folder = Evidence + "/Captures/" + host.gameObject.scene.name; Directory.CreateDirectory(folder);
                 yield return null; yield return null; Frames("01-authored-objectives");
 
-                BusinessShiftWitness.Fixture(300, 2);
+                BusinessShiftWitness.Fixture(60, 2);
                 BusinessShiftWitness.QueueJob(host, "credited", new OperationStage(OperationKind.Read, 100, 5, "Completed business")); host.StepSimulation(23);
                 foreach (string id in new[] { "a1", "a2", "a3" }) BusinessShiftWitness.QueueJob(host, id, BusinessShiftWitness.Arc());
                 host.StepSimulation(3); Submit("inspect -v a1 a2 a3"); yield return null; yield return null;
-                Check(host.CreditedWork == 100 && input.isFocused, "whole-job WORK receipt and multi-ID inspect preserve focus"); Frames("02-credit-and-inspect");
+                Check(host.CreditedWork == 20 && input.isFocused, "whole-job CREDIT receipt and multi-ID inspect preserve focus"); Frames("02-credit-and-inspect");
 
                 BusinessShiftWitness.LoadSuccess(); host.StepSimulation(12); yield return null;
                 Check(host.FindConnection("job").CurrentOperationIndex > 0 && host.CreditedWork == 0, "intermediate operation has no shift credit");
@@ -98,7 +98,7 @@ namespace Uptime.Connections.EditorTools
                 var encounter = host.GetComponent<ConnectionsDuelDirector>().Current;
                 yield return null; input.SetTextWithoutNotify("inspect ");
                 host.StepSimulation(50); yield return null; yield return null;
-                Check(host.Ending == RunEnding.ShiftComplete && host.CreditedWork == 200 && encounter.Outcome == null &&
+                Check(host.Ending == RunEnding.ShiftComplete && host.CreditedWork == 40 && encounter.Outcome == null &&
                     host.ActiveClean != null && !clean.gameObject.activeInHierarchy &&
                     !FindFirstObjectByType<ConnectionsDuelOverlay>(FindObjectsInactive.Include).gameObject.activeInHierarchy,
                     "SHIFT COMPLETE aborts active Duel/CLEAN presentation without penalty or fabricated outcome");
@@ -108,7 +108,7 @@ namespace Uptime.Connections.EditorTools
 
                 BusinessShiftWitness.LoadFailedArc(); host.StepSimulation(26); yield return null;
                 Check(host.CreditedWork == 0 && host.FindConnection("failed").CurrentOperationIndex == 2,
-                    "two completed processing operations still give zero business WORK");
+                    "two completed processing operations still give zero shift credit");
                 Submit("inspect -v failed"); yield return null; Frames("06-final-operation-stall");
                 host.StepSimulation(100); yield return null; yield return null;
                 Check(host.Ending == RunEnding.Fired && host.CreditedWork == 0 && host.LegitimateFailureCount == 1,
@@ -123,15 +123,15 @@ namespace Uptime.Connections.EditorTools
                 yield return Restart("09-restart-after-fired");
 
                 BusinessShiftWitness.LoadJustInTime(); host.StepSimulation(travel + 10); yield return null;
-                Check(host.CreditedWork == 200 && host.LegitimateFailureCount == 1 && !host.RunEnded,
+                Check(host.CreditedWork == 40 && host.LegitimateFailureCount == 1 && !host.RunEnded,
                     "close to success and failure limits with real earned/sacrificed jobs"); Frames("10-just-in-time-before");
                 Submit("overclock db"); host.StepSimulation(40); yield return null; yield return null;
-                Check(host.Ending == RunEnding.ShiftComplete && host.CreditedWork == 400 && host.LegitimateFailureCount == 1,
+                Check(host.Ending == RunEnding.ShiftComplete && host.CreditedWork == 80 && host.LegitimateFailureCount == 1,
                     "operator Overclock changes just-in-time outcome to success"); Frames("11-just-in-time-saved"); SaveRecorder("just-in-time");
 
                 BusinessShiftWitness.LoadCore(); yield return null; yield return null;
                 Check(host.Ending == RunEnding.CoreBreached && host.CreditedWork == 0 && host.LegitimateFailureCount == 0 &&
-                    host.Shift.unfinished == 1000, "CORE independent defeat preserves unfinished business");
+                    host.Shift.unfinished == 200, "CORE independent defeat preserves unfinished shift credit");
                 yield return Frozen(); Frames("12-core-breached"); SaveRecorder("core");
                 yield return Restart("13-restart-after-core");
                 BusinessShiftWitness.LoadUnbounded(); yield return null;

@@ -1,5 +1,13 @@
 # Connections — Business Reliability & Shift Objectives V0
 
+## Shift Credit V0 follow-up
+
+This follow-up, stacked on Overt Threats V1 PR #147, changes the **shift objective unit**. For a legitimate connection, `BusinessWorkValue` now stores immutable shift credit: sum `TotalWork / DesiredLoad` across its concrete base operations. The sum uses `double` and each operation must have finite positive WORK and LOAD. Generated plans capture it after sampling and anomaly composition, before the legitimate workload multiplier. Plan copies, company-event assignment, importance assignment, CACHE routing and runtime modifiers preserve it. Authored definitions without a generated plan calculate the same sum. Explicit value parameters are used only by plan-copy paths to carry already captured credit.
+
+Successful legitimate completion grants the full credit once; intermediate operation completion, failed or hostile connections grant none. IMPORTANT does not multiply credit. The existing failure ledger and ending precedence still apply. `eligible = credited + lost + unfinished` partitions the credit of registered legitimate connections, including unresolved authored and company-event jobs. The scene objectives are **Small 800 CREDIT / 10 failure units** and **Advanced 1250 CREDIT / 10 failure units**. These are fixed provisional targets, not balance findings.
+
+The shift strip, receipt delta and ending result say CREDIT. Processing progress, operation logs, inspect WORK and the `work <nodeId>` command keep their WORK meaning. New schema-4 runs retain the existing numeric field names (`businessWorkValue`, `businessWork`, `creditedWork`, `shiftWorkTarget`) and record `run.businessWorkPolicy = completed_legitimate_connection_nominal_duration_credit_v0`; consumers must use that policy when interpreting values. Historical recordings and the V0 rule text below remain as originally recorded. This follow-up changes no generation recipe, demand, allocation, rate, service budget, failure threshold, or event timing.
+
 Implementation branch `feature/connections-business-reliability-shift-v0`, based on merged main `4c099d76328c12bc64240f0607b0066b3be3e90b`. Scope: canonical Small and Advanced Connections. Packet and historical scenes remain separate. This implements one shift, without multi-shift progression or new demand scheduling.
 
 **Business Importance V0 follow-up:** The initial all-ordinary counts below retain their phase provenance. [Individual importance](connections-business-importance-v0.md) now weights an unsuccessful IMPORTANT job as one receipt worth three configurable failure units; allowance/HUD/threshold use units, while unsuccessful jobs remain separately counted. Original business WORK and terminal-outcome rules stay unchanged.

@@ -71,7 +71,7 @@ namespace Uptime.Connections.EditorTools
                     var palette = h.PresentationPalette; var display = UnityEngine.Object.FindFirstObjectByType<ConnectionGameplayDisplay>();
                     var color = palette.Assign(a); Check(color == display.style.IdentityColor(DisplayTrafficClass.Important, palette.AssignSlot(a)) && palette.Assign(o) == display.style.IdentityColor(DisplayTrafficClass.Ordinary, palette.AssignSlot(o)), "terminal palette delegates to same shared style/family/slot as network");
                     RouteTransitionWitness.Until(h, () => a.IsComplete && o.IsComplete);
-                    Near(h.CreditedWork, 80, "successful IMPORTANT earns identical unscaled business WORK");
+                    Near(h.CreditedWork, 20, "successful IMPORTANT earns identical shift credit");
                     Check(h.WorkCreditCount == 2 && h.BusinessFailureUnits == 0, "two whole jobs credit exactly once without bonus");
                     palette.Release(a); Check(palette.TryGet(a, out var historical) && historical == color, "resolved/history identity survives live slot release");
                     h = BusinessShiftWitness.Open(scene); h.TrySetCachePurpose("product-lookup", out _); h.TrySetApiPurpose("product-lookup", out _);

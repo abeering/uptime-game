@@ -44,7 +44,7 @@ namespace Uptime.Connections.EditorTools
                 {
                     EditorSceneManager.OpenScene(scene); var authored = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
                     Check(authored.GetComponent<ConnectionTrafficDirector>().LegitimateWorkloadMultiplier == 1.5f && authored.ShiftEnabled &&
-                        authored.BusinessFailureLimit == 10 && authored.ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 1000 : 1500), scene + " authored provisional 1.5x and unchanged objectives");
+                        authored.BusinessFailureLimit == 10 && authored.ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 800 : 1250), scene + " authored workload and shift-credit objectives");
                     foreach (var mode in new[] { ("normal", 0f, 0f), ("static-keyword-outliers", 1f, 0f), ("waving-outliers", 1f, 1f) })
                     {
                         var baseline = Plans(scene, 1, mode.Item2, mode.Item3); var scaled = Plans(scene, 2.5f, mode.Item2, mode.Item3);
@@ -83,36 +83,36 @@ namespace Uptime.Connections.EditorTools
                         float travel = (plan.Route.Length - 1) * h.ConnectionTravelSecondsPerLink;
                         h.StepSimulation(travel + .02f); var job = h.FindConnection(plan.ConnectionId);
                         Check(Near(job.DesiredLoad, 5 * multiplier) && Near(job.CurrentTotalWork, 100 * multiplier) &&
-                            Near(job.ServiceNominalDurationSeconds, 20) && Near(job.ServiceBudgetSeconds, 30) && job.BusinessWorkValue == 100,
-                            scene + " actual queue " + multiplier + "x: LOAD/processing scaled, nominal20/budget30/business100");
+                            Near(job.ServiceNominalDurationSeconds, 20) && Near(job.ServiceBudgetSeconds, 30) && job.BusinessWorkValue == 20,
+                            scene + " actual queue " + multiplier + "x: LOAD/processing scaled, nominal20/budget30/credit20");
                         Check(h.Recorder.CurrentLog.run.legitimateWorkloadMultiplier == multiplier &&
-                            h.Recorder.CurrentLog.events.Single(x => x.type == "plan_queued").definition.businessWorkValue == 100,
+                            h.Recorder.CurrentLog.events.Single(x => x.type == "plan_queued").definition.businessWorkValue == 20,
                             scene + " metadata and queued definition retain effective factor and unscaled job value");
                         h.StepSimulation(20.1f);
-                        Check(job.Resolution == ConnectionResolution.Completed && h.CreditedWork == 100 && h.WorkCreditCount == 1 && h.LegitimateFailureCount == 0 &&
+                        Check(job.Resolution == ConnectionResolution.Completed && h.CreditedWork == 20 && h.WorkCreditCount == 1 && h.LegitimateFailureCount == 0 &&
                             Math.Abs(job.ResolvedAtSeconds - job.EstablishedAtSeconds - 20) <= Time.fixedDeltaTime + .005 &&
                             (!baselineLifetime.HasValue || Math.Abs(job.ResolvedAtSeconds - job.EstablishedAtSeconds - baselineLifetime.Value) <= Time.fixedDeltaTime + .001), scene + " " + multiplier + "x same uncontended lifetime and actual business credit: resolution=" + job.Resolution + ", credit=" + h.CreditedWork + ", receipts=" + h.WorkCreditCount + ", failures=" + h.LegitimateFailureCount + ", service=" + (job.ResolvedAtSeconds - job.EstablishedAtSeconds));
                         baselineLifetime ??= job.ResolvedAtSeconds - job.EstablishedAtSeconds;
-                        ConfigureQueue(h, multiplier, 2); FragilityWitness.Set(h, "shiftWorkTarget", 200f); FragilityWitness.Set(h, "businessFailureLimit", 2); h.ResetSimulation(); h.Recorder.BeginRun();
+                        ConfigureQueue(h, multiplier, 2); FragilityWitness.Set(h, "shiftWorkTarget", 40f); FragilityWitness.Set(h, "businessFailureLimit", 2); h.ResetSimulation(); h.Recorder.BeginRun();
                         t.QueueProfile("product-lookup"); t.QueueProfile("product-lookup"); h.StepSimulation(100);
-                        Check(multiplier == 1 ? h.Ending == RunEnding.ShiftComplete && h.CreditedWork == 200 && h.LegitimateFailureCount == 0 :
+                        Check(multiplier == 1 ? h.Ending == RunEnding.ShiftComplete && h.CreditedWork == 40 && h.LegitimateFailureCount == 0 :
                             h.Ending == RunEnding.Fired && h.CreditedWork == 0 && h.LegitimateFailureCount == 2,
                             scene + " same two jobs and capacity, " + multiplier + "x: expected contention changes real completion/failure, not quota value");
                     }
                     var accepted = Open(scene, 2.5f); ConfigureQueue(accepted, 2.5f);
                     var acceptedPlan = accepted.GetComponent<ConnectionTrafficDirector>().QueueProfile("product-lookup");
                     accepted.StepSimulation(3); var acceptedJob = accepted.FindConnection(acceptedPlan.ConnectionId);
-                    Check(acceptedJob.DesiredLoad == 12.5f && acceptedJob.CurrentTotalWork == 250 && acceptedJob.BusinessWorkValue == 100 &&
+                    Check(acceptedJob.DesiredLoad == 12.5f && acceptedJob.CurrentTotalWork == 250 && acceptedJob.BusinessWorkValue == 20 &&
                         Near(acceptedJob.ServiceNominalDurationSeconds, 20) && Near(acceptedJob.ServiceBudgetSeconds, 30),
-                        scene + " historical explicit 2.5x: processing250/LOAD12.5, business100, nominal20/budget30");
+                        scene + " historical explicit 2.5x: processing250/LOAD12.5, credit20, nominal20/budget30");
                     accepted.StepSimulation(26);
-                    Check(acceptedJob.Resolution == ConnectionResolution.Completed && accepted.CreditedWork == 100 && accepted.LegitimateFailureCount == 0 &&
+                    Check(acceptedJob.Resolution == ConnectionResolution.Completed && accepted.CreditedWork == 20 && accepted.LegitimateFailureCount == 0 &&
                         accepted.Recorder.CurrentLog.run.legitimateWorkloadMultiplier == 2.5f,
-                        scene + " historical explicit 2.5x real queue completes at existing capacity and credits100 with effective metadata");
+                        scene + " historical explicit 2.5x real queue completes at existing capacity and credits20 with effective metadata");
                     var empty = Open(scene, 1.5f); empty.Recorder.RecordingEnabled = false;
                     ConfigureQueue(empty, 1.5f); empty.Recorder.RecordingEnabled = false;
                     empty.GetComponent<ConnectionTrafficDirector>().QueueProfile("product-lookup"); empty.StepSimulation(24);
-                    Check(empty.CreditedWork == 100 && empty.WorkCreditCount == 1, scene + " scaled job accounting independent of recording");
+                    Check(empty.CreditedWork == 20 && empty.WorkCreditCount == 1, scene + " scaled job accounting independent of recording");
                 }
             }
             finally { File.WriteAllLines(Evidence + "/deterministic-checks.txt", checks); File.WriteAllLines(Evidence + "/paired-recipes.csv", samples); }

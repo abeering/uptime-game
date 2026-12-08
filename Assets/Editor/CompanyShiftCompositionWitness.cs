@@ -39,6 +39,9 @@ namespace Uptime.Connections.EditorTools
                     var r=a.Record();Check(r.events.All(e=>e.plannedRequestCount>0&&e.firstTrafficAtSeconds>=e.startsAtSeconds&&e.lastTrafficAtSeconds>=e.firstTrafficAtSeconds)&&a.Briefing.StartsAtSeconds==5,"manifest records planned traffic bounds and one delayed briefing "+seed);
                 }
                 Check(selections.Count>1,"different seeds vary frozen composition");
+                Check(CompanyShiftComposer.Compose(new CompanyShiftSettings(),1569938791,new PromotionalEmailSettings()).CircumstanceId=="product-launch" &&
+                    CompanyShiftComposer.Compose(new CompanyShiftSettings(),190528411,new PromotionalEmailSettings()).CircumstanceId=="financial-audit",
+                    "requested Advanced seeds select product launch and financial audit");
                 foreach(var c in new[]{CompanyCircumstance.ProductLaunch,CompanyCircumstance.FinancialAudit,CompanyCircumstance.AccidentalVirality})
                 {
                     var settings=new CompanyShiftSettings {forceCircumstance=c,eventCount=3};
@@ -67,7 +70,7 @@ namespace Uptime.Connections.EditorTools
                 {
                     var request=t.GenerateCompanyPlan(spawn.purposeId,50+spawn.afterSeconds,spawn.importantChance,new System.Random(99),new System.Random(100));
                     var profile=t.Profiles.Single(p=>p.id==spawn.purposeId);
-                    Check(!request.IsHostile&&request.ImportanceSelectionChance==spawn.importantChance&&(request.Importance==BusinessImportance.Important)==(request.ImportanceSelectionRoll<spawn.importantChance)&&request.Operations.Select(o=>o.Operation).SequenceEqual(profile.operations.Select(o=>o.operation))&&t.EffectiveTargetIds(profile).Contains(request.Target.NodeId)&&Math.Abs(request.BusinessWorkValue-request.Operations.Sum(o=>(double)o.TotalWork)/2.5)<.001,"canonical legitimate recipe, Advanced destination and unscaled business value: "+type+"/"+spawn.purposeId);
+                    Check(!request.IsHostile&&request.ImportanceSelectionChance==spawn.importantChance&&(request.Importance==BusinessImportance.Important)==(request.ImportanceSelectionRoll<spawn.importantChance)&&request.Operations.Select(o=>o.Operation).SequenceEqual(profile.operations.Select(o=>o.operation))&&t.EffectiveTargetIds(profile).Contains(request.Target.NodeId)&&Math.Abs(request.BusinessWorkValue-request.Operations.Sum(o=>(double)o.TotalWork/o.DesiredLoad))<.001,"canonical legitimate recipe, Advanced destination and shift credit: "+type+"/"+spawn.purposeId);
                 }
             }
         }
@@ -91,7 +94,7 @@ namespace Uptime.Connections.EditorTools
         {
             foreach(bool success in new[]{false,true})
             {
-                var h=Open();Set(h,"shiftWorkTarget",success?.1f:100000f);Set(h,"businessFailureLimit",1);
+                var h=Open();Set(h,"shiftWorkTarget",success?.02f:100000f);Set(h,"businessFailureLimit",1);
                 if(success){OperationRoutingCacheWitness.Add(h,"finish",new[]{new OperationStage(OperationKind.Read,.1f,4,"Witness")});Until(h,3);}
                 else{BusinessImportanceWitness.Add(h,"finish",false);h.KillConnection("finish");}
                 Check(h.RunEnded&&h.Ending==(success?RunEnding.ShiftComplete:RunEnding.Fired),"existing "+h.Ending+" can end before event starts");
@@ -103,7 +106,7 @@ namespace Uptime.Connections.EditorTools
             Set(partial,"businessFailureLimit",1);BusinessImportanceWitness.Add(partial,"stop",false);partial.KillConnection("stop");
             Check(Events(partial,"company_request_generated").Length>0&&Events(partial,"company_request_generated").Length<partial.Recorder.CurrentLog.run.companyShift.events.Sum(e=>e.plannedRequestCount),"failed shift preserves partial dispatch and outstanding generated work");Retain(partial,"partial-failure");
             var earlyComplete=Open(CompanyCircumstance.FinancialAudit);Until(earlyComplete,earlyComplete.GetComponent<CompanyOperationsDirector>().CurrentShiftPlan.Events[0].StartsAtSeconds+4);
-            Set(earlyComplete,"shiftWorkTarget",.1f);OperationRoutingCacheWitness.Add(earlyComplete,"finish",new[]{new OperationStage(OperationKind.Read,.1f,4,"Early completion witness")});Until(earlyComplete,earlyComplete.SimulationTimeSeconds+3);
+            Set(earlyComplete,"shiftWorkTarget",.02f);OperationRoutingCacheWitness.Add(earlyComplete,"finish",new[]{new OperationStage(OperationKind.Read,.1f,4,"Early completion witness")});Until(earlyComplete,earlyComplete.SimulationTimeSeconds+3);
             Check(earlyComplete.Ending==RunEnding.ShiftComplete&&Events(earlyComplete,"company_request_generated").Length>0&&earlyComplete.Recorder.CurrentLog.snapshots.Last().connections.Any(c=>c.lifecycle=="Active"),"success can retain unfinished event work and undispatched future requests without a completion gate");Retain(earlyComplete,"partial-success");
             var full=Open(CompanyCircumstance.FinancialAudit);var plan=full.GetComponent<CompanyOperationsDirector>().CurrentShiftPlan;
             float afterTraffic=plan.Record().events.Max(e=>e.lastTrafficAtSeconds)+.1f;Until(full,afterTraffic);
