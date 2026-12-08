@@ -200,6 +200,17 @@ namespace Uptime.Connections
         public bool nonproductiveLoad;
     }
 
+    [Serializable] public sealed class InvestigationRecord
+    {
+        public int submissionSequence;
+        public string kind;
+        public string[] requestedVisibleIds, resolvedConnectionIds;
+        public string inspectMode;
+        public int logsTailCount;
+        public int logsFirstSequence = -1, logsLastSequence = -1;
+        public bool logsEmpty;
+    }
+
     [Serializable] public sealed class RunEvent
     {
         public CompanyOperationRecord companyOperation;
@@ -330,6 +341,8 @@ namespace Uptime.Connections
         public float loaderActivatedAtSeconds;
         public float loaderWithdrawAtSeconds;
         public string command;
+        public string commandVerb;
+        public InvestigationRecord investigation;
         public bool success;
         public string probeLinkId;
         public float probeExpiresAtSeconds;
@@ -1596,6 +1609,34 @@ namespace Uptime.Connections
             entry.serviceNominalDurationSeconds = state.ServiceNominalDurationSeconds;
             entry.serviceBudgetSeconds = state.ServiceBudgetSeconds;
             entry.serviceDeadlineSeconds = state.ServiceDeadlineSeconds;
+            CommitEvent(entry);
+        }
+
+        public int RecordCommandSubmitted(string exactCommand, string normalizedVerb)
+        {
+            if (!IsRecording || string.IsNullOrWhiteSpace(exactCommand)) return 0;
+            RunEvent entry = CreateEvent("command_submitted", host.SimulationTimeSeconds);
+            entry.command = exactCommand;
+            entry.commandVerb = normalizedVerb;
+            CommitEvent(entry);
+            return entry.sequence;
+        }
+
+        public void RecordInvestigationBound(int submissionSequence, string verb,
+            string[] requestedIds, string[] resolvedIds, string inspectMode = null,
+            int logsTailCount = 0, int logsFirstSequence = -1,
+            int logsLastSequence = -1, bool logsEmpty = false)
+        {
+            if (!IsRecording || submissionSequence <= 0) return;
+            RunEvent entry = CreateEvent("investigation_bound", host.SimulationTimeSeconds);
+            entry.investigation = new InvestigationRecord {
+                submissionSequence = submissionSequence, kind = verb,
+                requestedVisibleIds = (string[])requestedIds.Clone(),
+                resolvedConnectionIds = (string[])resolvedIds.Clone(),
+                inspectMode = inspectMode, logsTailCount = logsTailCount,
+                logsFirstSequence = logsFirstSequence,
+                logsLastSequence = logsLastSequence, logsEmpty = logsEmpty
+            };
             CommitEvent(entry);
         }
 

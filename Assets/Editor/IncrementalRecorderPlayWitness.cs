@@ -63,12 +63,20 @@ namespace Uptime.Connections.EditorTools
             Check(r.FlushAndExportForDiagnostics(),"terminal mark/save request reaches durable journal and diagnostic JSON");
             var log=r.CurrentLog;var marker=log.events.Single(e=>e.type=="marker");
             Check(marker.note=="exact Play Mode marker λ  "&&log.snapshots[marker.snapshotIndex].timeSeconds==marker.timeSeconds,"terminal preserves exact note and snapshot reference");
+            var submitted=log.events.Where(e=>e.type=="command_submitted").ToArray();
+            Check(submitted.Length==3&&submitted[0].command=="mark exact Play Mode marker λ  "&&
+                submitted[0].commandVerb=="mark"&&submitted[0].sequence<marker.sequence&&
+                submitted[1].command=="log save"&&submitted[1].sequence>marker.sequence&&
+                submitted[2].command=="log dir", "mark/save/dir submissions precede their actions in the live journal");
             float paused=h.SimulationTimeSeconds;string journal=r.JournalPath;long size=new FileInfo(journal).Length;
             r.RecordPlayerAction("paused flush",null,true);
             double due=Time.realtimeSinceStartupAsDouble+2.2;while(Time.realtimeSinceStartupAsDouble<due)yield return null;
             Check(h.SimulationTimeSeconds==paused&&new FileInfo(journal).Length>size,"real-time worker flush continues while simulation paused");
             string prior=r.OutputPath;input.onSubmit.Invoke("restart");yield return null;
-            Check(r.OutputPath!=prior&&File.Exists(prior)&&!string.IsNullOrEmpty(JsonUtility.FromJson<ConnectionsRunLog>(File.ReadAllText(prior)).run.endedUtc),"terminal restart finalizes previous run before distinct new run");
+            var priorLog=JsonUtility.FromJson<ConnectionsRunLog>(File.ReadAllText(prior));
+            Check(r.OutputPath!=prior&&File.Exists(prior)&&!string.IsNullOrEmpty(priorLog.run.endedUtc)&&
+                priorLog.events.Last(e=>e.type=="command_submitted").command=="restart",
+                "terminal restart submission is exported in the previous run before distinct new run");
             Time.timeScale=1;while(h.SimulationTimeSeconds<.1f)yield return null;Time.timeScale=0;
             var existing=h.RegisterConnection(LogicalConnectionDefinition.FromPlan(new ConnectionSpawnPlan(h.SimulationTimeSeconds,"observe-live",
                 new[]{h.FindNodeResources("EXT1").View,h.FindNodeResources("API").View,h.FindNodeResources("DB").View},"test","Existing definition",
