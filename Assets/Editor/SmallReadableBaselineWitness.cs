@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -14,6 +13,7 @@ namespace Uptime.Connections.EditorTools
     {
         public const string Scene="Assets/Scenes/Connections.unity";
         public const string Evidence="Docs/Review/ConnectionsSmallReadableBaselineV0";
+        private const string CurrentEvidence="Docs/Review/ConnectionsContinuousCompanyOperationsV0";
         private static readonly List<string> checks=new(),contrast=new();
         private static void Check(bool ok,string message){checks.Add((ok?"PASS ":"FAIL ")+message);if(!ok)throw new Exception(message);}
         public static void Set(object obj,string field,object value)=>CompanyOperationsWitness.Set(obj,field,value);
@@ -27,7 +27,7 @@ namespace Uptime.Connections.EditorTools
         [MenuItem("Tools/Connections/Run Small Readable Baseline Witness")]
         public static void Run()
         {
-            checks.Clear();contrast.Clear();Directory.CreateDirectory(Evidence);
+            checks.Clear();contrast.Clear();Directory.CreateDirectory(CurrentEvidence);
             try
             {
                 var h=Open();var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
@@ -39,14 +39,19 @@ namespace Uptime.Connections.EditorTools
                 Check(t.BenignOutlierChance==0&&t.SubtleDeliveryChance==0&&t.InfectorDelayedChance==.1f&&t.LoaderDelayedChance==.15f&&t.InfectorHighLoadWeight==35&&t.InfectorWavingWeight==25&&t.InfectorSpikingWeight==25&&t.InfectorOverloadWeight==15&&t.InfectorLowLoadWeight==0&&t.InfectorOperationWeight==0&&t.InfectorWorkLongWeight==0,"Small authored readable generation tuning");
                 var settings=(CompanyShiftSettings)typeof(CompanyOperationsDirector).GetField("proceduralShift",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(ops);
                 var promotion=ops.Configuration.settings;
-                Check(settings.eventCount==2&&settings.firstEventMinSeconds==45&&settings.firstEventMaxSeconds==60&&settings.eventGapMinSeconds==65&&settings.eventGapMaxSeconds==85,"Small default two events with recovery gap65–85s");
+                Check(settings.eventCount==20&&settings.firstEventMinSeconds==45&&settings.firstEventMaxSeconds==60&&settings.eventGapMinSeconds==65&&settings.eventGapMaxSeconds==85,"Small default 20-event horizon with recovery gap 65-85s");
                 foreach(var c in new[]{CompanyCircumstance.ProductLaunch,CompanyCircumstance.FinancialAudit,CompanyCircumstance.AccidentalVirality})
                 {
                     settings.forceCircumstance=c;
                     var a=CompanyShiftComposer.Compose(settings,1701,promotion,CompanyContentVariant.Small);
                     var b=CompanyShiftComposer.Compose(settings,1701,promotion,CompanyContentVariant.Small);
                     Check(JsonUtility.ToJson(a.Record())==JsonUtility.ToJson(b.Record())&&a.ContentVariant==CompanyContentVariant.Small,"Small deterministic forced composition and variant manifest: "+c);
-                    Check(a.Events.Select(e=>e.EventTypeId).Distinct().Count()==2&&a.Events.Select(e=>e.EventTypeId).OrderBy(x=>x).SequenceEqual(CompanyBusinessEvents.Pool(c,CompanyContentVariant.Small).OrderBy(x=>x)),"Small distinct eligible two-event pool: "+c);
+                    var catalog=CompanyBusinessEvents.Catalog(c,CompanyContentVariant.Small);
+                    var opening=CompanyBusinessEvents.Opening(c,CompanyContentVariant.Small);
+                    Check(a.Events.Count==20&&a.Events.Take(opening.Length).Select(e=>e.EventTypeId).SequenceEqual(opening)&&
+                        a.Events.All(e=>catalog.Any(type=>type.Id==e.EventTypeId))&&
+                        catalog.Where(type=>!type.Repeatable).All(type=>a.Events.Count(e=>e.EventTypeId==type.Id)<=1),
+                        "Small long schedule, opening order, eligible types and once-only scope: "+c);
                     foreach(var e in a.Events)
                     {
                         t.ValidateCompanyEvent(e);var spawn=e.Instructions.Where(i=>i.kind==CompanyInstructionKind.SpawnLegitimate).ToArray();
@@ -58,13 +63,16 @@ namespace Uptime.Connections.EditorTools
                             Check(!p.IsHostile&&p.Route.First().NodeId=="EXT1"&&p.Route.Last()==p.Target&&p.Target.NodeId==(i.purposeId=="order-submit"||i.purposeId=="cart-pricing"?"API":"DB")&&Math.Abs(p.BusinessWorkValue-p.Operations.Sum(o=>(double)o.TotalWork/o.DesiredLoad))<.001,"canonical Small destination/route and shift credit: "+i.purposeId);
                         }
                     }
-                    settings.eventCount=3;bool rejected=false;try{CompanyShiftComposer.Compose(settings,1701,promotion,CompanyContentVariant.Small);}catch(ArgumentException){rejected=true;}Check(rejected,"Small event count cannot exceed its pool: "+c);settings.eventCount=2;
+                    settings.eventCount=1;
+                    var shortPlan=CompanyShiftComposer.Compose(settings,1701,promotion,CompanyContentVariant.Small);
+                    Check(shortPlan.Events.Count==1&&shortPlan.Events[0].EventTypeId==opening[0],"Small short fixture truncates authored opening: "+c);
+                    settings.eventCount=20;
                 }
                 bool unsupported=false;try{t.ValidateCompanyEvent(CompanyBusinessEvents.Build("advertising-campaign","bad",1,new System.Random(1),promotion));}catch(ArgumentException){unsupported=true;}
                 Check(unsupported,"unavailable Storefront PURPOSE rejected before automatic scheduling without substitution");
-                ModeChecks();AdvancedParity();Generation();
+                ModeChecks();Generation();
             }
-            finally{File.WriteAllLines(Evidence+"/focused-checks.txt",checks);File.WriteAllLines(Evidence+"/load-contrast.csv",contrast);}
+            finally{File.WriteAllLines(CurrentEvidence+"/focused-checks.txt",checks);File.WriteAllLines(CurrentEvidence+"/load-contrast.csv",contrast);}
             Debug.Log("SmallReadableBaselineWitness PASS: "+checks.Count+" assertions.");
         }
         private static void ModeChecks()
@@ -79,18 +87,6 @@ namespace Uptime.Connections.EditorTools
             h.ResetSimulation();h.Recorder.BeginRun();ops.BeginRun();Check(before==JsonUtility.ToJson(ops.CurrentShiftPlan.Record())&&t.LegitimateRateCapCount==0&&h.RuntimeConnections.Count==0,"Small reset clears requests/owners and replays composed plan");
             Set(ops,"mode",CompanyOperationsMode.Disabled);h.ResetSimulation();h.Recorder.BeginRun();ops.BeginRun();Until(h,65);
             Check(!h.Recorder.CurrentLog.events.Any(e=>e.type.StartsWith("company_")||e.type.StartsWith("ambient_rate_cap_")),"Small Disabled mode emits no automatic company activity");
-        }
-        private static void AdvancedParity()
-        {
-            // The accepted #142 evidence is the reference, not newly generated expectations.
-            foreach(string line in File.ReadAllLines("Docs/Review/ConnectionsProceduralShiftV0/selected-plans.csv").Skip(1))
-            {
-                var row=line.Split(',');if(row.Length<8)continue;
-                var c=row[0]=="product-launch"?CompanyCircumstance.ProductLaunch:row[0]=="financial-audit"?CompanyCircumstance.FinancialAudit:CompanyCircumstance.AccidentalVirality;
-                var plan=CompanyShiftComposer.Compose(new CompanyShiftSettings {forceCircumstance=c},1701,new PromotionalEmailSettings());
-                var e=plan.Record().events.Single(x=>x.instanceId==row[1]);
-                Check(e.eventTypeId==row[2]&&Math.Abs(e.startsAtSeconds-double.Parse(row[3],CultureInfo.InvariantCulture))<.0001&&Math.Abs(e.firstTrafficAtSeconds-double.Parse(row[4],CultureInfo.InvariantCulture))<.0001&&Math.Abs(e.lastTrafficAtSeconds-double.Parse(row[5],CultureInfo.InvariantCulture))<.0001&&e.plannedRequestCount==int.Parse(row[6])&&e.arrivalSeed==int.Parse(row[7]),"Advanced accepted manifest unchanged: "+row[0]+"/"+row[1]);
-            }
         }
         private static void Generation()
         {
@@ -111,7 +107,7 @@ namespace Uptime.Connections.EditorTools
                         float load=p.Operations[index].DesiredLoad,min=Math.Max(0,load+behavior.MinimumLoadOffset),max=load+behavior.MaximumLoadOffset;
                         waves.Add(FormattableString.Invariant($"{p.ProfileId},{index},{load},{min},{max},{style.Spacing(min)},{style.Spacing(max)}"));
                     }
-            File.WriteAllLines(Evidence+"/waving-contrast.csv",waves);
+            File.WriteAllLines(CurrentEvidence+"/waving-contrast.csv",waves);
             foreach(var p in infectors.Where(p=>p.GenerationTrace.infector.primarySignature=="high-load"))
             {
                 var normal=p.GenerationTrace.normalOperations;

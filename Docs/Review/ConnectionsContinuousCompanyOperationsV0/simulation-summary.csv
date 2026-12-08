@@ -1,0 +1,4 @@
+scene,seed,circumstance,simulated_seconds,ending,credit,legitimate_completions,business_failures,failure_units,first_connection_seconds,first_ambient_seconds,company_events_announced,company_requests_generated,company_requests_admitted,company_completions,company_unresolved,last_company_dispatch_seconds,max_spawn_quiet_seconds,gaps_over_30s
+Connections,961175309,product-launch,155.7765,CoreBreached,385.669557895342,7,0,0,4.719996,4.719996,3,6,6,3,3,145.1742,21.0581703186035,0
+ConnectionsAdvanced,961175309,product-launch,305.6324,Fired,960.333307386373,16,6,10,4.719996,4.719996,6,27,27,11,11,299.9537,18.1169586181641,0
+ConnectionsAdvanced,1215891385,financial-audit,350.7858,CoreBreached,1171.69354899417,14,0,0,9.700032,9.700032,6,15,15,10,5,310.8877,29.2006673812866,0

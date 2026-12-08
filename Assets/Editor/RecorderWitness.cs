@@ -64,6 +64,8 @@ namespace Uptime.Connections.EditorTools
                     initial.run.traffic.overtThreatTuning != null &&
                     initial.run.traffic.overtThreatTuning.highLoadMultiplier[0] == 4f &&
                     initial.run.traffic.legitimateArrivalPolicy == "IndependentBusinessDemand" &&
+                    initial.run.traffic.openingArrivalPolicy == "UniformWindow" &&
+                    initial.run.traffic.openingArrivalWindowSeconds == 7f &&
                     initial.run.traffic.legitimateMeanArrivalSeconds > 0,
                     "copied run metadata and generator configuration");
                 ProfileConfiguration purposeProfile = initial.run.traffic.profiles.Single(p =>

@@ -158,7 +158,8 @@ namespace Uptime.Connections.EditorTools
                 var h=FindFirstObjectByType<SimulationHost>();var t=h.GetComponent<ConnectionTrafficDirector>();var ops=h.GetComponent<CompanyOperationsDirector>();
                 Check(h.enabled&&h.ShiftWorkTarget==(SmallBaseline?800:1250)&&h.BusinessFailureLimit==10&&h.IntegrityEnabled&&t.AutoGenerationEnabled&&t.HostileGenerationEnabled&&Math.Abs(t.LegitimateMeanArrivalSeconds-(SmallBaseline?23.225807f:20f))<.001&&t.HostileMeanIntervalSeconds==(SmallBaseline?45:25)&&t.LegitimateWorkloadMultiplier==1.5f,"ordinary authored objectives/Integrity/traffic retained: "+circumstance);
                 t.RandomizeSeed=false;t.Seed=1701;CompanyShiftCompositionWitness.Set(ops,"mode",CompanyOperationsMode.ProceduralShift);
-                var authored=ops.Configuration.proceduralShift;authored.forceCircumstance=circumstance;
+                // Historical two-event capture fixture; do not use this menu to regenerate the new long-form evidence.
+                var authored=ops.Configuration.proceduralShift;authored.forceCircumstance=circumstance;authored.eventCount=2;
                 CompanyShiftCompositionWitness.Set(ops,"proceduralShift",authored);h.ResetSimulation();
                 var plan=ops.CurrentShiftPlan;string prefix=plan.CircumstanceId;observedPrefix=prefix;observeAt=0;capturedContention=capturedRecovery=false;capturedThreats.Clear();Check(plan.Events.Count==2&&h.Recorder.CurrentLog.run.companyShift.circumstanceId==prefix,"forced circumstance and frozen metadata: "+prefix);
                 Check(!h.Recorder.CurrentLog.events.Any(e=>e.type=="company_instruction_executed"),"no immediate briefing: "+prefix);

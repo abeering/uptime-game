@@ -15,7 +15,8 @@ namespace Uptime.Connections.EditorTools
     public static class IndependentBusinessDemandWitness
     {
         public const string Evidence = "Docs/Review/ConnectionsIndependentBusinessDemandV0";
-        private static readonly List<string> checks = new(), rows = new(), outcomes = new();
+        private const string CurrentEvidence = "Docs/Review/ConnectionsContinuousCompanyOperationsV0";
+        private static readonly List<string> checks = new(), rows = new(), outcomes = new(), openingRows = new();
         private static void Check(bool ok, string label)
         { checks.Add((ok ? "PASS " : "FAIL ") + label); if (!ok) throw new Exception(label); }
         private static void Set(object target, string field, object value) => FragilityWitness.Set(target, field, value);
@@ -70,9 +71,10 @@ namespace Uptime.Connections.EditorTools
         [MenuItem("Tools/Connections/Run Independent Business Demand Witness")]
         public static void Run()
         {
-            checks.Clear(); rows.Clear(); outcomes.Clear(); Directory.CreateDirectory(Evidence);
+            checks.Clear(); rows.Clear(); outcomes.Clear(); openingRows.Clear(); Directory.CreateDirectory(CurrentEvidence);
             rows.Add("scene,scenario,sequence,ideal_due_seconds,next_interval_seconds,id,purpose,target,business_work,complete_recipe_sha256");
             outcomes.Add("scene,scenario,observed_seconds,materialized_jobs,arrived,admitted,business_failures,credited_work,completed,timed_out,killed,canceled");
+            openingRows.Add("scene,seed,policy,first_ideal_due_seconds,first_spawn_seconds,arrivals_in_180s,longest_due_gap_seconds,gaps_over_30s");
             try
             {
                 foreach (string scene in CanonicalSceneAuthoring.Scenes)
@@ -80,6 +82,7 @@ namespace Uptime.Connections.EditorTools
                     EditorSceneManager.OpenScene(scene); var authored = UnityEngine.Object.FindFirstObjectByType<SimulationHost>(); var traffic = authored.GetComponent<ConnectionTrafficDirector>();
                     Check(traffic.LegitimateWorkloadMultiplier == 1.5f && traffic.LegitimateMeanArrivalSeconds == (scene == CanonicalSceneAuthoring.Scenes[0] ? 23.225807f : 20f) &&
                         authored.ShiftEnabled && authored.BusinessFailureLimit == 10 && authored.ShiftWorkTarget == (scene == CanonicalSceneAuthoring.Scenes[0] ? 800 : 1250), scene + " authored rates, workload and shift-credit objectives");
+                    OpeningSamples(scene);
                     var baseline = Scenario(scene, "healthy"); var schedule = Schedule(baseline); var recipes = Recipes(baseline); Retain(baseline, "healthy");
                     Check(schedule.Length > 1 && baseline.WorkCreditCount > 0, scene + " healthy real lifecycle completes jobs and earns business WORK");
                     foreach (string condition in new[] { "congested", "kill", "outage" })
@@ -95,6 +98,8 @@ namespace Uptime.Connections.EditorTools
                     var replay = Scenario(scene, "healthy");
                     Check(schedule.SequenceEqual(Schedule(replay)) && recipes.SequenceEqual(Recipes(replay)), scene + " reset/same seed exact replay");
                     Check(replay.Recorder.CurrentLog.run.traffic.legitimateArrivalPolicy == "IndependentBusinessDemand" &&
+                        replay.Recorder.CurrentLog.run.traffic.openingArrivalPolicy == "UniformWindow" &&
+                        replay.Recorder.CurrentLog.run.traffic.openingArrivalWindowSeconds == 7f &&
                         replay.Recorder.CurrentLog.run.legitimateWorkloadMultiplier == 1.5f, scene + " effective recorder policy/mean/workload");
                     var due = replay.Recorder.CurrentLog.events.Where(e => e.type == "business_demand_arrived").Select(e => e.demandIntervalSeconds).ToArray();
                     Check(due.Distinct().Count() > 1, scene + " stochastic waits retain bursts/lulls rather than fixed cadence");
@@ -114,8 +119,44 @@ namespace Uptime.Connections.EditorTools
                     hostileRecipes.SequenceEqual(killed.Recorder.CurrentLog.events.Where(e => e.type == "plan_queued" && e.source == "ambient_hostile").Select(e => JsonUtility.ToJson(e.definition) + JsonUtility.ToJson(e.generation))),
                     "ordinary hostile clock and complete recipes unchanged at equivalent .02s boundaries/capacities when legitimate jobs are killed");
             }
-            finally { File.WriteAllLines(Evidence + "/deterministic-checks.txt", checks); File.WriteAllLines(Evidence + "/paired-demand.csv", rows); File.WriteAllLines(Evidence + "/outcomes.csv", outcomes); }
+            finally { File.WriteAllLines(CurrentEvidence + "/deterministic-checks.txt", checks); File.WriteAllLines(CurrentEvidence + "/paired-demand.csv", rows); File.WriteAllLines(CurrentEvidence + "/outcomes.csv", outcomes); File.WriteAllLines(CurrentEvidence + "/opening-samples.csv", openingRows); }
             Debug.Log("IndependentBusinessDemandWitness PASS: " + checks.Count + " assertions; bounded 120s comparisons at one seed, not balance calibration.");
+        }
+        private static void OpeningSamples(string scene)
+        {
+            var h=Open(scene);var t=h.GetComponent<ConnectionTrafficDirector>();
+            Check(t.OpeningArrivalPolicy==BusinessOpeningArrivalPolicy.UniformWindow&&t.InitialGraceSeconds==3f&&t.OpeningArrivalWindowSeconds==7f,
+                scene+" authored uniform opening after 3s grace within 7s");
+            var firstDue=new List<double>();
+            foreach(int seed in Enumerable.Range(0,256).Concat(new[]{961175309,1215891385,190528411}))
+            {
+                t.Seed=seed;h.ResetSimulation();double due=t.BusinessDemand.nextArrivalAtSeconds;firstDue.Add(due);
+                Check(due>=3d&&due<10d,scene+" opening bound seed "+seed);
+                h.ResetSimulation();Check(t.BusinessDemand.nextArrivalAtSeconds==due,scene+" reset replays opening seed "+seed);
+            }
+            Check(firstDue.Distinct().Count()>240,scene+" broad seeds produce variable uniform opening times");
+            foreach(int seed in new[]{961175309,1215891385,190528411})
+            {
+                t.Seed=seed;h.ResetSimulation();h.Recorder.BeginRun();
+                for(int step=0;step<9000&&!h.RunEnded;step++)h.StepSimulation(.02f);
+                var arrivals=h.Recorder.CurrentLog.events.Where(e=>e.type=="business_demand_arrived").ToArray();
+                var spawned=h.Recorder.CurrentLog.events.FirstOrDefault(e=>e.type=="connection_spawned"&&e.definition!=null&&!e.definition.isHostile);
+                double longest=0;int over30=0;
+                for(int i=1;i<arrivals.Length;i++){double gap=arrivals[i].demandDueAtSeconds-arrivals[i-1].demandDueAtSeconds;longest=Math.Max(longest,gap);if(gap>30)over30++;}
+                openingRows.Add(FormattableString.Invariant($"{scene},{seed},UniformWindow,{arrivals.FirstOrDefault()?.demandDueAtSeconds},{spawned?.timeSeconds},{arrivals.Length},{longest},{over30}"));
+                Check(arrivals.Length>3&&arrivals[0].demandDueAtSeconds>=3d&&arrivals[0].demandDueAtSeconds<10d&&
+                    arrivals.Select(e=>e.demandIntervalSeconds).Distinct().Count()>1,
+                    scene+" historical/accepted seed opening and stochastic continuation "+seed);
+            }
+            t.Seed=1215891385;Set(t,"openingArrivalPolicy",BusinessOpeningArrivalPolicy.Exponential);h.ResetSimulation();
+            double legacy=t.BusinessDemand.nextArrivalAtSeconds;
+            float hostileBefore=(float)typeof(ConnectionTrafficDirector).GetField("nextHostileAt",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(t);
+            var expected=new System.Random(unchecked(t.Seed ^ (int)0x1B3D4A7));
+            double explicitDue=t.InitialGraceSeconds+Math.Max(.000001d,-Math.Log(1d-expected.NextDouble())*t.EffectiveLegitimateMeanArrivalSeconds);
+            Check(Math.Abs(legacy-explicitDue)<1e-9,scene+" historical fixture explicitly retains exponential first wait");
+            Set(t,"openingArrivalPolicy",BusinessOpeningArrivalPolicy.UniformWindow);h.ResetSimulation();
+            float hostileAfter=(float)typeof(ConnectionTrafficDirector).GetField("nextHostileAt",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(t);
+            Check(hostileBefore==hostileAfter,scene+" opening policy does not perturb hostile opportunity clock");
         }
         private static void FailureCases(string scene)
         {
@@ -159,11 +200,11 @@ namespace Uptime.Connections.EditorTools
         }
         public static void Regressions()
         {
-            Directory.CreateDirectory(Evidence); var report = new List<string>();
+            Directory.CreateDirectory(CurrentEvidence); var report = new List<string>();
             foreach (var test in new (string name, Action run)[] { ("IndependentDemand", Run), ("Workload", LegitimateWorkloadWitness.Run),
                 ("Shift", BusinessShiftWitness.Run), ("Fragility", FragilityWitness.Run), ("Traffic", TrafficWitness.Run), ("Recorder", RecorderWitness.Run), ("Canonical", CanonicalSceneWitness.Run) })
             { try { test.run(); report.Add("PASS " + test.name); } catch (Exception e) { report.Add("FAIL " + test.name + ": " + e.Message); Debug.LogException(e); } }
-            File.WriteAllLines(Evidence + "/regression-checks.txt", report);
+            File.WriteAllLines(CurrentEvidence + "/regression-checks.txt", report);
             if (report.Any(x => x.StartsWith("FAIL"))) throw new Exception("Demand regression failures; see report.");
         }
     }

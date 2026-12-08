@@ -15026,6 +15026,8 @@ MonoBehaviour:
   randomizeSeed: 1
   initialGraceSeconds: 3
   legitimateMeanArrivalSeconds: 20
+  openingArrivalPolicy: 1
+  openingArrivalWindowSeconds: 7
   ambientOriginId: EXT1
   ambientOrigins:
   - nodeId: EXT1
@@ -17712,7 +17714,7 @@ MonoBehaviour:
   mode: 0
   proceduralShift:
     forceCircumstance: 0
-    eventCount: 2
+    eventCount: 20
     briefingDelaySeconds: 5
     firstEventMinSeconds: 45
     firstEventMaxSeconds: 60
