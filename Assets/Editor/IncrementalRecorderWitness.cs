@@ -111,7 +111,7 @@ namespace Uptime.Connections.EditorTools
                 var log=r.CurrentLog;var marker=log.events.Single(e=>e.type=="marker");
                 Check(marker.note==note&&log.snapshots[marker.snapshotIndex].timeSeconds==marker.timeSeconds,"marker exact note and immediate authoritative snapshot "+i);
                 Check(log.events.Select(e=>e.sequence).SequenceEqual(Enumerable.Range(1,log.events.Count)),"exact event sequence "+i);
-                Check(log.run.companyShift.events.Length==2&&log.events.Any(e=>e.type=="company_shift_planned"),"post-BeginRun company manifest/event preserved "+i);
+                Check(log.run.companyShift.events.Length==20&&log.events.Any(e=>e.type=="company_shift_planned"),"post-BeginRun company manifest/event preserved "+i);
                 Check(ids.Add(log.run.runId)&&r.OutputPath!=previous,"restart owns distinct files "+i);previous=r.OutputPath;
                 r.EndRun();Check(r.WritesFinished&&r.PendingRecords==0&&!string.IsNullOrEmpty(r.CurrentLog.run.endedUtc),"finalization drains pending writes and exports normal end "+i);
             }

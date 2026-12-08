@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -383,13 +384,15 @@ namespace Uptime.Connections
             }
 
             string command = raw.Trim();
+            string[] tokens = command.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+            string verb = tokens[0].ToLowerInvariant();
+            int submissionSequence = recorder != null ?
+                recorder.RecordCommandSubmitted(raw, NormalizeCommandVerb(verb)) : 0;
             commandFailed = false;
             RememberCommand(command);
             commandInput.SetTextWithoutNotify(string.Empty);
             AppendText($"> {command}", normalColor);
 
-            string[] tokens = command.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
-            string verb = tokens[0].ToLowerInvariant();
             if (simulationHost != null && (simulationHost.IntegrityEnabled || simulationHost.ShiftEnabled) && verb == "restart")
             {
                 simulationHost.ResetSimulation();
@@ -427,10 +430,10 @@ namespace Uptime.Connections
                     break;
                 case "inspect":
                 case "i":
-                    Inspect(tokens, command);
+                    Inspect(tokens, command, submissionSequence);
                     break;
                 case "logs":
-                    Logs(tokens, command);
+                    Logs(tokens, command, submissionSequence);
                     break;
                 case "kill":
                 case "k":
@@ -1186,7 +1189,10 @@ namespace Uptime.Connections
             StartCoroutine(FocusInputNextFrame());
         }
 
-        private void Inspect(string[] tokens, string command)
+        private static string NormalizeCommandVerb(string verb) => verb switch {
+            "i" => "inspect", "k" => "kill", _ => verb };
+
+        private void Inspect(string[] tokens, string command, int submissionSequence)
         {
             if (!TryParseInspect(tokens,
                 out InspectPresentationMode mode, out string[] ids, out string error))
@@ -1223,10 +1229,15 @@ namespace Uptime.Connections
             if (block == null)
                 AppendText("INSPECT  output unavailable", CommandFailureColor());
             else
+            {
                 block.Bind(selected.ToArray(), simulationHost.PresentationPalette, mode);
+                recorder?.RecordInvestigationBound(submissionSequence, "inspect", ids,
+                    selected.Select(state => state.ConnectionId).ToArray(),
+                    inspectMode: mode.ToString());
+            }
         }
 
-        private void Logs(string[] tokens, string command)
+        private void Logs(string[] tokens, string command, int submissionSequence)
         {
             if (!TryParseLogs(tokens, out string id, out int count, out string error))
             {
@@ -1251,7 +1262,16 @@ namespace Uptime.Connections
             LogsOutput block = AppendOutputBlock(logsPrefab);
             if (block == null)
                 AppendText("LOGS  output unavailable", CommandFailureColor());
-            else block.Bind(state, simulationHost, count);
+            else
+            {
+                block.Bind(state, simulationHost, count);
+                int visible = block.DisplayedRowCount;
+                int first = visible > 0 ? state.EmittedLogs[state.EmittedLogs.Count - visible].Sequence : -1;
+                int last = visible > 0 ? state.EmittedLogs[state.EmittedLogs.Count - 1].Sequence : -1;
+                recorder?.RecordInvestigationBound(submissionSequence, "logs",
+                    new[] { id }, new[] { state.ConnectionId }, logsTailCount: count,
+                    logsFirstSequence: first, logsLastSequence: last, logsEmpty: visible == 0);
+            }
         }
 
         public const int DefaultLogTailCount = 5;

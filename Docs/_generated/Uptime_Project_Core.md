@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:09e291bd84f2378bb8fa7a2b8f052c94c5fce354a3dc8961bb0a8f5742681893`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:602ad7266734e62065b6baa7243d14e54e3ccef97f08cee687248bed0cd1c0bd`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -379,6 +379,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Complete Command Recording V0 — implementation branch on accepted PR #149:** Active Connections recordings now include one raw `command_submitted` event per nonblank terminal submission before dispatch, with normalized verb, simulation time and sequence. Successful inspect/LOGS panel bindings add canonical/requested identity and initial mode/tail evidence linked to that submission. Existing action/outcome receipts, marker snapshots, incremental journal/export, gameplay and UI remain unchanged. The [recorder contract](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-run-recorder-v1.md#incremental-run-recorder--performance-v1) and [focused evidence](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsCompleteCommandRecordingV0/README.md) state boundaries and manual review.
 
 **Continuous Company Operations & Opening Pacing V0 — implementation branch from `969ec4f`:** Both canonical scenes keep the 3-second grace and use a seeded uniform 0–7-second first ordinary legitimate wait, followed by the existing exponential clock. Procedural Shift mode precomposes a finite 20-instance company schedule in both scenes, with circumstance-authored openings, repeatable/once-only eligibility and separate deterministic selection, placement and instance-arrival streams. Scene modes remain Disabled by default; opt into Procedural Shift to exercise the schedule. Existing means, scene-specific event spacing, CREDIT targets, workload, threats, caps, recipes, endings and Packet are unchanged. Recorder metadata distinguishes the new policies; historical exact-manifest evidence remains provenance. See [composition](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-procedural-shift-v0.md), [demand](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-independent-business-demand-v0.md) and [validation/manual review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsContinuousCompanyOperationsV0/README.md).
 

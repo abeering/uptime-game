@@ -1,0 +1,620 @@
+{
+    "events": [
+        {
+            "sequence": 7,
+            "actionSequence": 0,
+            "timeSeconds": 0.0,
+            "type": "identity_alias_changed",
+            "command": "",
+            "commandVerb": "",
+            "connectionId": "r1",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 8,
+            "actionSequence": 0,
+            "timeSeconds": 0.0,
+            "type": "command_submitted",
+            "command": "  HeLp \t ",
+            "commandVerb": "help",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 9,
+            "actionSequence": 0,
+            "timeSeconds": 0.0,
+            "type": "command_submitted",
+            "command": "wat-ever",
+            "commandVerb": "wat-ever",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 10,
+            "actionSequence": 0,
+            "timeSeconds": 0.0,
+            "type": "command_submitted",
+            "command": "inspect --bad a1",
+            "commandVerb": "inspect",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 11,
+            "actionSequence": 0,
+            "timeSeconds": 0.0,
+            "type": "command_submitted",
+            "command": "i o3",
+            "commandVerb": "inspect",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 12,
+            "actionSequence": 0,
+            "timeSeconds": 0.0,
+            "type": "player_action",
+            "command": "i o3",
+            "commandVerb": "",
+            "connectionId": "o3",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 13,
+            "actionSequence": 12,
+            "timeSeconds": 0.0,
+            "type": "identity_alias_changed",
+            "command": "inspect",
+            "commandVerb": "",
+            "connectionId": "r1",
+            "attemptedIdentity": "o3",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 14,
+            "actionSequence": 0,
+            "timeSeconds": 0.0,
+            "type": "command_submitted",
+            "command": "i -v A1 b2",
+            "commandVerb": "inspect",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 15,
+            "actionSequence": 0,
+            "timeSeconds": 0.0,
+            "type": "investigation_bound",
+            "command": "",
+            "commandVerb": "",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 14,
+                "kind": "inspect",
+                "requestedVisibleIds": [
+                    "A1",
+                    "b2"
+                ],
+                "resolvedConnectionIds": [
+                    "a1",
+                    "b2"
+                ],
+                "inspectMode": "Verbose",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 36,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "logs -n 2 a1",
+            "commandVerb": "logs",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 37,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "investigation_bound",
+            "command": "",
+            "commandVerb": "",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 36,
+                "kind": "logs",
+                "requestedVisibleIds": [
+                    "a1"
+                ],
+                "resolvedConnectionIds": [
+                    "a1"
+                ],
+                "inspectMode": "",
+                "logsTailCount": 2,
+                "logsFirstSequence": 6,
+                "logsLastSequence": 7,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 38,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "logs b2",
+            "commandVerb": "logs",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 39,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "investigation_bound",
+            "command": "",
+            "commandVerb": "",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 38,
+                "kind": "logs",
+                "requestedVisibleIds": [
+                    "b2"
+                ],
+                "resolvedConnectionIds": [
+                    "b2"
+                ],
+                "inspectMode": "",
+                "logsTailCount": 5,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": true
+            }
+        },
+        {
+            "sequence": 40,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "logs b2",
+            "commandVerb": "logs",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 41,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "investigation_bound",
+            "command": "",
+            "commandVerb": "",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 40,
+                "kind": "logs",
+                "requestedVisibleIds": [
+                    "b2"
+                ],
+                "resolvedConnectionIds": [
+                    "b2"
+                ],
+                "inspectMode": "",
+                "logsTailCount": 5,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": true
+            }
+        },
+        {
+            "sequence": 42,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "logs -n 0 a1",
+            "commandVerb": "logs",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 43,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "kill a1 b2",
+            "commandVerb": "kill",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 47,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "player_action",
+            "command": "kill a1 b2",
+            "commandVerb": "",
+            "connectionId": "a1",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": true,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 51,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "player_action",
+            "command": "kill a1 b2",
+            "commandVerb": "",
+            "connectionId": "b2",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": true,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 52,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "k a1",
+            "commandVerb": "kill",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 53,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "player_action",
+            "command": "k a1",
+            "commandVerb": "",
+            "connectionId": "a1",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 54,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "notifytest bad",
+            "commandVerb": "notifytest",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 55,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "mark investigation checkpoint",
+            "commandVerb": "mark",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 56,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "marker",
+            "command": "",
+            "commandVerb": "",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "investigation checkpoint",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 57,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "log save",
+            "commandVerb": "log",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        },
+        {
+            "sequence": 58,
+            "actionSequence": 0,
+            "timeSeconds": 0.9999992251396179,
+            "type": "command_submitted",
+            "command": "restart",
+            "commandVerb": "restart",
+            "connectionId": "",
+            "attemptedIdentity": "",
+            "note": "",
+            "success": false,
+            "investigation": {
+                "submissionSequence": 0,
+                "kind": "",
+                "requestedVisibleIds": [],
+                "resolvedConnectionIds": [],
+                "inspectMode": "",
+                "logsTailCount": 0,
+                "logsFirstSequence": -1,
+                "logsLastSequence": -1,
+                "logsEmpty": false
+            }
+        }
+    ]
+}

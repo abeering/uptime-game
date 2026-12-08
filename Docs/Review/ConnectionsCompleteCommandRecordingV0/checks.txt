@@ -1,0 +1,40 @@
+PASS Assets/Scenes/Connections.unity scene services
+PASS Assets/Scenes/Connections.unity reactive alias is not canonical lookup
+PASS Assets/Scenes/Connections.unity blank input creates no submission
+PASS Assets/Scenes/Connections.unity exact text, canonical verb, timestamp and every attempted command
+PASS Assets/Scenes/Connections.unity successful multi-target verbose inspect binds canonical and requested identities
+PASS Assets/Scenes/Connections.unity alias failure keeps existing action-sequence and reactive identity provenance
+PASS Assets/Scenes/Connections.unity fixture has seven earned LOGS entries and one explicit empty connection: 7/0 lifecycle=Active work=3.333324 time=0.9999992
+PASS Assets/Scenes/Connections.unity investigations and malformed commands add no full-network snapshots
+PASS Assets/Scenes/Connections.unity LOGS initial binding records exact selected tail range
+PASS Assets/Scenes/Connections.unity repeated empty LOGS panels retain separate submission links
+PASS Assets/Scenes/Connections.unity one multi-target submission, separate actions, malformed LOGS unbound
+PASS Assets/Scenes/Connections.unity failed repeated kill alias and malformed developer command are submitted
+PASS Assets/Scenes/Connections.unity mark and save submissions precede their marker snapshot and flush boundary
+PASS Assets/Scenes/Connections.unity command telemetry stays inside existing bounded journal queue
+PASS Assets/Scenes/Connections.unity restart submission is in the old ordered event stream
+PASS Assets/Scenes/Connections.unity incremental journal and independent export preserve ordered command/provenance events
+PASS Assets/Scenes/Connections.unity finalized recording stays closed on log save
+PASS Assets/Scenes/Connections.unity next recording owns a distinct path after restart boundary
+PASS Assets/Scenes/Connections.unity 100 scoped submission appends stay bounded with no snapshots (12 ms; 974882 serialized characters)
+PASS Assets/Scenes/Connections.unity disabled recorder accepts no submissions
+PASS Assets/Scenes/ConnectionsAdvanced.unity scene services
+PASS Assets/Scenes/ConnectionsAdvanced.unity reactive alias is not canonical lookup
+PASS Assets/Scenes/ConnectionsAdvanced.unity blank input creates no submission
+PASS Assets/Scenes/ConnectionsAdvanced.unity exact text, canonical verb, timestamp and every attempted command
+PASS Assets/Scenes/ConnectionsAdvanced.unity successful multi-target verbose inspect binds canonical and requested identities
+PASS Assets/Scenes/ConnectionsAdvanced.unity alias failure keeps existing action-sequence and reactive identity provenance
+PASS Assets/Scenes/ConnectionsAdvanced.unity fixture has seven earned LOGS entries and one explicit empty connection: 7/0 lifecycle=Active work=3.333321 time=0.9999992
+PASS Assets/Scenes/ConnectionsAdvanced.unity investigations and malformed commands add no full-network snapshots
+PASS Assets/Scenes/ConnectionsAdvanced.unity LOGS initial binding records exact selected tail range
+PASS Assets/Scenes/ConnectionsAdvanced.unity repeated empty LOGS panels retain separate submission links
+PASS Assets/Scenes/ConnectionsAdvanced.unity one multi-target submission, separate actions, malformed LOGS unbound
+PASS Assets/Scenes/ConnectionsAdvanced.unity failed repeated kill alias and malformed developer command are submitted
+PASS Assets/Scenes/ConnectionsAdvanced.unity mark and save submissions precede their marker snapshot and flush boundary
+PASS Assets/Scenes/ConnectionsAdvanced.unity command telemetry stays inside existing bounded journal queue
+PASS Assets/Scenes/ConnectionsAdvanced.unity restart submission is in the old ordered event stream
+PASS Assets/Scenes/ConnectionsAdvanced.unity incremental journal and independent export preserve ordered command/provenance events
+PASS Assets/Scenes/ConnectionsAdvanced.unity finalized recording stays closed on log save
+PASS Assets/Scenes/ConnectionsAdvanced.unity next recording owns a distinct path after restart boundary
+PASS Assets/Scenes/ConnectionsAdvanced.unity 100 scoped submission appends stay bounded with no snapshots (12 ms; 974882 serialized characters)
+PASS Assets/Scenes/ConnectionsAdvanced.unity disabled recorder accepts no submissions
