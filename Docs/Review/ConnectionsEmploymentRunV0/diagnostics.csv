@@ -1,0 +1,4 @@
+topology,shift,run_seed,shift_seed,legitimate_mean_s,hostile_mean_s,event_gap_min_s,event_gap_max_s,credit_target,ordinary_arrivals,ordinary_admissions,event_requests,hostile_opportunities,hostile_activities,peak_active_connections,peak_requested_load,peak_load_shortfall,credit,credit_per_min,failed_jobs,failure_units,simulation_seconds,ending
+Small,1,1701,1318289644,23.226,45,65,85,800,10,10,8,3,3,9,23.792,4.087,852.342,225.198,0,0,227.092,ShiftComplete
+Small,5,1701,-50984359,9.513,18.432,26.624,34.816,1953.125,8,8,2,6,6,9,37.446,12.051,97.534,53.632,2,4,109.114,CoreBreached
+Advanced,5,1701,-50984359,9.513,18.432,26.624,34.816,1953.125,9,9,19,13,13,25,107.203,63.923,360.792,89.464,4,12,241.968,Fired

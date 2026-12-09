@@ -21,6 +21,13 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunMetadata
     {
+        public string employmentRunId;
+        public int employmentRunSeed, employmentShiftNumber, employmentShiftSeed;
+        public string employmentTopology;
+        public bool employmentDeveloperLaterStart;
+        public double employmentUptimeAtShiftStart, employmentUptimeAtShiftEnd;
+        public ShiftSettings employmentShiftSettings;
+        public ShiftDiagnostics employmentDiagnostics;
         public CompanyOperationsConfiguration companyOperations;
         public CompanyShiftRecord companyShift;
         public string cacheConfigurationNodeId;
@@ -700,7 +707,8 @@ namespace Uptime.Connections
                 if (recordingEnabled == value) return;
                 if (!value) EndRun();
                 recordingEnabled = value; observedRecordingEnabled = value;
-                if (value && Application.isPlaying && isActiveAndEnabled && host != null) BeginRun();
+                if (value && Application.isPlaying && isActiveAndEnabled && host != null &&
+                    host.GetComponent<RunDirector>()?.IsActiveShift != false) BeginRun();
             }
         }
         public bool IsRecording => recordingEnabled && journal != null && !ended && journal.Error == null;
@@ -750,6 +758,7 @@ namespace Uptime.Connections
 
         public void BeginRun()
         {
+            if (host != null && host.GetComponent<RunDirector>()?.IsActiveShift == false) return;
             EndRun();
             // A timed-out writer retains its own bounded queue. Never accumulate workers on restart.
             if (journal != null && !journal.Finished)
@@ -880,7 +889,8 @@ namespace Uptime.Connections
                 bool desired = recordingEnabled; recordingEnabled = observedRecordingEnabled;
                 RecordingEnabled = desired;
             }
-            if (recordingEnabled && metadata == null && host != null) BeginRun();
+            if (recordingEnabled && metadata == null && host != null &&
+                host.GetComponent<RunDirector>()?.IsActiveShift != false) BeginRun();
             SaveIfDue(Time.realtimeSinceStartupAsDouble);
             ReportError();
         }
@@ -1887,6 +1897,14 @@ namespace Uptime.Connections
             PublishMetadata();
         }
 
+        public void SetEmploymentCompletion(double cumulativeUptime, ShiftDiagnostics diagnostics)
+        {
+            if (!IsRecording || metadata == null) return;
+            metadata.employmentUptimeAtShiftEnd = cumulativeUptime;
+            metadata.employmentDiagnostics = diagnostics;
+            PublishMetadata();
+        }
+
         public void RecordIntegrity(IntegrityEvent occurrence)
         {
             if (!IsRecording) return;
@@ -2087,6 +2105,18 @@ namespace Uptime.Connections
                 naturalLoadNoiseMinPeriodSeconds = host.NaturalLoadNoiseMinPeriodSeconds,
                 naturalLoadNoiseMaxPeriodSeconds = host.NaturalLoadNoiseMaxPeriodSeconds,
                 nodes = new NodeConfiguration[host.Nodes.Length] };
+            RunDirector employment = host.GetComponent<RunDirector>();
+            if (employment != null && employment.RunEnabled && employment.State != null)
+            {
+                metadata.employmentRunId = employment.State.runId;
+                metadata.employmentRunSeed = employment.State.runSeed;
+                metadata.employmentShiftNumber = employment.CurrentSettings.shiftNumber;
+                metadata.employmentShiftSeed = employment.CurrentSettings.shiftSeed;
+                metadata.employmentTopology = employment.CurrentSettings.topology.ToString();
+                metadata.employmentDeveloperLaterStart = employment.State.developerLaterStart;
+                metadata.employmentUptimeAtShiftStart = employment.CumulativeUptimeAtShiftStart;
+                metadata.employmentShiftSettings = employment.CurrentSettings;
+            }
             for (int i = 0; i < host.Nodes.Length; i++)
             {
                 NodeResources node = host.Nodes[i];

@@ -184,6 +184,7 @@ namespace Uptime.Connections
         {
             if (Application.isPlaying)
             {
+                if (GetComponent<RunDirector>()?.RunEnabled == true) return;
                 trafficDirector?.BeginPlaySession();
                 ResetSimulation();
             }
@@ -191,7 +192,8 @@ namespace Uptime.Connections
 
         private void FixedUpdate()
         {
-            if (Application.isPlaying && (duelDirector == null || !duelDirector.PausesSimulation))
+            if (Application.isPlaying && (duelDirector == null || !duelDirector.PausesSimulation) &&
+                (GetComponent<RunDirector>()?.IsActiveShift != false))
                 StepSimulation(Time.fixedDeltaTime);
         }
 
@@ -258,6 +260,7 @@ namespace Uptime.Connections
         // Explicit step seam for deterministic Editor witnesses. Play mode calls it only from FixedUpdate.
         public void StepSimulation(float deltaSeconds)
         {
+            if (GetComponent<RunDirector>()?.IsActiveShift == false) return;
             if (RunEnded) return;
             if (deltaSeconds <= 0f || float.IsNaN(deltaSeconds) || float.IsInfinity(deltaSeconds))
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
@@ -441,6 +444,7 @@ namespace Uptime.Connections
                     integrity == null ? null : () => integrity.AdvanceOverload(deltaSeconds,
                         simulationTimeSeconds + deltaSeconds));
             simulationTimeSeconds += deltaSeconds;
+            GetComponent<RunDirector>()?.ObserveStep();
             var newlyBlackout = new List<NodeResources>();
             foreach (ResourceAllocator.OperationCompletion completion in completed)
             {
@@ -1195,7 +1199,11 @@ namespace Uptime.Connections
             return null;
         }
 
-        public void ResetSimulation()
+        public void ResetSimulation() => ResetSimulation(true);
+
+        public void PrepareSimulation() => ResetSimulation(false);
+
+        private void ResetSimulation(bool startOperationalSystems)
         {
             steppingIntegrity = false;
             simulationGeneration++;
@@ -1248,7 +1256,7 @@ namespace Uptime.Connections
             trafficDirector?.ResetDirector();
             foreach (LogicalConnectionState state in runtimeConnections)
                 if (state.IsConnecting) { CommitOperationRoute(state, false); StartIdentity(state); }
-            if (Application.isPlaying)
+            if (Application.isPlaying && startOperationalSystems)
             {
                 recorder?.BeginRun();
                 foreach (LogicalConnectionState state in runtimeConnections)
@@ -1263,7 +1271,8 @@ namespace Uptime.Connections
                 pathPresenter.Bind(runtimeConnections);
             RefreshDisplays();
             companyOperations = GetComponent<CompanyOperationsDirector>();
-            companyOperations?.BeginRun();
+            if (startOperationalSystems) companyOperations?.BeginRun();
+            else companyOperations?.Prepare();
         }
 
         public bool TryActivateProbe(string linkId, string command, out string result)

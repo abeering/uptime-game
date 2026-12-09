@@ -85,6 +85,20 @@ namespace Uptime.Connections
                 }
             }
             if (breachPanel == null) return;
+            // Employment runs report results inside the persistent terminal workspace.
+            // The standalone single-shift result card keeps its original behavior.
+            if (host.GetComponent<RunDirector>()?.RunEnabled == true)
+            {
+                breachPanel.SetActive(false);
+                if (host.RunEnded && !ended)
+                {
+                    duelOverlay?.Abort();
+                    cleanOverlay?.AbortForRun();
+                    terminal?.SuspendKeyboard(true, true);
+                }
+                ended = host.RunEnded;
+                return;
+            }
             breachPanel.SetActive(host.RunEnded);
             if (host.RunEnded)
             {

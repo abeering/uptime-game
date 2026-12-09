@@ -67,6 +67,8 @@ namespace Uptime.Connections
             Close("CLEAN CANCELED  " + session.NodeId, true);
         }
 
+        public void AbortForRun() { if (session != null) Close(); }
+
         private void OnDisable()
         {
             if (escapeCoordinator != null) escapeCoordinator.Unregister(this);
