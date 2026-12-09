@@ -7,6 +7,10 @@ provide the mechanics; this phase adds finite content to the six canonical
 PURPOSE profiles in the built-in catalog and the serialized
 `ConnectionsAdvanced.unity` catalog.
 
+**Later follow-up:** [Generated Hostile LOGS Evidence V0](connections-generated-hostile-logs-v0.md)
+can replace individual entries in concrete hostile PURPOSE plans. The
+baseline corpus and this phase's historical validation remain unchanged.
+
 | Internal ID | Player-facing PURPOSE | Stages and authored entries | WORK rhythm |
 | --- | --- | --- | --- |
 | `product-lookup` | Product Detail Lookups | READ 20 | Early lookup bursts; a MISS and RETRY; later batch and return |
