@@ -20,6 +20,30 @@ This is the **foundation for building cohesive, intentional levels**.
 
 > **2026-11-24 exploration note:** The fixed-duration shift success rule, historical packet-oriented timing, and score treatment below are earlier design proposals, **not locked Connections rules**. The next proposed Connections milestone explores legitimate connection timeouts, weighted company reliability failures, player-configurable network behavior, and completed WORK as progress toward breaks/advancement. Whether failure allowance is per shift or cumulative over the run (and how the overall run ends) remains unresolved. See [Uptime Living Game Design](Uptime_Design.md), “Proposed next milestone.”
 
+
+## 2026-12-08 — Uptime, inevitable failure, and the post-run payoff
+
+**Current creative direction, not a Run V0 implementation specification.** The intended long-term run is about sustaining uptime, not reaching a conventional victory. Uptime is destined to reset: it cannot last forever. Individual shifts can be successfully completed, but the ultimate question is how long the operator can keep the system functioning before the job ends. This supersedes the earlier proposed final-day victory as the preferred long-term fiction; a finite curated sequence of shifts remains a valid development/playtest milestone.
+
+The workplace satire is part of the game's identity, not just incidental flavor. The company can dismiss the operator and carry on while the game recognizes that the player achieved something exceptional. A run ending in failure must not imply that the player's time was wasted. Failure should ultimately be inevitable, but its timing should not feel predetermined: better judgment, preparation and execution should matter.
+
+Preserve these two example post-run lines verbatim:
+
+> The network lasted 1:25:23 longer than expected.
+>
+> Your replacement starts Monday.
+
+The first acknowledges the accomplishment; the second expresses the company's impersonal continuity. Both belong to the same emotional payoff. The timestamp is illustrative, not a defined benchmark or scoring formula.
+
+The intended post-run screen should make the player's achievement legible and worth celebrating, despite the fictional termination:
+
+- Place this run in the player's own history, including personal bests and improvement.
+- Recognize newly unlocked companies, villains, desktop backgrounds and window-manager (WM) themes.
+- Most importantly, show where the player stands relative to other network operators. Competitive comparison is a central candidate for the emotional payoff, not simply an optional cosmetic statistic.
+
+Exact uptime measurement, expected-uptime benchmarks, ranking cohorts/rulesets, unlock conditions, persistence, leaderboard implementation and presentation remain undecided. This note does not require these systems for the initial curated-shift Run V0, introduce a final boss or mystery objective, or authorize changes to current shift mechanics.
+
+
 # CORE FRAMING
 
 ## Run = Job
