@@ -1167,6 +1167,9 @@ namespace Uptime.Connections
                     anomalies.Add(anomaly);
                 }
             }
+            if (hostile)
+                ComposeHostileLogs(stages, id, purpose.id, objective,
+                    stages[stages.Count - 1].InfectionPayload?.Kind);
             var trace = new ConnectionGenerationTrace
             {
                 purposeId = purpose.id, objective = objective,

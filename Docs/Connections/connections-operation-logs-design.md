@@ -121,13 +121,13 @@ Two illustrative ends of that spectrum remain useful: an overwhelming attacker c
 
 ## Implemented playable slice and review focus
 
-All six canonical PURPOSEs now emit finite, mostly mundane operation-specific streams. The manual zero-ambient `spawn logs-checkout-evidence` profile hides `checkout.session.export START` in Customer Checkouts WRITE activity before a real final-READ infection delivery. This clue does not itself cause the infection. Generated benign, LOADER, and INFECTOR plans inherit ordinary PURPOSE content, so some hostile connections have unremarkable logs.
+All six canonical PURPOSEs now emit finite, mostly mundane operation-specific streams. The manual zero-ambient `spawn logs-checkout-evidence` profile hides `checkout.session.export START` in Customer Checkouts WRITE activity before a real final-READ infection delivery. This clue does not itself cause the infection. Generated benign plans retain ordinary PURPOSE content. The later [Generated Hostile LOGS Evidence V0](connections-generated-hostile-logs-v0.md) pass can replace individual LOADER/INFECTOR entries after the hostile plan is composed; some hostile streams remain entirely ordinary.
 
 Phase 1–3 witnesses cover emission, history, viewer, profile composition, and recorder provenance. Later live playtests should evaluate the attention cost, burst/quiet rhythm, and fairness of clues under contention and accelerated WORK before investing in more content systems.
 
 ## Remaining choices and deliberate deferrals
 
-- **Content variation:** fixed V0 PURPOSE sequences and milestones may become predictable. A later seeded, authored composition system could vary vocabulary, volume, results, rhythm, and silence without simulating individual business transactions or disturbing traffic randomness.
+- **Content variation:** fixed V0 PURPOSE sequences and milestones may become predictable. The hostile substitution pass varies content but retains volume and rhythm. A later seeded, authored composition system could vary vocabulary, volume, results, rhythm, and silence without simulating individual business transactions or disturbing traffic randomness.
 - **Hostile evidence and disguise:** future encounter construction may choose overt, recognizable, contextual, ambiguous, or absent clues based on PURPOSE, villain, level, and run, separately from frequency/severity/objective. Maintain benign lookalikes and threats whose evidence lies outside LOGS; never require one guaranteed hostile line.
 - **Deeper tools and history:** `logs -n` is limited to the latest **1–30** entries although more remain recorded. Filtering, `grep`/pipes, deep-history browsing, and richer Probe/trace/source-block interaction remain deferred and must be weighed against the live-network philosophy.
 - **Timing and fairness:** test evidence before consequences under contention, 0× WORK, and BACKDOOR acceleration. Multiple lines in one simulation segment share the segment-end timestamp; finer interpolation is not part of V0.

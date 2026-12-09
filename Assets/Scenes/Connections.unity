@@ -10404,6 +10404,11 @@ MonoBehaviour:
   secondAnomalyChance: 0.15
   subtleDeliveryChance: 0
   normalWorkSpread: 0.25
+  hostileLogReplacementChance: 0.1
+  blatantLogWeight: 50
+  recognizableLogWeight: 30
+  subtleLogWeight: 15
+  contextualLogWeight: 5
   loaderDelayedChance: 0.15
   loaderMinAttackCapacityFraction: 0.8
   loaderMaxAttackCapacityFraction: 1.2

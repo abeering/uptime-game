@@ -62,14 +62,21 @@ namespace Uptime.Connections.EditorTools
             bool hostile = traffic.HostileGenerationEnabled;
             bool randomize = traffic.RandomizeSeed;
             int seed = traffic.Seed;
+            var replacementField = typeof(ConnectionTrafficDirector).GetField(
+                "hostileLogReplacementChance", BindingFlags.Instance | BindingFlags.NonPublic);
+            float replacementChance = (float)replacementField.GetValue(traffic);
             try
             {
+                // This witness isolates the original inherited PURPOSE corpus; the generated
+                // evidence witness covers the default hostile replacement path.
+                replacementField.SetValue(traffic, 0f);
                 traffic.AutoGenerationEnabled = false;
                 traffic.HostileGenerationEnabled = false;
                 traffic.RandomizeSeed = false;
                 traffic.Seed = 1701;
                 host.SetRunMode(ConnectionRunMode.Generated);
-                Check(traffic.Profiles.Count == 21, path + " complete catalog");
+                Check(traffic.Profiles.Count == (advanced ? 22 : 21),
+                    path + " complete catalog including Advanced storefront");
                 var content = new Dictionary<string, string>();
                 foreach (var spec in Specs)
                 {
@@ -184,6 +191,7 @@ namespace Uptime.Connections.EditorTools
                 traffic.HostileGenerationEnabled = hostile;
                 traffic.RandomizeSeed = randomize;
                 traffic.Seed = seed;
+                replacementField.SetValue(traffic, replacementChance);
                 host.ResetSimulation();
             }
         }

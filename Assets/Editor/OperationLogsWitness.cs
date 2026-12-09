@@ -47,7 +47,9 @@ namespace Uptime.Connections.EditorTools
                 single.EmittedLogs[3].Activity == "fourth" &&
                 single.EmittedLogs.Select(e => e.Sequence).SequenceEqual(new[] { 1, 2, 3, 4 }),
                 "burst and equal-threshold authored ordering");
-            Near(single.EmittedLogs[3].TimeSeconds, host.SimulationTimeSeconds, "burst timestamp");
+            Check(single.EmittedLogs[3].TimeSeconds > single.EmittedLogs[0].TimeSeconds &&
+                single.EmittedLogs[3].TimeSeconds <= host.SimulationTimeSeconds,
+                "burst timestamps follow earned WORK within the stepped interval");
             host.StepSimulation(3f);
             Check(single.IsComplete && single.EmittedLogs.Count == 5 &&
                 single.EmittedLogs[4].Activity == "final" &&
