@@ -9059,6 +9059,7 @@ GameObject:
   - component: {fileID: 1996901042}
   - component: {fileID: 1996901045}
   - component: {fileID: 1996901044}
+  - component: {fileID: 1996901050}
   m_Layer: 0
   m_Name: SimulationHost
   m_TagString: Untagged
@@ -9066,6 +9067,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1996901050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996901014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f78333418a1943239ed087cbce629f11, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.RunDirector
+  runEnabled: 0
+  configuration:
+    startingShiftNumber: 1
+    fixedRunSeed: 1701
+    randomizeRunSeed: 1
+    legitimateGrowth: 0.25
+    hostileGrowth: 0.25
+    eventGrowth: 0.25
+    creditGrowth: 0.25
+    topologyPolicy: 0
+  terminal: {fileID: 1950420486}
 --- !u!114 &1996901015
 MonoBehaviour:
   m_ObjectHideFlags: 0

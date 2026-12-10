@@ -47,6 +47,7 @@ namespace Uptime.Connections
         public CompanyContentVariant ContentVariant => contentVariant;
         public CompanyShiftPlan CurrentShiftPlan { get; private set; }
         public int PendingInstructionCount => pending.Count;
+        public int GeneratedRequestCount { get; private set; }
         public bool RequiresFixedSteps => IsRunning && (pending.Count>0 || ownedCaps.Count>0);
         public bool IsRunning => isActiveAndEnabled && host!=null && !host.RunEnded && host.RunMode==ConnectionRunMode.Generated;
         public CompanyOperationsConfiguration Configuration => new() { componentEnabled=isActiveAndEnabled,promotionalEmailEnabled=PromotionalEmailEnabled,mode=mode,contentVariant=contentVariant,
@@ -55,10 +56,27 @@ namespace Uptime.Connections
             arrivalSeed=unchecked((traffic!=null?traffic.Seed:0)^0x43E7031),
             companyId=company?.CompanyId,settings=JsonUtility.FromJson<PromotionalEmailSettings>(JsonUtility.ToJson(promotionalEmail)) };
 
+        private float runCapMultiplier = 1f;
+        public void ApplyRunSettings(ShiftSettings settings)
+        {
+            mode = CompanyOperationsMode.ProceduralShift;
+            contentVariant = settings.topology == RunTopology.Advanced ? CompanyContentVariant.Advanced : CompanyContentVariant.Small;
+            runCapMultiplier = settings.legitimateMultiplier;
+            proceduralShift.eventGapMinSeconds = settings.eventGapMinSeconds;
+            proceduralShift.eventGapMaxSeconds = settings.eventGapMaxSeconds;
+        }
+        public void Prepare()
+        {
+            pending.Clear(); planIds.Clear(); ownedCaps.Clear(); nextOrder = 0;
+            GeneratedRequestCount = 0;
+            recipeRandom = importanceRandom = null; CurrentShiftPlan = null;
+        }
+
         // Explicitly called after host state, traffic queue and recorder startup are ready.
         public void BeginRun()
         {
             pending.Clear();planIds.Clear();ownedCaps.Clear();nextOrder=0;
+            GeneratedRequestCount = 0;
             recipeRandom=new System.Random(unchecked(traffic.Seed^0x43E7011));
             importanceRandom=new System.Random(unchecked(traffic.Seed^0x43E7021));
             CurrentShiftPlan=null;
@@ -87,6 +105,8 @@ namespace Uptime.Connections
             for(int i=0;i<records.Length;i++)
             {
                 records[i]=plan.Instructions[i];
+                if (records[i].kind == CompanyInstructionKind.AcquireAmbientCap && records[i].capMeanSeconds > 0)
+                    records[i].capMeanSeconds /= runCapMultiplier;
                 float due=plan.StartsAtSeconds+records[i].afterSeconds;
                 if(!float.IsFinite(due))throw new ArgumentException("Company instruction time must be finite.");
                 pending.Add(new Scheduled { EventId=plan.Id,EventTypeId=plan.EventTypeId,Due=due,Order=nextOrder++,Instruction=records[i] });
@@ -134,6 +154,7 @@ namespace Uptime.Connections
                                     if(plan==null)throw new InvalidOperationException("ids_exhausted");
                                     request.connectionId=plan.ConnectionId;request.importance=plan.Importance.ToString();request.importanceRoll=plan.ImportanceSelectionRoll;
                                     traffic.QueueSpawnPlan(plan,"company_event",scheduled.EventId,i.id,scheduled.EventTypeId);record.generated++;
+                                    GeneratedRequestCount++;
                                     request.outcome="queued";
                                 }
                                 catch(Exception e){request.outcome="generation_or_queue_failed";request.reason=e.Message;}

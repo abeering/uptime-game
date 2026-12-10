@@ -212,6 +212,8 @@ namespace Uptime.Connections
         }
         public float InitialGraceSeconds => initialGraceSeconds;
         public bool HostileGenerationEnabled { get => hostileGenerationEnabled; set => hostileGenerationEnabled = value; }
+        public int HostileOpportunityCount { get; private set; }
+        public int HostileActivityCount { get; private set; }
         public bool ConnectionIdsExhausted => idsExhausted;
         public float IdentityHopIntervalSeconds => identityHopIntervalSeconds;
         public float AmbientIdentityHopChance
@@ -230,6 +232,16 @@ namespace Uptime.Connections
             set => hostileMeanIntervalSeconds = Mathf.Max(.01f, value);
         }
         public float LegitimateMeanArrivalSeconds => legitimateMeanArrivalSeconds;
+        public void SetRunDemand(float legitimateMean, float hostileMean, int shiftSeed)
+        {
+            if (!float.IsFinite(legitimateMean) || legitimateMean <= 0f ||
+                !float.IsFinite(hostileMean) || hostileMean <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(legitimateMean));
+            legitimateMeanArrivalSeconds = legitimateMean;
+            hostileMeanIntervalSeconds = hostileMean;
+            seed = shiftSeed;
+            randomizeSeed = false;
+        }
         public BusinessOpeningArrivalPolicy OpeningArrivalPolicy => openingArrivalPolicy;
         public float OpeningArrivalWindowSeconds => openingArrivalWindowSeconds;
         public BusinessDemandSnapshot BusinessDemand => new BusinessDemandSnapshot
@@ -310,6 +322,7 @@ namespace Uptime.Connections
 
         public void ResetDirector()
         {
+            HostileOpportunityCount = HostileActivityCount = 0;
             if (!float.IsFinite(legitimateWorkloadMultiplier) || legitimateWorkloadMultiplier <= 0f ||
                 !float.IsFinite(legitimateMeanArrivalSeconds) || legitimateMeanArrivalSeconds <= 0f ||
                 !float.IsFinite(initialGraceSeconds) || initialGraceSeconds < 0f ||
@@ -540,6 +553,7 @@ namespace Uptime.Connections
                 {
                     while (nextHostileAt <= simulationTime + 0.00001f)
                     {
+                        HostileOpportunityCount++;
                         float dueAt = nextHostileAt;
                         AmbientHostileActivityResult result;
                         if (hostileActivities != null)
@@ -558,6 +572,7 @@ namespace Uptime.Connections
                             };
                         }
                         float interval = HostileDelay();
+                        if (result?.Succeeded == true) HostileActivityCount++;
                         nextHostileAt = dueAt + interval;
                         host.Recorder?.RecordHostileOpportunity(simulationTime, dueAt,
                             hostileMeanIntervalSeconds, interval, nextHostileAt, result);

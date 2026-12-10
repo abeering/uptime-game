@@ -10,6 +10,7 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Current state and integrated contracts
 
+- [Employment Run V0](connections-employment-run-v0.md) — optional consecutive shifts, deterministic progression, preparation and topology transition.
 - [Current State](Current_State.md) — implementation baseline, validation, and source authority.
 - [Small readable baseline](connections-small-readable-baseline-v0.md) — primary human-playtest scene; Advanced remains the stress scenario.
 - [Business reliability and shift objectives](connections-business-reliability-shift-v0.md), [Business Importance](connections-business-importance-v0.md) and [identity markers](connections-identity-marker-v0.md) — current accounting and shared presentation.

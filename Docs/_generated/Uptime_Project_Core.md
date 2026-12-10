@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:5c58ccaccb13a7167ec4c1f57ab973a783bd6bccea980e510a86b6fd7dd69b26`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:fd635072cb980b506216ef7732c484b0160459ca7acd6233111c40ed5309ba1e`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -379,6 +379,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Employment Run V0 — implementation branch from `4f5d87d`:** An optional Connections-owned RunDirector links successful shifts through a frozen Preparation mode, a fresh operational reset and deterministic compounded demand/CREDIT settings. Small is used for shifts 1–2 and the authored Advanced scene from shift 3, with fixed-topology test controls. The existing scenes still default to standalone single-shift play. Each active shift keeps an independent linked recording; Preparation has no simulation time or recording. See [Employment Run V0](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-employment-run-v0.md) for controls, lifecycle, tuning and manual review. Unity Play Mode acceptance and balance remain to be verified.
 
 **Generated Hostile LOGS Evidence V0 — focused implementation branch from `main` after PRs #149/#150:** Concrete hostile PURPOSE plans now independently replace each existing operation-log entry with a seeded authored clue at a configurable 10% chance. Four independently weighted difficulty categories default to 50/30/15/5. Replacement keeps the original WORK milestone and entry count; no line is guaranteed, and benign schedules, manually authored evidence, emission, viewer, and recorder paths retain their owners. Payload Launcher, Port Scan and Duel carrier paths have no planned LOGS slots and receive no new producer. See [the focused implementation note](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-generated-hostile-logs-v0.md) for vocabulary, sampled coverage, timing, and review limits.
 

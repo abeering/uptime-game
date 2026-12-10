@@ -40,6 +40,12 @@ namespace Uptime.Connections
         private RunEnding runEnding;
         public bool ShiftEnabled => shiftEnabled;
         public float ShiftWorkTarget => shiftWorkTarget;
+        public void SetShiftWorkTarget(float target)
+        {
+            if (!float.IsFinite(target) || target <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(target));
+            shiftWorkTarget = target;
+        }
         public int BusinessFailureLimit => businessFailureLimit;
         public double CreditedWork => creditedWork;
         public int WorkCreditCount => workCredits.Count;

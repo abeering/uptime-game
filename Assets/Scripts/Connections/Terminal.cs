@@ -79,6 +79,25 @@ namespace Uptime.Connections
                 StartCoroutine(FocusInputNextFrame());
         }
 
+        public void ClearForRunMode(bool suspendKeyboard)
+        {
+            SuspendKeyboard(suspendKeyboard, suspendKeyboard);
+            cleanOverlay?.AbortForRun();
+            sshOverlay?.Abort();
+            if (videoCall != null && videoCall.IsActive) videoCall.EndCall();
+            if (commandInput != null) commandInput.SetTextWithoutNotify(string.Empty);
+            commandHistory.Clear(); commandHistoryIndex = -1; commandDraft = string.Empty;
+            restoreSelection = false;
+            if (historyContent != null)
+                while (historyContent.childCount > 0)
+                {
+                    Transform child = historyContent.GetChild(0);
+                    child.SetParent(null, false);
+                    Destroy(child.gameObject);
+                }
+            entryCount = 0;
+        }
+
         public void DuelReceipt(DuelEncounter encounter)
         {
             if (encounter == null) return;
@@ -395,6 +414,12 @@ namespace Uptime.Connections
 
             if (simulationHost != null && (simulationHost.IntegrityEnabled || simulationHost.ShiftEnabled) && verb == "restart")
             {
+                RunDirector employment = simulationHost.GetComponent<RunDirector>();
+                if (employment != null && employment.RunEnabled)
+                {
+                    employment.RestartEmployment();
+                    return;
+                }
                 simulationHost.ResetSimulation();
                 AppendText(simulationHost.ShiftEnabled ? "SHIFT RESTARTED" : "INTEGRITY RUN RESTARTED", normalColor);
                 StartCoroutine(FocusInputNextFrame());
