@@ -302,6 +302,7 @@ namespace Uptime.Connections
             if (companyOperations != null) companyOperations.Tick();
             if (RunEnded) { steppingIntegrity = false; return; }
             trafficDirector?.Tick(simulationTimeSeconds, runMode == ConnectionRunMode.Generated);
+            HostileActivityDirector attackEvents = GetComponent<HostileActivityDirector>();
             float remaining = deltaSeconds;
             var completedThisStep = new HashSet<LogicalConnectionState>();
             while (remaining > 0.000001f)
@@ -365,6 +366,9 @@ namespace Uptime.Connections
                 if (wormDirector != null)
                     segment = Mathf.Min(segment,
                         wormDirector.TimeToNextBoundary(simulationTimeSeconds));
+                if (attackEvents != null)
+                    segment = Mathf.Min(segment,
+                        attackEvents.TimeToNextAttackBoundary(simulationTimeSeconds));
                 segment = Mathf.Min(segment, TimeToNextPayloadSpawnerBoundary());
                 int payloadsBeforeSegment = payloadDirector?.Payloads.Count ?? 0;
                 StepSegment(segment, completedThisStep);
@@ -372,6 +376,10 @@ namespace Uptime.Connections
                 AdvanceRouteTraversal(segment);
                 payloadDirector?.Advance(segment, simulationTimeSeconds, payloadsBeforeSegment);
                 wormDirector?.Advance(segment, simulationTimeSeconds);
+                if (attackEvents != null &&
+                    (attackEvents.CoordinatedEventsEnabled ||
+                     attackEvents.ActiveAttackEventCount > 0))
+                    attackEvents.Tick(simulationTimeSeconds);
                 CompleteDueScan();
                 StepPayloadSpawners();
                 if (probedLink != null && simulationTimeSeconds + 0.00001f >= probeExpiresAtSeconds)
@@ -1205,6 +1213,7 @@ namespace Uptime.Connections
 
         private void ResetSimulation(bool startOperationalSystems)
         {
+            GetComponent<HostileActivityDirector>()?.RetireAttackForReset(simulationTimeSeconds);
             steppingIntegrity = false;
             simulationGeneration++;
             ResetShiftAccounting();

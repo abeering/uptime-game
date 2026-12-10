@@ -10505,6 +10505,20 @@ MonoBehaviour:
   portScanLoad: 4
   portScanWork: 28
   portScannedSeconds: 20
+  coordinatedEventsEnabled: 0
+  coordinatedEventWeight: 1
+  formationEventWeight: 3
+  backdoorEventWeight: 2
+  reconEventWeight: 2
+  convergingWeight: 1
+  divergingWeight: 1
+  staggeredWeight: 1
+  credibleReconFollowupChance: 0.5
+  reconProceedAfterKillChance: 0.5
+  staggerMinSeconds: 2
+  staggerMaxSeconds: 4
+  backdoorFollowupMinSeconds: 1
+  backdoorFollowupMaxSeconds: 3
 --- !u!114 &1996901020
 MonoBehaviour:
   m_ObjectHideFlags: 0

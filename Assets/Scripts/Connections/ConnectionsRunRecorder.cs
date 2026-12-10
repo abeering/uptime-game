@@ -109,6 +109,13 @@ namespace Uptime.Connections
         public float backdoorWormChance;
         public float reconnaissanceFollowupChance;
         public float reconnaissanceFollowupDelaySeconds;
+        public bool coordinatedEventsEnabled;
+        public float coordinatedEventWeight;
+        public float formationEventWeight, backdoorEventWeight, reconEventWeight;
+        public float convergingWeight, divergingWeight, staggeredWeight;
+        public float credibleReconFollowupChance, reconProceedAfterKillChance;
+        public float staggerMinSeconds, staggerMaxSeconds;
+        public float backdoorFollowupMinSeconds, backdoorFollowupMaxSeconds;
         public float portScanLoad;
         public float portScanWork;
         public float portScannedSeconds;
@@ -301,6 +308,13 @@ namespace Uptime.Connections
         public float conditionDurationSeconds;
         public string hostileActivity;
         public string hostileEventId;
+        public string attackEventType, attackEventVariant;
+        public string[] attackParticipantIds;
+        public string attackOtherTargetNodeId;
+        public string attackActualTargetNodeId;
+        public int attackOpportunityIndex, attackEmittedParticipants;
+        public float attackSampledOffsetSeconds;
+        public float attackOpportunityDueAtSeconds;
         public bool followupSelected;
         public float followupDelaySeconds;
         public float followupAtSeconds;
@@ -313,7 +327,9 @@ namespace Uptime.Connections
         public float payloadLauncherActivityWeight;
         public float directDuelActivityWeight;
         public float connectionDuelActivityWeight;
+        public float coordinatedEventActivityWeight;
         public float hostileActivityRoll;
+        public float coordinatedEventAdmissionRoll;
         public string activityOriginNodeId;
         public string targetNodeId;
         public string launchOriginNodeId;
@@ -1151,7 +1167,10 @@ namespace Uptime.Connections
             entry.payloadLauncherActivityWeight = director.PayloadLauncherWeight;
             entry.directDuelActivityWeight = director.DirectDuelWeight;
             entry.connectionDuelActivityWeight = director.ConnectionDuelWeight;
+            entry.coordinatedEventActivityWeight = director.CoordinatedEventsEnabled ?
+                director.CoordinatedEventWeight : 0f;
             entry.hostileActivityRoll = result.SelectionRoll;
+            entry.coordinatedEventAdmissionRoll = result.EventAdmissionRoll;
             entry.source = "ambient";
             CopyHostileResult(entry, result);
             CommitEvent(entry);
@@ -1162,6 +1181,7 @@ namespace Uptime.Connections
         {
             if (result == null) return;
             entry.hostileActivity = result.Activity;
+            entry.coordinatedEventAdmissionRoll = result.EventAdmissionRoll;
             entry.success = result.Succeeded;
             entry.connectionId = result.ConnectionId;
             if (result.Activity == "payload_launcher" && result.ConnectionPlan != null)
@@ -1195,6 +1215,31 @@ namespace Uptime.Connections
             entry.followupConnectionId = followupId;
             entry.followupSelected = followupSelected;
             entry.followupDelaySeconds = followupDelay;
+            entry.followupAtSeconds = followupAt;
+            entry.reason = reason;
+            CommitEvent(entry);
+        }
+
+        public void RecordAttackEvent(string type, string eventId, string kind,
+            string variant, float time, string origin, string target, string otherTarget,
+            float offset, int opportunity, string[] participants, int emitted,
+            string reason, float followupAt = 0f, string actualTarget = null,
+            float opportunityDueAt = 0f)
+        {
+            if (!IsRecording) return;
+            RunEvent entry = CreateEvent(type, time);
+            entry.hostileEventId = eventId;
+            entry.attackEventType = kind;
+            entry.attackEventVariant = variant;
+            entry.activityOriginNodeId = origin;
+            entry.targetNodeId = target;
+            entry.attackOtherTargetNodeId = otherTarget;
+            entry.attackActualTargetNodeId = actualTarget;
+            entry.attackSampledOffsetSeconds = offset;
+            entry.attackOpportunityDueAtSeconds = opportunityDueAt;
+            entry.attackOpportunityIndex = opportunity;
+            entry.attackParticipantIds = participants;
+            entry.attackEmittedParticipants = emitted;
             entry.followupAtSeconds = followupAt;
             entry.reason = reason;
             CommitEvent(entry);
@@ -2187,6 +2232,9 @@ namespace Uptime.Connections
                 traffic.backdoorWormChance = activities.BackdoorWormChance;
                 traffic.reconnaissanceFollowupChance = activities.FollowupChance;
                 traffic.reconnaissanceFollowupDelaySeconds = activities.FollowupDelaySeconds;
+                traffic.coordinatedEventsEnabled = activities.CoordinatedEventsEnabled;
+                traffic.coordinatedEventWeight = activities.CoordinatedEventWeight;
+                activities.CaptureAttackTuning(traffic);
                 traffic.portScanLoad = activities.PortScanLoad;
                 traffic.portScanWork = activities.PortScanWork;
                 traffic.portScannedSeconds = activities.PortScannedSeconds;

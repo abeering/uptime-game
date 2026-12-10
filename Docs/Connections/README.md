@@ -20,6 +20,7 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 - [Operation LOGS](connections-purpose-logs-phase3-implementation.md) and [generated hostile evidence](connections-generated-hostile-logs-v0.md) — purpose schedules, per-entry hostile substitutions, and live terminal output.
 - [Canonical Scenes V0](connections-canonical-scenes-v0.md) — supported Small/Advanced scenes, shared mechanics/presentation, scenario content and difficulty; historical scenes remain fixtures.
 - [Surprise V0](connections-surprise-v0.md) — reusable scheduling-time consequence plans, initial compound Tactics, Duel integration, and two Advanced ambient Duel routes.
+- [Coordinated Attack Events V0](connections-coordinated-attack-events-v0.md) — optional Payload, BACKDOOR and Reconnaissance recipes at the existing hostile opportunity clock.
 - [Hacker Duel V0 review](../Review/ConnectionsHackerDuelV0/README.md) — merged PR #110: node INTRUSION warning, CLEAN-sized Command Race with startup splash, one global Duel slot, interruption/focus restoration, and single-infection loss effect.
 - [LOAD foundation](connections-arcade-load-v1.md) — target-node LOAD capacity, proportional allocation, and WORK.
 - [Operation arcs](connections-arcade-operation-arcs-v1.md) — READ/WRITE/EXECUTE stages and visual presentation.
