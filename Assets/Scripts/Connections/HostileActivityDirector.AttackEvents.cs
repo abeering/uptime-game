@@ -220,8 +220,8 @@ namespace Uptime.Connections
                     {
                         if (second == first) continue;
                         NodeView[] other = host.Payloads.RouteFor(entry.node, second);
-                        if (other != null && route.Length > 1 && other.Length > 1 &&
-                            route[1] == other[1]) choices.Add((entry.node, first, second));
+                        if (DivergingSharedPrefixLinks(route, other) > 0)
+                            choices.Add((entry.node, first, second));
                     }
                 }
             }
@@ -234,7 +234,12 @@ namespace Uptime.Connections
             float[] firstTimes = SampleTravel(firstRoute, profile);
             float[] secondTimes = selected.first == selected.second ? (float[])firstTimes.Clone() :
                 SampleTravel(secondRoute, profile);
-            if (selected.first != selected.second) secondTimes[0] = firstTimes[0];
+            if (selected.first != selected.second)
+            {
+                int sharedLinks = DivergingSharedPrefixLinks(firstRoute, secondRoute);
+                for (int hop = 0; hop < sharedLinks; hop++)
+                    secondTimes[hop] = firstTimes[hop];
+            }
             item.Origin = selected.origin.NodeId;
             item.Target = selected.first.NodeId;
             item.OtherTarget = selected.second.NodeId;
@@ -274,6 +279,18 @@ namespace Uptime.Connections
 
         private float[] pendingFormationTimes;
         private PayloadMotionProfile pendingFormationProfile;
+
+        // A split needs two onward links after at least one shared physical link.
+        // Prefix-only routes cannot qualify: one participant would stop at the split.
+        private static int DivergingSharedPrefixLinks(NodeView[] first, NodeView[] second)
+        {
+            if (first == null || second == null) return 0;
+            int commonNodes = 0;
+            while (commonNodes < first.Length && commonNodes < second.Length &&
+                first[commonNodes] == second[commonNodes]) commonNodes++;
+            return commonNodes >= 2 && commonNodes < first.Length &&
+                commonNodes < second.Length ? commonNodes - 1 : 0;
+        }
 
         private float[] SampleTravel(NodeView[] route, PayloadMotionProfile profile)
         {

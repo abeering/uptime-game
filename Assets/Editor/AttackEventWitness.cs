@@ -28,17 +28,46 @@ namespace Uptime.Connections.EditorTools
             traffic.AutoGenerationEnabled = true;
             traffic.HostileGenerationEnabled = true;
             host.SetRunMode(ConnectionRunMode.Generated);
-            var csv = new StringBuilder("seed,configuration,hostile_mean,opportunities,coordinated_selections,emitted_connections,emitted_payloads,emitted_worms,total_emitted,descendants,quiet_gaps_30s,peak_hostile_concurrency,infections,conditions,health_at_360s\n");
-            foreach (int seed in new[] { 1701, 9001 })
+            // Edit Mode scene loading does not call this runtime subscription.
+            var duelOnEnable = typeof(ConnectionsDuelDirector).GetMethod("OnEnable",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            var duelOnDisable = typeof(ConnectionsDuelDirector).GetMethod("OnDisable",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            duelOnEnable.Invoke(host.GetComponent<ConnectionsDuelDirector>(), null);
+            float sceneMean = traffic.HostileMeanIntervalSeconds;
+            var csv = new StringBuilder("scene,seed,configuration,hostile_mean,observed_seconds,opportunities,event_selections,event_starts,event_fallbacks,event_participants,hostile_connections,payloads,worm_outbreaks,emitted_entities,direct_duels,connection_duels,descendant_connections,descendant_payloads,quiet_gaps_30s,peak_hostile_entities,infections,conditions,health\n");
+            foreach (string scene in new[] { "Small", "Advanced" })
+            foreach (int seed in new[] { 1701, 1702, 3141, 9001 })
                 foreach (string configuration in new[] { "ordinary", "coordinated", "volume_control" })
                 {
+                    if (scene == "Advanced" && seed == 1701 && configuration == "ordinary")
+                    {
+                        duelOnDisable.Invoke(host.GetComponent<ConnectionsDuelDirector>(), null);
+                        EditorSceneManager.OpenScene("Assets/Scenes/ConnectionsAdvanced.unity");
+                        host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
+                        traffic = host.GetComponent<ConnectionTrafficDirector>();
+                        activity = host.GetComponent<HostileActivityDirector>();
+                        recorder = host.Recorder;
+                        settings = new SerializedObject(host);
+                        settings.FindProperty("shiftEnabled").boolValue = false;
+                        settings.FindProperty("integrityTuning.enabled").boolValue = false;
+                        settings.ApplyModifiedPropertiesWithoutUndo();
+                        traffic.RandomizeSeed = false;
+                        traffic.AutoGenerationEnabled = true;
+                        traffic.HostileGenerationEnabled = true;
+                        host.SetRunMode(ConnectionRunMode.Generated);
+                        duelOnEnable.Invoke(host.GetComponent<ConnectionsDuelDirector>(), null);
+                        sceneMean = traffic.HostileMeanIntervalSeconds;
+                    }
                     activity.CoordinatedEventsEnabled = configuration == "coordinated";
-                    traffic.HostileMeanIntervalSeconds = configuration == "volume_control" ? 48f : 54f;
+                    traffic.HostileMeanIntervalSeconds = configuration == "volume_control" ?
+                        (scene == "Small" ? 42f : 23f) : sceneMean;
                     traffic.Seed = seed;
                     host.ResetSimulation();
                     recorder.BeginRun();
                     int peak = 0;
-                    for (int second = 0; second < 360 && !host.RunEnded; second++)
+                    int observed = 0;
+                    for (; observed < 180 && !host.RunEnded; observed++)
                     {
                         host.StepSimulation(1f);
                         int concurrent = host.RuntimeConnections.Count(c => c.IsHostile &&
@@ -59,18 +88,39 @@ namespace Uptime.Connections.EditorTools
                         e.definition != null && e.definition.isHostile);
                     int payloads = records.Count(e => e.type == "payload_created");
                     int worms = records.Count(e => e.type == "worm_outbreak_started");
-                    int descendants = records.Count(e => e.type == "plan_queued" &&
-                        !string.IsNullOrEmpty(e.parentConnectionId)) +
-                        records.Count(e => e.type == "payload_spawner_attempt" &&
-                            !string.IsNullOrEmpty(e.payloadId));
-                    csv.Append(seed).Append(',').Append(configuration).Append(',')
+                    string[] spawnedIds = records.Where(e => e.type == "connection_spawned" &&
+                        e.definition != null && e.definition.isHostile)
+                        .Select(e => e.connectionId).ToArray();
+                    int descendantConnections = records.Count(e => e.type == "plan_queued" &&
+                        !string.IsNullOrEmpty(e.parentConnectionId) &&
+                        spawnedIds.Contains(e.connectionId));
+                    int descendantPayloads = records.Where(e => e.type == "payload_spawner_attempt" &&
+                        !string.IsNullOrEmpty(e.payloadId)).Select(e => e.payloadId).Distinct()
+                        .Count(id => records.Any(e => e.type == "payload_created" && e.payloadId == id));
+                    RunEvent[] selections = records.Where(e => e.type == "hostile_activity_selected" &&
+                        e.hostileActivity == "coordinated_event").ToArray();
+                    int eventParticipants = records.Where(e => e.hostileEventId != null &&
+                        (e.type == "attack_event_selected" || e.type == "attack_event_retired" ||
+                        e.type == "attack_followup_scheduled"))
+                        .GroupBy(e => e.hostileEventId)
+                        .Sum(group => group.Max(e => e.attackEmittedParticipants));
+                    csv.Append(scene).Append(',').Append(seed).Append(',')
+                        .Append(configuration).Append(',')
                         .Append(traffic.HostileMeanIntervalSeconds).Append(',')
-                        .Append(opportunities.Length).Append(',')
-                        .Append(records.Count(e => e.type == "hostile_activity_selected" &&
-                            e.hostileActivity == "coordinated_event")).Append(',')
+                        .Append(observed).Append(',').Append(opportunities.Length).Append(',')
+                        .Append(selections.Length).Append(',')
+                        .Append(records.Count(e => e.type == "attack_event_selected")).Append(',')
+                        .Append(selections.Count(e => e.reason != null &&
+                            e.reason.Contains("fallback_"))).Append(',')
+                        .Append(eventParticipants).Append(',')
                         .Append(connections).Append(',').Append(payloads).Append(',')
                         .Append(worms).Append(',').Append(connections + payloads + worms)
-                        .Append(',').Append(descendants).Append(',')
+                        .Append(',').Append(records.Count(e => e.type == "duel_scheduled" &&
+                            e.duelSource == "ambient_direct_duel")).Append(',')
+                        .Append(records.Count(e => e.type == "duel_scheduled" &&
+                            e.duelSource != null && e.duelSource.StartsWith("connection:")))
+                        .Append(',').Append(descendantConnections).Append(',')
+                        .Append(descendantPayloads).Append(',')
                         .Append(quiet).Append(',').Append(peak).Append(',')
                         .Append(records.Count(e => e.type == "infection_applied")).Append(',')
                         .Append(records.Count(e => e.type == "condition_applied")).Append(',')
@@ -78,6 +128,7 @@ namespace Uptime.Connections.EditorTools
                         .Append('\n');
                     recorder.EndRun();
                 }
+            duelOnDisable.Invoke(host.GetComponent<ConnectionsDuelDirector>(), null);
             string path = Path.Combine(ConnectionsRunRecorder.LogDirectory,
                 "attack-event-comparison.csv");
             Directory.CreateDirectory(ConnectionsRunRecorder.LogDirectory);
@@ -137,6 +188,7 @@ namespace Uptime.Connections.EditorTools
                 pair[0].TravelSeconds[0] == pair[1].TravelSeconds[0] &&
                 pair.All(p => Physical(host, p.Route)),
                 "diverging has a real shared prefix and distinct legal destinations");
+            CheckDivergingRoutes(host, traffic, activity, recorder, "Small");
 
             Set(activity, "staggerMinSeconds", 4f);
             Set(activity, "staggerMaxSeconds", 4f);
@@ -363,6 +415,7 @@ namespace Uptime.Connections.EditorTools
             Check(pair.Length == 2 && pair[0].FinalNode != pair[1].FinalNode &&
                 pair.All(p => Physical(host, p.Route)),
                 "Advanced topology supplies a valid diverging formation");
+            CheckDivergingRoutes(host, traffic, activity, recorder, "Advanced");
             Debug.Log("AttackEventWitness PASS: formation timing, interception, BACKDOOR gates, " +
                 "recon branches, admission, recorder linkage, selection, replay and reset.");
         }
@@ -373,6 +426,59 @@ namespace Uptime.Connections.EditorTools
             traffic.Seed = 1701;
             host.ResetSimulation();
             recorder.BeginRun();
+        }
+
+        private static void CheckDivergingRoutes(SimulationHost host,
+            ConnectionTrafficDirector traffic, HostileActivityDirector activity,
+            ConnectionsRunRecorder recorder, string scene)
+        {
+            var eligibility = typeof(HostileActivityDirector).GetMethod(
+                "DivergingSharedPrefixLinks", BindingFlags.Static | BindingFlags.NonPublic);
+            Check(eligibility != null, scene + " route eligibility seam exists");
+            int rejectedPrefixes = 0;
+            foreach (NodeResources origin in host.Nodes)
+            foreach (NodeResources first in host.Nodes)
+            foreach (NodeResources second in host.Nodes)
+            {
+                if (origin == first || origin == second || first == second) continue;
+                NodeView[] a = host.Payloads.RouteFor(origin.View, first.View);
+                NodeView[] b = host.Payloads.RouteFor(origin.View, second.View);
+                if (a == null || b == null || a.Length == b.Length) continue;
+                NodeView[] shortRoute = a.Length < b.Length ? a : b;
+                NodeView[] longRoute = a.Length < b.Length ? b : a;
+                if (!shortRoute.SequenceEqual(longRoute.Take(shortRoute.Length))) continue;
+                Check((int)eligibility.Invoke(null, new object[] { a, b }) == 0,
+                    scene + " rejects prefix-only route pair");
+                rejectedPrefixes++;
+            }
+            Check(rejectedPrefixes > 0, scene + " contains prefix-only route pairs");
+            foreach (int seed in new[] { 1701, 1702, 3141, 9001 })
+            {
+                traffic.Seed = seed;
+                host.ResetSimulation();
+                recorder.BeginRun();
+                activity.ForceAttackEvent("formation", "diverging");
+                PayloadState[] pair = host.Payloads.Payloads.ToArray();
+                Check(pair.Length == 2 && pair[0].FinalNode != pair[1].FinalNode &&
+                    pair.All(p => Physical(host, p.Route)),
+                    scene + "/" + seed + " has two legal physical routes");
+                int commonNodes = 0;
+                while (commonNodes < pair[0].Route.Length &&
+                    commonNodes < pair[1].Route.Length &&
+                    pair[0].Route[commonNodes] == pair[1].Route[commonNodes]) commonNodes++;
+                Check(commonNodes >= 2 && commonNodes < pair[0].Route.Length &&
+                    commonNodes < pair[1].Route.Length &&
+                    pair[0].Route[commonNodes] != pair[1].Route[commonNodes] &&
+                    (int)eligibility.Invoke(null, new object[] { pair[0].Route, pair[1].Route }) ==
+                        commonNodes - 1,
+                    scene + "/" + seed + " has two distinct onward links");
+                for (int hop = 0; hop < commonNodes - 1; hop++)
+                    Check(pair[0].TravelSeconds[hop] == pair[1].TravelSeconds[hop],
+                        scene + "/" + seed + " correlates every shared traversal");
+                Check(pair.All(p => p.TravelSeconds.Last() >= host.Payloads.FinalHopMinSeconds &&
+                    p.TravelSeconds.Last() <= host.Payloads.FinalHopMaxSeconds),
+                    scene + "/" + seed + " preserves both ordinary final-hop durations");
+            }
         }
 
         private static void Set(UnityEngine.Object target, string path, float value)
