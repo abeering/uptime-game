@@ -15,15 +15,15 @@ namespace Uptime.Connections.EditorTools
         public static void Run()
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Connections.unity");
-            var fourNode = UnityEngine.Object.FindFirstObjectByType<HostileActivityDirector>();
-            var fourTraffic = UnityEngine.Object.FindFirstObjectByType<ConnectionTrafficDirector>();
-            Check(fourNode != null && fourTraffic != null &&
-                fourNode.PayloadWeight > 0f && fourNode.WormWeight > 0f &&
-                fourNode.ReconnaissanceWeight > 0f && fourNode.DirectDuelWeight > 0f &&
-                fourNode.ConnectionDuelWeight > 0f &&
-                fourNode.PayloadLauncherWeight > 0f &&
-                fourTraffic.PayloadSpawnerWeight > 0f && fourTraffic.BackdoorWeight > 0f &&
-                fourTraffic.HostileMeanIntervalSeconds == 54f,
+            var smallActivity = UnityEngine.Object.FindFirstObjectByType<HostileActivityDirector>();
+            var smallTraffic = UnityEngine.Object.FindFirstObjectByType<ConnectionTrafficDirector>();
+            Check(smallActivity != null && smallTraffic != null &&
+                smallActivity.PayloadWeight > 0f && smallActivity.WormWeight > 0f &&
+                smallActivity.ReconnaissanceWeight > 0f && smallActivity.DirectDuelWeight > 0f &&
+                smallActivity.ConnectionDuelWeight > 0f &&
+                smallActivity.PayloadLauncherWeight > 0f &&
+                smallTraffic.PayloadSpawnerWeight > 0f && smallTraffic.BackdoorWeight > 0f &&
+                smallTraffic.HostileMeanIntervalSeconds == 45f,
                 "canonical Small enables every family at its lower-pressure interval");
             MaximumPressureWitness.OpenHistoricalBaseline();
             var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();

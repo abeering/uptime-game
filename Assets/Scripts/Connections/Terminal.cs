@@ -579,6 +579,42 @@ namespace Uptime.Connections
                     }
                     break;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+                case "attack":
+                    {
+                        bool formation = tokens.Length >= 2 &&
+                            tokens[1].Equals("formation", System.StringComparison.OrdinalIgnoreCase);
+                        bool valid = formation ? tokens.Length == 3 || tokens.Length == 4 :
+                            tokens.Length == 2 || tokens.Length == 3;
+                        if (!valid)
+                        {
+                            AppendText("USAGE  attack formation converging|diverging|staggered [target]  /  attack backdoor|recon [target]",
+                                CommandFailureColor());
+                            break;
+                        }
+                        HostileActivityDirector activities = simulationHost != null ?
+                            simulationHost.GetComponent<HostileActivityDirector>() : null;
+                        if (activities == null)
+                        {
+                            AppendText("ATTACK  activity director unavailable", CommandFailureColor());
+                            break;
+                        }
+                        try
+                        {
+                            string id = activities.ForceAttackEvent(tokens[1],
+                                formation ? tokens[2] : null,
+                                formation ? tokens.Length == 4 ? tokens[3] : null :
+                                    tokens.Length == 3 ? tokens[2] : null);
+                            recorder?.RecordPlayerAction(command, id, true);
+                            AppendText("ATTACK  " + id + " dispatched", normalColor);
+                        }
+                        catch (System.InvalidOperationException error)
+                        {
+                            recorder?.RecordPlayerAction(command, null, false, null,
+                                error.Message);
+                            AppendText("ATTACK  " + error.Message, CommandFailureColor());
+                        }
+                    }
+                    break;
                 case "duel":
                     if (tokens.Length < 2 || tokens.Length > 4 ||
                         tokens.Length >= 3 &&
@@ -843,6 +879,8 @@ namespace Uptime.Connections
                     AppendText("DEV  notifytest im|system|burst [delay=1..30]  // authored samples", mutedColor);
                     AppendText("DEV  calltest [delay=1..30]  // sample call; not a network event", mutedColor);
                     AppendText("DEV  portscan <nodeId> | recon <nodeId>", mutedColor);
+                    AppendText("DEV  attack formation converging|diverging|staggered [target]", mutedColor);
+                    AppendText("DEV  attack backdoor|recon [target]", mutedColor);
                     AppendText("DEV  duel <nodeId> [warningSeconds] [infection|breach|worm|burst|pool:...]", mutedColor);
                     AppendText("DEV  spawn duel-auth  // completion schedules AUTH Duel", mutedColor);
                     AppendText("DEV  payload <targetNodeId> [steady|variable]", mutedColor);

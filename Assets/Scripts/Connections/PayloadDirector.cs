@@ -194,6 +194,11 @@ namespace Uptime.Connections
             route.Reverse(); return route.ToArray();
         }
 
+        // Route selection shared with coordinated formation planning. It uses the
+        // same physical-link traversal as Spawn and does not consume random draws.
+        public NodeView[] RouteFor(NodeView origin, NodeView target) =>
+            origin == null || target == null ? null : FindRoute(origin, target);
+
         public bool TryIntercept(string payloadId, string nodeId, out string error,
             string command = null)
         {
