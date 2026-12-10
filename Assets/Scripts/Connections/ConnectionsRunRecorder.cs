@@ -97,6 +97,7 @@ namespace Uptime.Connections
         public float hostileMeanIntervalSeconds;
         public float ambientIdentityHopChance;
         public float ambientIdentityReactiveChance;
+        public float ambientIdentityMaskedChance;
         public float ordinaryActivityWeight;
         public float reconnaissanceActivityWeight;
         public float payloadActivityWeight;
@@ -146,6 +147,7 @@ namespace Uptime.Connections
         public float infectorWavingWeight;
         public float infectorSpikingWeight;
         public float infectorOverloadWeight;
+        public float infectorDestinationMismatchWeight;
         public OvertThreatTuningSnapshot overtThreatTuning;
         public float phantomLoadWeight;
         public float blackoutWeight;
@@ -2132,6 +2134,7 @@ namespace Uptime.Connections
                 hostileMeanIntervalSeconds = trafficDirector.HostileMeanIntervalSeconds,
                 ambientIdentityHopChance = trafficDirector.AmbientIdentityHopChance,
                 ambientIdentityReactiveChance = trafficDirector.AmbientIdentityReactiveChance,
+                ambientIdentityMaskedChance = trafficDirector.AmbientIdentityMaskedChance,
                 legitimateArrivalPolicy = "IndependentBusinessDemand",
                 openingArrivalPolicy = trafficDirector.OpeningArrivalPolicy.ToString(),
                 openingArrivalWindowSeconds = trafficDirector.OpeningArrivalWindowSeconds,
@@ -2161,6 +2164,7 @@ namespace Uptime.Connections
                 infectorWavingWeight = trafficDirector.InfectorWavingWeight,
                 infectorSpikingWeight = trafficDirector.InfectorSpikingWeight,
                 infectorOverloadWeight = trafficDirector.InfectorOverloadWeight,
+                infectorDestinationMismatchWeight = trafficDirector.InfectorDestinationMismatchWeight,
                 overtThreatTuning = trafficDirector.CaptureOvertThreatTuning(),
                 phantomLoadWeight = trafficDirector.PhantomLoadWeight,
                 blackoutWeight = trafficDirector.BlackoutWeight,

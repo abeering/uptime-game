@@ -1501,7 +1501,8 @@ namespace Uptime.Connections
                 definition.IdentityMode != ConnectionIdentityMode.Normal && !definition.IsHostile ||
                 definition.IdentityMode == ConnectionIdentityMode.ContinuousHopping &&
                     definition.IdentityHopSeconds <= 0f ||
-                definition.IdentityMode == ConnectionIdentityMode.ReactiveMisdirection &&
+                (definition.IdentityMode == ConnectionIdentityMode.ReactiveMisdirection ||
+                 definition.IdentityMode == ConnectionIdentityMode.Masked) &&
                     definition.IdentityHopSeconds > 0f)
                 throw new InvalidOperationException(
                     "Identity behavior requires a hostile connection and a valid mode/interval.");

@@ -23,7 +23,8 @@ namespace Uptime.Connections.EditorTools
             // Historical composition witness; current Small/Advanced tuning is checked independently.
             foreach (var pair in new (string field, float value)[] { ("infectorDelayedChance",.33f), ("subtleDeliveryChance",.1f), ("benignOutlierChance",.08f),
                 ("infectorHighLoadWeight",50), ("infectorLowLoadWeight",10), ("infectorOperationWeight",15), ("infectorWorkLongWeight",10), ("infectorWavingWeight",15),
-                ("infectorSpikingWeight",0), ("infectorOverloadWeight",0) })
+                ("infectorSpikingWeight",0), ("infectorOverloadWeight",0),
+                ("infectorDestinationMismatchWeight",0) })
                 FragilityWitness.Set(director,pair.field,pair.value);
             bool oldAuto = director.AutoGenerationEnabled;
             bool oldRandomize = director.RandomizeSeed;

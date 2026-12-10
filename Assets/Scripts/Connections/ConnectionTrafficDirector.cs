@@ -105,6 +105,8 @@ namespace Uptime.Connections
         [SerializeField, Range(0f, 1f)] private float ambientIdentityHopChance = .1f;
         [Tooltip("Chance of reactive misdirection within successfully generated ordinary hostile connections.")]
         [SerializeField, Range(0f, 1f)] private float ambientIdentityReactiveChance = .1f;
+        [Tooltip("Chance of MASKED identity within successfully generated ordinary hostile connections.")]
+        [SerializeField, Range(0f, 1f)] private float ambientIdentityMaskedChance = .1f;
         [Tooltip("Optional canonical PURPOSE weights by profile ID. Built-in operations stay intact; zero disables ambient selection but not spawn <profileId>.")]
         [SerializeField] private AmbientWeightOverride[] ambientWeightOverrides;
         [Header("Hostile ambient arrivals")]
@@ -138,6 +140,7 @@ namespace Uptime.Connections
         [SerializeField, Min(0f)] private float infectorWavingWeight = 20f;
         [SerializeField, Min(0f)] private float infectorSpikingWeight = 20f;
         [SerializeField, Min(0f)] private float infectorOverloadWeight = 15f;
+        [SerializeField, Min(0f)] private float infectorDestinationMismatchWeight = 10f;
         [Header("Overt hostile LOAD patterns (provisional)")]
         [SerializeField, Min(.01f)] private float infectorHighLoadMinMultiplier = 4f;
         [SerializeField, Min(.01f)] private float infectorHighLoadMaxMultiplier = 5f;
@@ -218,13 +221,18 @@ namespace Uptime.Connections
         public float IdentityHopIntervalSeconds => identityHopIntervalSeconds;
         public float AmbientIdentityHopChance
         {
-            get { EffectiveIdentityChances(out float hop, out _); return hop; }
+            get { EffectiveIdentityChances(out float hop, out _, out _); return hop; }
             set => ambientIdentityHopChance = Mathf.Clamp01(value);
         }
         public float AmbientIdentityReactiveChance
         {
-            get { EffectiveIdentityChances(out _, out float reactive); return reactive; }
+            get { EffectiveIdentityChances(out _, out float reactive, out _); return reactive; }
             set => ambientIdentityReactiveChance = Mathf.Clamp01(value);
+        }
+        public float AmbientIdentityMaskedChance
+        {
+            get { EffectiveIdentityChances(out _, out _, out float masked); return masked; }
+            set => ambientIdentityMaskedChance = Mathf.Clamp01(value);
         }
         public float HostileMeanIntervalSeconds
         {
@@ -282,6 +290,7 @@ namespace Uptime.Connections
         public float InfectorWavingWeight => infectorWavingWeight;
         public float InfectorSpikingWeight => infectorSpikingWeight;
         public float InfectorOverloadWeight => infectorOverloadWeight;
+        public float InfectorDestinationMismatchWeight => infectorDestinationMismatchWeight;
         public float InfectorHighLoadMinMultiplier => infectorHighLoadMinMultiplier;
         public float InfectorHighLoadMaxMultiplier => infectorHighLoadMaxMultiplier;
         public OvertThreatTuningSnapshot CaptureOvertThreatTuning() => new OvertThreatTuningSnapshot
@@ -636,7 +645,7 @@ namespace Uptime.Connections
         // generation; queue dispatch remains independent of the ambient toggle.
         public ConnectionSpawnPlan QueueProfile(string profileId,
             ConnectionSpawnOverrides overrides = null, bool idHopping = false,
-            bool idReactive = false)
+            bool idReactive = false, bool idMasked = false)
         {
             if (host != null && host.RunEnded) throw new InvalidOperationException(host.RunEndedMessage);
             if (random == null) ResetDirector();
@@ -654,11 +663,13 @@ namespace Uptime.Connections
                 StringComparison.OrdinalIgnoreCase)) selected = DuelProfile();
             if (selected == null)
                 throw new InvalidOperationException("Unknown traffic profile: " + profileId);
-            if (idHopping && idReactive)
-                throw new InvalidOperationException("idhop and idreact cannot be combined.");
-            if ((idHopping || idReactive) && (!selected.isHostile || selected.purposeTemplate))
+            if ((idHopping ? 1 : 0) + (idReactive ? 1 : 0) + (idMasked ? 1 : 0) > 1)
+                throw new InvalidOperationException("Identity options cannot be combined.");
+            if ((idHopping || idReactive) && (!selected.isHostile || selected.purposeTemplate) ||
+                idMasked && !selected.isHostile &&
+                    (!selected.purposeTemplate || overrides == null))
                 throw new InvalidOperationException(
-                    "Identity behavior requires a fixed hostile profile such as basic-threat.");
+                    "Identity behavior requires a hostile profile or a purpose objective.");
             if (overrides != null)
             {
                 if (!selected.purposeTemplate)
@@ -667,8 +678,8 @@ namespace Uptime.Connections
                     throw new InvalidOperationException("Unknown objective override.");
                 if (overrides.Objective != ManualObjective.Delivery &&
                     (overrides.InfectionKind.HasValue || overrides.InfectionLoad.HasValue ||
-                     overrides.InfectionCadence.HasValue))
-                    throw new InvalidOperationException("Infection options require obj:delivery.");
+                     overrides.InfectionCadence.HasValue || overrides.ForceDestinationMismatch))
+                    throw new InvalidOperationException("Infection and mismatch options require obj:delivery.");
                 if (overrides.InfectionKind.HasValue &&
                     !Enum.IsDefined(typeof(InfectionKind), overrides.InfectionKind.Value))
                     throw new InvalidOperationException("Unknown infection type.");
@@ -691,7 +702,8 @@ namespace Uptime.Connections
                     throw new InvalidOperationException("infp:cadence requires a finite positive number.");
             }
             ConnectionSpawnPlan plan = BuildPlan(selected, host.SimulationTimeSeconds, false,
-                overrides, manualIdentityHop: idHopping, manualIdentityReactive: idReactive);
+                overrides, manualIdentityHop: idHopping, manualIdentityReactive: idReactive,
+                manualIdentityMasked: idMasked);
             if (plan == null)
                 throw new InvalidOperationException("All 260 generated connection IDs are reserved for this run.");
             QueueSpawnPlan(plan, "manual");
@@ -728,13 +740,16 @@ namespace Uptime.Connections
             // The activity category and complete recipe are already fixed. This stream
             // never advances traffic, hostile scheduling, or recipe random state.
             float roll = (float)identitySelectionRandom.NextDouble();
-            EffectiveIdentityChances(out float hop, out float reactive);
+            EffectiveIdentityChances(out float hop, out float reactive, out float masked);
             ConnectionIdentityMode mode = roll < hop ? ConnectionIdentityMode.ContinuousHopping :
                 roll < hop + reactive ? ConnectionIdentityMode.ReactiveMisdirection :
+                roll < hop + reactive + masked ? ConnectionIdentityMode.Masked :
                 ConnectionIdentityMode.Normal;
             return plan.WithAmbientIdentity(mode,
                 mode == ConnectionIdentityMode.ContinuousHopping ? identityHopIntervalSeconds : 0f,
-                mode == ConnectionIdentityMode.Normal ? 0 : IdentitySeed(seed, plan.ConnectionId),
+                mode == ConnectionIdentityMode.ContinuousHopping ||
+                mode == ConnectionIdentityMode.ReactiveMisdirection ?
+                    IdentitySeed(seed, plan.ConnectionId) : 0,
                 roll);
         }
 
@@ -748,6 +763,9 @@ namespace Uptime.Connections
             foreach (NodeResources node in host.Nodes)
             {
                 if (!IsInternalNode(node.View) || node.View == plan.Origin) continue;
+                if (plan.GenerationTrace?.mismatchedDestinationId != null &&
+                    Array.Exists(plan.GenerationTrace.legitimateDestinationIds, id =>
+                        string.Equals(id, node.View.NodeId, StringComparison.OrdinalIgnoreCase))) continue;
                 try { FindRoute(plan.Origin, node.View); result.Add(node.View); }
                 catch (InvalidOperationException) { }
             }
@@ -776,16 +794,18 @@ namespace Uptime.Connections
             return BuildPlan(profile, atTime, overtCarrier: overtBehavior);
         }
 
-        private void EffectiveIdentityChances(out float hop, out float reactive)
+        private void EffectiveIdentityChances(out float hop, out float reactive, out float masked)
         {
             hop = Mathf.Clamp01(ambientIdentityHopChance);
             reactive = Mathf.Clamp01(ambientIdentityReactiveChance);
-            float total = hop + reactive;
+            masked = Mathf.Clamp01(ambientIdentityMaskedChance);
+            float total = hop + reactive + masked;
             if (total <= 1f) return;
             // When authored values exceed 100% together, preserve their ratio and
             // assign no normal category. Metadata reports these effective chances.
             hop /= total;
             reactive /= total;
+            masked /= total;
         }
 
         public ConnectionSpawnPlan GeneratePortScanPlan(float atTime,
@@ -1068,7 +1088,8 @@ namespace Uptime.Connections
             InfectorSignature? infectorPrimary = null,
             InfectorSignature? infectorSecondary = null,
             InfectionKind? selectedInfectionKind = null, bool manualIdentityHop = false,
-            bool manualIdentityReactive = false, float? importanceChanceOverride = null, System.Random importanceStream = null,
+            bool manualIdentityReactive = false, bool manualIdentityMasked = false,
+            float? importanceChanceOverride = null, System.Random importanceStream = null,
             bool overtCarrier = false)
         {
             string id = NewId();
@@ -1105,7 +1126,8 @@ namespace Uptime.Connections
             if (selected.purposeTemplate)
                 plan = BuildPurposePlan(selected, atTime, id, route, stages, ambient,
                     overrides, forceBenign, selectedObjective, loaderStructure, loaderPattern,
-                    infectorStructure, infectorPrimary, infectorSecondary, selectedInfectionKind);
+                    infectorStructure, infectorPrimary, infectorSecondary, selectedInfectionKind,
+                    targetOverride == null && (ambient || overrides?.ForceDestinationMismatch == true));
             else plan = new ConnectionSpawnPlan(atTime, id, route, selected.id,
                 selected.claimedPurpose, stages, selected.isHostile,
                 selected.connectionBehaviors,
@@ -1114,7 +1136,10 @@ namespace Uptime.Connections
                 identitySeed: manualIdentityHop || manualIdentityReactive ? IdentitySeed(seed, id) : 0,
                 identityMode: manualIdentityReactive ? ConnectionIdentityMode.ReactiveMisdirection :
                     manualIdentityHop ? ConnectionIdentityMode.ContinuousHopping :
+                    manualIdentityMasked ? ConnectionIdentityMode.Masked :
                     ConnectionIdentityMode.Normal);
+            if (selected.purposeTemplate && manualIdentityMasked && plan.IsHostile)
+                plan = plan.WithManualIdentity(ConnectionIdentityMode.Masked);
             if (plan.IsHostile) return plan;
             float importanceRoll = (float)(importanceStream ?? importanceRandom).NextDouble();
             float importanceChance = importanceChanceOverride ?? importantConnectionChance;
@@ -1128,7 +1153,8 @@ namespace Uptime.Connections
             ConnectionSpawnOverrides overrides, bool forceBenign, string selectedObjective,
             LoaderStructure? loaderStructure, LoaderPattern? loaderPattern,
             InfectorStructure? infectorStructure, InfectorSignature? infectorPrimary,
-            InfectorSignature? infectorSecondary, InfectionKind? selectedInfectionKind)
+            InfectorSignature? infectorSecondary, InfectionKind? selectedInfectionKind,
+            bool mismatchAllowed)
         {
             bool hostile = overrides != null || ambient && !forceBenign;
             string objective = overrides != null ? overrides.Objective.ToString().ToUpperInvariant() :
@@ -1139,6 +1165,8 @@ namespace Uptime.Connections
             var selectedKeywords = new List<GeneratedKeywordSelection>();
             LoaderAttackPlan loaderAttack = null;
             InfectorGenerationRecord infector = null;
+            NodeView[] finalRoute = route;
+            string mismatchedDestinationId = null;
             if (objective == "LOADER")
             {
                 generationDecision = "LOADER";
@@ -1156,11 +1184,27 @@ namespace Uptime.Connections
             }
             else if (objective == "DELIVERY")
             {
+                if (overrides?.ForceDestinationMismatch == true)
+                {
+                    infectorStructure = InfectorStructure.Standard;
+                    infectorPrimary = InfectorSignature.DestinationMismatch;
+                    infectorSecondary = InfectorSignature.None;
+                }
+                List<NodeView[]> mismatchRoutes = mismatchAllowed ?
+                    EligibleMismatchRoutes(purpose, route[0], id, normal, overrides,
+                        selectedInfectionKind) : new List<NodeView[]>();
                 bool subtle = infectorPrimary == InfectorSignature.None ||
                     !infectorPrimary.HasValue && random.NextDouble() < subtleDeliveryChance;
                 generationDecision = subtle ? "DELIVERY_SUBTLE" : "DELIVERY_ANOMALOUS";
                 infector = ComposeInfector(stages, anomalies, selectedKeywords, subtle,
-                    infectorStructure, infectorPrimary, infectorSecondary);
+                    infectorStructure, infectorPrimary, infectorSecondary,
+                    mismatchRoutes.Count > 0);
+                if (infector.primarySignature == "destination-mismatch" ||
+                    infector.secondarySignature == "destination-mismatch")
+                {
+                    finalRoute = mismatchRoutes[random.Next(mismatchRoutes.Count)];
+                    mismatchedDestinationId = finalRoute[finalRoute.Length - 1].NodeId;
+                }
                 int last = stages.Count - 1;
                 OperationStage stage = stages[last];
                 InfectionKind kind = overrides != null ?
@@ -1188,6 +1232,11 @@ namespace Uptime.Connections
             var trace = new ConnectionGenerationTrace
             {
                 purposeId = purpose.id, objective = objective,
+                legitimateDestinationIds = (string[])EffectiveTargetIds(purpose).Clone(),
+                originalDestinationId = route[route.Length - 1].NodeId,
+                mismatchedDestinationId = mismatchedDestinationId,
+                finalDestinationId = finalRoute[finalRoute.Length - 1].NodeId,
+                finalRouteNodeIds = Array.ConvertAll(finalRoute, node => node.NodeId),
                 generationDecision = generationDecision,
                 selectedInfectionKind = stages[stages.Count - 1].InfectionPayload?.Kind.ToString(),
                 selectedInfectionLoad = stages[stages.Count - 1].InfectionPayload?.RequestedLoad ?? 0f,
@@ -1206,12 +1255,43 @@ namespace Uptime.Connections
                     hasLoadParameter = overrides.InfectionLoad.HasValue,
                     loadParameter = overrides.InfectionLoad ?? 0f,
                     hasCadenceParameter = overrides.InfectionCadence.HasValue,
-                    cadenceParameter = overrides.InfectionCadence ?? 0f
+                    cadenceParameter = overrides.InfectionCadence ?? 0f,
+                    forceDestinationMismatch = overrides.ForceDestinationMismatch
                 }
             };
-            return new ConnectionSpawnPlan(atTime, id, route, purpose.id, purpose.claimedPurpose,
+            return new ConnectionSpawnPlan(atTime, id, finalRoute, purpose.id, purpose.claimedPurpose,
                 stages.ToArray(), hostile, purpose.connectionBehaviors, trace,
                 loaderAttack: loaderAttack, naturalLoadNoise: true, naturalLoadSeed: seed);
+        }
+
+        private List<NodeView[]> EligibleMismatchRoutes(ConnectionTrafficProfile purpose,
+            NodeView origin, string id, OperationStage[] normal,
+            ConnectionSpawnOverrides overrides, InfectionKind? selectedKind)
+        {
+            var routes = new List<NodeView[]>();
+            string[] legitimate = EffectiveTargetIds(purpose);
+            var candidateStages = (OperationStage[])normal.Clone();
+            int last = candidateStages.Length - 1;
+            candidateStages[last] = Changed(candidateStages[last],
+                effect: CompletionEffect.InfectionDelivery,
+                payload: Payload(overrides?.InfectionKind ?? selectedKind ?? InfectionKind.PhantomLoad,
+                    overrides));
+            foreach (NodeResources node in host.Nodes)
+            {
+                NodeView target = node?.View;
+                if (target == null || target == origin || !IsInternalNode(target) ||
+                    Array.Exists(legitimate, targetId => string.Equals(targetId, target.NodeId,
+                        StringComparison.OrdinalIgnoreCase))) continue;
+                try
+                {
+                    NodeView[] route = FindRoute(origin, target);
+                    host.ValidatePlan(new ConnectionSpawnPlan(0f, id, route, purpose.id,
+                        purpose.claimedPurpose, candidateStages, true));
+                    routes.Add(route);
+                }
+                catch (InvalidOperationException) { }
+            }
+            return routes;
         }
 
         private LoaderAttackPlan ComposeLoader(List<OperationStage> stages, NodeView target,
@@ -1282,7 +1362,8 @@ namespace Uptime.Connections
         private InfectorGenerationRecord ComposeInfector(List<OperationStage> stages,
             List<string> anomalies, List<GeneratedKeywordSelection> selectedKeywords,
             bool subtle, InfectorStructure? forcedStructure,
-            InfectorSignature? forcedPrimary, InfectorSignature? forcedSecondary)
+            InfectorSignature? forcedPrimary, InfectorSignature? forcedSecondary,
+            bool mismatchAvailable)
         {
             float normalNominal = NominalSeconds(stages);
             var normalSources = new List<int>();
@@ -1307,9 +1388,11 @@ namespace Uptime.Connections
                     normalSources.Add(normalSources[normalSources.Count - 1]);
                     earliestChange = stages.Count - 1;
                 }
-                primary = forcedPrimary ?? ChooseInfectorSignature(InfectorSignature.None);
+                primary = forcedPrimary ?? ChooseInfectorSignature(InfectorSignature.None, mismatchAvailable);
                 if (primary == InfectorSignature.None)
                     throw new ArgumentException("An anomalous INFECTOR needs a signature.");
+                if (primary == InfectorSignature.DestinationMismatch && !mismatchAvailable)
+                    throw new InvalidOperationException("No eligible mismatched destination for this PURPOSE.");
                 earliestChange = Mathf.Min(earliestChange,
                     ApplyInfectorSignature(stages, normalSources, structure, primary));
                 anomalies.Add(SignatureId(primary));
@@ -1317,11 +1400,13 @@ namespace Uptime.Connections
                     selectedKeywords.Add(TemporalSelection(primary, earliestChange));
                 if (forcedSecondary.HasValue || random.NextDouble() < secondAnomalyChance)
                 {
-                    secondary = forcedSecondary ?? ChooseInfectorSignature(primary);
+                    secondary = forcedSecondary ?? ChooseInfectorSignature(primary, mismatchAvailable);
                     if (secondary != InfectorSignature.None)
                     {
                         if (!CompatibleSignatures(primary, secondary))
                             throw new ArgumentException("INFECTOR signatures conflict.");
+                        if (secondary == InfectorSignature.DestinationMismatch && !mismatchAvailable)
+                            throw new InvalidOperationException("No eligible mismatched destination for this PURPOSE.");
                         int generatedTemporalIndex = IsTemporal(primary) ?
                             selectedKeywords[0].operationIndex : -1;
                         int secondaryIndex = ApplyInfectorSignature(stages, normalSources, structure, secondary,
@@ -1416,7 +1501,8 @@ namespace Uptime.Connections
             };
         }
 
-        private InfectorSignature ChooseInfectorSignature(InfectorSignature previous)
+        private InfectorSignature ChooseInfectorSignature(InfectorSignature previous,
+            bool mismatchAvailable)
         {
             float high = CompatibleSignatures(previous, InfectorSignature.HighLoad) ?
                 Mathf.Max(0f, infectorHighLoadWeight) : 0f;
@@ -1432,7 +1518,10 @@ namespace Uptime.Connections
                 Mathf.Max(0f, infectorSpikingWeight) : 0f;
             float overload = CompatibleSignatures(previous, InfectorSignature.Overload) ?
                 Mathf.Max(0f, infectorOverloadWeight) : 0f;
-            float total = high + low + operation + work + waving + spiking + overload;
+            float mismatch = mismatchAvailable &&
+                CompatibleSignatures(previous, InfectorSignature.DestinationMismatch) ?
+                    Mathf.Max(0f, infectorDestinationMismatchWeight) : 0f;
+            float total = high + low + operation + work + waving + spiking + overload + mismatch;
             if (total <= 0f)
             {
                 // An optional secondary signature may have no compatible authored choice (e.g. WAVING-only remainder).
@@ -1446,7 +1535,8 @@ namespace Uptime.Connections
                 draw < high + low + operation + work ? InfectorSignature.WorkLong :
                 draw < high + low + operation + work + waving ? InfectorSignature.Waving :
                 draw < high + low + operation + work + waving + spiking ? InfectorSignature.Spiking :
-                InfectorSignature.Overload;
+                draw < high + low + operation + work + waving + spiking + overload || mismatch <= 0f ?
+                    InfectorSignature.Overload : InfectorSignature.DestinationMismatch;
         }
 
         private static bool CompatibleSignatures(InfectorSignature first, InfectorSignature next) =>
@@ -1457,7 +1547,9 @@ namespace Uptime.Connections
               next == InfectorSignature.WorkLong &&
                   (first == InfectorSignature.HighLoad || first == InfectorSignature.LowLoad) ||
               first == InfectorSignature.OperationDeviation &&
-                  next == InfectorSignature.OperationDeviation);
+                  next == InfectorSignature.OperationDeviation ||
+              first == InfectorSignature.DestinationMismatch &&
+                  next == InfectorSignature.DestinationMismatch);
 
         private static bool IsLoadSignature(InfectorSignature signature) =>
             signature == InfectorSignature.HighLoad || signature == InfectorSignature.LowLoad ||
@@ -1477,6 +1569,8 @@ namespace Uptime.Connections
             OperationStage stage = stages[index];
             switch (signature)
             {
+                case InfectorSignature.DestinationMismatch:
+                    return 0;
                 case InfectorSignature.HighLoad:
                     float highLoad = stage.DesiredLoad * Range(infectorHighLoadMinMultiplier,
                         infectorHighLoadMaxMultiplier);
@@ -1545,7 +1639,8 @@ namespace Uptime.Connections
             signature == InfectorSignature.WorkLong ? "work-deviation" :
             signature == InfectorSignature.Waving ? "waving" :
             signature == InfectorSignature.Spiking ? "spiking" :
-            signature == InfectorSignature.Overload ? "overload" : "none";
+            signature == InfectorSignature.Overload ? "overload" :
+            signature == InfectorSignature.DestinationMismatch ? "destination-mismatch" : "none";
 
         private OperationStage AttachInfectorTemporal(OperationStage stage,
             InfectorSignature signature)

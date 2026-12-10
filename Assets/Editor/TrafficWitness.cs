@@ -64,10 +64,15 @@ namespace Uptime.Connections.EditorTools
                     Check(plan.Route.Length >= 2 && plan.Origin.NodeId == "EXT1" &&
                         plan.Target == plan.Route[plan.Route.Length - 1], "generated valid route");
                     ConnectionTrafficProfile profile = director.Profiles.First(p => p.id == plan.ProfileId);
+                    string[] legitimateTargets = director.EffectiveTargetIds(profile);
                     Check(profile.purposeTemplate && plan.GenerationTrace != null &&
                         plan.GenerationTrace.purposeId == profile.id &&
-                        plan.Target.NodeId == profile.eligibleTargetIds[0],
-                        "ambient plan uses purpose target and records generation decision");
+                        plan.GenerationTrace.legitimateDestinationIds.SequenceEqual(legitimateTargets) &&
+                        (plan.GenerationTrace.mismatchedDestinationId == null ?
+                            legitimateTargets.Contains(plan.Target.NodeId) :
+                            plan.GenerationTrace.mismatchedDestinationId == plan.Target.NodeId &&
+                            !legitimateTargets.Contains(plan.Target.NodeId)),
+                        "ambient plan uses a legal purpose target or records a mismatch");
                     Check(plan.GenerationTrace.normalOperations.Length == profile.operations.Length,
                         "sampled normal operation count");
                     for (int stageIndex = 0; stageIndex < profile.operations.Length; stageIndex++)

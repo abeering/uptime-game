@@ -221,6 +221,8 @@ namespace Uptime.Connections.EditorTools
                      ambient.IdentityMode == ConnectionIdentityMode.ContinuousHopping &&
                         ambient.IdentityHopSeconds == 2f ||
                      ambient.IdentityMode == ConnectionIdentityMode.ReactiveMisdirection &&
+                        ambient.IdentityHopSeconds == 0f ||
+                     ambient.IdentityMode == ConnectionIdentityMode.Masked &&
                         ambient.IdentityHopSeconds == 0f),
                     scene + " ambient ordinary identity mode is explicit");
                 Debug.Log("IdHoppingWitness PASS: " + scene);

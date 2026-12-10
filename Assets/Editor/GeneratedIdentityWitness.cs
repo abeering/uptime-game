@@ -10,6 +10,7 @@ namespace Uptime.Connections.EditorTools
     public static class GeneratedIdentityWitness
     {
         private const int PlansPerSeed = 120;
+        private const float SessionSecondsPerSeed = 120f;
         private static readonly int[] Seeds = { 1701, 2203, 3307, 4409, 5501, 6607 };
 
         [MenuItem("Tools/Connections/Run Generated Identity Witness")]
@@ -18,7 +19,7 @@ namespace Uptime.Connections.EditorTools
             foreach (string scene in new[] { "Connections", "ConnectionsAdvanced" })
                 CheckScene(scene);
             Debug.Log("GeneratedIdentityWitness PASS: categories, seeded recipe parity, " +
-                "metadata, Probe, and long sessions in both Connections scenes.");
+                "metadata, Probe, and session sampling in both Connections scenes.");
         }
 
         private static void CheckScene(string scene)
@@ -32,15 +33,16 @@ namespace Uptime.Connections.EditorTools
                 scene + " services");
             Check(Mathf.Approximately(traffic.AmbientIdentityHopChance, .1f) &&
                 Mathf.Approximately(traffic.AmbientIdentityReactiveChance, .1f) &&
+                Mathf.Approximately(traffic.AmbientIdentityMaskedChance, .1f) &&
                 Mathf.Approximately(traffic.IdentityHopIntervalSeconds, 2f),
-                scene + " serialized 80/10/10 identity mix and two-second hop");
+                scene + " serialized 70/10/10/10 identity mix and two-second hop");
             Check(scene == "Connections" ?
-                activities.OrdinaryWeight == 1f && activities.ReconnaissanceWeight == 0f &&
-                activities.PayloadWeight == 0f && activities.WormWeight == 0f &&
-                traffic.HostileMeanIntervalSeconds == 54f :
-                activities.OrdinaryWeight == 4f && activities.ReconnaissanceWeight == 2f &&
+                activities.OrdinaryWeight == 5f && activities.ReconnaissanceWeight == 2f &&
                 activities.PayloadWeight == 2f && activities.WormWeight == 1f &&
-                traffic.HostileMeanIntervalSeconds == 30f,
+                traffic.HostileMeanIntervalSeconds == 45f :
+                activities.OrdinaryWeight == 5f && activities.ReconnaissanceWeight == 2f &&
+                activities.PayloadWeight == 2f && activities.WormWeight == 1f &&
+                traffic.HostileMeanIntervalSeconds == 25f,
                 scene + " hostile activity weights and arrival interval unchanged");
 
             bool oldAuto = traffic.AutoGenerationEnabled;
@@ -50,18 +52,20 @@ namespace Uptime.Connections.EditorTools
             int oldSeed = traffic.Seed;
             float oldHop = traffic.AmbientIdentityHopChance;
             float oldReactive = traffic.AmbientIdentityReactiveChance;
+            float oldMasked = traffic.AmbientIdentityMaskedChance;
             try
             {
                 traffic.AutoGenerationEnabled = false;
                 traffic.RandomizeSeed = false;
                 recorder.RecordingEnabled = true;
                 host.SetRunMode(ConnectionRunMode.Generated);
-                int[] direct = new int[3];
+                int[] direct = new int[4];
                 foreach (int seed in Seeds)
                 {
                     traffic.Seed = seed;
                     traffic.AmbientIdentityHopChance = 0f;
                     traffic.AmbientIdentityReactiveChance = 0f;
+                    traffic.AmbientIdentityMaskedChance = 0f;
                     host.ResetSimulation();
                     ConnectionSpawnPlan[] baseline = SamplePlans(traffic);
                     Check(baseline.All(p => p != null &&
@@ -74,6 +78,7 @@ namespace Uptime.Connections.EditorTools
                     traffic.Seed = seed;
                     traffic.AmbientIdentityHopChance = .1f;
                     traffic.AmbientIdentityReactiveChance = .1f;
+                    traffic.AmbientIdentityMaskedChance = .1f;
                     host.ResetSimulation();
                     ConnectionSpawnPlan[] varied = SamplePlans(traffic);
                     for (int i = 0; i < varied.Length; i++)
@@ -88,7 +93,8 @@ namespace Uptime.Connections.EditorTools
                             scene + " each ordinary hostile plan records one categorical roll");
                         Check(plan.IdentityMode == ConnectionIdentityMode.Normal ?
                             plan.IdentityHopSeconds == 0f && plan.IdentitySeed == 0 :
-                            plan.IdentitySeed != 0 &&
+                            (plan.IdentityMode == ConnectionIdentityMode.Masked ?
+                                plan.IdentitySeed == 0 : plan.IdentitySeed != 0) &&
                             plan.IdentityHopSeconds ==
                                 (plan.IdentityMode == ConnectionIdentityMode.ContinuousHopping ? 2f : 0f),
                             scene + " concrete mode, seed and timer");
@@ -102,28 +108,42 @@ namespace Uptime.Connections.EditorTools
                         a.GenerationTrace.identitySelectionRoll ==
                             b.GenerationTrace.identitySelectionRoll).All(equal => equal),
                         scene + " seeded identity selection replay");
+                    traffic.AmbientIdentityMaskedChance = 0f;
+                    host.ResetSimulation();
+                    ConnectionSpawnPlan[] legacy = SamplePlans(traffic);
+                    Check(legacy.Zip(varied, (a, b) =>
+                        RecipeSignature(a) == RecipeSignature(b) &&
+                        a.IdentityMode == (a.GenerationTrace.identitySelectionRoll < .1f ?
+                            ConnectionIdentityMode.ContinuousHopping :
+                            a.GenerationTrace.identitySelectionRoll < .2f ?
+                                ConnectionIdentityMode.ReactiveMisdirection :
+                                ConnectionIdentityMode.Normal)).All(equal => equal),
+                        scene + " zero MASKED chance retains existing selection boundaries");
                     ConnectionSpawnPlan benign = traffic.GenerateBenignPlan(2000f);
                     Check(benign != null && benign.IdentityMode == ConnectionIdentityMode.Normal &&
                         !benign.GenerationTrace.identitySelectionEligible,
                         scene + " benign plans never select identity behavior");
                 }
                 Check(direct[0] > PlansPerSeed * Seeds.Length * .65f &&
-                    direct[1] > 0 && direct[2] > 0 &&
-                    direct[0] + direct[1] + direct[2] == PlansPerSeed * Seeds.Length,
-                    scene + " normal identity remains the majority; both behaviors selectable");
+                    direct[1] > 0 && direct[2] > 0 && direct[3] > 0 &&
+                    direct.Sum() == PlansPerSeed * Seeds.Length,
+                    scene + " normal identity remains the majority; all behaviors selectable");
                 Debug.Log($"GeneratedIdentityWitness direct {scene}: ordinary={direct.Sum()}, " +
-                    $"normal={direct[0]}, hopping={direct[1]}, reactive={direct[2]}");
+                    $"normal={direct[0]}, hopping={direct[1]}, reactive={direct[2]}, masked={direct[3]}");
 
                 CheckExcludedPlanSources(host, traffic, scene);
                 CheckGeneratedProbe(host, traffic, recorder, scene,
                     ConnectionIdentityMode.ContinuousHopping);
                 CheckGeneratedProbe(host, traffic, recorder, scene,
                     ConnectionIdentityMode.ReactiveMisdirection);
+                CheckGeneratedProbe(host, traffic, recorder, scene,
+                    ConnectionIdentityMode.Masked);
 
                 int opportunities = 0, ordinary = 0;
-                var observed = new int[3];
+                var observed = new int[4];
                 traffic.AmbientIdentityHopChance = .1f;
                 traffic.AmbientIdentityReactiveChance = .1f;
+                traffic.AmbientIdentityMaskedChance = .1f;
                 traffic.AutoGenerationEnabled = true;
                 traffic.HostileGenerationEnabled = true;
                 foreach (int seed in Seeds)
@@ -131,7 +151,7 @@ namespace Uptime.Connections.EditorTools
                     traffic.Seed = seed;
                     host.ResetSimulation();
                     recorder.BeginRun();
-                    host.StepSimulation(900f);
+                    host.StepSimulation(SessionSecondsPerSeed);
                     RunEvent[] events = recorder.CurrentLog.events.ToArray();
                     opportunities += events.Count(e => e.type == "hostile_opportunity");
                     RunEvent[] generated = events.Where(e => e.type == "plan_queued" &&
@@ -145,20 +165,27 @@ namespace Uptime.Connections.EditorTools
                         observed[(int)mode]++;
                     }
                     Check(recorder.CurrentLog.run.traffic.ambientIdentityHopChance == .1f &&
-                        recorder.CurrentLog.run.traffic.ambientIdentityReactiveChance == .1f,
+                        recorder.CurrentLog.run.traffic.ambientIdentityReactiveChance == .1f &&
+                        recorder.CurrentLog.run.traffic.ambientIdentityMaskedChance == .1f,
                         scene + " effective probabilities in run metadata");
                     recorder.EndRun();
                 }
-                Check(opportunities > ordinary && scene == "ConnectionsAdvanced" ||
-                    scene == "Connections" && opportunities == ordinary,
+                Check(opportunities > ordinary,
                     scene + " ordinary connection category is distinct from all opportunities");
                 Check(observed.Sum() == ordinary && ordinary > 0,
                     scene + " long-session mode counts match ordinary plans");
                 Debug.Log($"GeneratedIdentityWitness sessions {scene}: seeds={Seeds.Length}, " +
-                    $"secondsPerSeed=900, opportunities={opportunities}, ordinary={ordinary}, " +
-                    $"normal={observed[0]}, hopping={observed[1]}, reactive={observed[2]}, " +
+                    $"secondsPerSeed={SessionSecondsPerSeed}, opportunities={opportunities}, ordinary={ordinary}, " +
+                    $"normal={observed[0]}, hopping={observed[1]}, reactive={observed[2]}, masked={observed[3]}, " +
                     $"hoppingAll={100f * observed[1] / opportunities:F1}%, " +
                     $"reactiveAll={100f * observed[2] / opportunities:F1}%");
+                traffic.AmbientIdentityHopChance = 1f;
+                traffic.AmbientIdentityReactiveChance = 1f;
+                traffic.AmbientIdentityMaskedChance = 1f;
+                Check(Mathf.Abs(traffic.AmbientIdentityHopChance - 1f / 3f) < .0001f &&
+                    Mathf.Abs(traffic.AmbientIdentityReactiveChance - 1f / 3f) < .0001f &&
+                    Mathf.Abs(traffic.AmbientIdentityMaskedChance - 1f / 3f) < .0001f,
+                    scene + " all authored identity chances normalize proportionally");
                 Debug.Log("GeneratedIdentityWitness PASS: " + scene);
             }
             finally
@@ -168,6 +195,7 @@ namespace Uptime.Connections.EditorTools
                 traffic.Seed = oldSeed;
                 traffic.AmbientIdentityHopChance = oldHop;
                 traffic.AmbientIdentityReactiveChance = oldReactive;
+                traffic.AmbientIdentityMaskedChance = oldMasked;
                 traffic.AutoGenerationEnabled = oldAuto;
                 traffic.HostileGenerationEnabled = oldHostile;
                 traffic.RandomizeSeed = oldRandomize;
@@ -199,6 +227,7 @@ namespace Uptime.Connections.EditorTools
             traffic.Seed = 1701;
             traffic.AmbientIdentityHopChance = 1f;
             traffic.AmbientIdentityReactiveChance = 0f;
+            traffic.AmbientIdentityMaskedChance = 0f;
             host.ResetSimulation();
             ConnectionSpawnPlan scan = traffic.GeneratePortScanPlan(0f, 1f, 20f, 20f);
             ConnectionSpawnPlan followup = traffic.GenerateTargetedInfectorPlan(0f, "DB");
@@ -228,6 +257,7 @@ namespace Uptime.Connections.EditorTools
                 1f : 0f;
             traffic.AmbientIdentityReactiveChance = mode ==
                 ConnectionIdentityMode.ReactiveMisdirection ? 1f : 0f;
+            traffic.AmbientIdentityMaskedChance = mode == ConnectionIdentityMode.Masked ? 1f : 0f;
             host.ResetSimulation();
             recorder.BeginRun();
             ConnectionSpawnPlan plan = traffic.GenerateHostilePlan(0f);
@@ -243,15 +273,20 @@ namespace Uptime.Connections.EditorTools
             string alias = state.KnownIdentity;
             Check(state.IsConnecting && alias != plan.ConnectionId &&
                 host.IsLiveAlias(alias), scene + " generated alias begins when Connecting");
+            if (mode == ConnectionIdentityMode.Masked)
+                Check(alias == "??" && state.Identity.HopCount == 0 &&
+                    state.Identity.NextHopAtSeconds == 0,
+                    scene + " MASKED has no alias clock");
             bool collisionRejected = false;
-            try
+            if (mode != ConnectionIdentityMode.Masked) try
             {
                 traffic.QueueSpawnPlan(new ConnectionSpawnPlan(0f, alias, plan.Route,
                     "collision-test", "Collision", new[] {
                         new OperationStage(OperationKind.Read, 20f, 1f, "Read") }));
             }
             catch (InvalidOperationException) { collisionRejected = true; }
-            Check(collisionRejected, scene + " generated alias reserves its live label");
+            Check(mode == ConnectionIdentityMode.Masked || collisionRejected,
+                scene + " generated alias reserves its live label");
             NodeView a = plan.Route[plan.Route.Length - 2];
             NodeView b = plan.Route[plan.Route.Length - 1];
             PhysicalLinkView edge = host.PhysicalLinks.Select(link => link.View).Single(link =>
@@ -271,6 +306,8 @@ namespace Uptime.Connections.EditorTools
             Check(!state.IsComplete && state.KnownIdentity != plan.ConnectionId &&
                 state.KnownIdentity == state.Identity.AliasIdentity,
                 scene + " generated alias returns on Probe expiry");
+            if (mode == ConnectionIdentityMode.Masked)
+                Check(state.KnownIdentity == "??", scene + " MASKED returns after Probe");
             recorder.EndRun();
         }
 

@@ -10419,6 +10419,7 @@ MonoBehaviour:
   identityHopIntervalSeconds: 2
   ambientIdentityHopChance: 0.1
   ambientIdentityReactiveChance: 0.1
+  ambientIdentityMaskedChance: 0.1
   ambientWeightOverrides: []
   hostileGenerationEnabled: 1
   hostileMeanIntervalSeconds: 45
@@ -10452,6 +10453,7 @@ MonoBehaviour:
   infectorWavingWeight: 25
   infectorSpikingWeight: 25
   infectorOverloadWeight: 15
+  infectorDestinationMismatchWeight: 10
   phantomLoadWeight: 1
   blackoutWeight: 1
   spawnerWeight: 1
