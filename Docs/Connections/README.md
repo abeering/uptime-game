@@ -47,6 +47,8 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Working designs, not implemented contracts
 
+- [Node interactions & functional topology](connections-node-interactions-functional-topology.md) — December 10 playtest design: DB table maintenance, concurrent PURPOSE optimization as a candidate API FAST LANE replacement, exploratory WEB ingress control, and type-specific topology generation/growth. CACHE is the successful existing reference; new mechanics remain unimplemented.
+
 - [Ambient hostile clustering](connections-ambient-hostile-activity-v2.md#future-experiment-clustered-hostile-opportunities) — future mixed-activity clumps/lulls with volume separate from burstiness; existing hostile timing is already exponential.
 - [SIGNALING — one-shot completion tell](THREATS.md#keyword-idea-signaling-one-shot-completion-tell) — speculative requested-LOAD burst adjacent to harmful completion; a retrospective tell, not an extra interception window.
 - [Company traffic rhythm and connection shape](../Design/company-designs.md#company-traffic-rhythm--connection-shape-exploratory) — ecommerce, financial, enterprise and streaming examples; future business identity through normal traffic, not approved archetypes or adaptive demand.
