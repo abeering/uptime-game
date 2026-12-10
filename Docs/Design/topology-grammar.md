@@ -1,5 +1,7 @@
 # TOPOLOGY GRAMMAR – V1 (CONSTRAINED GENERATION)
 
+**Connections follow-up (December 10, 2026):** See [Node interactions & functional topology](../Connections/connections-node-interactions-functional-topology.md#functional-topology-grammar-and-growth) for newer type-specific structural requirements, traffic/route/concurrency validation, and growth that adds operational capabilities (including local insertion of transit nodes). The grammar below is retained as an earlier shared proposal; its exact roles, patterns and numeric limits are not automatically adopted for Connections.
+
 ---
 
 # PURPOSE
