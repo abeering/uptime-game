@@ -61,6 +61,23 @@ Knobs to explore include connection arrival rate and burstiness, lifetime, numbe
 
 ---
 
+# TEACHING LEGITIMATE TRAFFIC SACRIFICE (EXPLORATORY)
+
+December 9, 2026 — Run V0 playtest observation. At high congestion, the operator discovered that `load api` could identify expensive non-IMPORTANT legitimate connections worth killing to free capacity for the remaining work. This is a meaningful operational decision, not merely a failed threat investigation.
+
+**Teach early that KILL is a traffic-management tool as well as a defense against hostile connections.** A legitimate connection is not necessarily worth preserving at all costs. Deliberately accepting one ordinary business failure can be preferable to allowing congestion to cause several failures, lose IMPORTANT work, or end employment. Preserve the ordinary failure cost and foregone CREDIT of a killed legitimate job; this is a trade-off, not a free cancellation or an instruction to routinely kill benign traffic.
+
+A possible first-company onboarding moment:
+
+- Introduce an intentionally irritating, comically pointless but genuinely legitimate PURPOSE (e.g. "Historical Spreadsheet Formatting" or "Executive Dashboard Color Recalculation"). Establish enough company context that the player already resents the waste of resources.
+- This particular PURPOSE is never IMPORTANT, but consumes substantial LOAD. Give the player a readable, manageable situation where it competes with more worthwhile business work and killing it is a reasonable, demonstrably beneficial response.
+- Let the player see the released capacity and recovery of the surviving work through the existing network and diagnostic tools. No new cancellation command or special immunity from failure accounting is needed.
+- A truthful reactive IM from Ted in Accounting could acknowledge the cancellation: "wtf?" The joke is that a disgruntled employee's priorities need not align with the operator's priorities. This can teach both traffic triage and the company's personality.
+
+The PURPOSE names, exact scenario, timing, and dialogue are illustrative, not finalized content. This is a future company-content / onboarding idea; it does not require an additional importance tier, changes to CREDIT or failure accounting, or implementation during Run V0. See also [communications as a soft tutorial and human feedback layer](notifications.md).
+
+---
+
 # BUSINESS CONCEPTS
 
 ## 1. High-Frequency Trading Firm
