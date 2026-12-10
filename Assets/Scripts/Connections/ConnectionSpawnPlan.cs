@@ -10,15 +10,17 @@ namespace Uptime.Connections
         public InfectionKind? InfectionKind { get; }
         public float? InfectionLoad { get; }
         public float? InfectionCadence { get; }
+        public bool ForceDestinationMismatch { get; }
 
         public ConnectionSpawnOverrides(ManualObjective objective,
             InfectionKind? infectionKind = null, float? infectionLoad = null,
-            float? infectionCadence = null)
+            float? infectionCadence = null, bool forceDestinationMismatch = false)
         {
             Objective = objective;
             InfectionKind = infectionKind;
             InfectionLoad = infectionLoad;
             InfectionCadence = infectionCadence;
+            ForceDestinationMismatch = forceDestinationMismatch;
         }
     }
 
@@ -120,11 +122,21 @@ namespace Uptime.Connections
         }
 
         // Only the traffic generator exposes retargeting; its validation preserves legal hostile routes.
-        internal ConnectionSpawnPlan WithHostileRoute(NodeView[] route) => new ConnectionSpawnPlan(
-            ScheduledSpawnTime, ConnectionId, route, ProfileId, ClaimedPurpose, Operations,
-            IsHostile, ConnectionBehaviors, GenerationTrace, ParentNodeId, ParentConnectionId,
-            ParentInfectionAppliedAtSeconds, LoaderAttack, NaturalLoadNoise, NaturalLoadSeed,
-            HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
+        internal ConnectionSpawnPlan WithHostileRoute(NodeView[] route)
+        {
+            ConnectionGenerationTrace trace = GenerationTrace?.Copy();
+            if (trace != null)
+            {
+                trace.finalDestinationId = route[route.Length - 1].NodeId;
+                trace.finalRouteNodeIds = Array.ConvertAll(route, node => node.NodeId);
+            }
+            return new ConnectionSpawnPlan(ScheduledSpawnTime, ConnectionId, route, ProfileId,
+                ClaimedPurpose, Operations, IsHostile, ConnectionBehaviors, trace, ParentNodeId,
+                ParentConnectionId, ParentInfectionAppliedAtSeconds, LoaderAttack,
+                NaturalLoadNoise, NaturalLoadSeed, HostileEventId, IdentityHopSeconds,
+                IdentitySeed, IdentityMode, BusinessWorkValue, Importance,
+                ImportanceSelectionRoll, ImportanceSelectionChance);
+        }
 
         public ConnectionSpawnPlan ForEvent(string eventId) => new ConnectionSpawnPlan(
             ScheduledSpawnTime, ConnectionId, Route, ProfileId, ClaimedPurpose,
@@ -149,6 +161,14 @@ namespace Uptime.Connections
                 LoaderAttack, NaturalLoadNoise, NaturalLoadSeed, HostileEventId,
                 hopSeconds, aliasSeed, mode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
         }
+
+        public ConnectionSpawnPlan WithManualIdentity(ConnectionIdentityMode mode) =>
+            new ConnectionSpawnPlan(ScheduledSpawnTime, ConnectionId, Route, ProfileId,
+                ClaimedPurpose, Operations, IsHostile, ConnectionBehaviors, GenerationTrace,
+                ParentNodeId, ParentConnectionId, ParentInfectionAppliedAtSeconds,
+                LoaderAttack, NaturalLoadNoise, NaturalLoadSeed, HostileEventId, 0f, 0,
+                mode, BusinessWorkValue, Importance, ImportanceSelectionRoll,
+                ImportanceSelectionChance);
 
         // Explicit assignment for authored requests and future company events; no live mutation.
         public ConnectionSpawnPlan WithBusinessImportance(BusinessImportance importance,
@@ -183,7 +203,7 @@ namespace Uptime.Connections
     public enum LoaderStructure { Single, Delayed }
     public enum LoaderPattern { Immediate, Overload, Spiking }
     public enum InfectorStructure { Standard, Delayed }
-    public enum InfectorSignature { None, HighLoad, LowLoad, OperationDeviation, WorkLong, Waving, Spiking, Overload }
+    public enum InfectorSignature { None, HighLoad, LowLoad, OperationDeviation, WorkLong, Waving, Spiking, Overload, DestinationMismatch }
 
     // Internal generation evidence; the concrete operation plan remains authoritative.
     [Serializable]
@@ -245,6 +265,11 @@ namespace Uptime.Connections
         public bool identitySelectionEligible;
         public float identitySelectionRoll;
         public string identitySelectionMode;
+        public string[] legitimateDestinationIds;
+        public string originalDestinationId;
+        public string mismatchedDestinationId;
+        public string finalDestinationId;
+        public string[] finalRouteNodeIds;
         // Explains whether anomaly omission was intentional, and distinguishes benign outliers.
         public string generationDecision;
         public string selectedInfectionKind;
@@ -265,6 +290,11 @@ namespace Uptime.Connections
             identitySelectionEligible = identitySelectionEligible,
             identitySelectionRoll = identitySelectionRoll,
             identitySelectionMode = identitySelectionMode,
+            legitimateDestinationIds = legitimateDestinationIds != null ? (string[])legitimateDestinationIds.Clone() : null,
+            originalDestinationId = originalDestinationId,
+            mismatchedDestinationId = mismatchedDestinationId,
+            finalDestinationId = finalDestinationId,
+            finalRouteNodeIds = finalRouteNodeIds != null ? (string[])finalRouteNodeIds.Clone() : null,
             generationDecision = generationDecision,
             selectedInfectionKind = selectedInfectionKind,
             selectedInfectionLoad = selectedInfectionLoad,
@@ -322,12 +352,14 @@ namespace Uptime.Connections
         public float loadParameter;
         public bool hasCadenceParameter;
         public float cadenceParameter;
+        public bool forceDestinationMismatch;
 
         public ForcedGenerationOptions Copy() => new ForcedGenerationOptions
         {
             objective = objective, infectionType = infectionType,
             hasLoadParameter = hasLoadParameter, loadParameter = loadParameter,
-            hasCadenceParameter = hasCadenceParameter, cadenceParameter = cadenceParameter
+            hasCadenceParameter = hasCadenceParameter, cadenceParameter = cadenceParameter,
+            forceDestinationMismatch = forceDestinationMismatch
         };
     }
 

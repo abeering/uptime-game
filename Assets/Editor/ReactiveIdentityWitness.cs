@@ -161,7 +161,7 @@ namespace Uptime.Connections.EditorTools
 
                 var changes = recorder.CurrentLog.events.Where(e =>
                     e.type == "identity_alias_changed" && e.connectionId == "r1" &&
-                    e.attemptedIdentity != null).ToArray();
+                    !string.IsNullOrEmpty(e.attemptedIdentity)).ToArray();
                 Check(changes.Length == 2 && changes[0].previousIdentity == initial &&
                     changes[0].advertisedIdentity == replacement &&
                     changes[0].command == "kill" && changes[0].actionSequence > 0 &&

@@ -2,7 +2,7 @@ using System;
 
 namespace Uptime.Connections
 {
-    public enum ConnectionIdentityMode { Normal, ContinuousHopping, ReactiveMisdirection }
+    public enum ConnectionIdentityMode { Normal, ContinuousHopping, ReactiveMisdirection, Masked }
 
     // Only the advertised label changes. ConnectionId remains the simulation key.
     public sealed class ConnectionIdentityRuntime
@@ -27,7 +27,7 @@ namespace Uptime.Connections
             mode = identityMode == ConnectionIdentityMode.Normal && intervalSeconds > 0f ?
                 ConnectionIdentityMode.ContinuousHopping : identityMode;
             AliasIdentity = connectionId;
-            if (mode == ConnectionIdentityMode.Normal) return;
+            if (mode == ConnectionIdentityMode.Normal || mode == ConnectionIdentityMode.Masked) return;
             aliases = new string[Letters.Length * Digits.Length];
             for (int i = 0; i < aliases.Length; i++)
                 aliases[i] = new string(new[] { Letters[i / Digits.Length],
@@ -42,7 +42,7 @@ namespace Uptime.Connections
 
         public ConnectionIdentityMode Mode => mode;
         public bool IsHopping => mode == ConnectionIdentityMode.ContinuousHopping;
-        public bool IsDisguised => aliases != null;
+        public bool IsDisguised => mode != ConnectionIdentityMode.Normal;
         public bool Started => started;
         public bool IsRevealed => revealed;
         public string AliasIdentity { get; private set; }
@@ -54,6 +54,11 @@ namespace Uptime.Connections
         {
             if (!IsDisguised || started) return false;
             started = true;
+            if (mode == ConnectionIdentityMode.Masked)
+            {
+                AliasIdentity = "??";
+                return true;
+            }
             if (IsHopping) nextHopAt = now + hopSeconds;
             return ChangeAlias(available);
         }

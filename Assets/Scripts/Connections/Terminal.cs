@@ -695,7 +695,7 @@ namespace Uptime.Connections
                 case "spawn":
                     if (!TryParseSpawn(tokens, out string profileId,
                         out ConnectionSpawnOverrides spawnOverrides, out bool idHopping,
-                        out bool idReactive,
+                        out bool idReactive, out bool idMasked,
                         out string spawnError))
                         AppendText(spawnError, CommandFailureColor());
                     else if (trafficDirector == null || simulationHost == null)
@@ -705,7 +705,7 @@ namespace Uptime.Connections
                         try
                         {
                             ConnectionSpawnPlan plan = trafficDirector.QueueProfile(profileId,
-                                spawnOverrides, idHopping, idReactive);
+                                spawnOverrides, idHopping, idReactive, idMasked);
                             recorder?.RecordPlayerAction(command, plan.ConnectionId, true);
                             AppendText("QUEUED  " + plan.ConnectionId.ToLowerInvariant() +
                                 " from profile " + plan.ProfileId, normalColor);
@@ -876,13 +876,21 @@ namespace Uptime.Connections
         public static bool TryParseSpawn(string[] tokens, out string profileId,
             out ConnectionSpawnOverrides overrides, out bool idHopping,
             out bool idReactive, out string error)
+            => TryParseSpawn(tokens, out profileId, out overrides, out idHopping,
+                out idReactive, out _, out error);
+
+        public static bool TryParseSpawn(string[] tokens, out string profileId,
+            out ConnectionSpawnOverrides overrides, out bool idHopping,
+            out bool idReactive, out bool idMasked, out string error)
         {
             const string usage = "USAGE  spawn <profileId> [obj:delivery|loader] " +
-                "[inf:phantom-load|blackout|spawner|backdoor] [infp:load=N|cadence=N] [idhop|idreact]";
+                "[inf:phantom-load|blackout|spawner|backdoor] [infp:load=N|cadence=N] " +
+                "[sig:destination-mismatch] [idhop|idreact|idmask]";
             profileId = null;
             overrides = null;
             idHopping = false;
             idReactive = false;
+            idMasked = false;
             error = usage;
             if (tokens == null || tokens.Length < 2) return false;
             profileId = tokens[1];
@@ -890,6 +898,7 @@ namespace Uptime.Connections
             InfectionKind? kind = null;
             float? load = null;
             float? cadence = null;
+            bool mismatch = false;
             for (int i = 2; i < tokens.Length; i++)
             {
                 string token = tokens[i];
@@ -902,6 +911,16 @@ namespace Uptime.Connections
                 {
                     if (idReactive) { error = "SPAWN  duplicate idreact option"; return false; }
                     idReactive = true;
+                }
+                else if (token.Equals("idmask", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    if (idMasked) { error = "SPAWN  duplicate idmask option"; return false; }
+                    idMasked = true;
+                }
+                else if (token.Equals("sig:destination-mismatch", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    if (mismatch) { error = "SPAWN  duplicate signature option"; return false; }
+                    mismatch = true;
                 }
                 else if (token.StartsWith("obj:", System.StringComparison.OrdinalIgnoreCase))
                 {
@@ -940,18 +959,18 @@ namespace Uptime.Connections
                 }
                 else { error = "SPAWN  unknown option: " + token; return false; }
             }
-            if (idHopping && idReactive)
-            { error = "SPAWN  idhop and idreact cannot be combined"; return false; }
-            if (!objective.HasValue && (kind.HasValue || load.HasValue || cadence.HasValue))
+            if ((idHopping ? 1 : 0) + (idReactive ? 1 : 0) + (idMasked ? 1 : 0) > 1)
+            { error = "SPAWN  identity options cannot be combined"; return false; }
+            if (!objective.HasValue && (kind.HasValue || load.HasValue || cadence.HasValue || mismatch))
             { error = "SPAWN  infection options require obj:delivery"; return false; }
-            if (objective == ManualObjective.Loader && (kind.HasValue || load.HasValue || cadence.HasValue))
+            if (objective == ManualObjective.Loader && (kind.HasValue || load.HasValue || cadence.HasValue || mismatch))
             { error = "SPAWN  obj:loader cannot carry an infection"; return false; }
             if (load.HasValue && kind != InfectionKind.PhantomLoad)
             { error = "SPAWN  infp:load requires inf:phantom-load"; return false; }
             if (cadence.HasValue && kind != InfectionKind.Spawner)
             { error = "SPAWN  infp:cadence requires inf:spawner"; return false; }
             if (objective.HasValue)
-                overrides = new ConnectionSpawnOverrides(objective.Value, kind, load, cadence);
+                overrides = new ConnectionSpawnOverrides(objective.Value, kind, load, cadence, mismatch);
             error = null;
             return true;
         }
