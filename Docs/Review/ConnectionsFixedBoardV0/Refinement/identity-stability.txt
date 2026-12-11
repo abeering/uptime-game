@@ -1,0 +1,2 @@
+Assets/Scenes/Connections.unity: active=1, immediatePills=0, settledPills=2, E1: A Centered (1 lines, 1 pills) | E2: A Centered (1 lines, 1 pills), labels=E1 identity m7 | E2 identity m7
+Assets/Scenes/ConnectionsAdvanced.unity: active=1, immediatePills=0, settledPills=3, E1: A Centered (1 lines, 1 pills) | E2: A Centered (1 lines, 1 pills) | E4: A Centered (1 lines, 1 pills), labels=E1 identity m7 | E2 identity m7 | E4 identity m7

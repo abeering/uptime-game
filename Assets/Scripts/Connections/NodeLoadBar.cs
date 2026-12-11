@@ -8,6 +8,8 @@ namespace Uptime.Connections
     {
         [SerializeField] private TMP_Text label;
         [SerializeField] private Image fill;
+        [SerializeField] private bool vertical;
+        [SerializeField] private bool pulseWhenOverloaded;
         [SerializeField, Min(0f)] private float elevatedAtFraction = 0.5f;
         [SerializeField, Min(0f)] private float overloadedAtFraction = 1f;
         [SerializeField] private Color ordinaryColor = new Color(0.36f, 0.9f, 0.73f);
@@ -15,7 +17,8 @@ namespace Uptime.Connections
         [SerializeField] private Color overloadedColor = new Color(0.96f, 0.29f, 0.26f);
 
         public string LabelText => label != null ? label.text : string.Empty;
-        public float FillFraction => fill != null ? fill.rectTransform.anchorMax.x : 0f;
+        public float FillFraction => fill != null ?
+            (vertical ? fill.rectTransform.anchorMax.y : fill.rectTransform.anchorMax.x) : 0f;
         public Color FillColor => fill != null ? fill.color : Color.clear;
 
         public void Render(NodeResources resources)
@@ -31,12 +34,17 @@ namespace Uptime.Connections
             float ratio = capacity > 0f ? requested / capacity : requested > 0f ? float.PositiveInfinity : 0f;
             float fraction = Mathf.Clamp01(ratio);
             RectTransform rect = fill.rectTransform;
-            if (Mathf.Abs(rect.anchorMax.x - fraction) > 0.0005f)
-                rect.anchorMax = new Vector2(fraction, rect.anchorMax.y);
+            if (Mathf.Abs(FillFraction - fraction) > 0.0005f)
+                rect.anchorMax = vertical ? new Vector2(rect.anchorMax.x, fraction) :
+                    new Vector2(fraction, rect.anchorMax.y);
             Color color = ratio > Mathf.Max(elevatedAtFraction, overloadedAtFraction) ? overloadedColor :
                 ratio >= elevatedAtFraction ? elevatedColor : ordinaryColor;
             if (fill.color != color)
                 fill.color = color;
+            // Canvas opacity pulses only for ordinary overload. The underlying
+            // color and fill anchor remain the truthful LOAD reading.
+            fill.canvasRenderer.SetAlpha(pulseWhenOverloaded && ratio > overloadedAtFraction ?
+                .75f + .25f * Mathf.Sin(Time.unscaledTime * 7f) : 1f);
         }
     }
 }

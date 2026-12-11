@@ -1,0 +1,4 @@
+PASS E2/8: 8 actual visible production pills, 8 shared rails, Staggered
+PASS E2/12: 8 actual visible production pills, 12 shared rails, Rotating
+PASS E3/8: 8 actual visible production pills, 8 shared rails, Staggered
+PASS E3/12: 8 actual visible production pills, 12 shared rails, Rotating

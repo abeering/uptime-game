@@ -1,0 +1,174 @@
+PASS Assets/Scenes/Connections.unity reference viewport
+PASS Assets/Scenes/Connections.unity network pill and line-gap tuning
+PASS Assets/Scenes/Connections.unity/CACHE dimensions
+PASS Assets/Scenes/Connections.unity/CACHE integrity clamp
+PASS Assets/Scenes/Connections.unity/CACHE role subtitle hidden
+PASS Assets/Scenes/Connections.unity/CACHE heading clears LOAD label
+PASS Assets/Scenes/Connections.unity/EXT1 dimensions
+PASS Assets/Scenes/Connections.unity/EXT1 ingress role retained
+PASS Assets/Scenes/Connections.unity/DB dimensions
+PASS Assets/Scenes/Connections.unity/DB integrity clamp
+PASS Assets/Scenes/Connections.unity/DB role subtitle hidden
+PASS Assets/Scenes/Connections.unity/DB heading clears LOAD label
+PASS Assets/Scenes/Connections.unity/AUTH dimensions
+PASS Assets/Scenes/Connections.unity/AUTH integrity clamp
+PASS Assets/Scenes/Connections.unity/AUTH role subtitle hidden
+PASS Assets/Scenes/Connections.unity/AUTH heading clears LOAD label
+PASS Assets/Scenes/Connections.unity/API dimensions
+PASS Assets/Scenes/Connections.unity/API integrity clamp
+PASS Assets/Scenes/Connections.unity/API role subtitle hidden
+PASS Assets/Scenes/Connections.unity/API heading clears LOAD label
+PASS Assets/Scenes/Connections.unity/E1/1 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/2 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/3 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/4 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/5 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/6 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/7 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/8 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/9 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/10 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/11 pill clearance
+PASS Assets/Scenes/Connections.unity/E1/12 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/1 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/2 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/3 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/4 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/5 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/6 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/7 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/8 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/9 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/10 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/11 pill clearance
+PASS Assets/Scenes/Connections.unity/E2/12 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/1 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/2 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/3 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/4 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/5 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/6 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/7 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/8 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/9 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/10 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/11 pill clearance
+PASS Assets/Scenes/Connections.unity/E3/12 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity reference viewport
+PASS Assets/Scenes/ConnectionsAdvanced.unity network pill and line-gap tuning
+PASS Assets/Scenes/ConnectionsAdvanced.unity/CACHE dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/CACHE integrity clamp
+PASS Assets/Scenes/ConnectionsAdvanced.unity/CACHE role subtitle hidden
+PASS Assets/Scenes/ConnectionsAdvanced.unity/CACHE heading clears LOAD label
+PASS Assets/Scenes/ConnectionsAdvanced.unity/EXT1 dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/EXT1 ingress role retained
+PASS Assets/Scenes/ConnectionsAdvanced.unity/API dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/API integrity clamp
+PASS Assets/Scenes/ConnectionsAdvanced.unity/API role subtitle hidden
+PASS Assets/Scenes/ConnectionsAdvanced.unity/API heading clears LOAD label
+PASS Assets/Scenes/ConnectionsAdvanced.unity/EXT2 dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/EXT2 ingress role retained
+PASS Assets/Scenes/ConnectionsAdvanced.unity/WEB dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/WEB integrity clamp
+PASS Assets/Scenes/ConnectionsAdvanced.unity/WEB role subtitle hidden
+PASS Assets/Scenes/ConnectionsAdvanced.unity/WEB heading clears LOAD label
+PASS Assets/Scenes/ConnectionsAdvanced.unity/RPT dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/RPT integrity clamp
+PASS Assets/Scenes/ConnectionsAdvanced.unity/RPT role subtitle hidden
+PASS Assets/Scenes/ConnectionsAdvanced.unity/RPT heading clears LOAD label
+PASS Assets/Scenes/ConnectionsAdvanced.unity/AUTH dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/AUTH integrity clamp
+PASS Assets/Scenes/ConnectionsAdvanced.unity/AUTH role subtitle hidden
+PASS Assets/Scenes/ConnectionsAdvanced.unity/AUTH heading clears LOAD label
+PASS Assets/Scenes/ConnectionsAdvanced.unity/DB dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/DB integrity clamp
+PASS Assets/Scenes/ConnectionsAdvanced.unity/DB role subtitle hidden
+PASS Assets/Scenes/ConnectionsAdvanced.unity/DB heading clears LOAD label
+PASS Assets/Scenes/ConnectionsAdvanced.unity/JOBS dimensions
+PASS Assets/Scenes/ConnectionsAdvanced.unity/JOBS integrity clamp
+PASS Assets/Scenes/ConnectionsAdvanced.unity/JOBS role subtitle hidden
+PASS Assets/Scenes/ConnectionsAdvanced.unity/JOBS heading clears LOAD label
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/1 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/2 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/3 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/4 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/5 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/6 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/7 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/8 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/9 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/10 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/11 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E1/12 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/1 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/2 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/3 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/4 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/5 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/6 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/7 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/8 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/9 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/10 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/11 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E2/12 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/1 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/2 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/3 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/4 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/5 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/6 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/7 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/8 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/9 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/10 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/11 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E3/12 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/1 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/2 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/3 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/4 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/5 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/6 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/7 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/8 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/9 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/10 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/11 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E4/12 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/1 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/2 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/3 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/4 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/5 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/6 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/7 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/8 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/9 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/10 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/11 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E5/12 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/1 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/2 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/3 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/4 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/5 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/6 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/7 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/8 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/9 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/10 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/11 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E7/12 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/1 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/2 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/3 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/4 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/5 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/6 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/7 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/8 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/9 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/10 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/11 pill clearance
+PASS Assets/Scenes/ConnectionsAdvanced.unity/E8/12 pill clearance

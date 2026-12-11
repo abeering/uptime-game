@@ -23,10 +23,16 @@ namespace Uptime.Connections
         private readonly float[] strength = new float[3];
         private Rect nodeRect;
         private float stackHeight;
+        private float compactScale = 1f;
 
         public RectTransform Rect => (RectTransform)transform;
         public RectTransform StackRoot => stackRoot;
-        public Vector2 StackSize => new Vector2(220f, stackHeight);
+        public Vector2 StackSize => new Vector2(220f, stackHeight) * compactScale;
+        public void SetCompactScale(float scale)
+        {
+            compactScale = Mathf.Max(.1f, scale);
+            stackRoot.localScale = Vector3.one * compactScale;
+        }
         public void SetBandsVisible(bool visible) => showBands = visible;
         public bool HasVisibleFamily => strength[0] > 0f || strength[1] > 0f || strength[2] > 0f;
         public bool PainVisible => painPanel.gameObject.activeSelf;
@@ -42,7 +48,7 @@ namespace Uptime.Connections
 
         public void PlaceStack(Rect target, float settleDeltaSeconds = 0f)
         {
-            stackRoot.sizeDelta = target.size;
+            stackRoot.sizeDelta = target.size / compactScale;
             Vector2 desired = target.center - nodeRect.center;
             Vector2 current = stackRoot.anchoredPosition;
             // Only the return toward the card eases. Moving away from a new

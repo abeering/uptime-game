@@ -1,0 +1,82 @@
+PASS Connections terminal starts focused
+PASS Connections empty viewport 1920x1080
+PASS Connections empty viewport 1280x720
+PASS Connections sparse fixture has an active established connection
+PASS Connections established m7 has an active route identity; E1: A Centered (1 lines, 1 pills) | E2: A Centered (1 lines, 1 pills)
+PASS Connections terminal remains focused with sparse traffic
+PASS Connections sparse-established viewport 1920x1080
+PASS Connections sparse-established viewport 1280x720
+OBS Connections crowded active=6, visiblePills=8, E1: D Rotating (6 lines, 4 pills) | E2: D Rotating (6 lines, 4 pills)
+OBS E1/m7 selected=True visible=1.00 clear=True active=True target=(-363.00, 140.50)->(-179.00, 140.50) visual=(-365.00, 140.50)->(-177.00, 140.50)
+OBS E1/f3 selected=False visible=1.00 clear=False active=False target=(-363.00, 157.50)->(-179.00, 157.50) visual=(-365.00, 157.50)->(-177.00, 157.50)
+OBS E1/i0 selected=True visible=1.00 clear=True active=True target=(-363.00, 174.50)->(-179.00, 174.50) visual=(-365.00, 174.50)->(-177.00, 174.50)
+OBS E1/g5 selected=False visible=1.00 clear=False active=False target=(-363.00, 191.50)->(-179.00, 191.50) visual=(-365.00, 191.50)->(-177.00, 191.50)
+OBS E1/v3 selected=True visible=1.00 clear=True active=True target=(-363.00, 208.50)->(-179.00, 208.50) visual=(-365.00, 208.50)->(-177.00, 208.50)
+OBS E1/d5 selected=True visible=1.00 clear=True active=True target=(-363.00, 225.50)->(-179.00, 225.50) visual=(-365.00, 225.50)->(-177.00, 225.50)
+OBS E2/m7 selected=True visible=1.00 clear=True active=True target=(13.00, 140.50)->(201.00, 140.50) visual=(11.00, 140.50)->(203.00, 140.50)
+OBS E2/f3 selected=False visible=1.00 clear=False active=False target=(13.00, 157.50)->(201.00, 157.50) visual=(11.00, 157.50)->(203.00, 157.50)
+OBS E2/i0 selected=True visible=1.00 clear=True active=True target=(13.00, 174.50)->(201.00, 174.50) visual=(11.00, 174.50)->(203.00, 174.50)
+OBS E2/g5 selected=False visible=1.00 clear=False active=False target=(13.00, 191.50)->(201.00, 191.50) visual=(11.00, 191.50)->(203.00, 191.50)
+OBS E2/v3 selected=True visible=1.00 clear=True active=True target=(13.00, 208.50)->(201.00, 208.50) visual=(11.00, 208.50)->(203.00, 208.50)
+OBS E2/d5 selected=True visible=1.00 clear=True active=True target=(13.00, 225.50)->(201.00, 225.50) visual=(11.00, 225.50)->(203.00, 225.50)
+PASS Connections crowded fixture retains visible route identities
+PASS Connections crowded viewport 1920x1080
+PASS Connections crowded viewport 1280x720
+PASS Connections crowded-next-phase viewport 1920x1080
+PASS Connections crowded-next-phase viewport 1280x720
+PASS Connections every crowded ordinary ID appears on a route in the visible phase(s)
+PASS Connections terminal retains focus after inspect
+PASS Connections terminal-inspect viewport 1920x1080
+PASS Connections terminal-inspect viewport 1280x720
+PASS Connections terminal retains focus after work
+PASS Connections terminal-work viewport 1920x1080
+PASS Connections terminal-work viewport 1280x720
+PASS Connections terminal retains focus after inspect/work/load
+PASS Connections terminal-inspect-work-load viewport 1920x1080
+PASS Connections terminal-inspect-work-load viewport 1280x720
+PASS Connections authoritative overloaded node with concurrent status scene
+PASS Connections overloaded-statuses viewport 1920x1080
+PASS Connections overloaded-statuses viewport 1280x720
+PASS ConnectionsAdvanced terminal starts focused
+PASS ConnectionsAdvanced empty viewport 1920x1080
+PASS ConnectionsAdvanced empty viewport 1280x720
+PASS ConnectionsAdvanced sparse fixture has an active established connection
+PASS ConnectionsAdvanced established m7 has an active route identity; E1: A Centered (1 lines, 1 pills) | E2: A Centered (1 lines, 1 pills) | E4: A Centered (1 lines, 1 pills)
+PASS ConnectionsAdvanced terminal remains focused with sparse traffic
+PASS ConnectionsAdvanced sparse-established viewport 1920x1080
+PASS ConnectionsAdvanced sparse-established viewport 1280x720
+OBS ConnectionsAdvanced crowded active=6, visiblePills=18, E1: A Centered (3 lines, 3 pills) | E2: A Centered (3 lines, 3 pills) | E4: A Centered (6 lines, 6 pills) | E6: C Overlaid (3 lines, 3 pills) | E7: A Centered (3 lines, 3 pills)
+OBS E1/m7 selected=True visible=1.00 clear=True active=True target=(-545.00, -35.00)->(-360.00, -35.00) visual=(-547.00, -35.00)->(-358.00, -35.00)
+OBS E1/f3 selected=True visible=1.00 clear=True active=True target=(-545.00, 0.00)->(-360.00, 0.00) visual=(-547.00, 0.00)->(-358.00, 0.00)
+OBS E1/i0 selected=True visible=1.00 clear=True active=True target=(-545.00, 35.00)->(-360.00, 35.00) visual=(-547.00, 35.00)->(-358.00, 35.00)
+OBS E2/m7 selected=True visible=1.00 clear=True active=True target=(-168.00, -11.00)->(20.00, -11.00) visual=(-170.00, -11.00)->(22.00, -11.00)
+OBS E2/f3 selected=True visible=1.00 clear=True active=True target=(-168.00, 24.00)->(20.00, 24.00) visual=(-170.00, 24.00)->(22.00, 24.00)
+OBS E2/i0 selected=True visible=1.00 clear=True active=True target=(-168.00, 59.00)->(20.00, 59.00) visual=(-170.00, 59.00)->(22.00, 59.00)
+OBS E4/d5 selected=True visible=1.00 clear=True active=True target=(212.00, -87.50)->(400.00, -87.50) visual=(210.00, -87.50)->(402.00, -87.50)
+OBS E4/v3 selected=True visible=1.00 clear=True active=True target=(212.00, -52.50)->(400.00, -52.50) visual=(210.00, -52.50)->(402.00, -52.50)
+OBS E4/g5 selected=True visible=1.00 clear=True active=True target=(212.00, -17.50)->(400.00, -17.50) visual=(210.00, -17.50)->(402.00, -17.50)
+OBS E4/m7 selected=True visible=1.00 clear=True active=True target=(212.00, 17.50)->(400.00, 17.50) visual=(210.00, 17.50)->(402.00, 17.50)
+OBS E4/f3 selected=True visible=1.00 clear=True active=True target=(212.00, 52.50)->(400.00, 52.50) visual=(210.00, 52.50)->(402.00, 52.50)
+OBS E4/i0 selected=True visible=1.00 clear=True active=True target=(212.00, 87.50)->(400.00, 87.50) visual=(210.00, 87.50)->(402.00, 87.50)
+OBS E7/g5 selected=True visible=1.00 clear=True active=True target=(-545.00, -331.00)->(-360.00, -331.00) visual=(-547.00, -331.00)->(-358.00, -331.00)
+OBS E7/v3 selected=True visible=1.00 clear=True active=True target=(-545.00, -366.00)->(-360.00, -366.00) visual=(-547.00, -366.00)->(-358.00, -366.00)
+OBS E7/d5 selected=True visible=1.00 clear=True active=True target=(-545.00, -401.00)->(-360.00, -401.00) visual=(-547.00, -401.00)->(-358.00, -401.00)
+OBS E6/g5 selected=True visible=1.00 clear=True active=True target=(-188.83, -270.00)->(20.00, -94.68) visual=(-195.40, -276.32)->(26.16, -88.75)
+OBS E6/v3 selected=True visible=1.00 clear=True active=True target=(-168.00, -273.54)->(43.14, -96.00) visual=(-174.16, -279.47)->(49.70, -89.68)
+OBS E6/d5 selected=True visible=1.00 clear=True active=True target=(-168.00, -297.14)->(67.65, -96.00) visual=(-174.16, -303.08)->(74.21, -89.68)
+PASS ConnectionsAdvanced crowded fixture retains visible route identities
+PASS ConnectionsAdvanced crowded viewport 1920x1080
+PASS ConnectionsAdvanced crowded viewport 1280x720
+PASS ConnectionsAdvanced every crowded ordinary ID appears on a route in the visible phase(s)
+PASS ConnectionsAdvanced terminal retains focus after inspect
+PASS ConnectionsAdvanced terminal-inspect viewport 1920x1080
+PASS ConnectionsAdvanced terminal-inspect viewport 1280x720
+PASS ConnectionsAdvanced terminal retains focus after work
+PASS ConnectionsAdvanced terminal-work viewport 1920x1080
+PASS ConnectionsAdvanced terminal-work viewport 1280x720
+PASS ConnectionsAdvanced terminal retains focus after inspect/work/load
+PASS ConnectionsAdvanced terminal-inspect-work-load viewport 1920x1080
+PASS ConnectionsAdvanced terminal-inspect-work-load viewport 1280x720
+PASS ConnectionsAdvanced authoritative overloaded node with concurrent status scene
+PASS ConnectionsAdvanced overloaded-statuses viewport 1920x1080
+PASS ConnectionsAdvanced overloaded-statuses viewport 1280x720

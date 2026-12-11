@@ -1,0 +1,8 @@
+FAIL Resource: System.InvalidOperationException: ResourceWitness failed: inspect header pill keeps authored large geometry and identity color
+  at Uptime.Connections.EditorTools.ResourceWitness.Check (System.Boolean condition, System.String name) [0x00014] in C:\Users\andyb\Uptime\Assets\Editor\ResourceWitness.cs:487
+  at Uptime.Connections.EditorTools.ResourceWitness.CheckHeader (UnityEditor.SerializedObject fields, System.String id, System.String purpose, System.Boolean complete, System.Nullable`1[T] activeAccent) [0x0010f] in C:\Users\andyb\Uptime\Assets\Editor\ResourceWitness.cs:383
+  at Uptime.Connections.EditorTools.ResourceWitness.CheckPresentation (Uptime.Connections.SimulationHost host, Uptime.Connections.LogicalConnectionState c1, Uptime.Connections.NodeResources db) [0x00109] in C:\Users\andyb\Uptime\Assets\Editor\ResourceWitness.cs:198
+  at Uptime.Connections.EditorTools.ResourceWitness.Run () [0x003df] in C:\Users\andyb\Uptime\Assets\Editor\ResourceWitness.cs:77
+  at Uptime.Connections.EditorTools.FixedBoardWitness.Focused () [0x0007b] in C:\Users\andyb\Uptime\Assets\Editor\FixedBoardWitness.cs:156
+PASS Payload
+PASS Worm
