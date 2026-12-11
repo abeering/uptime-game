@@ -73,6 +73,7 @@ namespace Uptime.Connections
                     binding.marker.text = state.External ? "UNTRUSTED" : state.Critical ? "CRITICAL" : "";
                     binding.marker.color = state.External ? new Color(.72f, .63f, .82f) :
                         compromised ? Red : new Color(.91f, .83f, .55f);
+                    binding.node.GetComponentInChildren<NodeIntegrityGauge>(true)?.Render(state);
                 }
                 foreach (var binding in links)
                 {

@@ -139,6 +139,16 @@ namespace Uptime.Connections
                     continue;
                 }
                 Vector2 size = view.StackSize;
+                if (integrity != null && !integrity.External && size.y <= 100f)
+                {
+                    // The common one to three row state lives in the square card.
+                    // Exceptionally dense concurrent states keep the complete stack
+                    // outside instead of clipping information.
+                    placements.Remove(card);
+                    view.PlaceStack(new Rect(cardRect.center.x - 16f - size.x * .5f,
+                        cardRect.center.y - 30f - size.y * .5f, size.x, size.y));
+                    continue;
+                }
                 NodeStatusPlacementChoice? previous =
                     placements.TryGetValue(card, out NodeStatusPlacementChoice held) ? held : null;
                 NodeStatusPlacementChoice placement = ChoosePlacement(card, cardRect,
@@ -162,12 +172,16 @@ namespace Uptime.Connections
                 view.name = "Node status " + card.NodeId;
                 view.ClearVisuals();
                 view.SetBandsVisible(false);
+                bool external = host.Integrity?.For(node)?.External == true;
+                view.SetCompactScale(external ? .65f : .70f);
                 views.Add(card, view);
                 states.Add(card, new NodeStatusState());
                 if (stampLayer != null && stampPrefab != null)
                 {
                     NodeEventStamp stamp = Instantiate(stampPrefab, stampLayer, false);
                     stamp.name = "Node event " + card.NodeId;
+                    stamp.SetFootprint(external ? new Vector2(40f, 174f) :
+                        new Vector2(176f, 176f));
                     stamp.Cancel();
                     stamps.Add(card, stamp);
                 }
