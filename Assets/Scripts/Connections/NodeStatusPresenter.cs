@@ -15,6 +15,7 @@ namespace Uptime.Connections
         [SerializeField] private RectTransform stampLayer;
         [SerializeField] private NodeEventStamp stampPrefab;
         [SerializeField, Min(.1f)] private float cleanAcknowledgmentSeconds = 2.5f;
+        [SerializeField] private bool fixedBoardPresentation;
 
         private readonly Dictionary<NodeView, NodeStatusState> states = new();
         private readonly Dictionary<NodeView, NodeStatusView> views = new();
@@ -139,7 +140,7 @@ namespace Uptime.Connections
                     continue;
                 }
                 Vector2 size = view.StackSize;
-                if (integrity != null && !integrity.External && size.y <= 100f)
+                if (fixedBoardPresentation && integrity != null && !integrity.External && size.y <= 100f)
                 {
                     // The common one to three row state lives in the square card.
                     // Exceptionally dense concurrent states keep the complete stack
@@ -173,15 +174,17 @@ namespace Uptime.Connections
                 view.ClearVisuals();
                 view.SetBandsVisible(false);
                 bool external = host.Integrity?.For(node)?.External == true;
-                view.SetCompactScale(external ? .65f : .70f);
+                if (fixedBoardPresentation)
+                    view.SetCompactScale(external ? .65f : .70f);
                 views.Add(card, view);
                 states.Add(card, new NodeStatusState());
                 if (stampLayer != null && stampPrefab != null)
                 {
                     NodeEventStamp stamp = Instantiate(stampPrefab, stampLayer, false);
                     stamp.name = "Node event " + card.NodeId;
-                    stamp.SetFootprint(external ? new Vector2(40f, 174f) :
-                        new Vector2(176f, 176f));
+                    if (fixedBoardPresentation)
+                        stamp.SetFootprint(external ? new Vector2(40f, 174f) :
+                            new Vector2(176f, 176f));
                     stamp.Cancel();
                     stamps.Add(card, stamp);
                 }

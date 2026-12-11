@@ -35,8 +35,11 @@ namespace Uptime.Connections.EditorTools
                     canvas.planeDistance = 1f;
                     Canvas.ForceUpdateCanvases();
                     var area = identity.NetworkArea;
-                    Check(Mathf.Abs(area.rect.width - 1203.2f) < 1f && Mathf.Abs(area.rect.height - 940f) < 1f,
+                    Check(Mathf.Abs(area.rect.width - 1241.6f) < 1f && Mathf.Abs(area.rect.height - 940f) < 1f,
                         scene + " reference viewport", checks);
+                    Check(identity.PillSize == new Vector2(56f, 29f) &&
+                        Mathf.Abs(paths.MinLineGap - 5f) < .01f,
+                        scene + " network pill and line-gap tuning", checks);
                     var nodes = UnityEngine.Object.FindObjectsByType<NodeView>(FindObjectsSortMode.None);
                     foreach (var node in nodes)
                     {
@@ -56,6 +59,13 @@ namespace Uptime.Connections.EditorTools
                                 scene + "/" + node.NodeId + " integrity clamp", checks);
                             Check(node.transform.Find("NodeHeading/NodeRole")?.gameObject.activeSelf == false,
                                 scene + "/" + node.NodeId + " role subtitle hidden", checks);
+                            var title = node.transform.Find("NodeHeading/NodeId") as RectTransform;
+                            var load = node.GetComponentsInChildren<TMP_Text>(true)
+                                .FirstOrDefault(label => label.name == "Load Label")?.rectTransform;
+                            Check(title != null && load != null &&
+                                RectTransformUtility.CalculateRelativeRectTransformBounds(area, title).min.y >=
+                                RectTransformUtility.CalculateRelativeRectTransformBounds(area, load).max.y + 2f,
+                                scene + "/" + node.NodeId + " heading clears LOAD label", checks);
                         }
                     }
                     foreach (var link in UnityEngine.Object.FindObjectsByType<PhysicalLinkView>(FindObjectsSortMode.None).OrderBy(l => l.LinkId))
@@ -70,7 +80,7 @@ namespace Uptime.Connections.EditorTools
                         float visible = Vector2.Distance(EdgeGeometry.CardEdge(a, direction, 0),
                             EdgeGeometry.CardEdge(b, -direction, 0));
                         float budget = link.BundleWidth(area);
-                        foreach (int count in new[] { 1, 2, 4, 6, 8, 12 })
+                        for (int count = 1; count <= 12; count++)
                         {
                             var layout = identity.ResolveLayout(link, count, paths.MaxLineWidth,
                                 paths.MinLineWidth, paths.MinLineGap);

@@ -9,6 +9,7 @@ namespace Uptime.Connections
         [SerializeField] private TMP_Text label;
         [SerializeField] private Image fill;
         [SerializeField] private bool vertical;
+        [SerializeField] private bool pulseWhenOverloaded;
         [SerializeField, Min(0f)] private float elevatedAtFraction = 0.5f;
         [SerializeField, Min(0f)] private float overloadedAtFraction = 1f;
         [SerializeField] private Color ordinaryColor = new Color(0.36f, 0.9f, 0.73f);
@@ -42,7 +43,7 @@ namespace Uptime.Connections
                 fill.color = color;
             // Canvas opacity pulses only for ordinary overload. The underlying
             // color and fill anchor remain the truthful LOAD reading.
-            fill.canvasRenderer.SetAlpha(ratio > overloadedAtFraction ?
+            fill.canvasRenderer.SetAlpha(pulseWhenOverloaded && ratio > overloadedAtFraction ?
                 .75f + .25f * Mathf.Sin(Time.unscaledTime * 7f) : 1f);
         }
     }

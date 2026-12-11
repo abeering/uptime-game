@@ -49,6 +49,8 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Working designs, not implemented contracts
 
+- [Authored edge paths](connections-visual-integration-v0.md#fixed-board-follow-up-authored-edge-paths-future-direction) — future orthogonal and multi-turn physical-edge presentation on the fixed board; waypoints and crossings are not implemented.
+
 - [Ambient hostile clustering](connections-ambient-hostile-activity-v2.md#future-experiment-clustered-hostile-opportunities) — future mixed-activity clumps/lulls with volume separate from burstiness; existing hostile timing is already exponential.
 - [SIGNALING — one-shot completion tell](THREATS.md#keyword-idea-signaling-one-shot-completion-tell) — speculative requested-LOAD burst adjacent to harmful completion; a retrospective tell, not an extra interception window.
 - [Company traffic rhythm and connection shape](../Design/company-designs.md#company-traffic-rhythm--connection-shape-exploratory) — ecommerce, financial, enterprise and streaming examples; future business identity through normal traffic, not approved archetypes or adaptive demand.
