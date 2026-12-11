@@ -1,0 +1,13 @@
+# Connections — Advanced Conversion Push tuning experiment
+
+**Scope:** Advanced Product Launch company content only. A human Employment Run V0 playtest (run seed `835247259`, shift 5, shift seed `-859432796`) ended FIRED at 1,946.41 / 1,953.125 CREDIT with eight failed legitimate API jobs. Repeated Conversion Push demand is a plausible contributor; this change is a provisional experiment, not a balance verdict.
+
+The Advanced recipe now dispatches **2 Customer Checkouts** (one at +2 seconds, one irregular within +15–52) and **1 Cart Price Calculation** (irregular within +6–38), down from 3 and 2. The 75% checkout and 50% cart IMPORTANT probabilities, announcement, 60-second ambient mean cap for 55 seconds, Product Launch recurrence and other event types are unchanged. Small remains one cart and one checkout. Fewer irregular draws may move the surviving request within its existing window; the windows themselves are unchanged.
+
+Current Advanced PURPOSE profiles target API: `order-submit` has WRITE mean 120 WORK then READ mean 36 WORK; `cart-pricing` has EXECUTE mean 70 WORK. The scene serializes the legitimate workload multiplier at **1.5×**, scaling both WORK and requested LOAD. WRITE and EXECUTE remain ordinary API operations; the checkout READ may use CACHE only when matching CACHE policy is selected. At profile means, noncacheable WORK per event changes from `(3 × 120 + 2 × 70) × 1.5 = 750` to `(2 × 120 + 1 × 70) × 1.5 = 465`. Including checkout READ, total mean processing WORK changes from **912 to 573** before any CACHE efficiency. Actual generated WORK varies with recipe sampling; business CREDIT value is not scaled by the workload multiplier.
+
+## Bounded seeded observation
+
+The [paired evidence and method](../Review/ConnectionsConversionPushTuning/README.md) use the recorded shift seed and four effective growth settings, with company-only and hostile-enabled rows. Unity Edit Mode stepped both recipes for 360 seconds with no player interventions. Shift and Integrity endings were temporarily disabled inside the observation to keep an equal time window; operation deadlines, allocation and ordinary business failure accounting ran normally. This is diagnostic evidence, not a replay of the human player's CACHE, OVERCLOCK or hostile responses.
+
+The company-only comparison reduced API legitimate requested LOAD and accumulated shortfall, raised completions and CREDIT, and eliminated observed legitimate failures in that window. It did **not** create a measured shortfall-free interval between the sampled Conversion Push instances. Human Play Mode review must decide whether the sustained pressure now feels appropriate.

@@ -1,0 +1,20 @@
+# Advanced Conversion Push — seeded tuning evidence
+
+This is a bounded Connections Edit Mode comparison on Unity 6000.3.11f1. `ConversionPushTuningWitness.Before` captured the original 3-checkout/2-cart recipe on main before the code edit; `After` used the 2-checkout/1-cart recipe. The witness checked current profile operation means, the 1.5× serialized Advanced workload, recipe timing/importance/cap and the unchanged Small variant. Source: [before.csv](before.csv), [after.csv](after.csv).
+
+Effective fifth-shift settings were resolved from run seed `835247259`, shift seed `-859432796`, legitimate growth **10%**, hostile growth **25%**, event growth **0%**, CREDIT growth **25%**: legitimate mean **15.864 s**, hostile mean **18.432 s**, later event gap **65–85 s**, target **1,953.125 CREDIT**. The Advanced scene's workload multiplier was **1.5×**. Product Launch and its 20-event finite manifest were confirmed at the recorded seed. Company-owned 60-second ambient caps divide by the legitimate multiplier during Run settings, to about **40.98 s**. No API/CACHE policy, OVERCLOCK or player defense was scripted.
+
+The witness disabled shift and Integrity endings for this observation only, preserving service deadlines, allocation, request generation, failure accounting and CREDIT receipts. Both rows of each recipe ran for **360 simulation seconds**. `hostiles=off` isolates company and ordinary legitimate demand; `hostiles=on` retains hostile generation. API legitimate requested/allocated LOAD sums active nonhostile demands actually processing at API. Shortfall is the sampled difference between requested and allocated LOAD, integrated as LOAD-seconds; the longest run is consecutive sampled seconds with a shortfall. Recovery is the number of one-second samples with no legitimate API shortfall between one Conversion Push's last planned dispatch and the next instance's start. Descendants, other node contention and player interventions are not represented as separate policy experiments.
+
+| Condition | API legitimate requested mean / peak LOAD | Legitimate API shortfall LOAD-s / seconds / longest streak | Clear seconds between pushes | Completed / failed / IMPORTANT failed | CREDIT / min |
+| --- | --- | --- | --- | --- | --- |
+| Before, company-only | 10.782 / 30.068 | 1,874.749 / 172 / 156 | 0 of 58 | 21 / 5 / 3 | 1,220.839 / 203.473 |
+| After, company-only | 7.439 / 17.716 | 671.451 / 172 / 156 | 0 of 61 | 25 / 0 / 0 | 1,567.215 / 261.203 |
+| Before, hostiles on | 0 / 0 | 0 / 0 / 0 | 58 of 58 | 6 / 31 / 15 | 325.921 / 54.320 |
+| After, hostiles on | 0 / 0 | 0 / 0 / 0 | 61 of 61 | 6 / 27 / 11 | 325.921 / 54.320 |
+
+Three Conversion Push instances began in each row. The company-only rows admitted 11 baseline versus 7 tuned conversion requests by 360 seconds; sampled noncacheable WORK in their queued plans was 1,642.937 versus 1,097.049. The reduction lowered accumulated legitimate API shortfall by about **64%**, but the API was still short for 172 sampled seconds and showed no shortfall-free interpush recovery. The different gap denominators reflect the surviving request's changed irregular dispatch time.
+
+The unattended hostile rows are **not useful evidence of ordinary API headroom**: they recorded zero active legitimate API request while many jobs failed. The human playtest included interventions, CACHE configuration and OVERCLOCK whose exact timing is unavailable here. The paired runs also share seeds but can diverge in assigned IDs and later outcomes when the recipe creates fewer jobs. No inference about sufficient balance or the original near-miss outcome follows from these samples.
+
+For human review, open Advanced at 16:9, enable Employment Run, use fixed run seed `835247259` and start at shift 5 with growth values 0.10 / 0.25 / 0 / 0.25. Inspect repeated Conversion Push instances, API `load`/`work`, important failures, CREDIT and the interval before the next push. Compare with the prior playtest using the player's ordinary tools. Check terminal input focus and dense labels. Small's variant was not tuned.

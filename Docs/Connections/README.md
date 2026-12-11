@@ -17,6 +17,7 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 - [Independent business demand](connections-independent-business-demand-v0.md) and [legitimate workload](connections-legitimate-workload-v0.md) — independent arrivals and proportional processing intensity, with original business value.
 - [API allocation](connections-api-configuration-v0.md), [operation routing / reactive CACHE](connections-operation-routing-cache-v0.md) — current policy and routing contracts.
 - [Company Operations](connections-company-operations-v0.md) and [procedural shifts](connections-procedural-shift-v0.md) — opt-in modes, explicit Small/Advanced catalogs, messages, caps and recorded manifests.
+- [Advanced Conversion Push tuning](connections-conversion-push-tuning-v0.md) — provisional Product Launch request reduction after Employment Run V0 playtest, with paired seeded evidence.
 - [Operation LOGS](connections-purpose-logs-phase3-implementation.md) and [generated hostile evidence](connections-generated-hostile-logs-v0.md) — purpose schedules, per-entry hostile substitutions, and live terminal output.
 - [Canonical Scenes V0](connections-canonical-scenes-v0.md) — supported Small/Advanced scenes, shared mechanics/presentation, scenario content and difficulty; historical scenes remain fixtures.
 - [Surprise V0](connections-surprise-v0.md) — reusable scheduling-time consequence plans, initial compound Tactics, Duel integration, and two Advanced ambient Duel routes.
