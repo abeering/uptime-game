@@ -110,9 +110,7 @@ namespace Uptime.Connections
                 byNode.Add(node, entries);
             }
             Rect card = EdgeGeometry.CardRect(node, area);
-            Vector2 direction = (Vector2)(area.InverseTransformPoint(other.transform.position) -
-                area.InverseTransformPoint(node.transform.position));
-            direction.Normalize();
+            Vector2 direction = link.ApproachDirection(node, area);
             Vector2 nominal = EdgeGeometry.CardEdge(card, direction, 0f);
             Face face = FaceAt(card, nominal, direction);
             float negative = Limit(card, direction, -1f);

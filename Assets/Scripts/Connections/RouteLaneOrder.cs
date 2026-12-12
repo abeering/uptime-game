@@ -234,13 +234,12 @@ namespace Uptime.Connections
             Vector2 normal, RectTransform area)
         {
             if (branch == null) return 0f; // A route ending here takes a central position.
-            NodeView other = branch.NodeA == node ? branch.NodeB : branch.NodeA;
-            return Vector2.Dot((Position(other, area) - Position(node, area)).normalized, normal);
+            return Vector2.Dot(branch.ApproachDirection(node, area), normal);
         }
 
         private static Vector2 Normal(PhysicalLinkView link, RectTransform area)
         {
-            Vector2 direction = (Position(link.NodeB, area) - Position(link.NodeA, area)).normalized;
+            Vector2 direction = link.Geometry(area).EntryDirection;
             return new Vector2(-direction.y, direction.x);
         }
 

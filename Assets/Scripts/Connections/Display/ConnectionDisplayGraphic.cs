@@ -24,6 +24,7 @@ namespace Uptime.Connections.Display
         private int probeSegment = -1;
         private Vector2 probeCenter, probeAlong, probeHalfSize;
         private Color probeTint;
+        private ProbeClip[] probeClips;
         private bool motionReady;
         private double previousBeats;
         private float previousSpeed, previousPhase;
@@ -88,9 +89,16 @@ namespace Uptime.Connections.Display
         }
         public void SetProbe(int segment, Vector2 center, Vector2 along, Vector2 halfSize, Color tint)
         {
+            probeClips = null;
             if (probeSegment == segment && probeCenter == center && probeAlong == along && probeHalfSize == halfSize && probeTint == tint) return;
             probeSegment = segment; probeCenter = center; probeAlong = along;
             probeHalfSize = halfSize; probeTint = tint; SetVerticesDirty();
+        }
+        public void SetProbeClips(ProbeClip[] clips, Color tint)
+        {
+            probeClips = clips;
+            probeTint = tint;
+            SetVerticesDirty();
         }
         public Vector2 PointAt(float fraction)
         {
@@ -179,7 +187,16 @@ namespace Uptime.Connections.Display
                     Vector2 p = Vector2.Lerp(segmentStarts[i], segmentEnds[i], t0), q = Vector2.Lerp(segmentStarts[i], segmentEnds[i], t1);
                     Vector2 a = Vector2.Lerp(startOffsets[i], endOffsets[i], t0), b = Vector2.Lerp(startOffsets[i], endOffsets[i], t1);
                     float enter = 0, exit = 1;
-                    if (i == probeSegment && ClipProbe(p, q, ref enter, ref exit))
+                    Vector2 clipCenter = probeCenter, clipAlong = probeAlong, clipSize = probeHalfSize;
+                    bool scanned = i == probeSegment;
+                    if (probeClips != null)
+                    {
+                        scanned = false;
+                        foreach (ProbeClip clip in probeClips)
+                            if (clip.segment == i)
+                            { clipCenter = clip.center; clipAlong = clip.along; clipSize = clip.halfSize; scanned = true; break; }
+                    }
+                    if (scanned && ClipProbe(p, q, clipCenter, clipAlong, clipSize, ref enter, ref exit))
                     {
                         if (enter > 0) Quad(mesh, p, Vector2.Lerp(p, q, enter), a, Vector2.Lerp(a, b, enter), lower, upper, low, high);
                         Color scanLow = probeTint, scanHigh = probeTint;
@@ -216,11 +233,12 @@ namespace Uptime.Connections.Display
             }
             return point;
         }
-        private bool ClipProbe(Vector2 p, Vector2 q, ref float enter, ref float exit)
+        private static bool ClipProbe(Vector2 p, Vector2 q, Vector2 center,
+            Vector2 along, Vector2 halfSize, ref float enter, ref float exit)
         {
-            Vector2 across = new Vector2(-probeAlong.y, probeAlong.x), relative = p - probeCenter, delta = q - p;
-            return ClipAxis(Vector2.Dot(relative, probeAlong), Vector2.Dot(delta, probeAlong), probeHalfSize.x, ref enter, ref exit) &&
-                ClipAxis(Vector2.Dot(relative, across), Vector2.Dot(delta, across), probeHalfSize.y, ref enter, ref exit) && exit > enter;
+            Vector2 across = new Vector2(-along.y, along.x), relative = p - center, delta = q - p;
+            return ClipAxis(Vector2.Dot(relative, along), Vector2.Dot(delta, along), halfSize.x, ref enter, ref exit) &&
+                ClipAxis(Vector2.Dot(relative, across), Vector2.Dot(delta, across), halfSize.y, ref enter, ref exit) && exit > enter;
         }
         private static bool ClipAxis(float origin, float delta, float extent, ref float enter, ref float exit)
         {

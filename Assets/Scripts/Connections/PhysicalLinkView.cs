@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -14,6 +15,8 @@ namespace Uptime.Connections
         [SerializeField] private RectTransform label;
         [SerializeField] private TMP_Text resourceReadout;
         [SerializeField, Min(0f)] private float labelOffset = 26f;
+        [SerializeField] private Vector2[] waypoints = Array.Empty<Vector2>();
+        [SerializeField] private PathGraphic authoredPath;
 
         private float? occupiedLabelOffset;
         private float renderedAtA;
@@ -24,11 +27,30 @@ namespace Uptime.Connections
         private float targetAtB;
         private float relayoutElapsed;
         private float relayoutSeconds = 0.3f;
+        private float visualWidth = 2f;
 
         public string LinkId => linkId;
         public NodeView NodeA => nodeA;
         public NodeView NodeB => nodeB;
         public RectTransform ResourceLabel => label;
+        public bool IsBent => waypoints != null && waypoints.Length > 0;
+        public int WaypointCount => waypoints?.Length ?? 0;
+        public PhysicalEdgePath Geometry(RectTransform area) =>
+            new PhysicalEdgePath(nodeA, nodeB, area != null ? area : networkArea, waypoints);
+
+        public Vector2 ApproachDirection(NodeView at, RectTransform area)
+        {
+            PhysicalEdgePath path = Geometry(area);
+            return at == nodeA ? path.EntryDirection : -path.ExitDirection;
+        }
+
+        public void SetVisualWidth(float width)
+        {
+            visualWidth = Mathf.Max(.5f, width);
+            if (!IsBent) ((RectTransform)transform).SetSizeWithCurrentAnchors(
+                RectTransform.Axis.Vertical, visualWidth);
+            ApplyPose();
+        }
 
         public void SetAttachmentOffsets(float atA, float atB, float durationSeconds)
         {
@@ -52,10 +74,33 @@ namespace Uptime.Connections
         public void GetRenderedSpine(out Vector2 start, out Vector2 end) =>
             Spine(renderedAtA, renderedAtB, out start, out end);
 
+        public Vector2[] GetTargetPoints() => Geometry(networkArea).Lane(targetAtA,
+            targetAtB, visualWidth);
+
+        public Vector2[] GetRenderedPoints() => Geometry(networkArea).Lane(renderedAtA,
+            renderedAtB, visualWidth);
+
         public void GetTargetLabelPose(float requestedOffset, out Vector2 center,
             out Vector2 along)
+            => GetLabelPose(targetAtA, targetAtB, requestedOffset,
+                out center, out along);
+
+        private void GetLabelPose(float atA, float atB, float requestedOffset,
+            out Vector2 center, out Vector2 along)
         {
-            GetTargetSpine(out Vector2 start, out Vector2 end);
+            if (IsBent)
+            {
+                PhysicalEdgePath geometry = Geometry(networkArea);
+                Vector2[] points = geometry.Lane(atA, atB, visualWidth);
+                int segment = geometry.LongestSegment();
+                along = (points[segment + 1] - points[segment]).normalized;
+                Vector2 bentNormal = new Vector2(-along.y, along.x);
+                if (bentNormal.y < 0f) bentNormal = -bentNormal;
+                center = (points[segment] + points[segment + 1]) * .5f + bentNormal *
+                    Mathf.Max(labelOffset, requestedOffset);
+                return;
+            }
+            Spine(atA, atB, out Vector2 start, out Vector2 end);
             along = (end - start).normalized;
             Vector2 normal = new Vector2(-along.y, along.x);
             if (normal.y < 0f) normal = -normal;
@@ -95,9 +140,9 @@ namespace Uptime.Connections
 
         public float BundleWidth(RectTransform area)
         {
-            Vector2 a = area.InverseTransformPoint(nodeA.transform.position);
-            Vector2 b = area.InverseTransformPoint(nodeB.transform.position);
-            return Mathf.Min(nodeA.BundleWidthToward(b - a), nodeB.BundleWidthToward(a - b));
+            PhysicalEdgePath path = Geometry(area);
+            return Mathf.Min(nodeA.BundleWidthToward(path.EntryDirection),
+                nodeB.BundleWidthToward(-path.ExitDirection));
         }
 
         public void RenderLink()
@@ -138,12 +183,9 @@ namespace Uptime.Connections
                 return;
             }
 
-            Vector2 a = networkArea.InverseTransformPoint(nodeA.transform.position);
-            Vector2 b = networkArea.InverseTransformPoint(nodeB.transform.position);
-            Vector2 direction = (b - a).normalized;
-            float width = ((RectTransform)transform).rect.height;
-            start = EdgeGeometry.CardUnderlap(nodeA, networkArea, direction, atA, width);
-            end = EdgeGeometry.CardUnderlap(nodeB, networkArea, -direction, -atB, width);
+            Vector2[] points = Geometry(networkArea).Lane(atA, atB, visualWidth);
+            start = points[0];
+            end = points[points.Length - 1];
         }
 
         private void ApplyPose()
@@ -153,6 +195,28 @@ namespace Uptime.Connections
 
             RectTransform line = (RectTransform)transform;
             Spine(renderedAtA, renderedAtB, out Vector2 start, out Vector2 end);
+            if (IsBent && authoredPath != null)
+            {
+                Vector2[] points = GetRenderedPoints();
+                var starts = new Vector2[points.Length - 1];
+                var ends = new Vector2[starts.Length];
+                var widths = new float[starts.Length];
+                for (int i = 0; i < starts.Length; i++)
+                { starts[i] = points[i]; ends[i] = points[i + 1]; widths[i] = visualWidth; }
+                authoredPath.SetPath(starts, ends, widths, 1f);
+                GetLabelPose(renderedAtA, renderedAtB,
+                    occupiedLabelOffset ?? labelOffset,
+                    out Vector2 labelCenter, out Vector2 labelAlong);
+                if (label != null)
+                {
+                    label.anchoredPosition = labelCenter;
+                    float labelAngle = Mathf.Atan2(labelAlong.y, labelAlong.x) * Mathf.Rad2Deg;
+                    if (labelAngle > 90f) labelAngle -= 180f;
+                    else if (labelAngle < -90f) labelAngle += 180f;
+                    label.localRotation = Quaternion.Euler(0f, 0f, labelAngle);
+                }
+                return;
+            }
             Vector2 direction = end - start;
             Vector2 middle = (start + end) * 0.5f;
 
