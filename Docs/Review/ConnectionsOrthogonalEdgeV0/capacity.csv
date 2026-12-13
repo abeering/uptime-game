@@ -1,0 +1,11 @@
+edge,count,width,gap,visible_ids,phases,stage,path_length,degenerate_corners,pill_corner_overlaps
+E2,1,12,23,1,1,Centered,188,0,0
+E2,4,12,23,4,1,Centered,188,0,0
+E2,8,12,10,8,1,Staggered,188,0,0
+E2,12,9.42,5,8,2,Rotating,188,0,0
+E2,20,3.65,5,7,4,Rotating,188,0,0
+E6,1,12,23,1,1,Centered,554,0,0
+E6,4,12,23,4,1,Centered,554,0,0
+E6,8,12,10,8,1,Staggered,554,0,0
+E6,12,9.42,5,10,2,Rotating,554,0,0
+E6,20,3.65,5,11,3,Rotating,554,0,0

@@ -1,0 +1,32 @@
+PASS E6 endpoints and authored elbow
+PASS E2 remains straight
+PASS E2 point count
+PASS E2 reverse lane
+PASS E2 path length
+PASS E2 distance sample
+PASS E2/1 lanes
+PASS E2/1 corners
+PASS E2/4 lanes
+PASS E2/4 corners
+PASS E2/8 lanes
+PASS E2/8 corners
+PASS E2/12 lanes
+PASS E2/12 corners
+PASS E2/20 lanes
+PASS E2/20 corners
+PASS E6 point count
+PASS E6 reverse lane
+PASS E6 path length
+PASS E6 distance sample
+PASS E6/1 lanes
+PASS E6/1 corners
+PASS E6/4 lanes
+PASS E6/4 corners
+PASS E6/8 lanes
+PASS E6/8 corners
+PASS E6/12 lanes
+PASS E6/12 corners
+PASS E6/20 lanes
+PASS E6/20 corners
+PASS E6 orthogonal centerline
+PASS disposable multi-turn path

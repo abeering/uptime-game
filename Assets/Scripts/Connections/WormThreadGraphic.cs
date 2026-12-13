@@ -6,8 +6,7 @@ namespace Uptime.Connections
     // One procedural path: the luminous body is a thick interval of the same curve.
     public sealed class WormThreadGraphic : AntialiasedLineGraphic
     {
-        private Vector2 start;
-        private Vector2 end;
+        private Vector2[] points = { Vector2.zero, Vector2.right };
         private float reveal;
         private float tail;
         private float head;
@@ -16,8 +15,8 @@ namespace Uptime.Connections
         private float amplitude;
         private float phase;
 
-        public Vector2 PathStart => start;
-        public Vector2 PathEnd => end;
+        public Vector2 PathStart => points[0];
+        public Vector2 PathEnd => points[points.Length - 1];
         public float Tail => tail;
         public float Head => head;
         public float Reveal => reveal;
@@ -25,9 +24,14 @@ namespace Uptime.Connections
         public void SetWorm(Vector2 from, Vector2 to, float visibleFraction,
             float tailFraction, float headFraction, float threadWidth,
             float thickWidth, float waveAmplitude, float wavePhase, Color accent)
+            => SetWorm(new[] { from, to }, visibleFraction, tailFraction, headFraction,
+                threadWidth, thickWidth, waveAmplitude, wavePhase, accent);
+
+        public void SetWorm(Vector2[] lanePoints, float visibleFraction,
+            float tailFraction, float headFraction, float threadWidth,
+            float thickWidth, float waveAmplitude, float wavePhase, Color accent)
         {
-            start = from;
-            end = to;
+            points = lanePoints;
             reveal = Mathf.Clamp01(visibleFraction);
             tail = Mathf.Clamp01(tailFraction);
             head = Mathf.Clamp01(headFraction);
@@ -42,7 +46,7 @@ namespace Uptime.Connections
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            float length = Vector2.Distance(start, end);
+            float length = PhysicalEdgePath.Length(points);
             if (length < 1f || reveal <= 0f) return;
             int steps = Mathf.Clamp(Mathf.CeilToInt(length / 8f), 8, 96);
             Vector2 previous = Point(0f, length);
@@ -73,13 +77,13 @@ namespace Uptime.Connections
 
         private Vector2 Point(float t, float length)
         {
-            Vector2 direction = (end - start) / length;
+            Vector2 position = PhysicalEdgePath.PointAt(points, t, out Vector2 direction);
             Vector2 normal = new Vector2(-direction.y, direction.x);
             float cycles = Mathf.Max(1f, length / 72f);
             float envelope = Mathf.Sin(Mathf.PI * t);
             float wave = Mathf.Sin(t * cycles * Mathf.PI * 2f + phase) *
                 amplitude * envelope;
-            return Vector2.Lerp(start, end, t) + normal * wave;
+            return position + normal * wave;
         }
     }
 }

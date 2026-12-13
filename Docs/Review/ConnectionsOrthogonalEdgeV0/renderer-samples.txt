@@ -1,0 +1,4 @@
+PASS empty Advanced E6 board
+PASS E6/1: 1 production pills, 1 bent shared rails
+PASS E6/8: 8 production pills, 8 bent shared rails
+PASS E6/12: 10 production pills, 12 bent shared rails

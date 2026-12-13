@@ -4,6 +4,14 @@ using UnityEngine.UI;
 
 namespace Uptime.Connections
 {
+    public struct ProbeClip
+    {
+        public int segment;
+        public Vector2 center, along, halfSize;
+        public ProbeClip(int index, Vector2 middle, Vector2 direction, Vector2 extent)
+        { segment = index; center = middle; along = direction; halfSize = extent; }
+    }
+
     // Only transient UI geometry lives here. The simulation never reads this path.
     public sealed class PathGraphic : AntialiasedLineGraphic
     {
@@ -19,6 +27,7 @@ namespace Uptime.Connections
         private Vector2 probeAlong;
         private Vector2 probeHalfSize;
         private Color probeTint;
+        private ProbeClip[] probeClips;
 
         public float PulseSpacing => pulseSpacing;
         public float PulsePhase => pulsePhase;
@@ -27,6 +36,7 @@ namespace Uptime.Connections
         public void SetProbe(int segment, Vector2 center, Vector2 along,
             Vector2 halfSize, Color tint)
         {
+            probeClips = null;
             if (probeSegment == segment && (probeCenter - center).sqrMagnitude < 0.01f &&
                 (probeAlong - along).sqrMagnitude < 0.00001f &&
                 (probeHalfSize - halfSize).sqrMagnitude < 0.01f && probeTint == tint)
@@ -35,6 +45,13 @@ namespace Uptime.Connections
             probeCenter = center;
             probeAlong = along;
             probeHalfSize = halfSize;
+            probeTint = tint;
+            SetVerticesDirty();
+        }
+
+        public void SetProbeClips(ProbeClip[] clips, Color tint)
+        {
+            probeClips = clips;
             probeTint = tint;
             SetVerticesDirty();
         }
@@ -135,7 +152,16 @@ namespace Uptime.Connections
         private void AddProbeLine(VertexHelper mesh, int segment, Vector2 start,
             Vector2 end, float width, Color ordinary)
         {
-            if (segment != probeSegment || !ClipProbe(start, end, out float enter, out float exit))
+            Vector2 center = probeCenter, along = probeAlong, halfSize = probeHalfSize;
+            bool active = segment == probeSegment;
+            if (probeClips != null)
+            {
+                active = false;
+                foreach (ProbeClip clip in probeClips)
+                    if (clip.segment == segment)
+                    { center = clip.center; along = clip.along; halfSize = clip.halfSize; active = true; break; }
+            }
+            if (!active || !ClipProbe(start, end, center, along, halfSize, out float enter, out float exit))
             { AddLine(mesh, start, end, width, ordinary); return; }
             Vector2 delta = end - start;
             if (enter > 0.0001f)
@@ -147,17 +173,18 @@ namespace Uptime.Connections
                 AddLine(mesh, start + delta * exit, end, width, ordinary);
         }
 
-        private bool ClipProbe(Vector2 start, Vector2 end, out float enter, out float exit)
+        private static bool ClipProbe(Vector2 start, Vector2 end, Vector2 center,
+            Vector2 along, Vector2 halfSize, out float enter, out float exit)
         {
             enter = 0f;
             exit = 1f;
-            Vector2 across = new Vector2(-probeAlong.y, probeAlong.x);
-            Vector2 relative = start - probeCenter;
+            Vector2 across = new Vector2(-along.y, along.x);
+            Vector2 relative = start - center;
             Vector2 delta = end - start;
-            return ClipAxis(Vector2.Dot(relative, probeAlong), Vector2.Dot(delta, probeAlong),
-                probeHalfSize.x, ref enter, ref exit) &&
+            return ClipAxis(Vector2.Dot(relative, along), Vector2.Dot(delta, along),
+                halfSize.x, ref enter, ref exit) &&
                 ClipAxis(Vector2.Dot(relative, across), Vector2.Dot(delta, across),
-                    probeHalfSize.y, ref enter, ref exit) && exit > enter;
+                    halfSize.y, ref enter, ref exit) && exit > enter;
         }
 
         private static bool ClipAxis(float origin, float delta, float halfExtent,

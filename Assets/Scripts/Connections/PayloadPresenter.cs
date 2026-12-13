@@ -31,6 +31,7 @@ namespace Uptime.Connections
             public bool HasPose;
             public Vector2 Start;
             public Vector2 End;
+            public Vector2[] Points;
             public Vector2 SocketPoint;
         }
         private readonly Dictionary<PayloadState, Visual> visuals = new();
@@ -74,21 +75,21 @@ namespace Uptime.Connections
                     visuals.Add(state, visual);
                 }
                 if (!layouts.TryGetValue(state, out LaneLayout layout)) continue;
-                Vector2 a = networkArea.InverseTransformPoint(state.CurrentNode.transform.position);
-                Vector2 b = networkArea.InverseTransformPoint(state.NextNode.transform.position);
-                Vector2 direction = (b - a).normalized;
+                PhysicalLinkView link = FindLink(state.CurrentNode, state.NextNode);
+                if (link == null) continue;
+                PhysicalEdgePath geometry = link.Geometry(networkArea);
                 float thinWidth = Mathf.Min(Mathf.Max(1f, lineWidth), layout.Width);
-                Vector2 start = EdgeGeometry.CardUnderlap(state.CurrentNode, networkArea,
-                    direction, layout.StartOffset, thinWidth);
-                Vector2 end = EdgeGeometry.CardUnderlap(state.NextNode, networkArea,
-                    -direction, -layout.EndOffset, thinWidth);
+                Vector2[] points = geometry.LaneFrom(state.CurrentNode,
+                    layout.StartOffset, layout.EndOffset, thinWidth);
+                Vector2 towardSource = (points[points.Length - 2] -
+                    points[points.Length - 1]).normalized;
                 Vector2 socket = LogicalPathView.TerminalSocketCenter(
-                    EdgeGeometry.CardRect(state.NextNode, networkArea), -direction,
+                    EdgeGeometry.CardRect(state.NextNode, networkArea), towardSource,
                     -layout.EndOffset, visual.Socket.BorderOutset);
-                if (!visual.HasPose || visual.Hop != state.Hop)
+                if (!visual.HasPose || visual.Hop != state.Hop ||
+                    visual.Points == null || visual.Points.Length != points.Length)
                 {
-                    visual.Start = start;
-                    visual.End = end;
+                    visual.Points = points;
                     visual.SocketPoint = socket;
                     visual.Hop = state.Hop;
                     visual.HasPose = true;
@@ -96,25 +97,29 @@ namespace Uptime.Connections
                 else
                 {
                     float blend = 1f - Mathf.Exp(-Mathf.Max(0f, Time.unscaledDeltaTime) / .22f);
-                    visual.Start = Vector2.Lerp(visual.Start, start, blend);
-                    visual.End = Vector2.Lerp(visual.End, end, blend);
+                    for (int i = 0; i < points.Length; i++)
+                        visual.Points[i] = Vector2.Lerp(visual.Points[i], points[i], blend);
                     visual.SocketPoint = Vector2.Lerp(visual.SocketPoint, socket, blend);
                 }
-                start = visual.Start;
-                end = visual.End;
+                visual.Start = visual.Points[0];
+                visual.End = visual.Points[visual.Points.Length - 1];
                 float reveal = state.Phase == PayloadPhase.Establishing ? state.Progress : 1f;
                 Color accent = host.Payloads.PresentationColor(state);
                 visual.Line.color = accent;
                 visual.Socket.SetAccent(accent);
                 visual.Traveler.SetAccent(accent);
-                visual.Line.SetPath(new[] { start }, new[] { end },
-                    new[] { thinWidth }, reveal);
+                var starts = new Vector2[visual.Points.Length - 1];
+                var ends = new Vector2[starts.Length];
+                var widths = new float[starts.Length];
+                for (int i = 0; i < starts.Length; i++)
+                { starts[i] = visual.Points[i]; ends[i] = visual.Points[i + 1]; widths[i] = thinWidth; }
+                visual.Line.SetPath(starts, ends, widths, reveal);
                 visual.Socket.gameObject.SetActive(true);
                 visual.Socket.rectTransform.anchoredPosition = visual.SocketPoint;
                 bool traversing = state.Phase == PayloadPhase.Traversing;
                 visual.Traveler.gameObject.SetActive(traversing);
-                Vector2 position = traversing ? Vector2.Lerp(start, visual.SocketPoint,
-                    state.Progress) : Vector2.Lerp(start, visual.SocketPoint, reveal);
+                Vector2 position = PhysicalEdgePath.PointAt(visual.Points,
+                    traversing ? state.Progress : reveal, out _);
                 visual.Traveler.rectTransform.anchoredPosition = position;
             }
             var removed = new List<PayloadState>();
@@ -129,6 +134,16 @@ namespace Uptime.Connections
                 visuals.Remove(state);
                 layouts.Remove(state);
             }
+        }
+
+        private PhysicalLinkView FindLink(NodeView a, NodeView b)
+        {
+            foreach (PhysicalLinkReference reference in host.PhysicalLinks)
+                if (reference?.View != null &&
+                    ((reference.View.NodeA == a && reference.View.NodeB == b) ||
+                     (reference.View.NodeA == b && reference.View.NodeB == a)))
+                    return reference.View;
+            return null;
         }
 
         private Visual CreateVisual(PayloadState state)

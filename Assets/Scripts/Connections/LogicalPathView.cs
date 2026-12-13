@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Uptime.Connections.Display;
 
@@ -57,6 +58,9 @@ namespace Uptime.Connections
         private float relayoutElapsed;
         private Vector2[] starts;
         private Vector2[] ends;
+        private Vector2[][] linkPoints;
+        private float[] routeLengths;
+        private int[] renderedSegmentStarts;
         private float departureElapsed;
         private float failureElapsed;
         private bool establishedVisual;
@@ -69,6 +73,7 @@ namespace Uptime.Connections
         private Vector2 probeAlong;
         private Vector2 probeHalfSize;
         private Color probeTint;
+        private ProbeClip[] probeClips;
 
         public event Action<LogicalConnectionState> Destroyed;
         public TerminalMarkerStyle TerminalMarker => terminalMarker;
@@ -95,14 +100,53 @@ namespace Uptime.Connections
         public void SetProbe(int segment, Vector2 center, Vector2 along,
             Vector2 halfSize, Color tint)
         {
+            probeClips = null;
             probeSegment = segment;
             probeCenter = center;
             probeAlong = along;
             probeHalfSize = halfSize;
             probeTint = tint;
-            if (UsesSharedDisplay) sharedDisplay.path.SetProbe(segment, center, along, halfSize, tint);
+            int renderedSegment = RenderedSegmentIndex(segment);
+            if (UsesSharedDisplay) sharedDisplay.path.SetProbe(renderedSegment, center, along, halfSize, tint);
             else if (path != null)
-                path.SetProbe(segment, center, along, halfSize, tint);
+                path.SetProbe(renderedSegment, center, along, halfSize, tint);
+        }
+
+        private int RenderedSegmentIndex(int routeLink)
+        {
+            if (routeLink < 0 || state == null || routeLink >= PresentationLinks.Length)
+                return -1;
+            int rendered = 0;
+            for (int i = 0; i < routeLink; i++)
+                rendered += PresentationLinks[i].View.WaypointCount + 1;
+            return rendered;
+        }
+
+        public void SetProbeClips(int routeLink, Vector2[] physicalPoints,
+            float halfWidth, Color tint)
+        {
+            probeTint = tint;
+            if (routeLink < 0 || physicalPoints == null || routeLink >= starts.Length ||
+                renderedSegmentStarts == null || physicalPoints.Length < 2)
+            { probeClips = Array.Empty<ProbeClip>(); }
+            else
+            {
+                int count = Mathf.Min(physicalPoints.Length - 1,
+                    renderedSegmentStarts[routeLink + 1] - renderedSegmentStarts[routeLink]);
+                probeClips = new ProbeClip[count];
+                bool forward = PresentationRoute[routeLink].Node == PresentationLinks[routeLink].View.NodeA;
+                for (int i = 0; i < count; i++)
+                {
+                    int physical = forward ? i : count - 1 - i;
+                    Vector2 a = physicalPoints[physical], b = physicalPoints[physical + 1];
+                    Vector2 along = (b - a).normalized;
+                    probeClips[i] = new ProbeClip(renderedSegmentStarts[routeLink] + i,
+                        (a + b) * .5f, along,
+                        new Vector2(Vector2.Distance(a, b) * .4f, halfWidth));
+                }
+            }
+            if (UsesSharedDisplay) sharedDisplay.path.SetProbeClips(probeClips, tint);
+            else if (path != null) path.SetProbeClips(probeClips, tint);
         }
 
         public Color BeamColorFor(LoadPerformance performance) => UsesSharedDisplay ? DisplayAccent :
@@ -119,6 +163,9 @@ namespace Uptime.Connections
             int count = connection.RouteLinks.Length;
             starts = new Vector2[count];
             ends = new Vector2[count];
+            linkPoints = new Vector2[count][];
+            routeLengths = new float[count];
+            renderedSegmentStarts = new int[count + 1];
             if (UsesSharedDisplay)
             {
                 if (sharedDisplay.path == null)
@@ -181,6 +228,9 @@ namespace Uptime.Connections
             { retainedStarts[i] = startOffsets[i]; retainedEnds[i] = endOffsets[i]; retainedWidths[i] = lineWidths[i]; }
             presentedRoute = route; presentedLinks = links;
             starts = new Vector2[links.Length]; ends = new Vector2[links.Length];
+            linkPoints = new Vector2[links.Length][];
+            routeLengths = new float[links.Length];
+            renderedSegmentStarts = new int[links.Length + 1];
             startOffsets = endOffsets = lineWidths = targetStartOffsets = targetEndOffsets = targetWidths = null;
             fromStartOffsets = fromEndOffsets = fromWidths = null; establishedVisual = false;
             if (terminalMarker != null) terminalMarker.gameObject.SetActive(false);
@@ -242,17 +292,32 @@ namespace Uptime.Connections
             float before = 0f;
             for (int i = 0; i < starts.Length; i++)
             {
-                float length = Vector2.Distance(starts[i], ends[i]);
+                float length = routeLengths[i];
                 if (i < segment)
                     before += length;
                 total += length;
             }
-            float segmentLength = Vector2.Distance(start, end);
+            float segmentLength = routeLengths[segment];
             if (segmentLength < 0.01f)
                 return false;
             visibleFraction = Mathf.Clamp01((total * CurrentReveal() - before) /
                 segmentLength);
             return true;
+        }
+
+        public bool TryGetVisualLane(int segment, out Vector2[] points,
+            out float visibleFraction, out float lineWidth)
+        {
+            bool valid = TryGetVisualSegment(segment, out _, out _, out visibleFraction,
+                out _, out lineWidth);
+            points = valid ? linkPoints[segment] : null;
+            if (valid && PresentationLinks[segment].View.IsBent)
+                // Identity layout is measured between card borders. Use the animated
+                // offsets there, while the rail itself may continue under the cards.
+                points = PresentationLinks[segment].View.Geometry(networkArea).LaneFrom(
+                    PresentationRoute[segment].Node, startOffsets[segment],
+                    endOffsets[segment], lineWidth, false);
+            return valid && points != null;
         }
 
         private float CurrentReveal()
@@ -262,7 +327,7 @@ namespace Uptime.Connections
             {
                 float totalLength = 0, prefixLength = 0;
                 for (int i = 0; i < starts.Length; i++)
-                { float length = Vector2.Distance(starts[i], ends[i]); totalLength += length; if (i < visualSharedLinks) prefixLength += length; }
+                { float length = routeLengths[i]; totalLength += length; if (i < visualSharedLinks) prefixLength += length; }
                 float prefix = totalLength > .0001f ? prefixLength / totalLength : 0;
                 if (!extendingRoute) return Mathf.Lerp(retractionStartReveal, Mathf.Min(retractionStartReveal, prefix),
                     Mathf.SmoothStep(0, 1, Mathf.Clamp01(routeAnimationElapsed / Mathf.Max(.0001f, retractionSeconds))));
@@ -275,7 +340,7 @@ namespace Uptime.Connections
             float total = 0f, visible = 0f;
             for (int i = 0; i < starts.Length; i++)
             {
-                float length = Vector2.Distance(starts[i], ends[i]);
+                float length = routeLengths[i];
                 total += length;
                 if (i < state.ReachedRouteNodeIndex) visible += length;
                 else if (i == state.ReachedRouteNodeIndex)
@@ -370,16 +435,26 @@ namespace Uptime.Connections
                     return;
                 }
             }
+            var renderStarts = new List<Vector2>();
+            var renderEnds = new List<Vector2>();
+            var renderWidths = new List<float>();
             for (int i = 0; i < starts.Length; i++)
             {
-                Vector2 a = networkArea.InverseTransformPoint(PresentationRoute[i].Node.transform.position);
-                Vector2 b = networkArea.InverseTransformPoint(PresentationRoute[i + 1].Node.transform.position);
-                Vector2 direction = (b - a).normalized;
-                starts[i] = EdgeGeometry.CardUnderlap(PresentationRoute[i].Node,
-                    networkArea, direction, startOffsets[i], lineWidths[i]);
-                ends[i] = EdgeGeometry.CardUnderlap(PresentationRoute[i + 1].Node,
-                    networkArea, -direction, -endOffsets[i], lineWidths[i]);
+                PhysicalLinkView link = PresentationLinks[i].View;
+                linkPoints[i] = link.Geometry(networkArea).LaneFrom(PresentationRoute[i].Node,
+                    startOffsets[i], endOffsets[i], lineWidths[i]);
+                starts[i] = linkPoints[i][0];
+                ends[i] = linkPoints[i][linkPoints[i].Length - 1];
+                routeLengths[i] = PhysicalEdgePath.Length(linkPoints[i]);
+                renderedSegmentStarts[i] = renderStarts.Count;
+                for (int j = 0; j + 1 < linkPoints[i].Length; j++)
+                {
+                    renderStarts.Add(linkPoints[i][j]);
+                    renderEnds.Add(linkPoints[i][j + 1]);
+                    renderWidths.Add(lineWidths[i]);
+                }
             }
+            renderedSegmentStarts[starts.Length] = renderStarts.Count;
             float reveal = CurrentReveal(); lastReveal = reveal;
             float fade = state.IsComplete && state.IsNormalDeparture ?
                 1f - Mathf.Clamp01(departureElapsed / departureSeconds) : 1f;
@@ -387,9 +462,10 @@ namespace Uptime.Connections
             if (UsesSharedDisplay)
             {
                 if (gameplayDisplay == null) return;
-                sharedDisplay.path.SetGeometry(starts, ends, lineWidths);
+                sharedDisplay.path.SetGeometry(renderStarts.ToArray(), renderEnds.ToArray(), renderWidths.ToArray());
                 sharedDisplay.path.SetVisibility(reveal, !IsRetractingRoute && (state.IsDemanding || state.IsComplete && state.TerminationPhase == Lifecycle.Active));
-                sharedDisplay.path.SetProbe(probeSegment, probeCenter, probeAlong, probeHalfSize, probeTint);
+                if (probeClips != null) sharedDisplay.path.SetProbeClips(probeClips, probeTint);
+                else sharedDisplay.path.SetProbe(RenderedSegmentIndex(probeSegment), probeCenter, probeAlong, probeHalfSize, probeTint);
                 sharedDisplay.Render(DisplayState, gameplayDisplay.heartbeat);
                 fade = sharedDisplay.style.Opacity(DisplayState);
             }
@@ -399,8 +475,9 @@ namespace Uptime.Connections
                     DisplayAccent : state.IsTraversing ? identityColor : BeamColorFor(performance);
                 tint.a *= fade;
                 if (path.color != tint) path.color = tint;
-                path.SetPath(starts, ends, lineWidths, reveal);
-                path.SetProbe(probeSegment, probeCenter, probeAlong, probeHalfSize, probeTint);
+                path.SetPath(renderStarts.ToArray(), renderEnds.ToArray(), renderWidths.ToArray(), reveal);
+                if (probeClips != null) path.SetProbeClips(probeClips, probeTint);
+                else path.SetProbe(RenderedSegmentIndex(probeSegment), probeCenter, probeAlong, probeHalfSize, probeTint);
             }
             if (terminalMarker != null)
             {
@@ -410,10 +487,9 @@ namespace Uptime.Connections
                 {
                     int last = ends.Length - 1;
                     NodeView target = PresentationRoute[PresentationRoute.Length - 1].Node;
-                    Vector2 from = networkArea.InverseTransformPoint(
-                        PresentationRoute[last].Node.transform.position);
-                    Vector2 to = networkArea.InverseTransformPoint(target.transform.position);
-                    Vector2 towardSource = (from - to).normalized;
+                    Vector2[] socketPath = linkPoints[last];
+                    Vector2 towardSource = (socketPath[socketPath.Length - 2] -
+                        socketPath[socketPath.Length - 1]).normalized;
                     Vector2 socket = TerminalSocketCenter(EdgeGeometry.CardRect(target,
                         networkArea), towardSource, -endOffsets[last],
                         terminalMarker.BorderOutset);

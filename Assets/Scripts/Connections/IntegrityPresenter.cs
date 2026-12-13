@@ -81,8 +81,7 @@ namespace Uptime.Connections
                     bool winning = host.Integrity.Breach?.links.Contains(binding.link.LinkId) == true;
                     binding.line.color = connected ? winning ? new Color(1f, .52f, .54f) : Red : binding.originalLine;
                     binding.label.color = connected ? Red : binding.originalLabel;
-                    ((RectTransform)binding.line.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-                        winning ? 8f : connected ? 5f : 2f);
+                    binding.link.SetVisualWidth(winning ? 8f : connected ? 5f : 2f);
                 }
             }
             if (breachPanel == null) return;

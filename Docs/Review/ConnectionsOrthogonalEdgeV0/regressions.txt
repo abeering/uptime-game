@@ -1,0 +1,8 @@
+PASS CanonicalScene
+PASS Traffic
+PASS OperationRoutingCache
+PASS Payload
+PASS Worm
+PASS Integrity
+PASS FixedBoard
+FAIL Geometry: InvalidOperationException: GeometryWitness failed: four nodes and three links

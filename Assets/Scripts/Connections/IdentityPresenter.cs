@@ -145,15 +145,28 @@ namespace Uptime.Connections
                 state = new EdgeState { Link = link };
                 edges.Add(link, state);
             }
-            Vector2 a = networkArea.InverseTransformPoint(link.NodeA.transform.position);
-            Vector2 b = networkArea.InverseTransformPoint(link.NodeB.transform.position);
-            Vector2 direction = (b - a).normalized;
-            Vector2 start = EdgeGeometry.CardEdge(link.NodeA, networkArea, direction);
-            Vector2 end = EdgeGeometry.CardEdge(link.NodeB, networkArea, -direction);
+            PhysicalEdgePath edge = link.Geometry(networkArea);
+            Vector2[] centerline = edge.Lane(0f, 0f, 0f, false);
+            int identitySegment = edge.IsBent ? edge.LongestSegment() : 0;
+            Vector2 start = centerline[identitySegment];
+            Vector2 end = centerline[identitySegment + 1];
             float budget = port.Budget > 0f ? port.Budget : link.BundleWidth(networkArea);
             float sourceBias = port.Budget > 0f ? port.AtA : 0f;
             float destinationBias = port.Budget > 0f ? port.AtB : 0f;
             IdentityPacking.PillBounds[] obstacles = Obstacles(link);
+            if (edge.IsBent)
+            {
+                var blocked = new List<IdentityPacking.PillBounds>(obstacles);
+                for (int segment = 0; segment < centerline.Length - 1; segment++)
+                {
+                    if (segment == identitySegment) continue;
+                    Vector2 a = centerline[segment], b = centerline[segment + 1];
+                    blocked.Add(new IdentityPacking.PillBounds((a + b) * .5f,
+                        (b - a).normalized,
+                        new Vector2(Vector2.Distance(a, b), budget)));
+                }
+                obstacles = blocked.ToArray();
+            }
             if (NeedsPlan(state, start, end, budget, count, maximumLineWidth,
                 minimumReadableLineWidth, minimumLineGap, obstacles,
                 sourceBias, destinationBias, pillEligible))
@@ -185,12 +198,14 @@ namespace Uptime.Connections
                     maximumLineWidth, minimumReadableLineWidth, minimumLineGap,
                     PillSize, MinimumPillGap,
                     StaggerStep, EndInset, state.Clearance, obstacles,
-                    EdgeGeometry.CardRect(link.NodeA, networkArea),
-                    EdgeGeometry.CardRect(link.NodeB, networkArea),
+                    edge.IsBent ? (Rect?)null : EdgeGeometry.CardRect(link.NodeA, networkArea),
+                    edge.IsBent ? (Rect?)null : EdgeGeometry.CardRect(link.NodeB, networkArea),
                     sourceBias, destinationBias, state.PillEligible);
                 if (link.ResourceLabel != null)
                 {
-                    link.GetTargetSpine(out Vector2 spineStart, out Vector2 spineEnd);
+                    Vector2[] spine = link.GetTargetPoints();
+                    Vector2 spineStart = spine[identitySegment];
+                    Vector2 spineEnd = spine[identitySegment + 1];
                     Vector2 spineDirection = (spineEnd - spineStart).normalized;
                     Vector2 normal = new Vector2(-spineDirection.y, spineDirection.x);
                     if (normal.y < 0f) normal = -normal;
