@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:53223e07a5aed68f6719b49b7c405a864ad61cf2d3a22ce7c36564745fa5585b`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:4f4e6ce9149667d121b06c3d393bade8848edbc285f7420a7178a7df09a01a63`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -379,6 +379,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Connection Presentation V1.0 — implementation branch from merged `main` (`4b260c9`):** The shared renderer now searches compact, full-fidelity individual lane layouts before using the existing overflow fallback. Bent-edge identities can occupy either suitable straight section of their physical edge, with one pill per connection per edge. Collinear transit routes gain a soft absolute-offset preference. An 8-reference-pixel rail floor and an explicit identity-obstruction/rail-fidelity reason identify cases requiring the future V1.1 summary treatment; no summary panel or gameplay changes are implemented. [Contract](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connection-presentation-v1.md) and [Unity measurements/captures](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsIndividualPresentationV1/README.md) record the boundary and remaining Play Mode review. Earlier milestone entries below retain their original branch-era wording; PRs #163–#165 are merged on this branch's `main` baseline.
 
 **Node Presentation V1 — implementation branch from merged `main` (`1acd74b`):** The two canonical fixed-board Connections scenes now bind shared 192×192 internal instruments and 40×192 rotated ingress instruments. Internal nodes have a beveled hardware silhouette, role subtitle, truthful ten-segment fractional requested-LOAD gauge, three priority-ordered known-status rows with hover overflow, knowledge-safe two-point Integrity, and integrated CRITICAL designation. `inspect <nodeId>` returns known node state in the terminal, including ingress IDs, without revealing covert damage or infection. The fixed-board presenter opts into this integrated view; historical scenes keep their previous status stacks. Node positions, graph, terminal split, connection renderer and gameplay remain unchanged. [Node Presentation V1 review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsNodePresentationV1/README.md) records captures, checks and manual Play Mode review.
 

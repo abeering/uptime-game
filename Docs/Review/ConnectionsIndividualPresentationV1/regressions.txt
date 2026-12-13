@@ -1,0 +1,9 @@
+FAIL Geometry: InvalidOperationException: GeometryWitness failed: four nodes and three links
+PASS FixedBoard
+PASS OrthogonalEdge
+PASS OrthogonalEdgeFollowup
+PASS FixedBoardIdentityStability
+PASS GeneratedIdentity
+PASS Traffic
+FAIL Payload: NullReferenceException: Object reference not set to an instance of an object
+FAIL Worm: NullReferenceException: Object reference not set to an instance of an object

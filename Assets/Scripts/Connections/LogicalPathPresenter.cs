@@ -26,7 +26,7 @@ namespace Uptime.Connections
         [Header("Logical line geometry (UI pixels)")]
         [SerializeField, Min(0.1f)] private float maxLineWidth = 12f;
         [SerializeField, Min(0f)] private float minLineGap = 3f;
-        [SerializeField, Min(0.1f), Tooltip("Diagnostic threshold only; narrower lines are reported in the Console.")]
+        [SerializeField, Min(0.1f), Tooltip("Technical line minimum. IdentityPresenter owns the full-fidelity summary threshold.")]
         private float minLineWidth = 2.5f;
         [SerializeField] private bool adaptiveNodePorts;
 
@@ -351,18 +351,12 @@ namespace Uptime.Connections
                         {
                             visualStart = visualPoints[identitySegment];
                             visualEnd = visualPoints[identitySegment + 1];
-                            float before = 0f;
-                            for (int j = 0; j < identitySegment; j++)
-                                before += Vector2.Distance(visualPoints[j], visualPoints[j + 1]);
-                            float length = Vector2.Distance(visualStart, visualEnd);
-                            visibleFraction = length > .001f ? Mathf.Clamp01(
-                                (PhysicalEdgePath.Length(visualPoints) * visibleFraction - before) /
-                                length) : 0f;
                         }
                         if (!hasVisual)
                         {
                             visualStart = targetStart;
                             visualEnd = targetEnd;
+                            visualPoints = targetPoints;
                         }
                         if (!identitiesByLink.TryGetValue(linkView,
                             out List<IdentityPresenter.LiveLine> lines))
@@ -374,15 +368,18 @@ namespace Uptime.Connections
                             targetStart, targetEnd, visualStart, visualEnd,
                             views[connection].DisplayAccent, visibleFraction,
                             width, displayId: connection.KnownIdentity, serviceDanger: connection.AtRisk,
-                            displayState: views[connection].UsesSharedDisplay ? views[connection].DisplayState : default));
+                            displayState: views[connection].UsesSharedDisplay ? views[connection].DisplayState : default,
+                            targetPoints: targetPoints, visualPoints: visualPoints,
+                            reverse: routeA == linkView.NodeB));
                     }
-                    if (width < minLineWidth)
+                    if (layout != null && layout.SummaryRequired != IdentityPacking.SummaryCause.None)
                     {
                         currentlyOverflowed.Add(linkView);
                         if (warnedLinks.Add(linkView))
-                            Debug.LogWarning($"Logical path width below {minLineWidth:0.#} px on {linkView.LinkId}: " +
-                                $"{users.Count} lines in {budget:0.#} px ({width:0.##} px each). " +
-                                "Overflow presentation is not implemented yet.", linkView);
+                            Debug.LogWarning($"Individual presentation on {linkView.LinkId} " +
+                                $"requires summary ({layout.SummaryRequired}): {users.Count} " +
+                                $"lines in {budget:0.#} px, {width:0.##} px each. " +
+                                "Temporary identity rotation remains until V1.1.", linkView);
                     }
                 }
                 views[connection].SetLayout(starts, ends, widths, maximumSocketDiameter);
