@@ -28,4 +28,19 @@ The isolated graphical Editor rendered [empty E6](Captures/E6-empty.png), [one E
 
 In the Advanced scene at 1920×1080, inspect empty E6, then run `spawn product-lookup` and allow the path and identity relayout to settle. Confirm the path enters API and JOBS on the intended faces, the E6 label remains legible, individual IDs stay on a straight portion, and the terminal prompt retains focus. Repeat with 4, 8 and 12 concurrent connections, and use 20 as an extreme-density diagnostic; observe corner joins, lane order, rotating IDs, arrivals, departures and reroutes in both directions. Probe E6 and check both straight sections and the scan tint. Exercise payload traversal and interception, worm propagation, compromised-edge treatment and a CORE breach path that uses E6. Check destination sockets and `inspect -v` while the route changes. Repeat the sparse check at 1280×720 and confirm Small's diagonal still draws normally.
 
-Human interactive Play Mode observations, live route-change/interception/probe checks and 1280×720 review remain outstanding.
+Human playtesting broadly accepted the orthogonal edge foundation. The focused PROBE regression and endpoint lane ordering correction are recorded below; the earlier synthetic plates do not establish live route-change, interception, or 1280×720 coverage.
+
+## Playtest follow-up on PR #164
+
+The established EXT2 → JOBS → API → DB route renders E7 as one segment, E6 as two, then E4 as one. A straight-edge PROBE on E4 must target rendered segment 3, not logical edge index 2. The presentation now translates logical edge indices through preceding authored bends; E6 still probes its two segments, and clearing PROBE removes both clip forms. The focused [follow-up witness](followup-regressions.txt) exercises those cases on the Advanced scene.
+
+In a fresh isolated Unity 6000.3.11f1 headless copy, the follow-up witness passed all eight checks. The existing ProbeWitness passed its command, classification, timing, clipping and two-scene checks; OrthogonalEdgeWitness passed its 32 straight/bent geometry and capacity checks. The project compiled in those runs. No graphical Editor or Play Mode was launched for this correction, so the human playtest and the manual steps in this review remain the visual evidence and review path.
+
+Route lane scoring now evaluates each physical edge's canonical normal at the endpoint being scored. For E6, the API-side normal follows its downward first section and the JOBS-side normal follows its leftward final section. This narrow correction preserves the existing ordering solver and defers broader continuity optimization. The same witness checks branch ordering at API and relative lane order through JOBS.
+
+For a targeted Play Mode review, establish an EXT2 → JOBS → API → DB connection, then probe E4 and confirm only its final API–DB rail receives the scan tint. After that probe expires or a fresh run begins, probe E6 and check both sections. Clear or expire the probe and confirm the rail returns to its ordinary treatment. Compare simultaneous WEB and DB continuations through E6 at API and JOBS; this pass addresses endpoint scoring, not a full route-wide lane solve.
+
+### Connection Presentation V1 ideas — deferred
+
+- **Continuous bent PROBE:** Replace the two independently rectangular regions with one region that wraps around the elbow, including a coherent border and sweep around the turn. Keep the selected physical edge and scan tint semantics; the visual footprint and corner treatment need design and playtest before implementation.
+- **Corner-relative physical edge label:** Explore positioning the E6 label relative to its elbow, potentially at 45 degrees along the corner bisector. Measure clearance from occupied connection bundles, nearby nodes and identity pills at sparse and crowded densities; prioritize a readable label over a fixed angle. The current straight-section label remains in place.

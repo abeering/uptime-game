@@ -106,9 +106,20 @@ namespace Uptime.Connections
             probeAlong = along;
             probeHalfSize = halfSize;
             probeTint = tint;
-            if (UsesSharedDisplay) sharedDisplay.path.SetProbe(segment, center, along, halfSize, tint);
+            int renderedSegment = RenderedSegmentIndex(segment);
+            if (UsesSharedDisplay) sharedDisplay.path.SetProbe(renderedSegment, center, along, halfSize, tint);
             else if (path != null)
-                path.SetProbe(segment, center, along, halfSize, tint);
+                path.SetProbe(renderedSegment, center, along, halfSize, tint);
+        }
+
+        private int RenderedSegmentIndex(int routeLink)
+        {
+            if (routeLink < 0 || state == null || routeLink >= PresentationLinks.Length)
+                return -1;
+            int rendered = 0;
+            for (int i = 0; i < routeLink; i++)
+                rendered += PresentationLinks[i].View.WaypointCount + 1;
+            return rendered;
         }
 
         public void SetProbeClips(int routeLink, Vector2[] physicalPoints,
@@ -454,7 +465,7 @@ namespace Uptime.Connections
                 sharedDisplay.path.SetGeometry(renderStarts.ToArray(), renderEnds.ToArray(), renderWidths.ToArray());
                 sharedDisplay.path.SetVisibility(reveal, !IsRetractingRoute && (state.IsDemanding || state.IsComplete && state.TerminationPhase == Lifecycle.Active));
                 if (probeClips != null) sharedDisplay.path.SetProbeClips(probeClips, probeTint);
-                else sharedDisplay.path.SetProbe(probeSegment, probeCenter, probeAlong, probeHalfSize, probeTint);
+                else sharedDisplay.path.SetProbe(RenderedSegmentIndex(probeSegment), probeCenter, probeAlong, probeHalfSize, probeTint);
                 sharedDisplay.Render(DisplayState, gameplayDisplay.heartbeat);
                 fade = sharedDisplay.style.Opacity(DisplayState);
             }
@@ -466,7 +477,7 @@ namespace Uptime.Connections
                 if (path.color != tint) path.color = tint;
                 path.SetPath(renderStarts.ToArray(), renderEnds.ToArray(), renderWidths.ToArray(), reveal);
                 if (probeClips != null) path.SetProbeClips(probeClips, probeTint);
-                else path.SetProbe(probeSegment, probeCenter, probeAlong, probeHalfSize, probeTint);
+                else path.SetProbe(RenderedSegmentIndex(probeSegment), probeCenter, probeAlong, probeHalfSize, probeTint);
             }
             if (terminalMarker != null)
             {

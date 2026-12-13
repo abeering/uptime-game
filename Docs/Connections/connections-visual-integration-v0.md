@@ -117,8 +117,17 @@ Contraction to available space is immediate; expansion retains the existing rela
 
 ## Fixed-board follow-up: authored edge paths (future direction)
 
+**Status after PR #164:** The one-elbow Advanced E6 and ordered waypoint representation are implemented on its unmerged Connections branch. The text below is the original fixed-board proposal and retains its provenance; the [implementation review](../Review/ConnectionsOrthogonalEdgeV0/README.md) records what was built and measured.
+
 The fixed node positions accepted during Fixed Network Layout V0 do not require every physical edge to remain a straight segment. A later, dedicated renderer milestone should explore **authored waypoints** for physical edges, favoring orthogonal paths where a clear route exists. Advanced E6 (JOBS–API) could use the empty bottom-middle position for a right-angle route instead of its current diagonal. This is a presentation proposal, not a change to the physical graph or current renderer.
 
 Multi-turn edges could bypass occupied infrastructure. One hypothetical WEB–RPT edge might leave WEB at its bottom face, turn right between WEB and JOBS, cross underneath E6, turn downward between API and DB, then turn right into RPT. It would remain **one physical edge with one identity and two logical endpoints**. Waypoints are not simulation nodes; a visual crossing does not create connectivity.
 
 Research for that milestone should test parallel lane bends and ordering, identity placement on straight segments, crossing presentation, payload and worm movement, and destination sockets. Paths should be authored, not generated automatically. No bent edges, crossings, waypoint data model, or new graph behavior are implemented in the current fixed-board refinement.
+
+## Connection Presentation V1 — bent-edge refinements to explore
+
+Human playtesting broadly accepted the PR #164 orthogonal edge foundation. Two visual refinements remain open design work, not changes for that PR's focused correction:
+
+- A bent PROBE could use one continuous region wrapping around the corner instead of separate rectangles for its straight sections. The region's border, sweep, overlap with active lanes, and behavior at multiple turns need a visual contract.
+- A bent physical edge label could sit relative to the corner, perhaps rotated 45 degrees on its bisector. Placement must remain readable and clear occupied connection bundles, identity pills and node cards as lane density changes. The angle and offset should follow measured clearance rather than become a fixed rule now.

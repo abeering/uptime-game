@@ -1,0 +1,8 @@
+PASS established EXT2 -> JOBS -> API -> DB route
+PASS E7, E6, E4 flatten to four segments
+PASS E4 scans rendered segment 3 after bent E6
+PASS E4 probe index survives visual update
+PASS E6 scans its two rendered segments
+PASS clearing probe removes straight and bent scan clips
+PASS API endpoint sorts WEB left of DB in E6 canonical lanes
+PASS JOBS endpoint aligns E7/E6 canonical lane order
