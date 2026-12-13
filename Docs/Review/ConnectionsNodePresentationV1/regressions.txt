@@ -1,0 +1,5 @@
+PASS CanonicalScene
+PASS Integrity
+FAIL NodeStatus: NodeStatusWitness: Assets/Scenes/Connections.unity services and node count
+FAIL InspectV2: InspectV2Witness failed: resolved identity pill uses muted outline
+FAIL Resource: ResourceWitness failed: inspect header pill keeps authored large geometry and identity color

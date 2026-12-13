@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:6f9a304cf19e9fbbefe54826c9c85c9e9311a31e82bba181fe1bfa8a7f3eb8c7`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:53223e07a5aed68f6719b49b7c405a864ad61cf2d3a22ce7c36564745fa5585b`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -379,6 +379,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Node Presentation V1 — implementation branch from merged `main` (`1acd74b`):** The two canonical fixed-board Connections scenes now bind shared 192×192 internal instruments and 40×192 rotated ingress instruments. Internal nodes have a beveled hardware silhouette, role subtitle, truthful ten-segment fractional requested-LOAD gauge, three priority-ordered known-status rows with hover overflow, knowledge-safe two-point Integrity, and integrated CRITICAL designation. `inspect <nodeId>` returns known node state in the terminal, including ingress IDs, without revealing covert damage or infection. The fixed-board presenter opts into this integrated view; historical scenes keep their previous status stacks. Node positions, graph, terminal split, connection renderer and gameplay remain unchanged. [Node Presentation V1 review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsNodePresentationV1/README.md) records captures, checks and manual Play Mode review.
 
 **Orthogonal Edge Rendering V0 — stacked implementation branch:** Advanced E6 (API–JOBS) now authors one bottom-middle elbow at `(116, -366)` while retaining its physical graph edge and simulation timing. A shared presentation path supplies endpoint approach directions, multi-waypoint lanes, lengths and distance sampling to physical links, logical rails, identities, sockets, payloads, worms and bent probe regions. Straight and diagonal links retain their default geometry. This is an unmerged presentation milestone stacked on PR #163; [implementation and validation record](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsOrthogonalEdgeV0/README.md) distinguishes measurements from pending human Play Mode review.
 

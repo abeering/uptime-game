@@ -98,6 +98,25 @@ namespace Uptime.Connections
         {
             EnsureViews();
             if (host == null || networkArea == null) return;
+            if (fixedBoardPresentation)
+            {
+                foreach (NodeResources node in host.Nodes)
+                {
+                    NodeView card = node?.View;
+                    if (card == null || !states.TryGetValue(card, out NodeStatusState state)) continue;
+                    IntegrityNode integrity = host.Integrity?.For(node);
+                    PopulateState(node, card, state, integrity);
+                    if (stamps.TryGetValue(card, out NodeEventStamp stamp))
+                        stamp.Rect.anchoredPosition = EdgeGeometry.CardRect(card, networkArea).center;
+                    NodeInstrumentView instrument = card.GetComponentInChildren<NodeInstrumentView>(true);
+                    if (instrument != null)
+                    {
+                        instrument.SetViewport(networkArea);
+                        instrument.Render(node, integrity, state, realTime);
+                    }
+                }
+                return;
+            }
             var markers = new List<Rect>();
             foreach (TerminalMarkerStyle socket in networkArea.GetComponentsInChildren<TerminalMarkerStyle>())
                 if (socket.isActiveAndEnabled &&
@@ -110,25 +129,7 @@ namespace Uptime.Connections
                 NodeView card = node.View;
                 NodeStatusState state = states[card];
                 IntegrityNode integrity = host.Integrity?.For(node);
-                state.Overloaded = integrity?.Overloaded == true;
-                state.OverloadRemainingSeconds = state.Overloaded ?
-                    Mathf.Max(0f, host.Integrity.WarningSeconds - integrity.OverloadElapsed) : 0f;
-                state.SetOffline(host.IsNodeOffline(card));
-                state.SetIntrusion(duelDirector != null ?
-                    duelDirector.RemainingFor(card) : -1f);
-                state.SetPortScanned(host.ConditionFor(card, ConditionKind.PortScanned),
-                    host.SimulationTimeSeconds);
-                state.SetScanJammed(host.ConditionFor(card, ConditionKind.ScanJammed),
-                    host.SimulationTimeSeconds);
-                state.SetBackdoor(host.ConditionFor(card, ConditionKind.Backdoor),
-                    host.SimulationTimeSeconds);
-                state.SetCleanLocked(host.ConditionFor(card, ConditionKind.CleanLocked),
-                    host.SimulationTimeSeconds);
-                state.SetIsolation(host.Worms?.IsolationAt(card), host.SimulationTimeSeconds);
-                state.SetInterceptor(host.Payloads?.InterceptorAt(card),
-                    host.SimulationTimeSeconds);
-                state.SetOverclock(node, host.OverclockedNode,
-                    host.OverclockActiveRemaining);
+                PopulateState(node, card, state, integrity);
                 Rect cardRect = EdgeGeometry.CardRect(card, networkArea);
                 view.SetNodeRect(cardRect);
                 if (stamps.TryGetValue(card, out NodeEventStamp stamp))
@@ -140,16 +141,6 @@ namespace Uptime.Connections
                     continue;
                 }
                 Vector2 size = view.StackSize;
-                if (fixedBoardPresentation && integrity != null && !integrity.External && size.y <= 100f)
-                {
-                    // The common one to three row state lives in the square card.
-                    // Exceptionally dense concurrent states keep the complete stack
-                    // outside instead of clipping information.
-                    placements.Remove(card);
-                    view.PlaceStack(new Rect(cardRect.center.x - 16f - size.x * .5f,
-                        cardRect.center.y - 30f - size.y * .5f, size.x, size.y));
-                    continue;
-                }
                 NodeStatusPlacementChoice? previous =
                     placements.TryGetValue(card, out NodeStatusPlacementChoice held) ? held : null;
                 NodeStatusPlacementChoice placement = ChoosePlacement(card, cardRect,
@@ -161,22 +152,44 @@ namespace Uptime.Connections
             }
         }
 
+        private void PopulateState(NodeResources node, NodeView card,
+            NodeStatusState state, IntegrityNode integrity)
+        {
+            state.Overloaded = integrity?.Overloaded == true;
+            state.OverloadRemainingSeconds = state.Overloaded ?
+                Mathf.Max(0f, host.Integrity.WarningSeconds - integrity.OverloadElapsed) : 0f;
+            state.SetOffline(host.IsNodeOffline(card));
+            state.SetIntrusion(duelDirector != null ? duelDirector.RemainingFor(card) : -1f);
+            state.SetPortScanned(host.ConditionFor(card, ConditionKind.PortScanned),
+                host.SimulationTimeSeconds);
+            state.SetScanJammed(host.ConditionFor(card, ConditionKind.ScanJammed),
+                host.SimulationTimeSeconds);
+            state.SetBackdoor(host.ConditionFor(card, ConditionKind.Backdoor),
+                host.SimulationTimeSeconds);
+            state.SetCleanLocked(host.ConditionFor(card, ConditionKind.CleanLocked),
+                host.SimulationTimeSeconds);
+            state.SetIsolation(host.Worms?.IsolationAt(card), host.SimulationTimeSeconds);
+            state.SetInterceptor(host.Payloads?.InterceptorAt(card), host.SimulationTimeSeconds);
+            state.SetOverclock(node, host.OverclockedNode, host.OverclockActiveRemaining);
+        }
+
         private void EnsureViews()
         {
-            if (host?.Nodes == null || networkArea == null || statusLayer == null ||
-                statusPrefab == null) return;
+            if (host?.Nodes == null || networkArea == null ||
+                !fixedBoardPresentation && (statusLayer == null || statusPrefab == null)) return;
             foreach (NodeResources node in host.Nodes)
             {
                 NodeView card = node?.View;
-                if (card == null || views.ContainsKey(card)) continue;
-                NodeStatusView view = Instantiate(statusPrefab, statusLayer, false);
-                view.name = "Node status " + card.NodeId;
-                view.ClearVisuals();
-                view.SetBandsVisible(false);
+                if (card == null || states.ContainsKey(card)) continue;
                 bool external = host.Integrity?.For(node)?.External == true;
-                if (fixedBoardPresentation)
-                    view.SetCompactScale(external ? .65f : .70f);
-                views.Add(card, view);
+                if (!fixedBoardPresentation)
+                {
+                    NodeStatusView view = Instantiate(statusPrefab, statusLayer, false);
+                    view.name = "Node status " + card.NodeId;
+                    view.ClearVisuals();
+                    view.SetBandsVisible(false);
+                    views.Add(card, view);
+                }
                 states.Add(card, new NodeStatusState());
                 if (stampLayer != null && stampPrefab != null)
                 {

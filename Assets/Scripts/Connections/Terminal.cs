@@ -1282,7 +1282,24 @@ namespace Uptime.Connections
                 AppendText(error, CommandFailureColor());
                 return;
             }
-            if (simulationHost == null || simulationHost.RuntimeConnections == null)
+            if (simulationHost == null)
+            {
+                AppendText("INSPECT  simulation unavailable", CommandFailureColor());
+                return;
+            }
+
+            if (ids.Length == 1)
+            {
+                NodeResources node = simulationHost.FindNodeResources(ids[0]);
+                if (node != null)
+                {
+                    InspectNode(node);
+                    recorder?.RecordPlayerAction(command, null, true,
+                        targetNodeId: node.View.NodeId);
+                    return;
+                }
+            }
+            if (simulationHost.RuntimeConnections == null)
             {
                 AppendText("INSPECT  simulation unavailable", CommandFailureColor());
                 return;
@@ -1317,6 +1334,42 @@ namespace Uptime.Connections
                     selected.Select(state => state.ConnectionId).ToArray(),
                     inspectMode: mode.ToString());
             }
+        }
+
+        private void InspectNode(NodeResources node)
+        {
+            NodeView view = node.View;
+            IntegrityNode integrity = simulationHost.Integrity?.For(node);
+            NodeInstrumentView instrument = view.GetComponentInChildren<NodeInstrumentView>(true);
+            bool external = instrument?.External == true || integrity?.External == true ||
+                trafficDirector != null && !trafficDirector.IsInternalNode(view);
+            string role = instrument != null ? instrument.Role :
+                view.transform.Find("NodeHeading/NodeRole")?.GetComponent<TMP_Text>()?.text;
+            string heading = "NODE  " + view.NodeId +
+                (string.IsNullOrWhiteSpace(role) ? "" : "  /  " + role);
+            AppendText(heading, normalColor);
+            if (external)
+            {
+                AppendText("BORDER INGRESS  /  addressable network node", mutedColor);
+                return;
+            }
+            AppendText($"LOAD  {node.RequestedLoad:0.#} / {node.LoadCapacity:0.#}",
+                node.RequestedLoad > node.LoadCapacity ? errorColor : normalColor);
+            if (integrity != null)
+            {
+                int known = integrity.Compromised ? 0 : integrity.Revealed ?
+                    integrity.Value : 2;
+                AppendText("KNOWN INTEGRITY  " + known + "/2" +
+                    (integrity.Compromised ? "  COMPROMISED" : "") +
+                    (integrity.Critical ? "  /  CRITICAL" : ""),
+                    integrity.Compromised ? errorColor : normalColor);
+            }
+            NodeStatusPresenter presenter = FindFirstObjectByType<NodeStatusPresenter>();
+            if (presenter != null) presenter.RenderNow(Time.unscaledTime, 0f);
+            var statuses = NodeKnownStatus.Collect(presenter?.StateFor(view), Time.unscaledTime);
+            AppendText("KNOWN STATUS  " + statuses.Count, mutedColor);
+            foreach (NodeKnownStatus status in statuses)
+                AppendText("  " + status.Display, status.Color);
         }
 
         private void Logs(string[] tokens, string command, int submissionSequence)
