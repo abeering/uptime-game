@@ -1,5 +1,7 @@
 # Connections — Connection Visual Integration V0
 
+**Fixed-board playtest refinement (PR #163):** The two canonical scenes now bind a dedicated `NetworkIdentityPill.prefab` at 56×29 with 18-point text. The original `DisplayIdentityPill.prefab` and lab/terminal uses remain at their authored size. This supersedes the earlier direct shared-prefab binding described in the original integration section below; the progress graphic, color, warning treatment and production identity presenter remain the same.
+
 **Productive LOAD V0 follow-up:** [Current contract](connections-productive-load-v0.md) normalizes heartbeat by productive requested LOAD while LOAD density remains total demand. This supersedes the combined-request denominator in the original mapping table below. Actual productive rate still drives ETA/risk; explicit pauses still stall, with no hostile presentation exception.
 
 **Current #139 presentation supersedes the previous palette experiment:** [One historical teal/cyan palette for all connections, inline IMPORTANT `!`, bright identity text, and identity-colored nominal rails with Blended/Uniform warnings](connections-identity-marker-v0.md). Importance mechanics and shared identity ownership remain; earlier descriptions below preserve their phase provenance.
@@ -112,3 +114,11 @@ Contraction to available space is immediate; expansion retains the existing rela
 
 - **Ordinary identity palette:** the current muted hues may accidentally suggest mechanical traffic categories. A future visual pass may prefer a narrower family of tinted slate greys, reserving stronger blue/teal variation for IMPORTANT traffic. This is a design concern to revisit, not an approved palette change; current colors and identity slots are unchanged by the socket refinement.
 - **Inspect deadline checkpoint:** retain the idea of a moving deadline checkpoint on the existing WORK progress bar, potentially replacing the two additional SERVICE diagnostic lines. Its semantics and operation-arc behavior still require design. No checkpoint or inspect-panel change is implemented here; existing service timing/explanations remain.
+
+## Fixed-board follow-up: authored edge paths (future direction)
+
+The fixed node positions accepted during Fixed Network Layout V0 do not require every physical edge to remain a straight segment. A later, dedicated renderer milestone should explore **authored waypoints** for physical edges, favoring orthogonal paths where a clear route exists. Advanced E6 (JOBS–API) could use the empty bottom-middle position for a right-angle route instead of its current diagonal. This is a presentation proposal, not a change to the physical graph or current renderer.
+
+Multi-turn edges could bypass occupied infrastructure. One hypothetical WEB–RPT edge might leave WEB at its bottom face, turn right between WEB and JOBS, cross underneath E6, turn downward between API and DB, then turn right into RPT. It would remain **one physical edge with one identity and two logical endpoints**. Waypoints are not simulation nodes; a visual crossing does not create connectivity.
+
+Research for that milestone should test parallel lane bends and ordering, identity placement on straight segments, crossing presentation, payload and worm movement, and destination sockets. Paths should be authored, not generated automatically. No bent edges, crossings, waypoint data model, or new graph behavior are implemented in the current fixed-board refinement.

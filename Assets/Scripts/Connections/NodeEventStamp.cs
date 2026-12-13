@@ -31,6 +31,7 @@ namespace Uptime.Connections
         public bool IsPlaying => playing;
         public EventKind CurrentKind { get; private set; }
         public RectTransform Rect => (RectTransform)transform;
+        public void SetFootprint(Vector2 footprint) => size = footprint;
 
         private void Awake() => Cancel();
         private void Update() => RenderNow(Time.unscaledTime);
