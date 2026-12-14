@@ -25,6 +25,7 @@ namespace Uptime.Connections.Display
         private Vector2 probeCenter, probeAlong, probeHalfSize;
         private Color probeTint;
         private ProbeClip[] probeClips;
+        private bool[] summarySegments;
         private bool motionReady;
         private double previousBeats;
         private float previousSpeed, previousPhase;
@@ -54,6 +55,17 @@ namespace Uptime.Connections.Display
             { segmentStarts = new Vector2[starts.Length]; segmentEnds = new Vector2[starts.Length]; segmentWidths = new float[starts.Length]; }
             Array.Copy(starts, segmentStarts, starts.Length); Array.Copy(ends, segmentEnds, ends.Length);
             Array.Copy(widths, segmentWidths, widths.Length); RebuildGeometry();
+        }
+        public void SetSummarySegments(bool[] segments)
+        {
+            if (segments == null || segments.Length != SegmentCount)
+                throw new ArgumentException("Summary flags must match rendered segments.");
+            bool changed = summarySegments == null || summarySegments.Length != segments.Length;
+            for (int i = 0; !changed && i < segments.Length; i++)
+                changed = summarySegments[i] != segments[i];
+            if (!changed) return;
+            summarySegments = (bool[])segments.Clone();
+            SetVerticesDirty();
         }
         private void RebuildGeometry()
         {
@@ -150,6 +162,9 @@ namespace Uptime.Connections.Display
             // End caps keep the persistent rectangular body bounded even during stall.
             Strip(mesh, 0, 1.5f, -1, 1, rail, rail);
             Strip(mesh, PathLength * reveal - 1.5f, PathLength * reveal, -1, 1, rail, rail);
+            Color summary = style.IdentityColor(state);
+            summary.a *= style.Opacity(state);
+            Strip(mesh, 0, PathLength, -1, 1, summary, summary, true);
             if (!activityVisible) { LastVertexCount = mesh.currentVertCount; return; }
             float spacing = style.Spacing(state.requestedLoad);
             int direction = LogicalPathView.DirectionFor(state.operation);
@@ -173,7 +188,8 @@ namespace Uptime.Connections.Display
             }
             LastVertexCount = mesh.currentVertCount;
         }
-        private void Strip(VertexHelper mesh, float from, float to, float lower, float upper, Color low, Color high)
+        private void Strip(VertexHelper mesh, float from, float to, float lower, float upper,
+            Color low, Color high, bool summaryOnly = false)
         {
             from = Mathf.Max(0, from); to = Mathf.Min(PathLength * reveal, to);
             if (to <= from) return;
@@ -181,7 +197,9 @@ namespace Uptime.Connections.Display
             for (int i = 0; i < SegmentCount; i++)
             {
                 float length = lengths[i];
-                if (length > .001f && segmentWidths[i] > 0 && from < before + length && to > before)
+                bool summary = summarySegments != null && i < summarySegments.Length && summarySegments[i];
+                if (summary == summaryOnly && length > .001f && segmentWidths[i] > 0 &&
+                    from < before + length && to > before)
                 {
                     float t0 = Mathf.Clamp01((from - before) / length), t1 = Mathf.Clamp01((to - before) / length);
                     Vector2 p = Vector2.Lerp(segmentStarts[i], segmentEnds[i], t0), q = Vector2.Lerp(segmentStarts[i], segmentEnds[i], t1);

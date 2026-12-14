@@ -11,6 +11,10 @@ namespace Uptime.Connections
         [SerializeField] private ConnectionDisplayStyle displayStyle;
         private float displayOpacity = 1;
         private Color displayIdentityColor;
+        private bool summaryMode;
+        private Color summaryBorder;
+        private Color summaryText;
+        private float summaryProgress;
         public bool UsesSharedDisplay => progressPlate != null;
         public ConnectionProgressPillGraphic ProgressPlate => progressPlate;
         [SerializeField] private TMP_Text idText;
@@ -71,12 +75,27 @@ namespace Uptime.Connections
         public void SetDisplayState(ConnectionDisplayState state, PillProgressTreatment treatment = PillProgressTreatment.Interior, bool applyOpacity = true)
         {
             if (!UsesSharedDisplay || displayStyle == null) return;
+            summaryMode = false;
             SetImportant(state.trafficClass == DisplayTrafficClass.Important);
             displayIdentityColor = displayStyle.IdentityColor(state);
             displayOpacity = applyOpacity ? displayStyle.Opacity(state) : 1;
             Color tint = displayIdentityColor; tint.a *= displayOpacity;
             progressPlate.Render(state.workProgress, treatment, tint);
             if (idText != null) idText.alpha = displayOpacity;
+            RefreshAccent();
+        }
+
+        public void SetSummaryDisplay(ConnectionDisplayState state, double beats,
+            bool probed, Color probeColor)
+        {
+            if (!UsesSharedDisplay || displayStyle == null) return;
+            summaryMode = true;
+            SetImportant(state.trafficClass == DisplayTrafficClass.Important);
+            displayIdentityColor = displayStyle.IdentityColor(state);
+            displayOpacity = displayStyle.Opacity(state);
+            summaryBorder = displayStyle.Rail(state, beats);
+            summaryText = probed ? probeColor : identifierTextColor;
+            summaryProgress = state.workProgress;
             RefreshAccent();
         }
 
@@ -127,12 +146,20 @@ namespace Uptime.Connections
                 identityChangeWhiteMix * remaining);
             if (plate != null) plate.SetOutline(accent);
             // Base identity remains recognizable during rail danger; aliases retain brief emphasis.
-            if (progressPlate != null && displayStyle != null)
+            if (progressPlate != null && displayStyle != null && summaryMode)
+            {
+                Color border = summaryBorder;
+                border.a *= displayOpacity;
+                Color fill = Color.Lerp(displayIdentityColor, Color.white,
+                    identityChangeWhiteMix * remaining);
+                progressPlate.RenderSummary(summaryProgress, border, fill);
+            }
+            else if (progressPlate != null && displayStyle != null)
             {
                 Color neutral = Color.Lerp(displayIdentityColor, Color.white, identityChangeWhiteMix * remaining);
                 neutral.a = displayOpacity; progressPlate.color = neutral;
             }
-            if (idText != null) { idText.color = identifierTextColor; idText.alpha = UsesSharedDisplay ? displayOpacity : 1; }
+            if (idText != null) { idText.color = summaryMode ? summaryText : identifierTextColor; idText.alpha = UsesSharedDisplay ? displayOpacity : 1; }
         }
 
         private void OnValidate() => ApplySize();

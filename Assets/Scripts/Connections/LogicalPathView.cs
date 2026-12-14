@@ -74,6 +74,8 @@ namespace Uptime.Connections
         private Vector2 probeHalfSize;
         private Color probeTint;
         private ProbeClip[] probeClips;
+        private bool[] summaryLinks;
+        public double DisplayBeats => gameplayDisplay != null ? gameplayDisplay.heartbeat.Beats : 0;
 
         public event Action<LogicalConnectionState> Destroyed;
         public TerminalMarkerStyle TerminalMarker => terminalMarker;
@@ -354,9 +356,16 @@ namespace Uptime.Connections
             => SetLayout(offsets, offsets, widths);
 
         public void SetLayout(float[] nextStarts, float[] nextEnds, float[] widths,
-            float maximumSocketDiameter = float.PositiveInfinity)
+            float maximumSocketDiameter = float.PositiveInfinity, bool[] summary = null)
         {
             RefreshOperationRoute();
+            if (summary == null) summaryLinks = null;
+            else
+            {
+                if (summaryLinks == null || summaryLinks.Length != summary.Length)
+                    summaryLinks = new bool[summary.Length];
+                Array.Copy(summary, summaryLinks, summary.Length);
+            }
             if (terminalMarker != null && !terminalMarker.FitsSocketNeighbors)
                 terminalMarker.SetMaximumDiameter(maximumSocketDiameter, relayoutSeconds);
             if (targetStartOffsets == null)
@@ -438,6 +447,7 @@ namespace Uptime.Connections
             var renderStarts = new List<Vector2>();
             var renderEnds = new List<Vector2>();
             var renderWidths = new List<float>();
+            var renderSummary = new List<bool>();
             for (int i = 0; i < starts.Length; i++)
             {
                 PhysicalLinkView link = PresentationLinks[i].View;
@@ -452,6 +462,7 @@ namespace Uptime.Connections
                     renderStarts.Add(linkPoints[i][j]);
                     renderEnds.Add(linkPoints[i][j + 1]);
                     renderWidths.Add(lineWidths[i]);
+                    renderSummary.Add(summaryLinks != null && i < summaryLinks.Length && summaryLinks[i]);
                 }
             }
             renderedSegmentStarts[starts.Length] = renderStarts.Count;
@@ -463,6 +474,7 @@ namespace Uptime.Connections
             {
                 if (gameplayDisplay == null) return;
                 sharedDisplay.path.SetGeometry(renderStarts.ToArray(), renderEnds.ToArray(), renderWidths.ToArray());
+                sharedDisplay.path.SetSummarySegments(renderSummary.ToArray());
                 sharedDisplay.path.SetVisibility(reveal, !IsRetractingRoute && (state.IsDemanding || state.IsComplete && state.TerminationPhase == Lifecycle.Active));
                 if (probeClips != null) sharedDisplay.path.SetProbeClips(probeClips, probeTint);
                 else sharedDisplay.path.SetProbe(RenderedSegmentIndex(probeSegment), probeCenter, probeAlong, probeHalfSize, probeTint);

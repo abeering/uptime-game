@@ -144,6 +144,9 @@ namespace Uptime.Connections.EditorTools
                     if (scene == "ConnectionsAdvanced")
                     {
                         CheckStraightTransit(links, presenter.NetworkArea, identity);
+                        // The capacity sweep above deliberately enters V1.1 summary.
+                        // Reset its dwell before checking a fresh ordinary reverse route.
+                        identity.BeginFrame(); identity.EndFrame();
                         CheckReversePills(links.Single(link => link.LinkId == "E6"),
                             presenter, identity);
                     }

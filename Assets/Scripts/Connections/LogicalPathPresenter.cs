@@ -310,6 +310,7 @@ namespace Uptime.Connections
                 float[] starts = new float[views[connection].PresentationLinks.Length];
                 float[] ends = new float[starts.Length];
                 float[] widths = new float[starts.Length];
+                bool[] summaryLinks = new bool[starts.Length];
                 float maximumSocketDiameter = float.PositiveInfinity;
                 for (int edge = 0; edge < starts.Length; edge++)
                 {
@@ -319,9 +320,10 @@ namespace Uptime.Connections
                     ports.TryGetValue(linkView, out NodePortPacking.Port port);
                     float budget = port.Budget > 0f ? port.Budget : linkView.BundleWidth(networkArea);
                     layouts.TryGetValue(linkView, out IdentityPacking.Layout layout);
-                    float width = layout != null ? layout.LineWidth :
+                    float width = layout != null ? layout.RenderLineWidth :
                         EdgeGeometry.LineWidth(budget, users.Count, minLineGap, maxLineWidth);
-                    float gap = layout != null ? layout.LineGap : minLineGap;
+                    float gap = layout != null ? layout.RenderGap : minLineGap;
+                    summaryLinks[edge] = layout != null && layout.SummaryActive;
                     if (edge == starts.Length - 1 && users.Count > 1)
                         maximumSocketDiameter = Mathf.Max(12f, width + gap - 2f);
                     float offset = EdgeGeometry.Offset(users.IndexOf(connection.ConnectionId),
@@ -370,7 +372,10 @@ namespace Uptime.Connections
                             width, displayId: connection.KnownIdentity, serviceDanger: connection.AtRisk,
                             displayState: views[connection].UsesSharedDisplay ? views[connection].DisplayState : default,
                             targetPoints: targetPoints, visualPoints: visualPoints,
-                            reverse: routeA == linkView.NodeB));
+                            reverse: routeA == linkView.NodeB,
+                            probed: probedLink == linkView && connection.IsLive && connection.Uses(link),
+                            probeColor: connection.IsHostile ? probeHostileColor : probeBenignColor,
+                            displayBeats: views[connection].DisplayBeats));
                     }
                     if (layout != null && layout.SummaryRequired != IdentityPacking.SummaryCause.None)
                     {
@@ -379,10 +384,10 @@ namespace Uptime.Connections
                             Debug.LogWarning($"Individual presentation on {linkView.LinkId} " +
                                 $"requires summary ({layout.SummaryRequired}): {users.Count} " +
                                 $"lines in {budget:0.#} px, {width:0.##} px each. " +
-                                "Temporary identity rotation remains until V1.1.", linkView);
+                                "Summary presentation active.", linkView);
                     }
                 }
-                views[connection].SetLayout(starts, ends, widths, maximumSocketDiameter);
+                views[connection].SetLayout(starts, ends, widths, maximumSocketDiameter, summaryLinks);
             }
             UpdateProbeRegion(payloadLinks, wormLinks);
             foreach (KeyValuePair<PayloadState, PhysicalLinkView> entry in payloadLinks)
@@ -393,9 +398,9 @@ namespace Uptime.Connections
                 ports.TryGetValue(link, out NodePortPacking.Port port);
                 layouts.TryGetValue(link, out IdentityPacking.Layout layout);
                 float budget = port.Budget > 0f ? port.Budget : link.BundleWidth(networkArea);
-                float width = layout != null ? layout.LineWidth :
+                float width = layout != null ? layout.RenderLineWidth :
                     EdgeGeometry.LineWidth(budget, users.Count, minLineGap, maxLineWidth);
-                float gap = layout != null ? layout.LineGap : minLineGap;
+                float gap = layout != null ? layout.RenderGap : minLineGap;
                 float offset = EdgeGeometry.Offset(users.IndexOf(payload.Id), users.Count,
                     width, gap);
                 bool forward = payload.CurrentNode == link.NodeA;
@@ -432,9 +437,9 @@ namespace Uptime.Connections
                 ports.TryGetValue(link, out NodePortPacking.Port port);
                 layouts.TryGetValue(link, out IdentityPacking.Layout layout);
                 float budget = port.Budget > 0f ? port.Budget : link.BundleWidth(networkArea);
-                float width = layout != null ? layout.LineWidth :
+                float width = layout != null ? layout.RenderLineWidth :
                     EdgeGeometry.LineWidth(budget, users.Count, minLineGap, maxLineWidth);
-                float gap = layout != null ? layout.LineGap : minLineGap;
+                float gap = layout != null ? layout.RenderGap : minLineGap;
                 float offset = EdgeGeometry.Offset(users.IndexOf(branch.Id), users.Count,
                     width, gap);
                 bool forward = branch.CurrentNode == link.NodeA;
