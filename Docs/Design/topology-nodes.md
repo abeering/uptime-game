@@ -1,5 +1,7 @@
 # TOPOLOGY SYSTEM – V1 NODE ROLES & GENERATION
 
+**Connections follow-up (December 10, 2026):** [Node interactions & functional topology](../Connections/connections-node-interactions-functional-topology.md) develops newer type-specific working roles: CACHE and DB as leaves, API as a transit/distribution node that may also be a destination, and WEB as an exploratory external-facing boundary. Node tools should derive their value from actual placement and traffic. The older shared/Packet-oriented role model below is retained as design history and must be reconciled with these newer candidates before generating Connections topologies; it is not a current executable contract.
+
 ---
 
 # CORE PRINCIPLE

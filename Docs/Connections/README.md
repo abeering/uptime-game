@@ -51,6 +51,8 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Working designs, not implemented contracts
 
+- [Node interactions & functional topology](connections-node-interactions-functional-topology.md) — December 10 playtest design: DB table maintenance, concurrent PURPOSE optimization as a candidate API FAST LANE replacement, exploratory WEB ingress control, and type-specific topology generation/growth. CACHE is the successful existing reference; new mechanics remain unimplemented.
+
 - [Authored edge-path proposal](connections-visual-integration-v0.md#fixed-board-follow-up-authored-edge-paths-future-direction) — design provenance for the implemented E6 waypoint; multi-turn crossings remain future work.
 
 - [Ambient hostile clustering](connections-ambient-hostile-activity-v2.md#future-experiment-clustered-hostile-opportunities) — future mixed-activity clumps/lulls with volume separate from burstiness; existing hostile timing is already exponential.
