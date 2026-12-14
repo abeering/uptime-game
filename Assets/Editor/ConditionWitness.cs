@@ -14,8 +14,8 @@ namespace Uptime.Connections.EditorTools
         [MenuItem("Tools/Connections/Run Condition Witness")]
         public static void Run()
         {
-            CheckScene("Assets/Scenes/Connections.unity", 4, 54f, 0f);
-            CheckScene("Assets/Scenes/ConnectionsAdvanced.unity", 8, 30f, 2f);
+            CheckScene("Assets/Scenes/Connections.unity", 5, 45f, 2f);
+            CheckScene("Assets/Scenes/ConnectionsAdvanced.unity", 9, 25f, 2f);
             EditorSceneManager.OpenScene("Assets/Scenes/Connections.unity");
             var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
             var traffic = UnityEngine.Object.FindFirstObjectByType<ConnectionTrafficDirector>();
@@ -33,8 +33,10 @@ namespace Uptime.Connections.EditorTools
                 "typed condition application");
             host.StepSimulation(5f);
             host.ApplyCondition(db, payload, "refresh", 1);
-            Check(host.Conditions.Count == 1 && condition.AppliedAtSeconds == 5f &&
-                condition.ExpiresAtSeconds == 25f && condition.SourceConnectionId == "refresh",
+            Check(host.Conditions.Count == 1 &&
+                Mathf.Abs(condition.AppliedAtSeconds - 5f) < .001f &&
+                Mathf.Abs(condition.ExpiresAtSeconds - 25f) < .001f &&
+                condition.SourceConnectionId == "refresh",
                 "reapplication refreshes one condition with provenance");
             presenter.RenderNow(1f, 1f);
             NodeStatusState state = presenter.StateFor(db.View);
@@ -55,9 +57,11 @@ namespace Uptime.Connections.EditorTools
             Check(host.Conditions.Count == 0 && !state.PortScanned,
                 "condition expires at exact simulated time");
             Check(recorder.CurrentLog.events.Any(e => e.type == "condition_refreshed" &&
-                e.conditionExpiresAtSeconds == 25f && e.sourceConnectionId == "refresh") &&
+                Mathf.Abs(e.conditionExpiresAtSeconds - 25f) < .001f &&
+                e.sourceConnectionId == "refresh") &&
                 recorder.CurrentLog.events.Any(e => e.type == "condition_expired" &&
-                    e.timeSeconds == 25f), "condition refresh and expiry recorded");
+                    Mathf.Abs(e.timeSeconds - 25f) < .001f),
+                "condition refresh and expiry recorded");
 
             host.ResetSimulation();
             recorder.BeginRun();
@@ -134,6 +138,10 @@ namespace Uptime.Connections.EditorTools
             activities.ReconnaissanceWeight = 1f;
             activities.PayloadWeight = 0f;
             activities.WormWeight = 0f;
+            activities.PayloadLauncherWeight = 0f;
+            activities.DirectDuelWeight = 0f;
+            activities.ConnectionDuelWeight = 0f;
+            activities.CoordinatedEventsEnabled = false;
             activities.FollowupChance = .4f;
             host.ResetSimulation();
             ConnectionSpawnPlan baselineBenign = traffic.GenerateBenignPlan(0f);

@@ -12,8 +12,8 @@ namespace Uptime.Connections.EditorTools
         [MenuItem("Tools/Connections/Run Payload Witness")]
         public static void Run()
         {
-            CheckScene("Assets/Scenes/Connections.unity", 4);
-            CheckScene("Assets/Scenes/ConnectionsAdvanced.unity", 8);
+            CheckScene("Assets/Scenes/Connections.unity", 5);
+            CheckScene("Assets/Scenes/ConnectionsAdvanced.unity", 9);
             EditorSceneManager.OpenScene("Assets/Scenes/ConnectionsAdvanced.unity");
             var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
             LegacyMechanicWitness.Configure(host);
@@ -354,8 +354,10 @@ namespace Uptime.Connections.EditorTools
                 "broad defense remains visibly active after catches with its timer");
             int snapshotIndex = recorder.CaptureSnapshot(host.SimulationTimeSeconds);
             InterceptionSnapshot snapshot = recorder.CurrentLog.snapshots[snapshotIndex].interceptors.Single();
-            Check(snapshot.allPayloads && snapshot.payloadId == null && snapshot.caughtCount == 2 &&
-                snapshot.expiresAtSeconds == expiry, "snapshot preserves broad scope and repeated success");
+            Check(snapshot.allPayloads && string.IsNullOrEmpty(snapshot.payloadId) &&
+                snapshot.caughtCount == 2 &&
+                snapshot.expiresAtSeconds == expiry,
+                "snapshot preserves broad scope and repeated success");
             host.StepSimulation(2f);
             Check(later.Intercepted && armed.CaughtCount == 3 && db.DefensiveRequestedLoad == 4f,
                 "later arrival is caught after the earlier successes");
@@ -372,7 +374,7 @@ namespace Uptime.Connections.EditorTools
                     first.Id, simultaneous.Id, later.Id, boundary.Id }) &&
                 catches.Select(e => e.interceptCaughtCount).SequenceEqual(new[] { 1, 2, 3, 4 }) &&
                 recorder.CurrentLog.events.Any(e => e.type == "intercept_activated" &&
-                    e.interceptAllPayloads && e.payloadId == null) &&
+                    e.interceptAllPayloads && string.IsNullOrEmpty(e.payloadId)) &&
                 recorder.CurrentLog.events.Any(e => e.type == "intercept_expired" &&
                     e.interceptAllPayloads && e.interceptCaughtCount == 4),
                 "recorder links each actual catch to the broad activation and cumulative count");

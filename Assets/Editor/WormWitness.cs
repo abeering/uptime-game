@@ -13,8 +13,8 @@ namespace Uptime.Connections.EditorTools
         [MenuItem("Tools/Connections/Run Worm Witness")]
         public static void Run()
         {
-            CheckScene("Assets/Scenes/Connections.unity", 4);
-            CheckScene("Assets/Scenes/ConnectionsAdvanced.unity", 8);
+            CheckScene("Assets/Scenes/Connections.unity", 5);
+            CheckScene("Assets/Scenes/ConnectionsAdvanced.unity", 9);
             EditorSceneManager.OpenScene("Assets/Scenes/ConnectionsAdvanced.unity");
             var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
             var traffic = UnityEngine.Object.FindFirstObjectByType<ConnectionTrafficDirector>();

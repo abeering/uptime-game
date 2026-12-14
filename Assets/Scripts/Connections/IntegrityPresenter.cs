@@ -73,6 +73,7 @@ namespace Uptime.Connections
                     binding.marker.text = state.External ? "UNTRUSTED" : state.Critical ? "CRITICAL" : "";
                     binding.marker.color = state.External ? new Color(.72f, .63f, .82f) :
                         compromised ? Red : new Color(.91f, .83f, .55f);
+                    binding.node.GetComponentInChildren<NodeIntegrityGauge>(true)?.Render(state);
                 }
                 foreach (var binding in links)
                 {
@@ -80,8 +81,7 @@ namespace Uptime.Connections
                     bool winning = host.Integrity.Breach?.links.Contains(binding.link.LinkId) == true;
                     binding.line.color = connected ? winning ? new Color(1f, .52f, .54f) : Red : binding.originalLine;
                     binding.label.color = connected ? Red : binding.originalLabel;
-                    ((RectTransform)binding.line.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-                        winning ? 8f : connected ? 5f : 2f);
+                    binding.link.SetVisualWidth(winning ? 8f : connected ? 5f : 2f);
                 }
             }
             if (breachPanel == null) return;

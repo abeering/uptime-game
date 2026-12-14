@@ -10,6 +10,8 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Current state and integrated contracts
 
+- [Connection Presentation V1.0](connection-presentation-v1.md) — compact full-fidelity rails and pills, bent-section packing, soft straight-through alignment, and the measured handoff to future summary presentation.
+
 - [Employment Run V0](connections-employment-run-v0.md) — optional consecutive shifts, deterministic progression, preparation and topology transition.
 - [Current State](Current_State.md) — implementation baseline, validation, and source authority.
 - [Small readable baseline](connections-small-readable-baseline-v0.md) — primary human-playtest scene; Advanced remains the stress scenario.
@@ -17,9 +19,11 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 - [Independent business demand](connections-independent-business-demand-v0.md) and [legitimate workload](connections-legitimate-workload-v0.md) — independent arrivals and proportional processing intensity, with original business value.
 - [API allocation](connections-api-configuration-v0.md), [operation routing / reactive CACHE](connections-operation-routing-cache-v0.md) — current policy and routing contracts.
 - [Company Operations](connections-company-operations-v0.md) and [procedural shifts](connections-procedural-shift-v0.md) — opt-in modes, explicit Small/Advanced catalogs, messages, caps and recorded manifests.
+- [Advanced Conversion Push tuning](connections-conversion-push-tuning-v0.md) — provisional Product Launch request reduction after Employment Run V0 playtest, with paired seeded evidence.
 - [Operation LOGS](connections-purpose-logs-phase3-implementation.md) and [generated hostile evidence](connections-generated-hostile-logs-v0.md) — purpose schedules, per-entry hostile substitutions, and live terminal output.
 - [Canonical Scenes V0](connections-canonical-scenes-v0.md) — supported Small/Advanced scenes, shared mechanics/presentation, scenario content and difficulty; historical scenes remain fixtures.
 - [Surprise V0](connections-surprise-v0.md) — reusable scheduling-time consequence plans, initial compound Tactics, Duel integration, and two Advanced ambient Duel routes.
+- [Coordinated Attack Events V0](connections-coordinated-attack-events-v0.md) — optional Payload, BACKDOOR and Reconnaissance recipes at the existing hostile opportunity clock.
 - [Hacker Duel V0 review](../Review/ConnectionsHackerDuelV0/README.md) — merged PR #110: node INTRUSION warning, CLEAN-sized Command Race with startup splash, one global Duel slot, interruption/focus restoration, and single-infection loss effect.
 - [LOAD foundation](connections-arcade-load-v1.md) — target-node LOAD capacity, proportional allocation, and WORK.
 - [Operation arcs](connections-arcade-operation-arcs-v1.md) — READ/WRITE/EXECUTE stages and visual presentation.
@@ -48,6 +52,8 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 ## Working designs, not implemented contracts
 
 - [Node interactions & functional topology](connections-node-interactions-functional-topology.md) — December 10 playtest design: DB table maintenance, concurrent PURPOSE optimization as a candidate API FAST LANE replacement, exploratory WEB ingress control, and type-specific topology generation/growth. CACHE is the successful existing reference; new mechanics remain unimplemented.
+
+- [Authored edge-path proposal](connections-visual-integration-v0.md#fixed-board-follow-up-authored-edge-paths-future-direction) — design provenance for the implemented E6 waypoint; multi-turn crossings remain future work.
 
 - [Ambient hostile clustering](connections-ambient-hostile-activity-v2.md#future-experiment-clustered-hostile-opportunities) — future mixed-activity clumps/lulls with volume separate from burstiness; existing hostile timing is already exponential.
 - [SIGNALING — one-shot completion tell](THREATS.md#keyword-idea-signaling-one-shot-completion-tell) — speculative requested-LOAD burst adjacent to harmful completion; a retrospective tell, not an extra interception window.

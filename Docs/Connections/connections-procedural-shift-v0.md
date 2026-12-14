@@ -1,5 +1,7 @@
 # Connections — Procedural Shift Composition V0
 
+**Current Advanced Conversion Push tuning:** The Product Launch repeatable recipe now uses two Checkouts and one Cart Price Calculation. Its initial three/two composition remains provenance in older review captures; see the [focused tuning note and paired observation](connections-conversion-push-tuning-v0.md).
+
 **Current continuation, Continuous Company Operations & Opening Pacing V0:** In Procedural Shift mode, Small and Advanced now precompose 20 event instances at initialization. The setting remains positive and configurable; 20 is a finite experimental horizon, and an unusually long shift can outlast it. First-event placement and scene-specific gaps remain 45–60s then Small 65–85s or Advanced 45–70s. The circumstance's authored opening is scheduled in order; a shorter configured fixture takes its prefix. Later slots choose from repeatable types and eligible once-only types, with a 25% optional once-only chance when one remains, while avoiding consecutive repeats when an alternative exists. Composition uses the existing seeded selection RNG; placement and per-instance arrival streams remain separate. The full manifest adds `compositionPolicy = opening_sequence_recurrence_v0`, `openingEventTypeIds`, and per-instance `repeatable`, `openingSequenceIndex`, and `selectionSource`. These are planned events, not admitted requests or credit. Disabled and Standalone Promotion retain their behavior. The historical two-distinct-event evidence below remains a record of the earlier policy; its exact-manifest comparison is superseded by [new evidence](../Review/ConnectionsContinuousCompanyOperationsV0/README.md).
 
 The authored catalogs retain nine Advanced and six Small event types. Product Launch opens with Advanced advertising then promotion or Small promotion, followed by repeatable conversion pushes; advertising and promotion are once-only. Financial Audit opens with inventory then sales export; inventory and Advanced reconciliation repeat, while export is once-only. Accidental Virality opens with Advanced storefront surge or Small product curiosity; all of its eligible types repeat. Existing request quantities, recipes, importance, caps, and standalone promotion wording are retained; repeatable notification lines were adjusted so later occurrences read naturally. This is provisional composition content, not a new narrative system.
@@ -28,13 +30,13 @@ The composition uses separate seeded streams: selection `seed XOR 0x43E7041`, pl
 
 ## Authored event content
 
-The existing canonical PURPOSE recipes and Advanced destination overrides supply all operations, WORK/LOAD, anomalies,2.5× legitimate scaling, original business value and service budgets. Events add no workload/duration multipliers and invent no PURPOSEs or destination overrides. Sales exports execute ordinarily at RPT; inventory reconciliation ordinarily targets JOBS. Reactive CACHE may redirect eligible current/future READs through its existing rules.
+The existing canonical PURPOSE recipes and Advanced destination overrides supply all operations, WORK/LOAD, anomalies, scene-authored legitimate scaling, original business value and service budgets. The current Advanced scene uses 1.5× scaling; this contract's original 2.5× setting is historical. Events add no workload/duration multipliers and invent no PURPOSEs or destination overrides. Sales exports execute ordinarily at RPT; inventory reconciliation ordinarily targets JOBS. Reactive CACHE may redirect eligible current/future READs through its existing rules.
 
 | Circumstance / type ID | Traffic and IMPORTANT probability | Rhythm / ambient cap |
 | --- | --- | --- |
 | Product launch / `promotional-email` |5 Product Lookups50%,2 Checkouts75% |Accepted2-lookup burst+irregular singles through60s; mean60 cap for60s |
 | Product launch / `advertising-campaign` |4 Storefront25%,2 Product Lookups40% |2 storefront at+2; later singles through48s; mean60 cap for50s |
-| Product launch / `conversion-push` |3 Checkouts75%,2 Cart Pricing50% |1 checkout at+2; irregular later requests through52s; mean60 cap for55s |
+| Product launch / `conversion-push` |2 Checkouts75%,1 Cart Pricing50% |1 checkout at+2; irregular later requests through52s; mean60 cap for55s |
 | Financial audit / `sales-history-export` |3 Sales Exports100% |1 at+2;2 irregular through55s; mean90 cap for60s |
 | Financial audit / `inventory-verification` |4 Inventory Reconciliations85% |1 at+2;3 irregular through50s; mean90 cap for55s |
 | Financial audit / `revenue-reconciliation` |2 Sales Exports100% |Closely spaced singles at+2/+8; mean90 cap for35s; processing may continue much longer |

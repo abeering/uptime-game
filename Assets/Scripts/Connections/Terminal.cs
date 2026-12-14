@@ -579,6 +579,42 @@ namespace Uptime.Connections
                     }
                     break;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+                case "attack":
+                    {
+                        bool formation = tokens.Length >= 2 &&
+                            tokens[1].Equals("formation", System.StringComparison.OrdinalIgnoreCase);
+                        bool valid = formation ? tokens.Length == 3 || tokens.Length == 4 :
+                            tokens.Length == 2 || tokens.Length == 3;
+                        if (!valid)
+                        {
+                            AppendText("USAGE  attack formation converging|diverging|staggered [target]  /  attack backdoor|recon [target]",
+                                CommandFailureColor());
+                            break;
+                        }
+                        HostileActivityDirector activities = simulationHost != null ?
+                            simulationHost.GetComponent<HostileActivityDirector>() : null;
+                        if (activities == null)
+                        {
+                            AppendText("ATTACK  activity director unavailable", CommandFailureColor());
+                            break;
+                        }
+                        try
+                        {
+                            string id = activities.ForceAttackEvent(tokens[1],
+                                formation ? tokens[2] : null,
+                                formation ? tokens.Length == 4 ? tokens[3] : null :
+                                    tokens.Length == 3 ? tokens[2] : null);
+                            recorder?.RecordPlayerAction(command, id, true);
+                            AppendText("ATTACK  " + id + " dispatched", normalColor);
+                        }
+                        catch (System.InvalidOperationException error)
+                        {
+                            recorder?.RecordPlayerAction(command, null, false, null,
+                                error.Message);
+                            AppendText("ATTACK  " + error.Message, CommandFailureColor());
+                        }
+                    }
+                    break;
                 case "duel":
                     if (tokens.Length < 2 || tokens.Length > 4 ||
                         tokens.Length >= 3 &&
@@ -843,6 +879,8 @@ namespace Uptime.Connections
                     AppendText("DEV  notifytest im|system|burst [delay=1..30]  // authored samples", mutedColor);
                     AppendText("DEV  calltest [delay=1..30]  // sample call; not a network event", mutedColor);
                     AppendText("DEV  portscan <nodeId> | recon <nodeId>", mutedColor);
+                    AppendText("DEV  attack formation converging|diverging|staggered [target]", mutedColor);
+                    AppendText("DEV  attack backdoor|recon [target]", mutedColor);
                     AppendText("DEV  duel <nodeId> [warningSeconds] [infection|breach|worm|burst|pool:...]", mutedColor);
                     AppendText("DEV  spawn duel-auth  // completion schedules AUTH Duel", mutedColor);
                     AppendText("DEV  payload <targetNodeId> [steady|variable]", mutedColor);
@@ -1244,7 +1282,24 @@ namespace Uptime.Connections
                 AppendText(error, CommandFailureColor());
                 return;
             }
-            if (simulationHost == null || simulationHost.RuntimeConnections == null)
+            if (simulationHost == null)
+            {
+                AppendText("INSPECT  simulation unavailable", CommandFailureColor());
+                return;
+            }
+
+            if (ids.Length == 1)
+            {
+                NodeResources node = simulationHost.FindNodeResources(ids[0]);
+                if (node != null)
+                {
+                    InspectNode(node);
+                    recorder?.RecordPlayerAction(command, null, true,
+                        targetNodeId: node.View.NodeId);
+                    return;
+                }
+            }
+            if (simulationHost.RuntimeConnections == null)
             {
                 AppendText("INSPECT  simulation unavailable", CommandFailureColor());
                 return;
@@ -1279,6 +1334,42 @@ namespace Uptime.Connections
                     selected.Select(state => state.ConnectionId).ToArray(),
                     inspectMode: mode.ToString());
             }
+        }
+
+        private void InspectNode(NodeResources node)
+        {
+            NodeView view = node.View;
+            IntegrityNode integrity = simulationHost.Integrity?.For(node);
+            NodeInstrumentView instrument = view.GetComponentInChildren<NodeInstrumentView>(true);
+            bool external = instrument?.External == true || integrity?.External == true ||
+                trafficDirector != null && !trafficDirector.IsInternalNode(view);
+            string role = instrument != null ? instrument.Role :
+                view.transform.Find("NodeHeading/NodeRole")?.GetComponent<TMP_Text>()?.text;
+            string heading = "NODE  " + view.NodeId +
+                (string.IsNullOrWhiteSpace(role) ? "" : "  /  " + role);
+            AppendText(heading, normalColor);
+            if (external)
+            {
+                AppendText("BORDER INGRESS  /  addressable network node", mutedColor);
+                return;
+            }
+            AppendText($"LOAD  {node.RequestedLoad:0.#} / {node.LoadCapacity:0.#}",
+                node.RequestedLoad > node.LoadCapacity ? errorColor : normalColor);
+            if (integrity != null)
+            {
+                int known = integrity.Compromised ? 0 : integrity.Revealed ?
+                    integrity.Value : 2;
+                AppendText("KNOWN INTEGRITY  " + known + "/2" +
+                    (integrity.Compromised ? "  COMPROMISED" : "") +
+                    (integrity.Critical ? "  /  CRITICAL" : ""),
+                    integrity.Compromised ? errorColor : normalColor);
+            }
+            NodeStatusPresenter presenter = FindFirstObjectByType<NodeStatusPresenter>();
+            if (presenter != null) presenter.RenderNow(Time.unscaledTime, 0f);
+            var statuses = NodeKnownStatus.Collect(presenter?.StateFor(view), Time.unscaledTime);
+            AppendText("KNOWN STATUS  " + statuses.Count, mutedColor);
+            foreach (NodeKnownStatus status in statuses)
+                AppendText("  " + status.Display, status.Color);
         }
 
         private void Logs(string[] tokens, string command, int submissionSequence)

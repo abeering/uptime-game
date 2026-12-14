@@ -873,7 +873,7 @@ namespace Uptime.Connections
         }
 
         public ConnectionSpawnPlan GenerateTargetedInfectorPlan(float atTime,
-            string targetNodeId)
+            string targetNodeId, InfectorSignature? signature = null)
         {
             if (random == null) ResetDirector();
             NodeView target = FindNode(targetNodeId);
@@ -908,7 +908,11 @@ namespace Uptime.Connections
                 if (choice < 0f) break;
             }
             return BuildPlan(selected, atTime, true, targetOverride: target,
-                selectedObjective: "DELIVERY", selectedInfectionKind: ChooseInfection());
+                selectedObjective: "DELIVERY", selectedInfectionKind: ChooseInfection(),
+                infectorStructure: signature.HasValue ? InfectorStructure.Standard :
+                    (InfectorStructure?)null, infectorPrimary: signature,
+                infectorSecondary: signature.HasValue ? InfectorSignature.None :
+                    (InfectorSignature?)null);
         }
 
         // Witness seam: objective and optional dimensions are explicit; null dimensions use

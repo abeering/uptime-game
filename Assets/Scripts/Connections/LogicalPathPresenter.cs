@@ -26,7 +26,7 @@ namespace Uptime.Connections
         [Header("Logical line geometry (UI pixels)")]
         [SerializeField, Min(0.1f)] private float maxLineWidth = 12f;
         [SerializeField, Min(0f)] private float minLineGap = 3f;
-        [SerializeField, Min(0.1f), Tooltip("Diagnostic threshold only; narrower lines are reported in the Console.")]
+        [SerializeField, Min(0.1f), Tooltip("Technical line minimum. IdentityPresenter owns the full-fidelity summary threshold.")]
         private float minLineWidth = 2.5f;
         [SerializeField] private bool adaptiveNodePorts;
 
@@ -39,6 +39,7 @@ namespace Uptime.Connections
         private bool previewMode;
         private PhysicalLinkView probedLink;
         private RectTransform probeRegion;
+        private readonly List<RectTransform> extraProbeRegions = new List<RectTransform>();
         private float probeHalfWidth;
 
         public RectTransform NetworkArea => networkArea;
@@ -79,6 +80,16 @@ namespace Uptime.Connections
                     graphic.HideImmediately();
                 else probeRegion.gameObject.SetActive(false);
             }
+            foreach (RectTransform region in extraProbeRegions)
+            {
+                if (region == null) continue;
+                ProbeRegionGraphic graphic = region.GetComponent<ProbeRegionGraphic>();
+                if (link != null)
+                { region.gameObject.SetActive(!previewMode); if (changed) graphic?.BeginActivation(); }
+                else if (fadeOut && !previewMode && graphic != null) graphic.BeginShutdown();
+                else if (graphic != null) graphic.HideImmediately();
+                else region.gameObject.SetActive(false);
+            }
             if (link == null)
                 foreach (LogicalPathView view in views.Values)
                     if (view != null) view.SetProbe(-1, Vector2.zero, Vector2.right,
@@ -97,6 +108,13 @@ namespace Uptime.Connections
                     graphic.HideImmediately();
                 else probeRegion.gameObject.SetActive(!enabled && (probedLink != null ||
                     graphic?.IsShuttingDown == true));
+            }
+            foreach (RectTransform region in extraProbeRegions)
+            {
+                if (region == null) continue;
+                ProbeRegionGraphic graphic = region.GetComponent<ProbeRegionGraphic>();
+                if (enabled && graphic?.IsShuttingDown == true) graphic.HideImmediately();
+                else region.gameObject.SetActive(!enabled && (probedLink != null || graphic?.IsShuttingDown == true));
             }
             foreach (LogicalPathView view in views.Values)
                 if (view != null)
@@ -292,6 +310,7 @@ namespace Uptime.Connections
                 float[] starts = new float[views[connection].PresentationLinks.Length];
                 float[] ends = new float[starts.Length];
                 float[] widths = new float[starts.Length];
+                bool[] summaryLinks = new bool[starts.Length];
                 float maximumSocketDiameter = float.PositiveInfinity;
                 for (int edge = 0; edge < starts.Length; edge++)
                 {
@@ -301,9 +320,10 @@ namespace Uptime.Connections
                     ports.TryGetValue(linkView, out NodePortPacking.Port port);
                     float budget = port.Budget > 0f ? port.Budget : linkView.BundleWidth(networkArea);
                     layouts.TryGetValue(linkView, out IdentityPacking.Layout layout);
-                    float width = layout != null ? layout.LineWidth :
+                    float width = layout != null ? layout.RenderLineWidth :
                         EdgeGeometry.LineWidth(budget, users.Count, minLineGap, maxLineWidth);
-                    float gap = layout != null ? layout.LineGap : minLineGap;
+                    float gap = layout != null ? layout.RenderGap : minLineGap;
+                    summaryLinks[edge] = layout != null && layout.SummaryActive;
                     if (edge == starts.Length - 1 && users.Count > 1)
                         maximumSocketDiameter = Mathf.Max(12f, width + gap - 2f);
                     float offset = EdgeGeometry.Offset(users.IndexOf(connection.ConnectionId),
@@ -318,19 +338,27 @@ namespace Uptime.Connections
                     {
                         NodeView routeA = views[connection].PresentationRoute[edge].Node;
                         NodeView routeB = views[connection].PresentationRoute[edge + 1].Node;
-                        Vector2 a = networkArea.InverseTransformPoint(routeA.transform.position);
-                        Vector2 b = networkArea.InverseTransformPoint(routeB.transform.position);
-                        Vector2 direction = (b - a).normalized;
-                        Vector2 targetStart = EdgeGeometry.CardEdge(routeA,
-                            networkArea, direction, starts[edge]);
-                        Vector2 targetEnd = EdgeGeometry.CardEdge(routeB,
-                            networkArea, -direction, -ends[edge]);
-                        bool hasVisual = views[connection].TryGetVisualSegment(edge, out Vector2 visualStart,
-                            out Vector2 visualEnd, out float visibleFraction, out _);
+                        PhysicalEdgePath geometry = linkView.Geometry(networkArea);
+                        Vector2[] targetPoints = geometry.LaneFrom(routeA, starts[edge],
+                            ends[edge], 0f, false);
+                        int identitySegment = geometry.LongestSegment();
+                        if (routeA == linkView.NodeB)
+                            identitySegment = geometry.SegmentCount - 1 - identitySegment;
+                        Vector2 targetStart = targetPoints[identitySegment];
+                        Vector2 targetEnd = targetPoints[identitySegment + 1];
+                        bool hasVisual = views[connection].TryGetVisualLane(edge,
+                            out Vector2[] visualPoints, out float visibleFraction, out _);
+                        Vector2 visualStart = targetStart, visualEnd = targetEnd;
+                        if (hasVisual)
+                        {
+                            visualStart = visualPoints[identitySegment];
+                            visualEnd = visualPoints[identitySegment + 1];
+                        }
                         if (!hasVisual)
                         {
                             visualStart = targetStart;
                             visualEnd = targetEnd;
+                            visualPoints = targetPoints;
                         }
                         if (!identitiesByLink.TryGetValue(linkView,
                             out List<IdentityPresenter.LiveLine> lines))
@@ -342,18 +370,24 @@ namespace Uptime.Connections
                             targetStart, targetEnd, visualStart, visualEnd,
                             views[connection].DisplayAccent, visibleFraction,
                             width, displayId: connection.KnownIdentity, serviceDanger: connection.AtRisk,
-                            displayState: views[connection].UsesSharedDisplay ? views[connection].DisplayState : default));
+                            displayState: views[connection].UsesSharedDisplay ? views[connection].DisplayState : default,
+                            targetPoints: targetPoints, visualPoints: visualPoints,
+                            reverse: routeA == linkView.NodeB,
+                            probed: probedLink == linkView && connection.IsLive && connection.Uses(link),
+                            probeColor: connection.IsHostile ? probeHostileColor : probeBenignColor,
+                            displayBeats: views[connection].DisplayBeats));
                     }
-                    if (width < minLineWidth)
+                    if (layout != null && layout.SummaryRequired != IdentityPacking.SummaryCause.None)
                     {
                         currentlyOverflowed.Add(linkView);
                         if (warnedLinks.Add(linkView))
-                            Debug.LogWarning($"Logical path width below {minLineWidth:0.#} px on {linkView.LinkId}: " +
-                                $"{users.Count} lines in {budget:0.#} px ({width:0.##} px each). " +
-                                "Overflow presentation is not implemented yet.", linkView);
+                            Debug.LogWarning($"Individual presentation on {linkView.LinkId} " +
+                                $"requires summary ({layout.SummaryRequired}): {users.Count} " +
+                                $"lines in {budget:0.#} px, {width:0.##} px each. " +
+                                "Summary presentation active.", linkView);
                     }
                 }
-                views[connection].SetLayout(starts, ends, widths, maximumSocketDiameter);
+                views[connection].SetLayout(starts, ends, widths, maximumSocketDiameter, summaryLinks);
             }
             UpdateProbeRegion(payloadLinks, wormLinks);
             foreach (KeyValuePair<PayloadState, PhysicalLinkView> entry in payloadLinks)
@@ -364,9 +398,9 @@ namespace Uptime.Connections
                 ports.TryGetValue(link, out NodePortPacking.Port port);
                 layouts.TryGetValue(link, out IdentityPacking.Layout layout);
                 float budget = port.Budget > 0f ? port.Budget : link.BundleWidth(networkArea);
-                float width = layout != null ? layout.LineWidth :
+                float width = layout != null ? layout.RenderLineWidth :
                     EdgeGeometry.LineWidth(budget, users.Count, minLineGap, maxLineWidth);
-                float gap = layout != null ? layout.LineGap : minLineGap;
+                float gap = layout != null ? layout.RenderGap : minLineGap;
                 float offset = EdgeGeometry.Offset(users.IndexOf(payload.Id), users.Count,
                     width, gap);
                 bool forward = payload.CurrentNode == link.NodeA;
@@ -376,13 +410,13 @@ namespace Uptime.Connections
                 payloadPresenter?.SetLayout(payload, startOffset, endOffset, width);
                 if (identityPresenter != null)
                 {
-                    Vector2 a = networkArea.InverseTransformPoint(payload.CurrentNode.transform.position);
-                    Vector2 b = networkArea.InverseTransformPoint(payload.NextNode.transform.position);
-                    Vector2 direction = (b - a).normalized;
-                    Vector2 targetStart = EdgeGeometry.CardEdge(payload.CurrentNode,
-                        networkArea, direction, startOffset);
-                    Vector2 targetEnd = EdgeGeometry.CardEdge(payload.NextNode,
-                        networkArea, -direction, -endOffset);
+                    PhysicalEdgePath geometry = link.Geometry(networkArea);
+                    Vector2[] points = geometry.LaneFrom(payload.CurrentNode,
+                        startOffset, endOffset, 0f, false);
+                    int segment = geometry.LongestSegment();
+                    if (!forward) segment = geometry.SegmentCount - 1 - segment;
+                    Vector2 targetStart = points[segment];
+                    Vector2 targetEnd = points[segment + 1];
                     if (!identitiesByLink.TryGetValue(link, out List<IdentityPresenter.LiveLine> lines))
                     {
                         lines = new List<IdentityPresenter.LiveLine>();
@@ -403,9 +437,9 @@ namespace Uptime.Connections
                 ports.TryGetValue(link, out NodePortPacking.Port port);
                 layouts.TryGetValue(link, out IdentityPacking.Layout layout);
                 float budget = port.Budget > 0f ? port.Budget : link.BundleWidth(networkArea);
-                float width = layout != null ? layout.LineWidth :
+                float width = layout != null ? layout.RenderLineWidth :
                     EdgeGeometry.LineWidth(budget, users.Count, minLineGap, maxLineWidth);
-                float gap = layout != null ? layout.LineGap : minLineGap;
+                float gap = layout != null ? layout.RenderGap : minLineGap;
                 float offset = EdgeGeometry.Offset(users.IndexOf(branch.Id), users.Count,
                     width, gap);
                 bool forward = branch.CurrentNode == link.NodeA;
@@ -415,13 +449,13 @@ namespace Uptime.Connections
                 wormPresenter?.SetLayout(branch, startOffset, endOffset, width, gap);
                 if (identityPresenter != null)
                 {
-                    Vector2 a = networkArea.InverseTransformPoint(branch.CurrentNode.transform.position);
-                    Vector2 b = networkArea.InverseTransformPoint(branch.NextNode.transform.position);
-                    Vector2 direction = (b - a).normalized;
-                    Vector2 targetStart = EdgeGeometry.CardEdge(branch.CurrentNode,
-                        networkArea, direction, startOffset);
-                    Vector2 targetEnd = EdgeGeometry.CardEdge(branch.NextNode,
-                        networkArea, -direction, -endOffset);
+                    PhysicalEdgePath geometry = link.Geometry(networkArea);
+                    Vector2[] points = geometry.LaneFrom(branch.CurrentNode,
+                        startOffset, endOffset, 0f, false);
+                    int segment = geometry.LongestSegment();
+                    if (!forward) segment = geometry.SegmentCount - 1 - segment;
+                    Vector2 targetStart = points[segment];
+                    Vector2 targetEnd = points[segment + 1];
                     if (!identitiesByLink.TryGetValue(link, out List<IdentityPresenter.LiveLine> lines))
                     {
                         lines = new List<IdentityPresenter.LiveLine>();
@@ -459,6 +493,13 @@ namespace Uptime.Connections
             Dictionary<WormBranch, PhysicalLinkView> wormLinks)
         {
             if (probedLink == null || probeRegion == null) return;
+            if (probedLink.IsBent)
+            {
+                UpdateBentProbeRegion();
+                return;
+            }
+            foreach (RectTransform region in extraProbeRegions)
+                if (region != null) region.gameObject.SetActive(false);
             probedLink.GetRenderedSpine(out Vector2 a, out Vector2 b);
             Vector2 along = (b - a).normalized;
             if (along.sqrMagnitude < 0.5f) return;
@@ -522,6 +563,51 @@ namespace Uptime.Connections
                     for (int i = 0; i < views[connection].PresentationLinks.Length; i++)
                         if (views[connection].PresentationLinks[i].View == probedLink && connection.Uses(views[connection].PresentationLinks[i])) { segment = i; break; }
                 view.SetProbe(segment, center, along, halfSize,
+                    connection.IsHostile ? probeHostileColor : probeBenignColor);
+            }
+        }
+
+        private void UpdateBentProbeRegion()
+        {
+            Vector2[] physical = probedLink.GetRenderedPoints();
+            int segmentCount = physical.Length - 1;
+            while (extraProbeRegions.Count < segmentCount - 1)
+            {
+                RectTransform region = Instantiate(probeRegionPrefab, networkArea, false);
+                region.name = "Probe X-ray " + probedLink.LinkId + " segment " + (extraProbeRegions.Count + 2);
+                extraProbeRegions.Add(region);
+                region.GetComponent<ProbeRegionGraphic>()?.BeginActivation();
+            }
+            float halfWidth = Mathf.Max(10f,
+                probedLink.BundleWidth(networkArea) * .5f + ProbeSidePadding);
+            probeHalfWidth = probeHalfWidth <= 0f || halfWidth > probeHalfWidth ? halfWidth :
+                Mathf.MoveTowards(probeHalfWidth, halfWidth, Time.deltaTime * 40f);
+            for (int i = 0; i < segmentCount; i++)
+            {
+                RectTransform region = i == 0 ? probeRegion : extraProbeRegions[i - 1];
+                Vector2 a = physical[i], b = physical[i + 1];
+                Vector2 along = (b - a).normalized;
+                float length = Vector2.Distance(a, b);
+                region.anchoredPosition = (a + b) * .5f;
+                region.localRotation = Quaternion.Euler(0f, 0f,
+                    Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg);
+                region.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, length * .8f);
+                region.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, probeHalfWidth * 2f);
+                if (!previewMode && !region.gameObject.activeSelf) region.gameObject.SetActive(true);
+            }
+            for (int i = segmentCount - 1; i < extraProbeRegions.Count; i++)
+                extraProbeRegions[i].gameObject.SetActive(false);
+            foreach (LogicalConnectionState connection in connections)
+            {
+                if (!views.TryGetValue(connection, out LogicalPathView view) || view == null)
+                    continue;
+                int linkIndex = -1;
+                if (connection.IsLive)
+                    for (int i = 0; i < view.PresentationLinks.Length; i++)
+                        if (view.PresentationLinks[i].View == probedLink &&
+                            connection.Uses(view.PresentationLinks[i]))
+                        { linkIndex = i; break; }
+                view.SetProbeClips(linkIndex, physical, probeHalfWidth,
                     connection.IsHostile ? probeHostileColor : probeBenignColor);
             }
         }

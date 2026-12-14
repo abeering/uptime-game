@@ -22,10 +22,19 @@ namespace Uptime.Connections
             public bool HasPill;
             public bool ServiceDanger;
             public ConnectionDisplayState DisplayState;
+            public Vector2[] TargetPoints;
+            public Vector2[] VisualPoints;
+            public bool Reverse;
+            public bool Probed;
+            public Color ProbeColor;
+            public double DisplayBeats;
 
             public LiveLine(string id, Vector2 targetStart, Vector2 targetEnd,
                 Vector2 visualStart, Vector2 visualEnd, Color accent, float visibleFraction,
-                float width, bool hasPill = true, string displayId = null, bool serviceDanger = false, ConnectionDisplayState displayState = default)
+                float width, bool hasPill = true, string displayId = null, bool serviceDanger = false,
+                ConnectionDisplayState displayState = default, Vector2[] targetPoints = null,
+                Vector2[] visualPoints = null, bool reverse = false,
+                bool probed = false, Color probeColor = default, double displayBeats = 0)
             {
                 Id = id;
                 DisplayId = displayId ?? id;
@@ -39,12 +48,21 @@ namespace Uptime.Connections
                 VisibleFraction = visibleFraction;
                 Width = width;
                 HasPill = hasPill;
+                TargetPoints = targetPoints ?? new[] { targetStart, targetEnd };
+                VisualPoints = visualPoints ?? new[] { visualStart, visualEnd };
+                Reverse = reverse;
+                Probed = probed;
+                ProbeColor = probeColor;
+                DisplayBeats = displayBeats;
             }
         }
 
         [SerializeField] private RectTransform networkArea;
         [SerializeField] private RectTransform pillLayer;
         [SerializeField] private IdentityPillView pillPrefab;
+        [SerializeField] private SummaryIdentityPanel summaryPanelPrefab;
+        [SerializeField, Min(0f)] private float summaryRecoverySeconds = 1.5f;
+        [SerializeField, Min(0f)] private float summaryRailGap = 2f;
         [Header("Pill packing (UI pixels)")]
         [SerializeField, Min(0f)] private float minimumPillGap = 6f;
         [SerializeField, Min(4f)] private float staggerStep = 20f;
@@ -83,6 +101,14 @@ namespace Uptime.Connections
             public float NextCycleAt;
             public bool Seen;
             public bool WarnedNoRoom;
+            public Vector2[] PathPoints;
+            public float FidelityWidth;
+            public readonly SummaryTransition Summary = new SummaryTransition();
+            public SummaryIdentityPanel Panel;
+            public SummaryPanelLayout.Plan PanelPlan;
+            public int SummaryPage;
+            public int SummaryVisible;
+            public int SummaryTotal;
         }
 
         private readonly Dictionary<PhysicalLinkView, EdgeState> edges =
@@ -93,6 +119,9 @@ namespace Uptime.Connections
         public float MinimumPillGap => Mathf.Max(0f, minimumPillGap);
         public float StaggerStep => Mathf.Max(4f, staggerStep);
         public float EndInset => Mathf.Max(0f, endInset);
+        [SerializeField, Min(2.5f), Tooltip("Minimum reference-pixel rail width retaining boundaries, body and activity at 720p.")]
+        private float fullFidelityLineWidth = 8f;
+        public float FullFidelityLineWidth => Mathf.Max(2.5f, fullFidelityLineWidth);
         public bool AutomaticCycling => automaticCycling;
         public string StageDiagnostic
         {
@@ -103,7 +132,8 @@ namespace Uptime.Connections
                     if (state.Layout != null)
                         lines.Add($"{state.Link.LinkId}: {StageLetter(state.Layout.Stage)} " +
                             $"{state.Layout.Stage} " +
-                            $"({state.Count} lines, {VisibleCount(state)} pills)");
+                            $"({state.Count} lines, {VisibleCount(state)} pills, " +
+                            $"summary: {state.Layout.SummaryRequired}, active: {state.Layout.SummaryActive})");
                 lines.Sort(StringComparer.Ordinal);
                 return lines.Count == 0 ? "No active edge" : string.Join(" | ", lines);
             }
@@ -145,18 +175,18 @@ namespace Uptime.Connections
                 state = new EdgeState { Link = link };
                 edges.Add(link, state);
             }
-            Vector2 a = networkArea.InverseTransformPoint(link.NodeA.transform.position);
-            Vector2 b = networkArea.InverseTransformPoint(link.NodeB.transform.position);
-            Vector2 direction = (b - a).normalized;
-            Vector2 start = EdgeGeometry.CardEdge(link.NodeA, networkArea, direction);
-            Vector2 end = EdgeGeometry.CardEdge(link.NodeB, networkArea, -direction);
+            PhysicalEdgePath edge = link.Geometry(networkArea);
+            Vector2[] centerline = edge.Lane(0f, 0f, 0f, false);
+            int identitySegment = edge.IsBent ? edge.LongestSegment() : 0;
+            Vector2 start = centerline[identitySegment];
+            Vector2 end = centerline[identitySegment + 1];
             float budget = port.Budget > 0f ? port.Budget : link.BundleWidth(networkArea);
             float sourceBias = port.Budget > 0f ? port.AtA : 0f;
             float destinationBias = port.Budget > 0f ? port.AtB : 0f;
             IdentityPacking.PillBounds[] obstacles = Obstacles(link);
             if (NeedsPlan(state, start, end, budget, count, maximumLineWidth,
                 minimumReadableLineWidth, minimumLineGap, obstacles,
-                sourceBias, destinationBias, pillEligible))
+                sourceBias, destinationBias, pillEligible, centerline))
             {
                 state.Start = start;
                 state.End = end;
@@ -176,21 +206,44 @@ namespace Uptime.Connections
                 state.SourceBias = sourceBias;
                 state.DestinationBias = destinationBias;
                 state.Obstacles = obstacles;
+                state.PathPoints = (Vector2[])centerline.Clone();
+                state.FidelityWidth = FullFidelityLineWidth;
                 state.PillSize = PillSize;
                 state.Gap = MinimumPillGap;
                 state.Step = StaggerStep;
                 state.Inset = EndInset;
                 state.Clearance = Mathf.Max(0f, pillToLineClearance);
+                Func<float, float, IdentityPacking.Lane[][]> segmentFactory = null;
+                if (edge.IsBent)
+                    segmentFactory = (width, gap) =>
+                    {
+                        var sections = new IdentityPacking.Lane[edge.SegmentCount][];
+                        for (int section = 0; section < sections.Length; section++)
+                            sections[section] = new IdentityPacking.Lane[count];
+                        for (int lane = 0; lane < count; lane++)
+                        {
+                            float offset = EdgeGeometry.Offset(lane, count, width, gap);
+                            Vector2[] points = edge.Lane(offset + sourceBias,
+                                offset + destinationBias, 0f, false);
+                            for (int section = 0; section < sections.Length; section++)
+                                sections[section][lane] = new IdentityPacking.Lane("c" + (lane + 1),
+                                    points[section], points[section + 1], width);
+                        }
+                        return sections;
+                    };
                 state.Layout = IdentityPacking.Solve(start, end, budget, count,
                     maximumLineWidth, minimumReadableLineWidth, minimumLineGap,
                     PillSize, MinimumPillGap,
                     StaggerStep, EndInset, state.Clearance, obstacles,
-                    EdgeGeometry.CardRect(link.NodeA, networkArea),
-                    EdgeGeometry.CardRect(link.NodeB, networkArea),
-                    sourceBias, destinationBias, state.PillEligible);
+                    edge.IsBent ? (Rect?)null : EdgeGeometry.CardRect(link.NodeA, networkArea),
+                    edge.IsBent ? (Rect?)null : EdgeGeometry.CardRect(link.NodeB, networkArea),
+                    sourceBias, destinationBias, state.PillEligible,
+                    segmentFactory, FullFidelityLineWidth);
                 if (link.ResourceLabel != null)
                 {
-                    link.GetTargetSpine(out Vector2 spineStart, out Vector2 spineEnd);
+                    Vector2[] spine = link.GetTargetPoints();
+                    Vector2 spineStart = spine[identitySegment];
+                    Vector2 spineEnd = spine[identitySegment + 1];
                     Vector2 spineDirection = (spineEnd - spineStart).normalized;
                     Vector2 normal = new Vector2(-spineDirection.y, spineDirection.x);
                     if (normal.y < 0f) normal = -normal;
@@ -239,6 +292,13 @@ namespace Uptime.Connections
                 else if (state.Layout.Stage != IdentityPacking.ReadabilityStage.Unavailable)
                     state.WarnedNoRoom = false;
             }
+            bool active = state.Summary.Update(state.Layout.SummaryRequired ==
+                IdentityPacking.SummaryCause.None, Clock(), summaryRecoverySeconds);
+            state.Layout.SummaryActive = active;
+            state.Layout.RenderGap = active ? Mathf.Max(0f, summaryRailGap) : state.Layout.LineGap;
+            state.Layout.RenderLineWidth = active ? Mathf.Max(.5f,
+                Mathf.Min(maximumLineWidth, (budget - (count - 1) * state.Layout.RenderGap) /
+                    Mathf.Max(1, count))) : state.Layout.LineWidth;
             return state.Layout;
         }
 
@@ -295,13 +355,33 @@ namespace Uptime.Connections
             {
                 state.Pills[i]?.SetDisplayedId(state.Lines[i].DisplayId);
                 state.Pills[i]?.SetServiceDanger(state.Lines[i].ServiceDanger);
-                state.Pills[i]?.SetDisplayState(state.Lines[i].DisplayState);
+                if (state.Layout.SummaryActive)
+                    state.Pills[i]?.SetSummaryDisplay(state.Lines[i].DisplayState,
+                        state.Lines[i].DisplayBeats, state.Lines[i].Probed,
+                        state.Lines[i].ProbeColor);
+                else
+                    state.Pills[i]?.SetDisplayState(state.Lines[i].DisplayState);
             }
-            Apply(state);
+            if (!state.Layout.SummaryActive)
+            {
+                if (state.Panel != null) state.Panel.gameObject.SetActive(false);
+                foreach (IdentityPillView pill in state.Pills)
+                    if (pill != null && pill.transform.parent != pillLayer)
+                        pill.transform.SetParent(pillLayer, false);
+                Apply(state);
+            }
         }
 
         public void EndFrame()
         {
+            var placedPanels = new List<Rect>();
+            var summaryEdges = new List<EdgeState>();
+            foreach (EdgeState state in edges.Values)
+                if (state.Seen && state.Layout != null && state.Layout.SummaryActive)
+                    summaryEdges.Add(state);
+            summaryEdges.Sort((a, b) => string.CompareOrdinal(a.Link.LinkId, b.Link.LinkId));
+            foreach (EdgeState state in summaryEdges)
+                ApplySummary(state, placedPanels);
             var removed = new List<PhysicalLinkView>();
             foreach (KeyValuePair<PhysicalLinkView, EdgeState> pair in edges)
                 if (!pair.Value.Seen)
@@ -311,6 +391,8 @@ namespace Uptime.Connections
                 foreach (IdentityPillView pill in edges[link].Pills)
                     if (pill != null)
                         DestroyView(pill.gameObject);
+                if (edges[link].Panel != null)
+                    DestroyView(edges[link].Panel.gameObject);
                 link.ClearOccupiedLabelOffset();
                 edges.Remove(link);
             }
@@ -329,9 +411,16 @@ namespace Uptime.Connections
             float now = Clock();
             foreach (EdgeState state in edges.Values)
             {
-                if (state.Layout == null || state.Layout.Schedule.Count <= 1 || now < state.NextCycleAt)
+                if (state.Layout == null || now < state.NextCycleAt)
                     continue;
-                Advance(state, now);
+                if (state.Layout.SummaryActive && state.SummaryVisible < state.SummaryTotal)
+                {
+                    state.SummaryPage++;
+                    state.NextCycleAt = now + Dwell(state);
+                    ApplySummary(state, null);
+                }
+                else if (state.Layout.Schedule.Count > 1)
+                    Advance(state, now);
             }
         }
 
@@ -339,8 +428,16 @@ namespace Uptime.Connections
         {
             float now = Clock();
             foreach (EdgeState state in edges.Values)
-                if (state.Layout != null && state.Layout.Schedule.Count > 1)
-                    Advance(state, now);
+                if (state.Layout != null)
+                {
+                    if (state.Layout.SummaryActive && state.SummaryVisible < state.SummaryTotal)
+                    {
+                        state.SummaryPage++;
+                        state.NextCycleAt = now + Dwell(state);
+                        ApplySummary(state, null);
+                    }
+                    else if (state.Layout.Schedule.Count > 1) Advance(state, now);
+                }
         }
 
         private void Advance(EdgeState state, float now)
@@ -361,6 +458,108 @@ namespace Uptime.Connections
             state.Layout != null && state.Layout.Schedule.Count > 0 ?
                 state.Layout.Schedule[state.Cycle].Count : 0;
 
+        private void ApplySummary(EdgeState state, List<Rect> placedPanels)
+        {
+            if (summaryPanelPrefab == null)
+            {
+                Apply(state);
+                return;
+            }
+            if (state.Panel == null)
+            {
+                state.Panel = Instantiate(summaryPanelPrefab, pillLayer, false);
+                state.Panel.name = state.Link.LinkId + " summary identities";
+                if (!Application.isPlaying)
+                    state.Panel.gameObject.hideFlags = HideFlags.DontSaveInEditor |
+                        HideFlags.DontSaveInBuild;
+                Canvas canvas = state.Panel.GetComponentInParent<Canvas>();
+                if (canvas != null)
+                    canvas.additionalShaderChannels |= AdditionalCanvasShaderChannels.TexCoord2;
+            }
+            state.Panel.gameObject.SetActive(true);
+            var eligible = new List<int>();
+            for (int i = 0; i < state.Lines.Count; i++)
+                if (state.Pills[i] != null && state.Lines[i].VisibleFraction > 0f)
+                    eligible.Add(i);
+            state.SummaryTotal = eligible.Count;
+            if (eligible.Count == 0)
+            {
+                state.SummaryVisible = 0;
+                state.Panel.gameObject.SetActive(false);
+                foreach (IdentityPillView pill in state.Pills)
+                    if (pill != null) pill.gameObject.SetActive(false);
+                return;
+            }
+            Vector2[] path = state.Link.GetTargetPoints();
+            bool bent = path.Length > 2;
+            Vector2 anchor = bent ? path[1] : (path[0] + path[1]) * .5f;
+            Vector2 along = (path[1] - path[0]).normalized;
+            var nodes = new List<Rect>();
+            foreach (NodeView node in networkArea.GetComponentsInChildren<NodeView>(true))
+                nodes.Add(RectFor(node.transform));
+            var corridors = new List<Rect>();
+            foreach (EdgeState other in edges.Values)
+            {
+                if (other == state || !other.Seen || other.PathPoints == null) continue;
+                for (int i = 0; i + 1 < other.PathPoints.Length; i++)
+                {
+                    Vector2 a = other.PathPoints[i], b = other.PathPoints[i + 1];
+                    corridors.Add(Rect.MinMaxRect(Mathf.Min(a.x, b.x) - 9f,
+                        Mathf.Min(a.y, b.y) - 9f, Mathf.Max(a.x, b.x) + 9f,
+                        Mathf.Max(a.y, b.y) + 9f));
+                }
+            }
+            Rect? label = state.Link.ResourceLabel != null ?
+                RectFor(state.Link.ResourceLabel.transform) : (Rect?)null;
+            SummaryPanelLayout.Plan plan = SummaryPanelLayout.Choose(anchor, along, bent,
+                Mathf.Max(1, eligible.Count), state.PillSize, networkArea.rect,
+                nodes, placedPanels, corridors, label, state.PanelPlan.Columns);
+            state.PanelPlan = plan;
+            state.SummaryVisible = Mathf.Min(eligible.Count, plan.Capacity);
+            state.Panel.SetLayout(plan.Center, plan.Size);
+            bool probed = false;
+            foreach (int index in eligible) probed |= state.Lines[index].Probed;
+            state.Panel.Bind(state.Link.LinkId, probed, state.SummaryVisible, eligible.Count);
+            if (placedPanels != null) placedPanels.Add(plan.Bounds);
+            int offset = eligible.Count > 0 ?
+                (state.SummaryPage * Mathf.Max(1, plan.Capacity)) % eligible.Count : 0;
+            for (int i = 0; i < state.Pills.Count; i++)
+            {
+                IdentityPillView pill = state.Pills[i];
+                if (pill == null) continue;
+                int rank = eligible.IndexOf(i);
+                int slot = rank < 0 || eligible.Count == 0 ? -1 :
+                    (rank - offset + eligible.Count) % eligible.Count;
+                bool visible = slot >= 0 && slot < plan.Capacity;
+                if (pill.transform.parent != state.Panel.Content)
+                    pill.transform.SetParent(state.Panel.Content, false);
+                pill.gameObject.SetActive(visible);
+                if (visible)
+                {
+                    pill.SetPose(SummaryPanelLayout.Slot(slot, plan, state.PillSize),
+                        Vector2.right);
+                    pill.SetAccentColor(state.Lines[i].Accent);
+                }
+            }
+        }
+
+        private Rect RectFor(Transform target)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)target).GetWorldCorners(corners);
+            Vector2 a = networkArea.InverseTransformPoint(corners[0]);
+            float left = a.x, right = a.x, bottom = a.y, top = a.y;
+            for (int i = 1; i < corners.Length; i++)
+            {
+                Vector2 point = networkArea.InverseTransformPoint(corners[i]);
+                left = Mathf.Min(left, point.x);
+                right = Mathf.Max(right, point.x);
+                bottom = Mathf.Min(bottom, point.y);
+                top = Mathf.Max(top, point.y);
+            }
+            return Rect.MinMaxRect(left, bottom, right, top);
+        }
+
         private void Apply(EdgeState state)
         {
             if (state.Layout == null || state.Layout.Schedule.Count == 0)
@@ -372,10 +571,36 @@ namespace Uptime.Connections
             }
             List<IdentityPacking.Placement> visible = state.Layout.Schedule[state.Cycle];
             var displayed = new List<IdentityPacking.Placement>();
-            var visualLanes = new List<IdentityPacking.Lane>();
-            foreach (LiveLine line in state.Lines)
-                visualLanes.Add(new IdentityPacking.Lane(line.Id,
-                    line.VisualStart, line.VisualEnd, line.Width));
+            int sectionCount = state.Layout.Segments.Length;
+            var visualPoints = new Vector2[state.Lines.Count][];
+            for (int lane = 0; lane < state.Lines.Count; lane++)
+            {
+                LiveLine line = state.Lines[lane];
+                if (line.VisualPoints != null && line.VisualPoints.Length == sectionCount + 1)
+                    visualPoints[lane] = line.VisualPoints;
+                else
+                {
+                    var reconstructed = new Vector2[sectionCount + 1];
+                    reconstructed[0] = state.Layout.Segments[0][lane].Start;
+                    for (int section = 0; section < sectionCount; section++)
+                        reconstructed[section + 1] = state.Layout.Segments[section][lane].End;
+                    if (line.Reverse) Array.Reverse(reconstructed);
+                    visualPoints[lane] = reconstructed;
+                }
+            }
+            var visualSections = new IdentityPacking.Lane[sectionCount][];
+            for (int section = 0; section < sectionCount; section++)
+            {
+                visualSections[section] = new IdentityPacking.Lane[state.Lines.Count];
+                for (int lane = 0; lane < state.Lines.Count; lane++)
+                {
+                    LiveLine line = state.Lines[lane];
+                    int index = line.Reverse ? sectionCount - 1 - section : section;
+                    Vector2[] points = visualPoints[lane];
+                    visualSections[section][lane] = new IdentityPacking.Lane(line.Id,
+                        points[index], points[index + 1], line.Width);
+                }
+            }
             bool avoidLines = state.Layout.Stage == IdentityPacking.ReadabilityStage.Centered ||
                 state.Layout.Stage == IdentityPacking.ReadabilityStage.Staggered;
             for (int i = 0; i < state.Pills.Count; i++)
@@ -383,33 +608,39 @@ namespace Uptime.Connections
                 if (state.Pills[i] == null) continue;
                 bool selected = false;
                 float fraction = 0f;
+                int section = 0;
                 foreach (IdentityPacking.Placement placement in visible)
                     if (placement.LaneIndex == i)
                     {
                         selected = true;
                         fraction = placement.Fraction;
+                        section = placement.SegmentIndex;
                         break;
                     }
                 LiveLine line = state.Lines[i];
-                // The schedule uses the physical link's A-to-B lanes. Live paths can
-                // travel B-to-A, so measure their placement from the opposite end.
-                if (Vector2.Dot(line.TargetEnd - line.TargetStart,
-                    state.Layout.Lanes[i].End - state.Layout.Lanes[i].Start) < 0f)
-                    fraction = 1f - fraction;
-                float length = Vector2.Distance(line.VisualStart, line.VisualEnd);
-                bool show = selected && length > 0.01f &&
-                    line.VisibleFraction + 0.001f >= fraction + state.PillSize.x * 0.5f / length;
+                int routeSection = line.Reverse ? sectionCount - 1 - section : section;
+                float routeFraction = line.Reverse ? 1f - fraction : fraction;
+                Vector2[] visual = visualPoints[i];
+                float length = Vector2.Distance(visual[routeSection], visual[routeSection + 1]);
+                float before = 0f;
+                for (int prior = 0; prior < routeSection; prior++)
+                    before += Vector2.Distance(visual[prior], visual[prior + 1]);
+                bool show = selected && length > .01f &&
+                    PhysicalEdgePath.Length(visual) * line.VisibleFraction + .001f >=
+                    before + routeFraction * length + state.PillSize.x * .5f;
                 IdentityPillView pill = state.Pills[i];
                 IdentityPacking.PillBounds bounds =
-                    IdentityPacking.Bounds(visualLanes[i], fraction, state.PillSize);
+                    IdentityPacking.Bounds(visualSections[section][i], routeFraction,
+                        state.PillSize);
                 if (show)
-                    show = IdentityPacking.CanShow(bounds, i, visualLanes,
-                        displayed, state.Obstacles, state.Gap, avoidLines, state.Clearance);
+                    show = IdentityPacking.CanShowSegmented(bounds, i, section,
+                        visualSections, displayed, state.Obstacles, state.Gap,
+                        avoidLines, state.Clearance);
                 if (pill.gameObject.activeSelf != show)
                     pill.gameObject.SetActive(show);
                 if (show)
                 {
-                    displayed.Add(new IdentityPacking.Placement(i, fraction, bounds));
+                    displayed.Add(new IdentityPacking.Placement(i, fraction, bounds, section));
                     pill.SetPose(bounds.Center, bounds.Along);
                     pill.SetAccentColor(line.Accent);
                 }
@@ -420,7 +651,7 @@ namespace Uptime.Connections
             int count, float maximumLineWidth, float minimumReadableLineWidth,
             float minimumLineGap, IdentityPacking.PillBounds[] obstacles,
             float sourceBias, float destinationBias,
-            IReadOnlyList<bool> pillEligible)
+            IReadOnlyList<bool> pillEligible, Vector2[] centerline)
         {
             if (state.Layout == null || state.Count != count || state.PillSize != PillSize ||
                 (state.Start - start).sqrMagnitude > 0.25f ||
@@ -428,14 +659,19 @@ namespace Uptime.Connections
                 !Mathf.Approximately(state.Budget, budget) ||
                 !Mathf.Approximately(state.MaximumWidth, maximumLineWidth) ||
                 !Mathf.Approximately(state.MinimumReadableWidth, minimumReadableLineWidth) ||
+                !Mathf.Approximately(state.FidelityWidth, FullFidelityLineWidth) ||
                 !Mathf.Approximately(state.MinimumGap, minimumLineGap) ||
                 !Mathf.Approximately(state.SourceBias, sourceBias) ||
                 !Mathf.Approximately(state.DestinationBias, destinationBias) ||
                 !Mathf.Approximately(state.Gap, MinimumPillGap) ||
                 !Mathf.Approximately(state.Step, StaggerStep) || !Mathf.Approximately(state.Inset, EndInset) ||
                 !Mathf.Approximately(state.Clearance, Mathf.Max(0f, pillToLineClearance)) ||
-                state.Obstacles == null || state.Obstacles.Length != obstacles.Length)
+                state.Obstacles == null || state.Obstacles.Length != obstacles.Length ||
+                state.PathPoints == null || state.PathPoints.Length != centerline.Length)
                 return true;
+            for (int i = 0; i < centerline.Length; i++)
+                if ((state.PathPoints[i] - centerline[i]).sqrMagnitude > .25f)
+                    return true;
             if (state.PillEligible == null || state.PillEligible.Length != count)
                 return true;
             for (int i = 0; i < count; i++)
@@ -489,6 +725,7 @@ namespace Uptime.Connections
                 foreach (IdentityPillView pill in state.Pills)
                     if (pill != null)
                         DestroyView(pill.gameObject);
+                if (state.Panel != null) DestroyView(state.Panel.gameObject);
             }
             edges.Clear();
         }

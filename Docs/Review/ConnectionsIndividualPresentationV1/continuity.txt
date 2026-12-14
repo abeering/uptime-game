@@ -1,0 +1,4 @@
+Issue #138: EXT1 -> WEB -> AUTH arranged collinearly in memory; scene restored afterward.
+E1: width=10, gap=5, b4 WEB offset=0
+E3: width=12, gap=5, b4 WEB offset=0
+PASS matched actual offsets; unchanged route did not re-solve

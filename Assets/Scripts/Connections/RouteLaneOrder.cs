@@ -150,7 +150,9 @@ namespace Uptime.Connections
             foreach (PhysicalLinkView link in links)
             {
                 List<string> users = orders[link];
-                Vector2 normal = Normal(link, area);
+                PhysicalEdgePath path = link.Geometry(area);
+                Vector2 normalAtA = new Vector2(-path.EntryDirection.y, path.EntryDirection.x);
+                Vector2 normalAtB = new Vector2(-path.ExitDirection.y, path.ExitDirection.x);
                 for (int i = 0; i < users.Count; i++)
                 {
                     Route a = Find(routes, users[i]);
@@ -163,6 +165,7 @@ namespace Uptime.Connections
                             score += 0.15f;
                         foreach (NodeView node in new[] { link.NodeA, link.NodeB })
                         {
+                            Vector2 normal = node == link.NodeA ? normalAtA : normalAtB;
                             PhysicalLinkView nextA = OtherLink(a, link, node);
                             PhysicalLinkView nextB = OtherLink(b, link, node);
                             if (nextA == nextB)
@@ -197,7 +200,8 @@ namespace Uptime.Connections
                             if (second == null || second != OtherLink(routes[j], first, node) ||
                                 !orders.TryGetValue(second, out List<string> secondUsers))
                                 continue;
-                            float alignment = Vector2.Dot(Normal(first, area), Normal(second, area));
+                            float alignment = Vector2.Dot(Normal(first, node, area),
+                                Normal(second, node, area));
                             if (Mathf.Abs(alignment) < 0.15f)
                                 continue;
                             int firstSign = Math.Sign(firstUsers.IndexOf(routes[i].Id) -
@@ -208,6 +212,29 @@ namespace Uptime.Connections
                                 score += 8f;
                         }
                     }
+            // Absolute attachment position matters at a straight transit node.
+            // This is a preference after the relative-order penalties above; each
+            // edge still computes its own width and spacing at its own density.
+            foreach (Route route in routes)
+                for (int hop = 0; hop + 1 < route.Links.Length; hop++)
+                {
+                    PhysicalLinkView incoming = route.Links[hop];
+                    PhysicalLinkView outgoing = route.Links[hop + 1];
+                    NodeView junction = route.Nodes[hop + 1];
+                    if (Vector2.Dot(incoming.ApproachDirection(junction, area),
+                        outgoing.ApproachDirection(junction, area)) > -.97f)
+                        continue;
+                    List<string> left = orders[incoming], right = orders[outgoing];
+                    float leftStep = Mathf.Min(17f, incoming.BundleWidth(area) /
+                        Mathf.Max(1, left.Count));
+                    float rightStep = Mathf.Min(17f, outgoing.BundleWidth(area) /
+                        Mathf.Max(1, right.Count));
+                    float leftPosition = (left.IndexOf(route.Id) - (left.Count - 1) * .5f) * leftStep;
+                    float rightPosition = (right.IndexOf(route.Id) - (right.Count - 1) * .5f) *
+                        rightStep * Mathf.Sign(Vector2.Dot(Normal(incoming, junction, area),
+                            Normal(outgoing, junction, area)));
+                    score += .035f * Mathf.Abs(leftPosition - rightPosition);
+                }
             return score;
         }
 
@@ -234,13 +261,13 @@ namespace Uptime.Connections
             Vector2 normal, RectTransform area)
         {
             if (branch == null) return 0f; // A route ending here takes a central position.
-            NodeView other = branch.NodeA == node ? branch.NodeB : branch.NodeA;
-            return Vector2.Dot((Position(other, area) - Position(node, area)).normalized, normal);
+            return Vector2.Dot(branch.ApproachDirection(node, area), normal);
         }
 
-        private static Vector2 Normal(PhysicalLinkView link, RectTransform area)
+        private static Vector2 Normal(PhysicalLinkView link, NodeView node, RectTransform area)
         {
-            Vector2 direction = (Position(link.NodeB, area) - Position(link.NodeA, area)).normalized;
+            PhysicalEdgePath path = link.Geometry(area);
+            Vector2 direction = node == link.NodeA ? path.EntryDirection : path.ExitDirection;
             return new Vector2(-direction.y, direction.x);
         }
 

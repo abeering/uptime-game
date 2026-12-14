@@ -130,7 +130,7 @@ namespace Uptime.Connections.EditorTools
         private static void Content()
         {
             var h=Open();var t=h.GetComponent<ConnectionTrafficDirector>();
-            var expected=new Dictionary<string,int> { ["promotional-email"]=7,["advertising-campaign"]=6,["conversion-push"]=5,["sales-history-export"]=3,["inventory-verification"]=4,["revenue-reconciliation"]=2,["storefront-surge"]=8,["product-curiosity"]=6,["impulse-purchases"]=5 };
+            var expected=new Dictionary<string,int> { ["promotional-email"]=7,["advertising-campaign"]=6,["conversion-push"]=3,["sales-history-export"]=3,["inventory-verification"]=4,["revenue-reconciliation"]=2,["storefront-surge"]=8,["product-curiosity"]=6,["impulse-purchases"]=5 };
             foreach(var c in new[]{CompanyCircumstance.ProductLaunch,CompanyCircumstance.FinancialAudit,CompanyCircumstance.AccidentalVirality})
             foreach(string type in CompanyBusinessEvents.Pool(c))
             {

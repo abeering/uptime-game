@@ -10,9 +10,11 @@ namespace Uptime.Connections
     {
         public string Activity { get; internal set; }
         public float SelectionRoll { get; internal set; }
+        public float EventAdmissionRoll { get; internal set; } = -1f;
         public ConnectionSpawnPlan ConnectionPlan { get; internal set; }
         public string ConnectionId => ConnectionPlan?.ConnectionId;
-        public string EventId => ConnectionPlan?.HostileEventId;
+        public string EventId => AttackEventId ?? ConnectionPlan?.HostileEventId;
+        public string AttackEventId { get; internal set; }
         public string PayloadId { get; internal set; }
         public string WormOutbreakId { get; internal set; }
         public string OriginNodeId { get; internal set; }
@@ -27,7 +29,7 @@ namespace Uptime.Connections
     }
 
     // Chooses activity at the existing hostile opportunity; owns one short event lifecycle.
-    public sealed class HostileActivityDirector : MonoBehaviour
+    public sealed partial class HostileActivityDirector : MonoBehaviour
     {
         [SerializeField] private SimulationHost host;
         [SerializeField] private ConnectionTrafficDirector traffic;
@@ -58,6 +60,9 @@ namespace Uptime.Connections
             public ConnectionResolution? ScanResolution;
             public ConnectionResolution? FollowupResolution;
             public bool Retired;
+            public bool Coordinated;
+            public bool Credible;
+            public bool ProceedAfterKill;
         }
 
         private readonly List<ReconEvent> events = new();
@@ -86,6 +91,8 @@ namespace Uptime.Connections
         private void OnDisable()
         {
             if (host != null) host.ConnectionResolved -= OnConnectionResolved;
+            if (host != null) host.ConditionApplied -= OnAttackConditionApplied;
+            if (host != null) host.RunFinished -= OnAttackRunFinished;
         }
 
         public void ResetActivity(int seed)
@@ -96,6 +103,10 @@ namespace Uptime.Connections
             {
                 host.ConnectionResolved -= OnConnectionResolved;
                 host.ConnectionResolved += OnConnectionResolved;
+                host.ConditionApplied -= OnAttackConditionApplied;
+                host.ConditionApplied += OnAttackConditionApplied;
+                host.RunFinished -= OnAttackRunFinished;
+                host.RunFinished += OnAttackRunFinished;
             }
             random = new System.Random(unchecked(seed ^ (int)0x7265636f));
             directives = GetComponent<HackerDirectives>();
@@ -103,16 +114,20 @@ namespace Uptime.Connections
             events.Clear();
             visitingEvents = false;
             nextEventId = 0;
+            ResetAttackEvents(seed);
         }
 
         public AmbientHostileActivityResult QueueAmbientActivity(float atTime)
         {
             if (random == null) ResetActivity(traffic.Seed);
-            float total = Mathf.Max(0f, ordinaryWeight) + Mathf.Max(0f, reconnaissanceWeight) +
+            float baseTotal = Mathf.Max(0f, ordinaryWeight) + Mathf.Max(0f, reconnaissanceWeight) +
                 Mathf.Max(0f, payloadWeight) + Mathf.Max(0f, wormWeight) +
                 Mathf.Max(0f, payloadLauncherWeight);
-            total += Mathf.Max(0f, directDuelWeight) +
+            baseTotal += Mathf.Max(0f, directDuelWeight) +
                 Mathf.Max(0f, connectionDuelWeight);
+            float eventWeight = coordinatedEventsEnabled ?
+                Mathf.Max(0f, coordinatedEventWeight) : 0f;
+            float total = baseTotal + eventWeight;
             var result = new AmbientHostileActivityResult();
             if (total <= 0f)
             {
@@ -122,8 +137,12 @@ namespace Uptime.Connections
             else
             {
                 result.SelectionRoll = (float)random.NextDouble();
-                float choice = result.SelectionRoll * total;
-                result.Activity = choice < ordinaryWeight ? "ordinary" :
+                if (eventWeight > 0f)
+                    result.EventAdmissionRoll = (float)attackRandom.NextDouble();
+                float choice = result.SelectionRoll * baseTotal;
+                result.Activity = result.EventAdmissionRoll >= 0f &&
+                    result.EventAdmissionRoll < eventWeight / total ?
+                    "coordinated_event" : choice < ordinaryWeight ? "ordinary" :
                     choice < ordinaryWeight + reconnaissanceWeight ? "reconnaissance" :
                     choice < ordinaryWeight + reconnaissanceWeight + payloadWeight ?
                         "payload" :
@@ -131,8 +150,8 @@ namespace Uptime.Connections
                         wormWeight ? "worm" :
                     choice < ordinaryWeight + reconnaissanceWeight + payloadWeight +
                         wormWeight + payloadLauncherWeight ? "payload_launcher" :
-                    choice < total - connectionDuelWeight ? "direct_duel" :
-                        "connection_duel";
+                    choice < baseTotal - connectionDuelWeight ? "direct_duel" :
+                    "connection_duel";
                 try
                 {
                     switch (result.Activity)
@@ -177,6 +196,9 @@ namespace Uptime.Connections
                                     "ambient_duel_carrier");
                             else result.Reason = "ids_exhausted";
                             break;
+                        case "coordinated_event":
+                            SelectAttackEvent(result, atTime);
+                            break;
                     }
                 }
                 catch (InvalidOperationException error)
@@ -189,7 +211,7 @@ namespace Uptime.Connections
                     result.TargetNodeId = result.ConnectionPlan.Target.NodeId;
                 }
             }
-            if (result.DirectiveDecision == null)
+            if (result.DirectiveDecision == null && result.Activity != "coordinated_event")
                 result.DirectiveDecision = directives?.Prefer(result.Activity, atTime,
                     host.FindNodeResources(result.TargetNodeId)?.View, null, result.Reason ?? "activity_unavailable");
             host.Recorder?.RecordHostileActivity(host.SimulationTimeSeconds, atTime,
@@ -346,9 +368,12 @@ namespace Uptime.Connections
         }
 
         public ConnectionSpawnPlan QueueReconnaissance(string targetNodeId,
-            float? atTime = null, AmbientHostileActivityResult ambientResult = null)
+            float? atTime = null, AmbientHostileActivityResult ambientResult = null,
+            bool coordinated = false)
         {
             if (random == null) ResetActivity(traffic.Seed);
+            if (coordinated && activeAttack != null)
+                throw new InvalidOperationException("Coordinated event already active.");
             float scheduled = atTime ?? host.SimulationTimeSeconds;
             ConnectionSpawnPlan scan = traffic.GeneratePortScanPlan(scheduled,
                 portScanLoad, portScanWork, portScannedSeconds, targetNodeId,
@@ -358,11 +383,15 @@ namespace Uptime.Connections
             var item = new ReconEvent
             {
                 Id = "recon-" + (++nextEventId), Target = scan.Target.NodeId,
-                ScanId = scan.ConnectionId, FollowupSelected = random.NextDouble() < followupChance
+                ScanId = scan.ConnectionId, FollowupSelected = random.NextDouble() < followupChance,
+                Coordinated = coordinated,
+                Credible = coordinated && random.NextDouble() < credibleReconFollowupChance,
+                ProceedAfterKill = !coordinated || random.NextDouble() < reconProceedAfterKillChance
             };
             scan = scan.ForEvent(item.Id);
             traffic.QueueSpawnPlan(scan, atTime.HasValue ? "ambient_reconnaissance" : "explicit_reconnaissance");
             events.Add(item);
+            if (coordinated) BeginReconAttack(item, scheduled);
             host.Recorder?.RecordReconnaissance("recon_planned", host.SimulationTimeSeconds,
                 item.Id, item.Target, item.ScanId, item.FollowupSelected,
                 followupDelaySeconds, null, null);
@@ -371,6 +400,7 @@ namespace Uptime.Connections
 
         public void Tick(float now)
         {
+            TickAttackEvents(now);
             visitingEvents = true;
             try
             {
@@ -381,7 +411,9 @@ namespace Uptime.Connections
                     try
                     {
                         ConnectionSpawnPlan plan = traffic.GenerateTargetedInfectorPlan(now,
-                            item.Target);
+                            item.Target, item.Coordinated ? item.Credible ?
+                                InfectorSignature.None : InfectorSignature.HighLoad :
+                                (InfectorSignature?)null);
                         if (plan == null)
                         {
                             RecordUnavailable(item, now, "no_plan");
@@ -393,6 +425,8 @@ namespace Uptime.Connections
                         host.Recorder?.RecordReconnaissance("recon_followup_queued", now,
                             item.Id, item.Target, item.ScanId, true,
                             followupDelaySeconds, item.FollowupId, null);
+                        if (item.Coordinated) FinishAttack("dispatched", null, now,
+                            item.FollowupId);
                     }
                     catch (InvalidOperationException error)
                     {
@@ -409,6 +443,7 @@ namespace Uptime.Connections
                 item.Id, item.Target, item.ScanId, true,
                 followupDelaySeconds, null, reason);
             item.Retired = true;
+            if (item.Coordinated) FinishAttack("abandoned", reason, now);
         }
 
         private void OnConnectionResolved(LogicalConnectionState state,
@@ -426,13 +461,30 @@ namespace Uptime.Connections
                         item.FollowupId, reason.ToString());
                     if (item.FollowupSelected)
                     {
+                        if (item.Coordinated &&
+                            (reason != ConnectionResolution.Completed &&
+                             reason != ConnectionResolution.Killed ||
+                             reason == ConnectionResolution.Killed &&
+                             !item.ProceedAfterKill))
+                        {
+                            item.Retired = true;
+                            FinishAttack("abandoned", "scan_" + reason, host.SimulationTimeSeconds);
+                            continue;
+                        }
                         item.FollowupAt = host.SimulationTimeSeconds + followupDelaySeconds;
+                        if (item.Coordinated && activeAttack?.Id == item.Id)
+                            activeAttack.FollowupAt = item.FollowupAt;
                         host.Recorder?.RecordReconnaissance("recon_followup_scheduled",
                             host.SimulationTimeSeconds, item.Id, item.Target,
                             item.ScanId, true, followupDelaySeconds, null,
                             reason.ToString(), item.FollowupAt);
                     }
-                    else item.Retired = true;
+                    else
+                    {
+                        item.Retired = true;
+                        if (item.Coordinated) FinishAttack("no_followup", null,
+                            host.SimulationTimeSeconds);
+                    }
                 }
                 else if (item.FollowupId == state.ConnectionId &&
                     !item.FollowupResolution.HasValue)

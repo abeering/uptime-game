@@ -54,7 +54,7 @@ namespace Uptime.Connections
                     groups=new[]{Burst("storefront-page",2,2,.25f),Irregular("storefront-page",2,15,42,.25f),Irregular("product-lookup",2,20,48,.4f)};break;
                 case "conversion-push":
                     message="Marketing is pushing another checkout campaign. Let's keep orders moving.";duration=55;
-                    groups=new[]{Burst("order-submit",1,2,.75f),Irregular("order-submit",2,15,52,.75f),Irregular("cart-pricing",2,6,38,.5f)};break;
+                    groups=new[]{Burst("order-submit",1,2,.75f),Irregular("order-submit",1,15,52,.75f),Irregular("cart-pricing",1,6,38,.5f)};break;
                 case "sales-history-export":
                     message="Finance is exporting the sales history. All of it.";cap=90;duration=60;
                     groups=new[]{Burst("sales-export",1,2,1),Irregular("sales-export",2,16,55,1)};break;

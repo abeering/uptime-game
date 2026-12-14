@@ -11,8 +11,19 @@ namespace Uptime.Connections.Display
         public PillProgressTreatment treatment;
         [Min(0)] public float radius = 7;
         [Min(.5f)] public float border = 2;
+        private bool splitColors;
+        private Color fillTint;
         public void Render(float workProgress, PillProgressTreatment mode, Color tint)
-        { progress = Mathf.Clamp01(workProgress); treatment = mode; color = tint; SetVerticesDirty(); }
+        { splitColors = false; progress = Mathf.Clamp01(workProgress); treatment = mode; color = tint; SetVerticesDirty(); }
+        public void RenderSummary(float workProgress, Color borderTint, Color interiorTint)
+        {
+            splitColors = true;
+            progress = Mathf.Clamp01(workProgress);
+            treatment = PillProgressTreatment.Interior;
+            color = borderTint;
+            fillTint = interiorTint;
+            SetVerticesDirty();
+        }
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear(); Rect r = rectTransform.rect;
@@ -27,7 +38,8 @@ namespace Uptime.Connections.Display
         {
             var v = UIVertex.simpleVert; v.position = p; v.color = color;
             v.uv0 = new Vector4(p.x - rect.center.x, p.y - rect.center.y, rect.width * .5f, rect.height * .5f);
-            v.uv1 = new Vector4(radius, border, progress, (int)treatment);
+            v.uv1 = new Vector4(radius, border, progress, (int)treatment + (splitColors ? 2 : 0));
+            v.uv2 = fillTint;
             mesh.AddVert(v);
         }
     }

@@ -26,6 +26,7 @@ namespace Uptime.Connections
             public WormThreadGraphic Graphic;
             public Vector2 Start;
             public Vector2 End;
+            public Vector2[] Points;
             public bool HasPose;
         }
 
@@ -57,27 +58,23 @@ namespace Uptime.Connections
                         visual = Create(branch);
                         visuals.Add(branch, visual);
                     }
-                    Vector2 a = networkArea.InverseTransformPoint(branch.CurrentNode.transform.position);
-                    Vector2 b = networkArea.InverseTransformPoint(branch.NextNode.transform.position);
-                    Vector2 direction = (b - a).normalized;
                     float thin = Mathf.Min(threadWidth, layout.Width);
-                    Vector2 start = EdgeGeometry.CardUnderlap(branch.CurrentNode, networkArea,
-                        direction, layout.StartOffset, thin);
-                    Vector2 end = EdgeGeometry.CardUnderlap(branch.NextNode, networkArea,
-                        -direction, -layout.EndOffset, thin);
-                    if (!visual.HasPose)
+                    Vector2[] points = branch.Link.Geometry(networkArea).LaneFrom(
+                        branch.CurrentNode, layout.StartOffset, layout.EndOffset, thin);
+                    if (!visual.HasPose || visual.Points == null || visual.Points.Length != points.Length)
                     {
-                        visual.Start = start;
-                        visual.End = end;
+                        visual.Points = points;
                         visual.HasPose = true;
                     }
                     else
                     {
                         float blend = 1f - Mathf.Exp(-Mathf.Max(0f, Time.unscaledDeltaTime) / .22f);
-                        visual.Start = Vector2.Lerp(visual.Start, start, blend);
-                        visual.End = Vector2.Lerp(visual.End, end, blend);
+                        for (int i = 0; i < points.Length; i++)
+                            visual.Points[i] = Vector2.Lerp(visual.Points[i], points[i], blend);
                     }
-                    float length = Vector2.Distance(visual.Start, visual.End);
+                    visual.Start = visual.Points[0];
+                    visual.End = visual.Points[visual.Points.Length - 1];
+                    float length = PhysicalEdgePath.Length(visual.Points);
                     float bodyFraction = Mathf.Min(.125f, 52f / Mathf.Max(1f, length));
                     float head = branch.Phase == WormPhase.Establishing ? 0f :
                         branch.Phase == WormPhase.Entering ? 1f : branch.Progress;
@@ -89,7 +86,7 @@ namespace Uptime.Connections
                         Mathf.Max(thin, layout.Width + layout.Gap - 2f));
                     float amplitude = Mathf.Min(waveAmplitude,
                         Mathf.Max(0f, (layout.Width + layout.Gap - thick) * .5f - .5f));
-                    visual.Graphic.SetWorm(visual.Start, visual.End, reveal, tail, head,
+                    visual.Graphic.SetWorm(visual.Points, reveal, tail, head,
                         thin, thick, amplitude, host.SimulationTimeSeconds * 2.1f,
                         host.Worms.WormColor);
                 }
