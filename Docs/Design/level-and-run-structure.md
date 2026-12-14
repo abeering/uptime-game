@@ -1,5 +1,21 @@
 # LEVEL DESIGN & RUN STRUCTURE – CORE SPEC
 
+## 2026-12 — network growth direction to explore
+
+The authored Connections Endgame scene shows a possible fully developed
+nine-internal-node board; it is a standalone shift, not a progression step.
+Working hypotheses for a later run: begin with approximately three internal
+nodes, add infrastructure individually as operational needs arise, and cap the
+visible board at nine internal nodes and three permanent ingress positions.
+Shift duration, demand growth, and the pace of acquisition remain tunable.
+Reaching the cap need not end development: later decisions might replace,
+remove, specialize, or reconnect infrastructure. Boundary infrastructure,
+tunnels, and rogue ingress remain possible future mechanics with separate
+spatial rules. Growth should solve needs while creating tradeoffs, rather than
+merely increasing the node count. None of these hypotheses defines current
+Connections progression or authorizes topology generation, acquisition, or
+upgrade rewards in Endgame V0. The older rules below retain their provenance.
+
 ---
 
 # OVERVIEW

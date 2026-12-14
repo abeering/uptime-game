@@ -1,5 +1,13 @@
 # TOPOLOGY GRAMMAR – V1 (CONSTRAINED GENERATION)
 
+> **2026-12 spatial decision:** For the current fixed Connections board,
+> ordinary physical edges cannot cross one another or unrelated infrastructure.
+> They may have several orthogonal turns and may share a node face if attachment
+> space permits. At most nine internal nodes and three permanent external
+> ingress positions fit the board. This settles a presentation constraint for
+> authored examples; the generation grammar below remains an exploratory
+> proposal. Tunnels and rogue ingress may later have different rules.
+
 **Connections follow-up (December 10, 2026):** See [Node interactions & functional topology](../Connections/connections-node-interactions-functional-topology.md#functional-topology-grammar-and-growth) for newer type-specific structural requirements, traffic/route/concurrency validation, and growth that adds operational capabilities (including local insertion of transit nodes). The grammar below is retained as an earlier shared proposal; its exact roles, patterns and numeric limits are not automatically adopted for Connections.
 
 ---

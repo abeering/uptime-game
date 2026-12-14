@@ -1,5 +1,15 @@
 # TOPOLOGY SYSTEM – V1 NODE ROLES & GENERATION
 
+> **2026-12 Endgame Network V0 decision and boundary:** The Connections board
+> accommodates at most nine internal infrastructure nodes and three permanent
+> external ingress positions. Ordinary physical edges may use multiple
+> orthogonal turns, but may not cross each other or unrelated infrastructure.
+> Multiple links can attach to one node face when their attachment regions fit.
+> The earlier V1 generation limits and role grammar below remain proposals from
+> their original exploration, not a contract for the authored Endgame scene or
+> an implemented generator. Exceptional future tunnels or rogue ingress need
+> separate rules.
+
 **Connections follow-up (December 10, 2026):** [Node interactions & functional topology](../Connections/connections-node-interactions-functional-topology.md) develops newer type-specific working roles: CACHE and DB as leaves, API as a transit/distribution node that may also be a destination, and WEB as an exploratory external-facing boundary. Node tools should derive their value from actual placement and traffic. The older shared/Packet-oriented role model below is retained as design history and must be reconciled with these newer candidates before generating Connections topologies; it is not a current executable contract.
 
 ---

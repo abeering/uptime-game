@@ -1,5 +1,12 @@
 # Connection Presentation V1.1 — summary and congestion
 
+**Endgame Network V0 topology decision (December 2026):** Ordinary physical
+edges may have several orthogonal turns but cannot cross each other or
+unrelated infrastructure. Multiple links can attach to one node face when
+their regions fit. The older crossing follow-up mentioned below remains
+historical presentation exploration; exceptional future tunnels or rogue
+ingress would need separate rules.
+
 This is a Connections presentation implementation layered on [V1.0 individual presentation](connection-presentation-v1.md). It does not change Packet, the physical graph, connection behavior, LOAD, WORK, node or terminal geometry, or PROBE mechanics. The two canonical fixed-board scenes bind the same summary panel prefab.
 
 ## Per-edge mode
