@@ -1,5 +1,7 @@
 # Connection Presentation V1.0 — individual Connections
 
+V1.1 summary presentation is documented separately in [Connection Presentation V1.1](connection-summary-presentation-v1-1.md). The V1.0 text below retains its original implementation boundary.
+
 This milestone changes the shared Connections renderer on the fixed board. It does not change Packet, the graph, node and terminal geometry, traffic, traversal, LOAD, WORK, or gameplay time. The canonical network pill remains 56×29 reference pixels with 18-point identity text. Eight connections at ordinary width is a comfortable benchmark, not a traffic cap.
 
 ## Individual layout

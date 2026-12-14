@@ -67,6 +67,9 @@ namespace Uptime.Connections
             public Lane[][] Segments;
             public List<List<Placement>> Schedule;
             public SummaryCause SummaryRequired;
+            public bool SummaryActive;
+            public float RenderLineWidth;
+            public float RenderGap;
 
             public Layout(ReadabilityStage stage, float lineWidth, float lineGap,
                 Lane[] lanes, List<List<Placement>> schedule)
@@ -74,6 +77,8 @@ namespace Uptime.Connections
                 Stage = stage;
                 LineWidth = lineWidth;
                 LineGap = lineGap;
+                RenderLineWidth = lineWidth;
+                RenderGap = lineGap;
                 Lanes = lanes;
                 Segments = new[] { lanes };
                 Schedule = schedule;
@@ -134,11 +139,15 @@ namespace Uptime.Connections
                         staggered = SearchComplete(segments, eligible, pillSize,
                             pillGap, endInset, obstacles, lineClearance);
                     if (staggered != null && staggered.Count == eligible.Count)
+                    {
+                        CenterStaggeredGroups(staggered, segments, pillSize, pillGap,
+                            obstacles, lineClearance);
                         return Single(ReadabilityStage.Staggered, width, gap,
                             segments, staggered, eligible.Count, fullFidelityWidth);
+                    }
                 }
 
-            // V1.1 will replace this compatibility fallback with summary rails.
+            // The fallback still diagnoses why individual presentation failed.
             float fallbackWidth = EdgeGeometry.LineWidth(budget, count,
                 minimumLineGap, maximumLineWidth);
             Lane[][] compressed = Segments(start, end, count, fallbackWidth,
@@ -438,6 +447,53 @@ namespace Uptime.Connections
 
         public static PillBounds Bounds(Lane lane, float fraction, Vector2 size) =>
             new PillBounds(Vector2.Lerp(lane.Start, lane.End, fraction), lane.End - lane.Start, size);
+
+        private static void CenterStaggeredGroups(List<Placement> placements,
+            Lane[][] sections, Vector2 pillSize, float gap,
+            IReadOnlyList<PillBounds> obstacles, float clearance)
+        {
+            for (int section = 0; section < sections.Length; section++)
+            {
+                float sum = 0f;
+                int count = 0;
+                foreach (Placement placement in placements)
+                    if (placement.SegmentIndex == section)
+                    { sum += placement.Fraction; count++; }
+                if (count == 0) continue;
+                float shift = .5f - sum / count;
+                if (Mathf.Abs(shift) < .001f) continue;
+                float[] fractions = { 1f, .75f, .5f, .25f };
+                foreach (float amount in fractions)
+                {
+                    var moved = new List<Placement>(placements.Count);
+                    bool valid = true;
+                    foreach (Placement placement in placements)
+                    {
+                        if (placement.SegmentIndex != section)
+                            moved.Add(placement);
+                    }
+                    foreach (Placement placement in placements)
+                    {
+                        if (placement.SegmentIndex != section) continue;
+                        Lane lane = sections[section][placement.LaneIndex];
+                        float next = placement.Fraction + shift * amount;
+                        float inset = (pillSize.x * .5f + 1f) /
+                            Mathf.Max(.001f, Vector2.Distance(lane.Start, lane.End));
+                        if (next < inset || next > 1f - inset)
+                        { valid = false; break; }
+                        PillBounds bounds = Bounds(lane, next, pillSize);
+                        if (!CanShowSegmented(bounds, placement.LaneIndex, section,
+                            sections, moved, obstacles, gap, true, clearance))
+                        { valid = false; break; }
+                        moved.Add(new Placement(placement.LaneIndex, next, bounds, section));
+                    }
+                    if (!valid) continue;
+                    placements.Clear();
+                    placements.AddRange(moved);
+                    break;
+                }
+            }
+        }
 
         public static bool CanShow(PillBounds bounds, int laneIndex, IReadOnlyList<Lane> lanes,
             IReadOnlyList<Placement> placed, IReadOnlyList<PillBounds> obstacles, float gap,

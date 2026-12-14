@@ -1,0 +1,17 @@
+FAIL Geometry: System.InvalidOperationException: GeometryWitness failed: four nodes and three links
+  at Uptime.Connections.EditorTools.GeometryWitness.Check (System.Boolean condition, System.String name) [0x00014] in C:\Users\andyb\Uptime\build\SummaryPresentationUnity\Assets\Editor\GeometryWitness.cs:278 
+  at Uptime.Connections.EditorTools.GeometryWitness.Run () [0x000dc] in C:\Users\andyb\Uptime\build\SummaryPresentationUnity\Assets\Editor\GeometryWitness.cs:34 
+  at Uptime.Connections.EditorTools.ConnectionPresentationWitness.RunRegressions () [0x0012a] in C:\Users\andyb\Uptime\build\SummaryPresentationUnity\Assets\Editor\ConnectionPresentationWitness.cs:42 
+PASS FixedBoard
+PASS OrthogonalEdge
+PASS OrthogonalEdgeFollowup
+PASS FixedBoardIdentityStability
+PASS GeneratedIdentity
+PASS Traffic
+FAIL Payload: System.NullReferenceException: Object reference not set to an instance of an object
+  at Uptime.Connections.EditorTools.PayloadWitness.CheckAllPayloadInterception (Uptime.Connections.SimulationHost host, Uptime.Connections.PayloadDirector director, Uptime.Connections.ConnectionsRunRecorder recorder, Uptime.Connections.NodeStatusPresenter status) [0x00422] in C:\Users\andyb\Uptime\build\SummaryPresentationUnity\Assets\Editor\PayloadWitness.cs:350 
+  at Uptime.Connections.EditorTools.PayloadWitness.Run () [0x00074] in C:\Users\andyb\Uptime\build\SummaryPresentationUnity\Assets\Editor\PayloadWitness.cs:28 
+  at Uptime.Connections.EditorTools.ConnectionPresentationWitness.RunRegressions () [0x0012a] in C:\Users\andyb\Uptime\build\SummaryPresentationUnity\Assets\Editor\ConnectionPresentationWitness.cs:42 
+FAIL Worm: System.NullReferenceException: Object reference not set to an instance of an object
+  at Uptime.Connections.EditorTools.WormWitness.Run () [0x004b9] in C:\Users\andyb\Uptime\build\SummaryPresentationUnity\Assets\Editor\WormWitness.cs:85 
+  at Uptime.Connections.EditorTools.ConnectionPresentationWitness.RunRegressions () [0x0012a] in C:\Users\andyb\Uptime\build\SummaryPresentationUnity\Assets\Editor\ConnectionPresentationWitness.cs:42 

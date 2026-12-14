@@ -9228,6 +9228,9 @@ MonoBehaviour:
   networkArea: {fileID: 772389560}
   pillLayer: {fileID: 901162629}
   pillPrefab: {fileID: 1335281973101258846, guid: af8af1314b3e4b1aa86f45610d9bfe7c, type: 3}
+  summaryPanelPrefab: {fileID: 3070635899305116121, guid: fbec464012183694aa5e80d63eb21d59, type: 3}
+  summaryRecoverySeconds: 1.5
+  summaryRailGap: 2
   minimumPillGap: 6
   staggerStep: 20
   endInset: 12
@@ -9235,6 +9238,7 @@ MonoBehaviour:
   automaticCycling: 1
   automaticCycleSeconds: 2.6
   minimumDwellSeconds: 1.2
+  fullFidelityLineWidth: 8
 --- !u!224 &901162629
 RectTransform:
   m_ObjectHideFlags: 0
@@ -21162,7 +21166,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 25
+  m_AdditionalShaderChannelsFlag: 27
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0

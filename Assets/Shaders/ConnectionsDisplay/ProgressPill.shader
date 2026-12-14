@@ -47,6 +47,7 @@ Shader "Uptime/Connections/DisplayProgressPill"
                 fixed4 color : COLOR;
                 float4 shape : TEXCOORD0;
                 float4 corner : TEXCOORD1;
+                float4 fillTint : TEXCOORD2;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             struct v2f
@@ -56,6 +57,7 @@ Shader "Uptime/Connections/DisplayProgressPill"
                 float4 shape : TEXCOORD0;
                 float4 corner : TEXCOORD1;
                 float2 localPosition : TEXCOORD2;
+                fixed4 fillTint : TEXCOORD3;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
             fixed4 _Color;
@@ -71,6 +73,7 @@ Shader "Uptime/Connections/DisplayProgressPill"
                 o.localPosition = v.vertex.xy;
                 o.shape = v.shape;
                 o.corner = v.corner;
+                o.fillTint = v.fillTint;
                 o.color = v.color * _Color;
                 return o;
             }
@@ -89,9 +92,11 @@ Shader "Uptime/Connections/DisplayProgressPill"
                 // Clockwise angular border reveal, starting at twelve o'clock.
                 float angle = frac(atan2(i.shape.x / i.shape.z, i.shape.y / i.shape.w) / 6.2831853 + 1);
                 float perimeterMask = work <= 0 ? 0 : work >= .9999 ? 1 : step(angle, work);
-                fixed4 fill = lerp(_FillColor, fixed4(i.color.rgb * .38, 1), interiorMask * (1 - i.corner.w));
+                float mode = i.corner.w >= 2 ? i.corner.w - 2 : i.corner.w;
+                fixed3 workTint = i.corner.w >= 2 ? i.fillTint.rgb : i.color.rgb;
+                fixed4 fill = lerp(_FillColor, fixed4(workTint * .38, 1), interiorMask * (1 - mode));
                 fixed4 outline = lerp(i.color * fixed4(.28,.28,.28,1), i.color,
-                    i.corner.w > .5 ? perimeterMask : 1);
+                    mode > .5 ? perimeterMask : 1);
                 fixed4 result = lerp(outline, fill, inner);
                 result.a = i.color.a * outer;
                 #ifdef UNITY_UI_CLIP_RECT

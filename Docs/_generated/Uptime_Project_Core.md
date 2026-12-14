@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:4f4e6ce9149667d121b06c3d393bade8848edbc285f7420a7178a7df09a01a63`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:b695989c03cca8ad8a64416d79a65932e954ea30c115b973855c924c7a5d9d6d`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -379,6 +379,8 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Connection Presentation V1.1 — implementation branch from merged `main` (`ae04d66`):** The two canonical Connections boards now switch crowded physical edges to equal-width solid identity rails and one shared identity instrument, while quiet links retain individual detail. Existing pills preserve identity, alias, IMPORTANT, WORK and live danger treatment; active PROBE colors eligible rail clips and pill text on the scanned edge. A 1.5-second stable recovery returns to individual presentation. Bounded panel placement favors corridor midpoint or bend corner and exposes overflow through `+N MORE` and cycling. Collision-checked centering improves suitable staggered ordinary layouts. [Implementation contract](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connection-summary-presentation-v1-1.md) and [review evidence](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsSummaryPresentationV1/README.md) describe measured capacity, captures and Play Mode checks. The V1.0 paragraph below records its earlier implementation boundary.
 
 **Connection Presentation V1.0 — implementation branch from merged `main` (`4b260c9`):** The shared renderer now searches compact, full-fidelity individual lane layouts before using the existing overflow fallback. Bent-edge identities can occupy either suitable straight section of their physical edge, with one pill per connection per edge. Collinear transit routes gain a soft absolute-offset preference. An 8-reference-pixel rail floor and an explicit identity-obstruction/rail-fidelity reason identify cases requiring the future V1.1 summary treatment; no summary panel or gameplay changes are implemented. [Contract](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connection-presentation-v1.md) and [Unity measurements/captures](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsIndividualPresentationV1/README.md) record the boundary and remaining Play Mode review. Earlier milestone entries below retain their original branch-era wording; PRs #163–#165 are merged on this branch's `main` baseline.
 
