@@ -8433,11 +8433,11 @@ MonoBehaviour:
   resourceReadout: {fileID: 1822726004}
   labelOffset: 28
   waypoints: []
-  authoredApproaches: 0
-  entryApproach: {x: 1, y: 0}
-  exitApproach: {x: 1, y: 0}
-  attachmentAtA: 0
-  attachmentAtB: 0
+  authoredApproaches: 1
+  entryApproach: {x: 0, y: -1}
+  exitApproach: {x: 0, y: -1}
+  attachmentAtA: 50
+  attachmentAtB: -50
   authoredPath: {fileID: 0}
 --- !u!114 &402431281
 MonoBehaviour:
@@ -9986,13 +9986,12 @@ MonoBehaviour:
   resourceReadout: {fileID: 1773174682}
   labelOffset: 28
   waypoints:
-  - {x: 55, y: -183}
-  - {x: -264, y: -183}
+  - {x: -51.373, y: -190.071}
   authoredApproaches: 1
-  entryApproach: {x: 0, y: -1}
-  exitApproach: {x: 0, y: -1}
-  attachmentAtA: -61
-  attachmentAtB: 0
+  entryApproach: {x: -1, y: -1}
+  exitApproach: {x: -1, y: -1}
+  attachmentAtA: 32
+  attachmentAtB: -10
   authoredPath: {fileID: 523042996}
 --- !u!114 &523042996
 MonoBehaviour:
@@ -35077,13 +35076,16 @@ MonoBehaviour:
   label: {fileID: 1507490191}
   resourceReadout: {fileID: 979424867}
   labelOffset: 28
-  waypoints: []
-  authoredApproaches: 0
+  waypoints:
+  - {x: -135, y: 65}
+  - {x: -135, y: 183}
+  - {x: -190, y: 183}
+  authoredApproaches: 1
   entryApproach: {x: 1, y: 0}
-  exitApproach: {x: 1, y: 0}
-  attachmentAtA: 0
-  attachmentAtB: 0
-  authoredPath: {fileID: 0}
+  exitApproach: {x: 0, y: 1}
+  attachmentAtA: 65
+  attachmentAtB: 74
+  authoredPath: {fileID: 1906518805}
 --- !u!224 &1906518804
 RectTransform:
   m_ObjectHideFlags: 0
@@ -35091,17 +35093,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1906518802}
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558257229}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -263.99997, y: 183}
-  m_SizeDelta: {x: 177.99998, y: 2}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1906518805
 MonoBehaviour:
@@ -35112,9 +35114,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1906518802}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3d7c032edc6b465fb0131c0731248ce4, type: 3}
+  m_Script: {fileID: 11500000, guid: d8e3b4a3cb834e938d0585ba1068aff3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.AntialiasedLineGraphic
+  m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.PathGraphic
   m_Material: {fileID: 2100000, guid: 0253a6c4bdfc4036bee0e39260f0b8fc, type: 2}
   m_Color: {r: 0.176, g: 0.349, b: 0.376, a: 0.4}
   m_RaycastTarget: 0

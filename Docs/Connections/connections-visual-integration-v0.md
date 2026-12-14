@@ -121,11 +121,18 @@ Contraction to available space is immediate; expansion retains the existing rela
 implemented. The ordinary-edge crossing sketched below is superseded: ordinary
 physical edges must not cross one another or unrelated infrastructure, though
 they may take multiple orthogonal turns and share a node face where distinct
-attachment regions fit. The Endgame scene's API–JOBS E6 has two turns and an
+attachment regions fit. At the Endgame V0 baseline, API–JOBS E6 had two turns and an
 authored face-relative departure beside API–QUEUE E9. Waypoints remain visual
 geometry; E6 remains one physical link with the existing traversal clock.
 Exceptional future tunnels or rogue ingress need their own spatial rules. The
 paragraphs below preserve the original proposal and its provenance.
+
+**Endgame edge geometry experiment (review branch):** E3 now tests an offset
+orthogonal arrival beside WEB–API E2, while E6 tests a near-corner diagonal
+beside a translated cardinal E9. The no-crossing physical-centerline rule is
+retained. [Measured captures and limits](../Review/ConnectionsEndgameEdgeExperiment/README.md)
+show a six-connection E6/E2 bundle collision; this experiment does not adopt a
+general diagonal generation rule.
 
 **Status after PR #164:** The one-elbow Advanced E6 and ordered waypoint representation are implemented on its unmerged Connections branch. The text below is the original fixed-board proposal and retains its provenance; the [implementation review](../Review/ConnectionsOrthogonalEdgeV0/README.md) records what was built and measured.
 

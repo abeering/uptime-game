@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -82,26 +83,34 @@ namespace Uptime.Connections.EditorTools
             }
             var area = presenter.NetworkArea;
             var e6 = links["E6"];
-            Check(e6.WaypointCount == 2 && e6.NodeA == nodes["API"] &&
-                e6.NodeB == nodes["JOBS"], "E6 one two-turn physical link");
+            var e3 = links["E3"];
+            Check(e6.WaypointCount == 1 && e6.NodeA == nodes["API"] &&
+                e6.NodeB == nodes["JOBS"], "E6 near-corner diagonal link");
+            Check(e3.WaypointCount == 3, "E3 offset orthogonal link");
             var paths = links.ToDictionary(p => p.Key,
                 p => p.Value.Geometry(area).Lane(0, 0, 0, false));
             foreach (var pair in paths)
             {
                 var points = pair.Value;
                 for (int i = 0; i + 1 < points.Length; i++)
-                    Check(Mathf.Abs(points[i].x - points[i + 1].x) < .02f ||
+                    Check(pair.Key == "E6" ?
+                        Mathf.Abs(points[i].x - points[i + 1].x) > 20f &&
+                        Mathf.Abs(points[i].y - points[i + 1].y) > 20f :
+                        Mathf.Abs(points[i].x - points[i + 1].x) < .02f ||
                         Mathf.Abs(points[i].y - points[i + 1].y) < .02f,
-                        pair.Key + " orthogonal segment " + i);
+                        pair.Key + " authored segment " + i);
                 var link = links[pair.Key];
                 var reverse = link.Geometry(area).LaneFrom(link.NodeB, 0, 0, 0, false);
                 for (int i = 0; i < points.Length; i++)
                     Check(Vector2.Distance(points[i], reverse[reverse.Length - 1 - i]) < .02f,
                         pair.Key + " reversible geometry " + i);
             }
-            Check(paths["E6"].Length == 4, "E6 three sections");
-            Check(Mathf.Abs(paths["E6"][0].x - paths["E9"][0].x) > 45f,
+            Check(paths["E6"].Length == 3, "E6 continuous diagonal with one collinear joint");
+            Check(paths["E3"].Length == 5, "E3 four orthogonal sections");
+            Check(Mathf.Abs(paths["E6"][0].x - paths["E9"][0].x) > 100f,
                 "E6 and E9 leave distinct API bottom regions");
+            Check(Mathf.Abs(paths["E3"][0].y - paths["E2"][0].y) > 50f,
+                "E3 and E2 use distinct WEB right-face regions");
             foreach (var pair in paths)
                 foreach (var other in nodes)
                 {
@@ -124,9 +133,39 @@ namespace Uptime.Connections.EditorTools
                 }
             var alone = NodePortPacking.Plan(new Dictionary<PhysicalLinkView, int>
                 { [e6] = 1 }, area, 12, 6)[e6];
-            Check(Mathf.Abs(e6.Geometry(area).Lane(alone.AtA, alone.AtB, 12,
-                false)[0].x - 55f) < .02f,
-                "E6 preserves authored departure when uncontested");
+            var e6Start = e6.Geometry(area).Lane(alone.AtA, alone.AtB, 12, false)[0];
+            Check(Mathf.Abs(e6Start.x - 65.255f) < .1f &&
+                Mathf.Abs(e6Start.y + 96f) < .1f,
+                "E6 preserves authored near-corner departure when uncontested");
+            var singleNeighbors = NodePortPacking.Plan(new Dictionary<PhysicalLinkView, int>
+            {
+                [links["E2"]] = 1, [e3] = 1, [e6] = 1, [links["E9"]] = 1
+            }, area, 12, 6);
+            var e3Port = singleNeighbors[e3];
+            var e3Start = e3.Geometry(area).Lane(e3Port.AtA, e3Port.AtB, 12, false)[0];
+            Check(Mathf.Abs(e3Start.y - 65f) < .1f,
+                "E3 retains authored WEB face offset beside E2");
+            var e9Port = singleNeighbors[links["E9"]];
+            var e9Start = links["E9"].Geometry(area).Lane(e9Port.AtA,
+                e9Port.AtB, 12, false)[0];
+            Check(Mathf.Abs(e9Start.x - 166f) < .1f,
+                "E9 retains cardinal authored translation beside E6");
+            var threeNeighbors = NodePortPacking.Plan(new Dictionary<PhysicalLinkView, int>
+            {
+                [links["E2"]] = 3, [e3] = 3, [e6] = 3, [links["E9"]] = 3
+            }, area, 12, 6);
+            Rect apiFaceCard = EdgeGeometry.CardRect(nodes["API"], area);
+            var e9Three = links["E9"];
+            for (int index = 0; index < 3; index++)
+            {
+                float offset = EdgeGeometry.Offset(index, 3, 12, 6);
+                var port = threeNeighbors[e9Three];
+                Vector2 start = e9Three.Geometry(area).Lane(offset + port.AtA,
+                    offset + port.AtB, 12, false)[0];
+                Check(Mathf.Abs(start.y - apiFaceCard.yMin) < .5f &&
+                    start.x > apiFaceCard.xMin && start.x < apiFaceCard.xMax,
+                    "E9 three lanes remain on API bottom face");
+            }
             var counts = new Dictionary<PhysicalLinkView, int>
                 { [links["E6"]] = 5, [links["E9"]] = 5 };
             var ports = NodePortPacking.Plan(counts, area, 12, 6);
@@ -226,9 +265,37 @@ namespace Uptime.Connections.EditorTools
             var clips = typeof(LogicalPathView).GetField("probeClips",
                 BindingFlags.Instance | BindingFlags.NonPublic)
                 .GetValue(pathView) as ProbeClip[];
-            Check(clips != null && clips.Length == 3,
-                "production PROBE clips all three E6 sections");
+            Check(clips != null && clips.Length == 2,
+                "production PROBE clips both E6 diagonal sections");
             presenter.SetProbe(null);
+
+            var e3Plan = new ConnectionSpawnPlan(0f, "endgame-e3",
+                new[] { nodes["EXT3"], nodes["AUTH"], nodes["WEB"], nodes["API"] },
+                "endgame-e3", "E3 presentation witness",
+                new[] { new OperationStage(OperationKind.Write, 500, 1, "Write") });
+            var e3State = host.RegisterConnection(LogicalConnectionDefinition.FromPlan(e3Plan));
+            host.StepSimulation(5f);
+            Check(e3State.IsActive, "reverse AUTH to WEB traversal establishes");
+            presenter.Bind(host.RuntimeConnections.ToArray());
+            presenter.RefreshLayouts();
+            var e3PathView = presenter.PathLayer.GetComponentsInChildren<LogicalPathView>(true)
+                .Single(v => v.name == "Logical path endgame-e3");
+            e3PathView.AdvanceVisual(.5f);
+            presenter.SetProbe(e3);
+            presenter.RefreshLayouts();
+            var e3Clips = typeof(LogicalPathView).GetField("probeClips",
+                BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(e3PathView) as ProbeClip[];
+            Check(e3Clips != null && e3Clips.Length == 4,
+                "production PROBE clips all four E3 orthogonal sections");
+            presenter.SetProbe(null);
+
+            CheckSocket("endgame-e3-socket",
+                new[] { nodes["EXT1"], nodes["WEB"], nodes["AUTH"] },
+                nodes["AUTH"], host, presenter, area);
+            CheckSocket("endgame-e6-socket",
+                new[] { nodes["EXT1"], nodes["WEB"], nodes["API"], nodes["JOBS"] },
+                nodes["JOBS"], host, presenter, area);
 
             var payload = host.Payloads.Spawn("API", PayloadMotionProfile.Steady,
                 "JOBS", new[] { 20f });
@@ -239,6 +306,17 @@ namespace Uptime.Connections.EditorTools
                 out var payloadEnd) && payloadStart.y < payloadEnd.y &&
                 Mathf.Abs(payloadStart.x + 264) < 100f,
                 "production Payload presenter follows reverse E6 geometry");
+            var payloadVisuals = (IDictionary)typeof(PayloadPresenter).GetField("visuals",
+                BindingFlags.Instance | BindingFlags.NonPublic).GetValue(payloadPresenter);
+            var payloadVisual = payloadVisuals[payload];
+            var payloadSocket = (Vector2)payloadVisual.GetType().GetField("SocketPoint")
+                .GetValue(payloadVisual);
+            Rect apiCard = EdgeGeometry.CardRect(nodes["API"], area);
+            Check(Vector2.Distance(payloadSocket, payloadEnd) < 20f &&
+                Mathf.Abs(payloadSocket.y - apiCard.yMin) < 15f &&
+                payloadSocket.x >= apiCard.xMin - 5f &&
+                payloadSocket.x <= apiCard.xMax + 5f,
+                "production Payload socket follows reverse E6 bottom-face arrival");
 
             var tuning = host.Worms.DefaultTuning;
             tuning.propagationProbability = 1f;
@@ -255,41 +333,79 @@ namespace Uptime.Connections.EditorTools
                 out var wormEnd, out _) && wormStart.y < wormEnd.y &&
                 Mathf.Abs(wormStart.x + 264) < 100f,
                 "production Worm presenter follows reverse E6 geometry");
-            Debug.Log("EndgameSceneWitness PASS: authored topology, orthogonal geometry and generated shift sample.");
+            Debug.Log("EndgameSceneWitness PASS: authored topology, diagonal/orthogonal geometry and generated shift sample.");
         }
 
         static bool SegmentCrossesRect(Vector2 a, Vector2 b, Rect r)
         {
             const float epsilon = .5f;
-            if (Mathf.Abs(a.x - b.x) < .02f)
-                return a.x > r.xMin + epsilon && a.x < r.xMax - epsilon &&
-                    Mathf.Max(a.y, b.y) > r.yMin + epsilon &&
-                    Mathf.Min(a.y, b.y) < r.yMax - epsilon;
-            return a.y > r.yMin + epsilon && a.y < r.yMax - epsilon &&
-                Mathf.Max(a.x, b.x) > r.xMin + epsilon &&
-                Mathf.Min(a.x, b.x) < r.xMax - epsilon;
+            Vector2 delta = b - a;
+            float enter = 0f, leave = 1f;
+            return Clip(-delta.x, a.x - r.xMin - epsilon, ref enter, ref leave) &&
+                Clip(delta.x, r.xMax - epsilon - a.x, ref enter, ref leave) &&
+                Clip(-delta.y, a.y - r.yMin - epsilon, ref enter, ref leave) &&
+                Clip(delta.y, r.yMax - epsilon - a.y, ref enter, ref leave) &&
+                enter <= leave;
+        }
+        static bool Clip(float p, float q, ref float enter, ref float leave)
+        {
+            if (Mathf.Abs(p) < .0001f) return q >= 0f;
+            float t = q / p;
+            if (p < 0f) enter = Mathf.Max(enter, t);
+            else leave = Mathf.Min(leave, t);
+            return enter <= leave;
         }
         static bool SegmentsCross(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
         {
-            const float epsilon = .5f;
-            bool av = Mathf.Abs(a.x - b.x) < .02f;
-            bool cv = Mathf.Abs(c.x - d.x) < .02f;
-            if (av == cv)
+            Vector2 first = b - a, second = d - c;
+            float denominator = Cross(first, second);
+            if (Mathf.Abs(denominator) < .001f)
             {
-                if (av && Mathf.Abs(a.x - c.x) < epsilon)
-                    return Mathf.Min(Mathf.Max(a.y, b.y), Mathf.Max(c.y, d.y)) -
-                        Mathf.Max(Mathf.Min(a.y, b.y), Mathf.Min(c.y, d.y)) > epsilon;
-                if (!av && Mathf.Abs(a.y - c.y) < epsilon)
-                    return Mathf.Min(Mathf.Max(a.x, b.x), Mathf.Max(c.x, d.x)) -
-                        Mathf.Max(Mathf.Min(a.x, b.x), Mathf.Min(c.x, d.x)) > epsilon;
-                return false;
+                if (Mathf.Abs(Cross(c - a, first)) > .5f * first.magnitude)
+                    return false;
+                Vector2 axis = first.normalized;
+                float c0 = Vector2.Dot(c - a, axis), c1 = Vector2.Dot(d - a, axis);
+                return Mathf.Min(first.magnitude, Mathf.Max(c0, c1)) -
+                    Mathf.Max(0f, Mathf.Min(c0, c1)) > .5f;
             }
-            Vector2 v0 = av ? a : c, v1 = av ? b : d;
-            Vector2 h0 = av ? c : a, h1 = av ? d : b;
-            return v0.x > Mathf.Min(h0.x, h1.x) + epsilon &&
-                v0.x < Mathf.Max(h0.x, h1.x) - epsilon &&
-                h0.y > Mathf.Min(v0.y, v1.y) + epsilon &&
-                h0.y < Mathf.Max(v0.y, v1.y) - epsilon;
+            float t = Cross(c - a, second) / denominator;
+            float u = Cross(c - a, first) / denominator;
+            return t > .0001f && t < .9999f && u > .0001f && u < .9999f;
+        }
+        static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+        static void CheckSocket(string id, NodeView[] route, NodeView target,
+            SimulationHost host, LogicalPathPresenter presenter, RectTransform area)
+        {
+            var plan = new ConnectionSpawnPlan(0f, id, route, id,
+                "Near-corner socket witness",
+                new[] { new OperationStage(OperationKind.Write, 500, 1, "Write") });
+            var state = host.RegisterConnection(LogicalConnectionDefinition.FromPlan(plan));
+            host.StepSimulation(10f);
+            Check(state.IsActive, id + " route establishes");
+            presenter.Bind(host.RuntimeConnections.ToArray());
+            presenter.RefreshLayouts();
+            var view = presenter.PathLayer.GetComponentsInChildren<LogicalPathView>(true)
+                .Single(v => v.name == "Logical path " + id);
+            view.AdvanceVisual(1f);
+            var marker = view.TerminalMarker;
+            Check(marker != null && marker.gameObject.activeSelf,
+                id + " production destination socket visible");
+            Vector2 position = area.InverseTransformPoint(marker.transform.position);
+            Check(view.TryGetVisualLane(view.PresentationRoute.Length - 2,
+                out Vector2[] lane, out _, out _),
+                id + " established final lane visible");
+            Vector2 border = lane[lane.Length - 1];
+            Vector2 towardSource = (lane[lane.Length - 2] - border).normalized;
+            Check(Vector2.Distance(position,
+                border + towardSource * marker.BorderOutset) < .5f,
+                id + " socket follows rendered border endpoint");
+            Rect card = EdgeGeometry.CardRect(target, area);
+            Vector2 corner = new Vector2(card.xMax,
+                target.NodeId == "AUTH" ? card.yMin : card.yMax);
+            Debug.Log(id + " socket=" + position + " corner=" + corner +
+                " target=" + state.TargetNode.NodeId);
+            Check(Vector2.Distance(position, corner) < 40f,
+                id + " socket remains near intended card corner");
         }
         static void Check(bool okay, string name)
         { if (!okay) throw new InvalidOperationException("Endgame: " + name); }

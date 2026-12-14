@@ -498,13 +498,13 @@ namespace Uptime.Connections
                 if (reachedTarget)
                 {
                     int last = ends.Length - 1;
-                    NodeView target = PresentationRoute[PresentationRoute.Length - 1].Node;
-                    Vector2[] socketPath = linkPoints[last];
+                    Vector2[] socketPath = PresentationLinks[last].View.Geometry(networkArea)
+                        .LaneFrom(PresentationRoute[last].Node, startOffsets[last],
+                            endOffsets[last], lineWidths[last], false);
+                    Vector2 border = socketPath[socketPath.Length - 1];
                     Vector2 towardSource = (socketPath[socketPath.Length - 2] -
-                        socketPath[socketPath.Length - 1]).normalized;
-                    Vector2 socket = TerminalSocketCenter(EdgeGeometry.CardRect(target,
-                        networkArea), towardSource, -endOffsets[last],
-                        terminalMarker.BorderOutset);
+                        border).normalized;
+                    Vector2 socket = border + towardSource * terminalMarker.BorderOutset;
                     terminalMarker.rectTransform.position = networkArea.TransformPoint(socket);
                     Color markerColor = UsesSharedDisplay ? DisplayAccent : state.IsComplete && !state.IsNormalDeparture ?
                         DisplayAccent : hasIdentityColor ? identityColor : healthyColor;
