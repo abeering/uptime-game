@@ -1,5 +1,13 @@
 # TOPOLOGY GRAMMAR – V1 (CONSTRAINED GENERATION)
 
+> **2026-12 spatial decision:** For the current fixed Connections board,
+> ordinary physical edges cannot cross one another or unrelated infrastructure.
+> They may have several orthogonal turns and may share a node face if attachment
+> space permits. At most nine internal nodes and three permanent external
+> ingress positions fit the board. This settles a presentation constraint for
+> authored examples; the generation grammar below remains an exploratory
+> proposal. Tunnels and rogue ingress may later have different rules.
+
 ---
 
 # PURPOSE

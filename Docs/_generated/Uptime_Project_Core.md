@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:b695989c03cca8ad8a64416d79a65932e954ea30c115b973855c924c7a5d9d6d`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:883432f06f4fc6db37857b3a476a9fd4a4f08898f6f0f1e7983f7a928fb02a70`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -90,6 +90,16 @@ When any of those five source documents changes, regenerate the Core and commit 
 Canonical file: [`Docs/Uptime_Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Uptime_Current_State.md).
 
 # Uptime — Current State
+
+**Connections Endgame Network V0 (current implementation branch):** A third
+standalone Connections shift scene, `ConnectionsEndgame.unity`, authors the
+maximum nine internal nodes and three ingress positions on the fixed board.
+It exercises the existing gameplay and presentation with scene-local traffic
+and provisional tuning. Small and Advanced remain available, and the optional
+Employment Run still transitions only between those scenes. See
+[Connections Current State](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md) and the
+[Endgame review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsEndgameV0/README.md). Packet is unchanged.
+
 
 **Connections continuous operations and opening pacing (implementation branch from `969ec4f`):** Both Connections scenes now schedule first generated ordinary demand within the 3–10-second opening window, then resume their existing exponential means. Procedural Shift mode precomposes 20 company event instances with authored opening and recurrence rules; the scenes still default to Disabled mode. This changes pacing without changing CREDIT goals, workload, threats, recipes, caps or Packet. See [Connections Current State](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md) for the active implementation contract and historical provenance.
 
@@ -379,6 +389,20 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Endgame Network V0 — implementation branch from merged `main` (`5b278f7`):**
+`ConnectionsEndgame.unity` is a standalone, authored nine-internal-node,
+three-ingress single-shift board based on Advanced. It adds QUEUE, FILES and
+EXT3, thirteen physical links, two graph cycles, and scene-specific queued-job
+and file-archive PURPOSE traffic using existing operations. E6 remains one
+API–JOBS edge with two orthogonal turns and a face-relative API departure
+beside E9. Ordinary physical edges do not cross other edges or unrelated
+infrastructure. Its scene-local demand, hostile cadence and CREDIT target are
+provisional playtest values; Endgame is not part of Employment Run V0's
+topology schedule. [Review and manual Play Mode checks](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsEndgameV0/README.md)
+record the validation boundary. Network acquisition and progression remain
+design hypotheses in [level and run structure](https://github.com/abeering/uptime-game/blob/main/Docs/Design/level-and-run-structure.md).
+
 
 **Connection Presentation V1.1 — implementation branch from merged `main` (`ae04d66`):** The two canonical Connections boards now switch crowded physical edges to equal-width solid identity rails and one shared identity instrument, while quiet links retain individual detail. Existing pills preserve identity, alias, IMPORTANT, WORK and live danger treatment; active PROBE colors eligible rail clips and pill text on the scanned edge. A 1.5-second stable recovery returns to individual presentation. Bounded panel placement favors corridor midpoint or bend corner and exposes overflow through `+N MORE` and cycling. Collision-checked centering improves suitable staggered ordinary layouts. [Implementation contract](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connection-summary-presentation-v1-1.md) and [review evidence](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsSummaryPresentationV1/README.md) describe measured capacity, captures and Play Mode checks. The V1.0 paragraph below records its earlier implementation boundary.
 

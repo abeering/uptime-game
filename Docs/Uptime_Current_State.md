@@ -1,5 +1,15 @@
 # Uptime — Current State
 
+**Connections Endgame Network V0 (current implementation branch):** A third
+standalone Connections shift scene, `ConnectionsEndgame.unity`, authors the
+maximum nine internal nodes and three ingress positions on the fixed board.
+It exercises the existing gameplay and presentation with scene-local traffic
+and provisional tuning. Small and Advanced remain available, and the optional
+Employment Run still transitions only between those scenes. See
+[Connections Current State](Connections/Current_State.md) and the
+[Endgame review](Review/ConnectionsEndgameV0/README.md). Packet is unchanged.
+
+
 **Connections continuous operations and opening pacing (implementation branch from `969ec4f`):** Both Connections scenes now schedule first generated ordinary demand within the 3–10-second opening window, then resume their existing exponential means. Procedural Shift mode precomposes 20 company event instances with authored opening and recurrence rules; the scenes still default to Disabled mode. This changes pacing without changing CREDIT goals, workload, threats, recipes, caps or Packet. See [Connections Current State](Connections/Current_State.md) for the active implementation contract and historical provenance.
 
 **Connections productive LOAD follow-up (draft #146):** [Productive LOAD V0](Connections/connections-productive-load-v0.md) separates productive WORK demand from extra consumption in the existing node pool. Generated LOADERs process rather than artificially freeze; normal completion may precede timed withdrawal. Threat Tuning V1 settings and Packet remain unchanged.

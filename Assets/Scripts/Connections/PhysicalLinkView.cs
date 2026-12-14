@@ -16,6 +16,11 @@ namespace Uptime.Connections
         [SerializeField] private TMP_Text resourceReadout;
         [SerializeField, Min(0f)] private float labelOffset = 26f;
         [SerializeField] private Vector2[] waypoints = Array.Empty<Vector2>();
+        [SerializeField] private bool authoredApproaches;
+        [SerializeField] private Vector2 entryApproach = Vector2.right;
+        [SerializeField] private Vector2 exitApproach = Vector2.right;
+        [SerializeField] private float attachmentAtA;
+        [SerializeField] private float attachmentAtB;
         [SerializeField] private PathGraphic authoredPath;
 
         private float? occupiedLabelOffset;
@@ -35,14 +40,20 @@ namespace Uptime.Connections
         public RectTransform ResourceLabel => label;
         public bool IsBent => waypoints != null && waypoints.Length > 0;
         public int WaypointCount => waypoints?.Length ?? 0;
+        public float AttachmentAtA => attachmentAtA;
+        public float AttachmentAtB => attachmentAtB;
         public PhysicalEdgePath Geometry(RectTransform area) =>
-            new PhysicalEdgePath(nodeA, nodeB, area != null ? area : networkArea, waypoints);
+            new PhysicalEdgePath(nodeA, nodeB, area != null ? area : networkArea, waypoints,
+                authoredApproaches, entryApproach, exitApproach, attachmentAtA, attachmentAtB);
 
         public Vector2 ApproachDirection(NodeView at, RectTransform area)
         {
             PhysicalEdgePath path = Geometry(area);
             return at == nodeA ? path.EntryDirection : -path.ExitDirection;
         }
+
+        public float AttachmentOffset(NodeView at) =>
+            at == nodeA ? attachmentAtA : at == nodeB ? attachmentAtB : 0f;
 
         public void SetVisualWidth(float width)
         {

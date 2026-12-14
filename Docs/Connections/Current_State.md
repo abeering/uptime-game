@@ -1,5 +1,19 @@
 # Connections — Current State
 
+**Endgame Network V0 — implementation branch from merged `main` (`5b278f7`):**
+`ConnectionsEndgame.unity` is a standalone, authored nine-internal-node,
+three-ingress single-shift board based on Advanced. It adds QUEUE, FILES and
+EXT3, thirteen physical links, two graph cycles, and scene-specific queued-job
+and file-archive PURPOSE traffic using existing operations. E6 remains one
+API–JOBS edge with two orthogonal turns and a face-relative API departure
+beside E9. Ordinary physical edges do not cross other edges or unrelated
+infrastructure. Its scene-local demand, hostile cadence and CREDIT target are
+provisional playtest values; Endgame is not part of Employment Run V0's
+topology schedule. [Review and manual Play Mode checks](../Review/ConnectionsEndgameV0/README.md)
+record the validation boundary. Network acquisition and progression remain
+design hypotheses in [level and run structure](../Design/level-and-run-structure.md).
+
+
 **Connection Presentation V1.1 — implementation branch from merged `main` (`ae04d66`):** The two canonical Connections boards now switch crowded physical edges to equal-width solid identity rails and one shared identity instrument, while quiet links retain individual detail. Existing pills preserve identity, alias, IMPORTANT, WORK and live danger treatment; active PROBE colors eligible rail clips and pill text on the scanned edge. A 1.5-second stable recovery returns to individual presentation. Bounded panel placement favors corridor midpoint or bend corner and exposes overflow through `+N MORE` and cycling. Collision-checked centering improves suitable staggered ordinary layouts. [Implementation contract](connection-summary-presentation-v1-1.md) and [review evidence](../Review/ConnectionsSummaryPresentationV1/README.md) describe measured capacity, captures and Play Mode checks. The V1.0 paragraph below records its earlier implementation boundary.
 
 **Connection Presentation V1.0 — implementation branch from merged `main` (`4b260c9`):** The shared renderer now searches compact, full-fidelity individual lane layouts before using the existing overflow fallback. Bent-edge identities can occupy either suitable straight section of their physical edge, with one pill per connection per edge. Collinear transit routes gain a soft absolute-offset preference. An 8-reference-pixel rail floor and an explicit identity-obstruction/rail-fidelity reason identify cases requiring the future V1.1 summary treatment; no summary panel or gameplay changes are implemented. [Contract](connection-presentation-v1.md) and [Unity measurements/captures](../Review/ConnectionsIndividualPresentationV1/README.md) record the boundary and remaining Play Mode review. Earlier milestone entries below retain their original branch-era wording; PRs #163–#165 are merged on this branch's `main` baseline.

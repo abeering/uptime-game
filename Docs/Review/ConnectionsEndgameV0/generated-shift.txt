@@ -1,0 +1,6 @@
+Unity Editor generated simulation, seed 1701; scene defaults except fixed seed; no player commands.
+sim_seconds=319.7628 ending=ShiftComplete credited=1815.39098363009/1800
+arrivals=38 peak_live=14 summary_enters=0 summary_recovers=0
+node_route_uses=AUTH:13, CACHE:0, RPT:3, WEB:28, API:25, DB:11, JOBS:12, QUEUE:3, FILES:3, EXT1:15, EXT2:12, EXT3:11
+edge_route_uses=E1:15, E2:19, E3:11, E4:11, E5:3, E6:10, E7:12, E8:0, E9:1, E10:2, E11:1, E12:2, E13:11
+last_stage=No active edge

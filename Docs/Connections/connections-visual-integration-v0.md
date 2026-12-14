@@ -117,6 +117,16 @@ Contraction to available space is immediate; expansion retains the existing rela
 
 ## Fixed-board follow-up: authored edge paths (future direction)
 
+**December 2026 Endgame Network V0 update:** Authored orthogonal paths are now
+implemented. The ordinary-edge crossing sketched below is superseded: ordinary
+physical edges must not cross one another or unrelated infrastructure, though
+they may take multiple orthogonal turns and share a node face where distinct
+attachment regions fit. The Endgame scene's API–JOBS E6 has two turns and an
+authored face-relative departure beside API–QUEUE E9. Waypoints remain visual
+geometry; E6 remains one physical link with the existing traversal clock.
+Exceptional future tunnels or rogue ingress need their own spatial rules. The
+paragraphs below preserve the original proposal and its provenance.
+
 **Status after PR #164:** The one-elbow Advanced E6 and ordered waypoint representation are implemented on its unmerged Connections branch. The text below is the original fixed-board proposal and retains its provenance; the [implementation review](../Review/ConnectionsOrthogonalEdgeV0/README.md) records what was built and measured.
 
 The fixed node positions accepted during Fixed Network Layout V0 do not require every physical edge to remain a straight segment. A later, dedicated renderer milestone should explore **authored waypoints** for physical edges, favoring orthogonal paths where a clear route exists. Advanced E6 (JOBS–API) could use the empty bottom-middle position for a right-angle route instead of its current diagonal. This is a presentation proposal, not a change to the physical graph or current renderer.

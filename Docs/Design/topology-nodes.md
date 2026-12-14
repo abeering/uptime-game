@@ -1,5 +1,15 @@
 # TOPOLOGY SYSTEM – V1 NODE ROLES & GENERATION
 
+> **2026-12 Endgame Network V0 decision and boundary:** The Connections board
+> accommodates at most nine internal infrastructure nodes and three permanent
+> external ingress positions. Ordinary physical edges may use multiple
+> orthogonal turns, but may not cross each other or unrelated infrastructure.
+> Multiple links can attach to one node face when their attachment regions fit.
+> The earlier V1 generation limits and role grammar below remain proposals from
+> their original exploration, not a contract for the authored Endgame scene or
+> an implemented generator. Exceptional future tunnels or rogue ingress need
+> separate rules.
+
 ---
 
 # CORE PRINCIPLE

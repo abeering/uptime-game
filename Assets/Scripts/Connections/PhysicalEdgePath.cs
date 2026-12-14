@@ -12,6 +12,7 @@ namespace Uptime.Connections
         private readonly Vector2[] waypoints;
         private readonly Vector2[] centers;
         private readonly float[] waypointFractions;
+        private readonly float attachmentAtA, attachmentAtB;
 
         public int SegmentCount => waypoints.Length + 1;
         public bool IsBent => waypoints.Length > 0;
@@ -19,18 +20,28 @@ namespace Uptime.Connections
         public Vector2 ExitDirection { get; }
 
         public PhysicalEdgePath(NodeView a, NodeView b, RectTransform networkArea,
-            Vector2[] authoredWaypoints)
+            Vector2[] authoredWaypoints, bool authoredApproaches = false,
+            Vector2 entryApproach = default, Vector2 exitApproach = default,
+            float attachmentAtA = 0f, float attachmentAtB = 0f)
         {
             nodeA = a;
             nodeB = b;
             area = networkArea;
             waypoints = authoredWaypoints ?? Array.Empty<Vector2>();
+            this.attachmentAtA = attachmentAtA;
+            this.attachmentAtB = attachmentAtB;
             centers = new Vector2[waypoints.Length + 2];
-            centers[0] = area.InverseTransformPoint(a.transform.position);
+            centers[0] = authoredApproaches ?
+                EdgeGeometry.CardEdge(a, area, entryApproach, attachmentAtA) :
+                area.InverseTransformPoint(a.transform.position);
             Array.Copy(waypoints, 0, centers, 1, waypoints.Length);
-            centers[centers.Length - 1] = area.InverseTransformPoint(b.transform.position);
-            EntryDirection = (centers[1] - centers[0]).normalized;
-            ExitDirection = (centers[centers.Length - 1] - centers[centers.Length - 2]).normalized;
+            centers[centers.Length - 1] = authoredApproaches ?
+                EdgeGeometry.CardEdge(b, area, -exitApproach, attachmentAtB) :
+                area.InverseTransformPoint(b.transform.position);
+            EntryDirection = authoredApproaches ? entryApproach.normalized :
+                (centers[1] - centers[0]).normalized;
+            ExitDirection = authoredApproaches ? exitApproach.normalized :
+                (centers[centers.Length - 1] - centers[centers.Length - 2]).normalized;
             waypointFractions = new float[waypoints.Length];
             float total = 0f;
             for (int i = 0; i + 1 < centers.Length; i++)
@@ -49,11 +60,11 @@ namespace Uptime.Connections
         {
             var result = new Vector2[centers.Length];
             result[0] = underlap ? EdgeGeometry.CardUnderlap(nodeA, area,
-                EntryDirection, atA, width) :
-                EdgeGeometry.CardEdge(nodeA, area, EntryDirection, atA);
+                EntryDirection, atA + attachmentAtA, width) :
+                EdgeGeometry.CardEdge(nodeA, area, EntryDirection, atA + attachmentAtA);
             result[result.Length - 1] = underlap ? EdgeGeometry.CardUnderlap(nodeB, area,
-                -ExitDirection, -atB, width) :
-                EdgeGeometry.CardEdge(nodeB, area, -ExitDirection, -atB);
+                -ExitDirection, -atB + attachmentAtB, width) :
+                EdgeGeometry.CardEdge(nodeB, area, -ExitDirection, -atB + attachmentAtB);
             for (int i = 0; i < waypoints.Length; i++)
             {
                 Vector2 incoming = (centers[i + 1] - centers[i]).normalized;

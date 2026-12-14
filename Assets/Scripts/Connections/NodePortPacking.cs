@@ -34,6 +34,7 @@ namespace Uptime.Connections
             public float Low;
             public float High;
             public float Nominal;
+            public float AuthoredOffset;
             public float Budget;
             public float Bias;
             public float MinimumOffset;
@@ -94,7 +95,9 @@ namespace Uptime.Connections
                 }
                 float budget = Mathf.Min(a.Budget, b.Budget);
                 // Store both biases in the physical A-to-B lane frame.
-                result.Add(pair.Key, budget > 0f ? new Port(budget, a.Bias, -b.Bias) :
+                result.Add(pair.Key, budget > 0f ? new Port(budget,
+                    a.Bias - pair.Key.AttachmentAtA,
+                    -(b.Bias - pair.Key.AttachmentAtB)) :
                     new Port(0f, 0f, 0f));
             }
             return result;
@@ -111,7 +114,8 @@ namespace Uptime.Connections
             }
             Rect card = EdgeGeometry.CardRect(node, area);
             Vector2 direction = link.ApproachDirection(node, area);
-            Vector2 nominal = EdgeGeometry.CardEdge(card, direction, 0f);
+            Vector2 nominal = EdgeGeometry.CardEdge(card, direction,
+                link.AttachmentOffset(node));
             Face face = FaceAt(card, nominal, direction);
             float negative = Limit(card, direction, -1f);
             float positive = Limit(card, direction, 1f);
@@ -123,7 +127,8 @@ namespace Uptime.Connections
                 Link = link, IsA = isA, Count = count, Card = card,
                 Direction = direction, Face = face,
                 Low = Mathf.Min(low, high), High = Mathf.Max(low, high),
-                Nominal = Coordinate(card, face, nominal)
+                Nominal = Coordinate(card, face, nominal),
+                AuthoredOffset = link.AttachmentOffset(node)
             });
         }
 
@@ -141,9 +146,11 @@ namespace Uptime.Connections
                 Vector2 normal = Normal(only.Direction);
                 float low = Vector2.Dot(Point(only.Card, only.Face, only.Low) - only.Card.center, normal);
                 float high = Vector2.Dot(Point(only.Card, only.Face, only.High) - only.Card.center, normal);
-                only.Budget = 2f * Mathf.Min(Mathf.Abs(low), Mathf.Abs(high));
-                only.MinimumOffset = -only.Budget * 0.5f;
-                only.MaximumOffset = only.Budget * 0.5f;
+                only.Bias = only.AuthoredOffset;
+                only.Budget = 2f * Mathf.Min(Mathf.Abs(only.Bias - low),
+                    Mathf.Abs(high - only.Bias));
+                only.MinimumOffset = only.Bias - only.Budget * 0.5f;
+                only.MaximumOffset = only.Bias + only.Budget * 0.5f;
                 return;
             }
             if (TryKeepCentered(group, lineWidth, lineGap))
