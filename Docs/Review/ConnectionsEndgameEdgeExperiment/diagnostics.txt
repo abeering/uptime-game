@@ -1,0 +1,144 @@
+one 1920x1080 E2: A Centered (1 lines, 1 pills, summary: None, active: False) | E3: A Centered (1 lines, 1 pills, summary: None, active: False) | E6: A Centered (1 lines, 1 pills, summary: None, active: False) | E9: A Centered (1 lines, 1 pills, summary: None, active: False)
+  E2 count=1 portBudget=25.0 atA=0.0 atB=0.0 line=12.0 summary=False
+    first=(-168.0, 0.0) last=(-168.0, 0.0) arrivals=(20.0, 0.0), (20.0, 0.0)
+  E3 count=1 portBudget=25.0 atA=0.0 atB=0.0 line=12.0 summary=False
+    first=(-168.0, 65.0) last=(-168.0, 65.0) arrivals=(-190.0, 270.0), (-190.0, 270.0)
+  E6 count=1 portBudget=17.7 atA=0.0 atB=0.0 line=12.0 summary=False
+    first=(65.3, -96.0) last=(65.3, -96.0) arrivals=(-168.0, -284.1), (-168.0, -284.1)
+  E9 count=1 portBudget=25.0 atA=0.0 atB=0.0 line=12.0 summary=False
+    first=(166.0, -96.0) last=(166.0, -96.0) arrivals=(166.0, -270.0), (166.0, -270.0)
+three 1920x1080 E2: B Staggered (3 lines, 3 pills, summary: None, active: False) | E3: D Rotating (3 lines, 2 pills, summary: IdentityObstruction, active: True) | E6: A Centered (3 lines, 3 pills, summary: None, active: False) | E9: B Staggered (3 lines, 3 pills, summary: None, active: False)
+  E2 count=3 portBudget=55.0 atA=0.0 atB=0.0 line=11.0 summary=False
+    first=(-168.0, -21.0) last=(-168.0, 21.0) arrivals=(20.0, -21.0), (20.0, 21.0)
+  E3 count=3 portBudget=44.0 atA=0.0 atB=0.0 line=12.0 summary=True
+    first=(-168.0, 51.0) last=(-168.0, 79.0) arrivals=(-176.0, 270.0), (-204.0, 270.0)
+  E6 count=3 portBudget=97.6 atA=-49.0 atB=0.0 line=12.0 summary=False
+    first=(20.0, -39.5) last=(28.5, -96.0) arrivals=(-186.4, -270.0), (-168.0, -316.7)
+  E9 count=3 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=False
+    first=(142.5, -96.0) last=(186.5, -96.0) arrivals=(142.5, -270.0), (186.5, -270.0)
+six 1920x1080 E2: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True) | E3: D Rotating (6 lines, 3 pills, summary: Both, active: True) | E6: C Overlaid (6 lines, 6 pills, summary: IdentityObstruction, active: True) | E9: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True)
+  E2 count=6 portBudget=90.0 atA=-48.0 atB=-48.0 line=12.0 summary=True
+    first=(-168.0, -83.0) last=(-168.0, -13.0) arrivals=(20.0, -83.0), (20.0, -13.0)
+  E3 count=6 portBudget=44.0 atA=-17.0 atB=0.0 line=5.7 summary=True
+    first=(-168.0, 28.8) last=(-168.0, 67.2) arrivals=(-170.8, 270.0), (-209.2, 270.0)
+  E6 count=6 portBudget=97.6 atA=-49.0 atB=0.0 line=12.0 summary=True
+    first=(20.0, -22.5) last=(45.5, -96.0) arrivals=(-203.4, -270.0), (-168.0, -333.6)
+  E9 count=6 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=True
+    first=(129.5, -96.0) last=(199.5, -96.0) arrivals=(129.5, -270.0), (199.5, -270.0)
+unequal-offset-heavy 1920x1080 E2: A Centered (1 lines, 1 pills, summary: None, active: False) | E3: D Rotating (6 lines, 5 pills, summary: Both, active: True) | E6: A Centered (1 lines, 1 pills, summary: None, active: False) | E9: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True)
+  E2 count=1 portBudget=37.4 atA=-74.3 atB=-74.3 line=12.0 summary=False
+    first=(-168.0, -74.3) last=(-168.0, -74.3) arrivals=(20.0, -74.3), (20.0, -74.3)
+  E3 count=6 portBudget=44.0 atA=-43.3 atB=0.0 line=5.7 summary=True
+    first=(-168.0, 2.6) last=(-168.0, 40.9) arrivals=(-170.8, 270.0), (-209.2, 270.0)
+  E6 count=1 portBudget=41.8 atA=-76.8 atB=0.0 line=12.0 summary=False
+    first=(20.0, -32.6) last=(20.0, -32.6) arrivals=(-168.0, -284.1), (-168.0, -284.1)
+  E9 count=6 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=True
+    first=(129.5, -96.0) last=(199.5, -96.0) arrivals=(129.5, -270.0), (199.5, -270.0)
+unequal-cardinal-heavy 1920x1080 E2: B Staggered (6 lines, 6 pills, summary: None, active: False) | E3: A Centered (1 lines, 1 pills, summary: None, active: False) | E6: B Staggered (6 lines, 6 pills, summary: None, active: False) | E9: A Centered (1 lines, 1 pills, summary: None, active: False)
+  E2 count=6 portBudget=142.6 atA=-21.7 atB=-21.7 line=12.0 summary=False
+    first=(-168.0, -76.7) last=(-168.0, 33.3) arrivals=(20.0, -76.7), (20.0, 33.3)
+  E3 count=1 portBudget=37.4 atA=9.3 atB=0.0 line=12.0 summary=False
+    first=(-168.0, 74.3) last=(-168.0, 74.3) arrivals=(-190.0, 270.0), (-190.0, 270.0)
+  E6 count=6 portBudget=153.3 atA=-21.1 atB=0.0 line=12.0 summary=False
+    first=(20.0, -33.6) last=(113.2, -96.0) arrivals=(-231.6, -270.0), (-168.0, -361.9)
+  E9 count=1 portBudget=59.2 atA=13.4 atB=13.4 line=12.0 summary=False
+    first=(179.4, -96.0) last=(179.4, -96.0) arrivals=(179.4, -270.0), (179.4, -270.0)
+summary-pressure 1920x1080 E2: D Rotating (12 lines, 5 pills, summary: Both, active: True) | E3: D Rotating (12 lines, 4 pills, summary: Both, active: True) | E6: D Rotating (12 lines, 8 pills, summary: Both, active: True) | E9: D Rotating (12 lines, 5 pills, summary: Both, active: True)
+  E2 count=12 portBudget=90.0 atA=-48.0 atB=-48.0 line=5.7 summary=True
+    first=(-168.0, -90.2) last=(-168.0, -5.8) arrivals=(20.0, -90.2), (20.0, -5.8)
+  E3 count=12 portBudget=44.0 atA=-17.0 atB=0.0 line=1.8 summary=True
+    first=(-168.0, 26.9) last=(-168.0, 69.1) arrivals=(-168.9, 270.0), (-211.1, 270.0)
+  E6 count=12 portBudget=97.6 atA=-49.0 atB=0.0 line=6.3 summary=True
+    first=(20.0, -7.5) last=(60.5, -96.0) arrivals=(-218.4, -270.0), (-168.0, -348.7)
+  E9 count=12 portBudget=89.0 atA=-1.5 atB=-1.5 line=5.6 summary=True
+    first=(122.8, -96.0) last=(206.2, -96.0) arrivals=(122.8, -270.0), (206.2, -270.0)
+probe 1920x1080 E2: B Staggered (3 lines, 3 pills, summary: None, active: False) | E3: D Rotating (3 lines, 2 pills, summary: IdentityObstruction, active: True) | E6: A Centered (3 lines, 3 pills, summary: None, active: False) | E9: B Staggered (3 lines, 3 pills, summary: None, active: False)
+  E2 count=3 portBudget=55.0 atA=0.0 atB=0.0 line=11.0 summary=False
+    first=(-168.0, -21.0) last=(-168.0, 21.0) arrivals=(20.0, -21.0), (20.0, 21.0)
+  E3 count=3 portBudget=44.0 atA=0.0 atB=0.0 line=12.0 summary=True
+    first=(-168.0, 51.0) last=(-168.0, 79.0) arrivals=(-176.0, 270.0), (-204.0, 270.0)
+  E6 count=3 portBudget=97.6 atA=-49.0 atB=0.0 line=12.0 summary=False
+    first=(20.0, -39.5) last=(28.5, -96.0) arrivals=(-186.4, -270.0), (-168.0, -316.7)
+  E9 count=3 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=False
+    first=(142.5, -96.0) last=(186.5, -96.0) arrivals=(142.5, -270.0), (186.5, -270.0)
+reverse-sockets 1920x1080 E2: B Staggered (3 lines, 3 pills, summary: None, active: False) | E3: D Rotating (3 lines, 2 pills, summary: IdentityObstruction, active: True) | E6: A Centered (3 lines, 3 pills, summary: None, active: False) | E9: B Staggered (3 lines, 3 pills, summary: None, active: False)
+  E2 count=3 portBudget=55.0 atA=0.0 atB=0.0 line=11.0 summary=False
+    first=(-168.0, -21.0) last=(-168.0, 21.0) arrivals=(20.0, -21.0), (20.0, 21.0)
+  E3 count=3 portBudget=44.0 atA=0.0 atB=0.0 line=12.0 summary=True
+    first=(-168.0, 51.0) last=(-168.0, 79.0) arrivals=(-176.0, 270.0), (-204.0, 270.0)
+  E6 count=3 portBudget=97.6 atA=-49.0 atB=0.0 line=12.0 summary=False
+    first=(20.0, -39.5) last=(28.5, -96.0) arrivals=(-186.4, -270.0), (-168.0, -316.7)
+  E9 count=3 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=False
+    first=(142.5, -96.0) last=(186.5, -96.0) arrivals=(142.5, -270.0), (186.5, -270.0)
+one 1280x720 E2: A Centered (1 lines, 1 pills, summary: None, active: False) | E3: A Centered (1 lines, 1 pills, summary: None, active: False) | E6: A Centered (1 lines, 1 pills, summary: None, active: False) | E9: A Centered (1 lines, 1 pills, summary: None, active: False)
+  E2 count=1 portBudget=25.0 atA=0.0 atB=0.0 line=12.0 summary=False
+    first=(-168.0, 0.0) last=(-168.0, 0.0) arrivals=(20.0, 0.0), (20.0, 0.0)
+  E3 count=1 portBudget=25.0 atA=0.0 atB=0.0 line=12.0 summary=False
+    first=(-168.0, 65.0) last=(-168.0, 65.0) arrivals=(-190.0, 270.0), (-190.0, 270.0)
+  E6 count=1 portBudget=17.7 atA=0.0 atB=0.0 line=12.0 summary=False
+    first=(65.3, -96.0) last=(65.3, -96.0) arrivals=(-168.0, -284.1), (-168.0, -284.1)
+  E9 count=1 portBudget=25.0 atA=0.0 atB=0.0 line=12.0 summary=False
+    first=(166.0, -96.0) last=(166.0, -96.0) arrivals=(166.0, -270.0), (166.0, -270.0)
+three 1280x720 E2: B Staggered (3 lines, 3 pills, summary: None, active: False) | E3: D Rotating (3 lines, 2 pills, summary: IdentityObstruction, active: True) | E6: A Centered (3 lines, 3 pills, summary: None, active: False) | E9: B Staggered (3 lines, 3 pills, summary: None, active: False)
+  E2 count=3 portBudget=55.0 atA=0.0 atB=0.0 line=11.0 summary=False
+    first=(-168.0, -21.0) last=(-168.0, 21.0) arrivals=(20.0, -21.0), (20.0, 21.0)
+  E3 count=3 portBudget=44.0 atA=0.0 atB=0.0 line=12.0 summary=True
+    first=(-168.0, 51.0) last=(-168.0, 79.0) arrivals=(-176.0, 270.0), (-204.0, 270.0)
+  E6 count=3 portBudget=97.6 atA=-49.0 atB=0.0 line=12.0 summary=False
+    first=(20.0, -39.5) last=(28.5, -96.0) arrivals=(-186.4, -270.0), (-168.0, -316.7)
+  E9 count=3 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=False
+    first=(142.5, -96.0) last=(186.5, -96.0) arrivals=(142.5, -270.0), (186.5, -270.0)
+six 1280x720 E2: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True) | E3: D Rotating (6 lines, 3 pills, summary: Both, active: True) | E6: C Overlaid (6 lines, 6 pills, summary: IdentityObstruction, active: True) | E9: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True)
+  E2 count=6 portBudget=90.0 atA=-48.0 atB=-48.0 line=12.0 summary=True
+    first=(-168.0, -83.0) last=(-168.0, -13.0) arrivals=(20.0, -83.0), (20.0, -13.0)
+  E3 count=6 portBudget=44.0 atA=-17.0 atB=0.0 line=5.7 summary=True
+    first=(-168.0, 28.8) last=(-168.0, 67.2) arrivals=(-170.8, 270.0), (-209.2, 270.0)
+  E6 count=6 portBudget=97.6 atA=-49.0 atB=0.0 line=12.0 summary=True
+    first=(20.0, -22.5) last=(45.5, -96.0) arrivals=(-203.4, -270.0), (-168.0, -333.6)
+  E9 count=6 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=True
+    first=(129.5, -96.0) last=(199.5, -96.0) arrivals=(129.5, -270.0), (199.5, -270.0)
+unequal-offset-heavy 1280x720 E2: A Centered (1 lines, 1 pills, summary: None, active: False) | E3: D Rotating (6 lines, 5 pills, summary: Both, active: True) | E6: A Centered (1 lines, 1 pills, summary: None, active: False) | E9: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True)
+  E2 count=1 portBudget=37.4 atA=-74.3 atB=-74.3 line=12.0 summary=False
+    first=(-168.0, -74.3) last=(-168.0, -74.3) arrivals=(20.0, -74.3), (20.0, -74.3)
+  E3 count=6 portBudget=44.0 atA=-43.3 atB=0.0 line=5.7 summary=True
+    first=(-168.0, 2.6) last=(-168.0, 40.9) arrivals=(-170.8, 270.0), (-209.2, 270.0)
+  E6 count=1 portBudget=41.8 atA=-76.8 atB=0.0 line=12.0 summary=False
+    first=(20.0, -32.6) last=(20.0, -32.6) arrivals=(-168.0, -284.1), (-168.0, -284.1)
+  E9 count=6 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=True
+    first=(129.5, -96.0) last=(199.5, -96.0) arrivals=(129.5, -270.0), (199.5, -270.0)
+unequal-cardinal-heavy 1280x720 E2: B Staggered (6 lines, 6 pills, summary: None, active: False) | E3: A Centered (1 lines, 1 pills, summary: None, active: False) | E6: B Staggered (6 lines, 6 pills, summary: None, active: False) | E9: A Centered (1 lines, 1 pills, summary: None, active: False)
+  E2 count=6 portBudget=142.6 atA=-21.7 atB=-21.7 line=12.0 summary=False
+    first=(-168.0, -76.7) last=(-168.0, 33.3) arrivals=(20.0, -76.7), (20.0, 33.3)
+  E3 count=1 portBudget=37.4 atA=9.3 atB=0.0 line=12.0 summary=False
+    first=(-168.0, 74.3) last=(-168.0, 74.3) arrivals=(-190.0, 270.0), (-190.0, 270.0)
+  E6 count=6 portBudget=153.3 atA=-21.1 atB=0.0 line=12.0 summary=False
+    first=(20.0, -33.6) last=(113.2, -96.0) arrivals=(-231.6, -270.0), (-168.0, -361.9)
+  E9 count=1 portBudget=59.2 atA=13.4 atB=13.4 line=12.0 summary=False
+    first=(179.4, -96.0) last=(179.4, -96.0) arrivals=(179.4, -270.0), (179.4, -270.0)
+summary-pressure 1280x720 E2: D Rotating (12 lines, 5 pills, summary: Both, active: True) | E3: D Rotating (12 lines, 4 pills, summary: Both, active: True) | E6: D Rotating (12 lines, 8 pills, summary: Both, active: True) | E9: D Rotating (12 lines, 5 pills, summary: Both, active: True)
+  E2 count=12 portBudget=90.0 atA=-48.0 atB=-48.0 line=5.7 summary=True
+    first=(-168.0, -90.2) last=(-168.0, -5.8) arrivals=(20.0, -90.2), (20.0, -5.8)
+  E3 count=12 portBudget=44.0 atA=-17.0 atB=0.0 line=1.8 summary=True
+    first=(-168.0, 26.9) last=(-168.0, 69.1) arrivals=(-168.9, 270.0), (-211.1, 270.0)
+  E6 count=12 portBudget=97.6 atA=-49.0 atB=0.0 line=6.3 summary=True
+    first=(20.0, -7.5) last=(60.5, -96.0) arrivals=(-218.4, -270.0), (-168.0, -348.7)
+  E9 count=12 portBudget=89.0 atA=-1.5 atB=-1.5 line=5.6 summary=True
+    first=(122.8, -96.0) last=(206.2, -96.0) arrivals=(122.8, -270.0), (206.2, -270.0)
+probe 1280x720 E2: B Staggered (3 lines, 3 pills, summary: None, active: False) | E3: D Rotating (3 lines, 2 pills, summary: IdentityObstruction, active: True) | E6: A Centered (3 lines, 3 pills, summary: None, active: False) | E9: B Staggered (3 lines, 3 pills, summary: None, active: False)
+  E2 count=3 portBudget=55.0 atA=0.0 atB=0.0 line=11.0 summary=False
+    first=(-168.0, -21.0) last=(-168.0, 21.0) arrivals=(20.0, -21.0), (20.0, 21.0)
+  E3 count=3 portBudget=44.0 atA=0.0 atB=0.0 line=12.0 summary=True
+    first=(-168.0, 51.0) last=(-168.0, 79.0) arrivals=(-176.0, 270.0), (-204.0, 270.0)
+  E6 count=3 portBudget=97.6 atA=-49.0 atB=0.0 line=12.0 summary=False
+    first=(20.0, -39.5) last=(28.5, -96.0) arrivals=(-186.4, -270.0), (-168.0, -316.7)
+  E9 count=3 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=False
+    first=(142.5, -96.0) last=(186.5, -96.0) arrivals=(142.5, -270.0), (186.5, -270.0)
+reverse-sockets 1280x720 E2: B Staggered (3 lines, 3 pills, summary: None, active: False) | E3: D Rotating (3 lines, 2 pills, summary: IdentityObstruction, active: True) | E6: A Centered (3 lines, 3 pills, summary: None, active: False) | E9: B Staggered (3 lines, 3 pills, summary: None, active: False)
+  E2 count=3 portBudget=55.0 atA=0.0 atB=0.0 line=11.0 summary=False
+    first=(-168.0, -21.0) last=(-168.0, 21.0) arrivals=(20.0, -21.0), (20.0, 21.0)
+  E3 count=3 portBudget=44.0 atA=0.0 atB=0.0 line=12.0 summary=True
+    first=(-168.0, 51.0) last=(-168.0, 79.0) arrivals=(-176.0, 270.0), (-204.0, 270.0)
+  E6 count=3 portBudget=97.6 atA=-49.0 atB=0.0 line=12.0 summary=False
+    first=(20.0, -39.5) last=(28.5, -96.0) arrivals=(-186.4, -270.0), (-168.0, -316.7)
+  E9 count=3 portBudget=89.0 atA=-1.5 atB=-1.5 line=12.0 summary=False
+    first=(142.5, -96.0) last=(186.5, -96.0) arrivals=(142.5, -270.0), (186.5, -270.0)

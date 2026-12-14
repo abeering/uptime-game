@@ -1,12 +1,22 @@
 # Connections — Current State
 
+**Endgame edge geometry experiment (review branch):** The standalone Endgame
+scene now tests E3 as an offset orthogonal route sharing WEB's right face with
+E2, and E6 as a short near-corner diagonal beside translated cardinal E9.
+The renderer's authored-offset packing and socket alignment receive narrow
+corrections. One- and three-connection presentation remains inspectable, but
+at six connections E6's bundle uses API's left face and collides with E2's
+face region. This is evidence for topology-generation design, not an accepted
+general geometry rule. See [the experiment record](../Review/ConnectionsEndgameEdgeExperiment/README.md).
+
 **Endgame Network V0 — implementation branch from merged `main` (`5b278f7`):**
 `ConnectionsEndgame.unity` is a standalone, authored nine-internal-node,
 three-ingress single-shift board based on Advanced. It adds QUEUE, FILES and
 EXT3, thirteen physical links, two graph cycles, and scene-specific queued-job
-and file-archive PURPOSE traffic using existing operations. E6 remains one
-API–JOBS edge with two orthogonal turns and a face-relative API departure
-beside E9. Ordinary physical edges do not cross other edges or unrelated
+and file-archive PURPOSE traffic using existing operations. At the V0
+baseline, E6 used two orthogonal turns and a face-relative API departure
+beside E9; the experiment above changes presentation geometry only. Ordinary
+physical edges do not cross other edges or unrelated
 infrastructure. Its scene-local demand, hostile cadence and CREDIT target are
 provisional playtest values; Endgame is not part of Employment Run V0's
 topology schedule. [Review and manual Play Mode checks](../Review/ConnectionsEndgameV0/README.md)

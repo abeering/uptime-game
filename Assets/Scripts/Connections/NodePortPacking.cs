@@ -79,16 +79,19 @@ namespace Uptime.Connections
                 Vector2 end = area.InverseTransformPoint(pair.Key.NodeB.transform.position);
                 bool cardinal = Mathf.Abs(start.x - end.x) < 0.01f ||
                     Mathf.Abs(start.y - end.y) < 0.01f;
-                if (cardinal)
+                if (cardinal && !pair.Key.IsBent)
                 {
-                    // Both ends use one lane offset so an authored vertical or
-                    // horizontal link can translate but never tilt.
+                    // Straight cardinal links translate as one strip. A routed
+                    // link can approach different faces even when its node
+                    // centers happen to be aligned.
                     float low = Mathf.Max(a.MinimumOffset, -b.MaximumOffset);
                     float high = Mathf.Min(a.MaximumOffset, -b.MinimumOffset);
                     if (high > low)
                     {
                         float shared = (low + high) * 0.5f;
-                        result.Add(pair.Key, new Port(high - low, shared, shared));
+                        result.Add(pair.Key, new Port(high - low,
+                            shared - a.AuthoredOffset,
+                            shared + b.AuthoredOffset));
                     }
                     else result.Add(pair.Key, new Port(0f, 0f, 0f));
                     continue;
@@ -221,7 +224,8 @@ namespace Uptime.Connections
                     entry.Card.center, normal);
                 float b = Vector2.Dot(Point(entry.Card, entry.Face, end - 3f) -
                     entry.Card.center, normal);
-                float halfBudget = Mathf.Min(-Mathf.Min(a, b), Mathf.Max(a, b));
+                float halfBudget = Mathf.Min(entry.AuthoredOffset - Mathf.Min(a, b),
+                    Mathf.Max(a, b) - entry.AuthoredOffset);
                 float fullWidth = entry.Count * lineWidth +
                     (entry.Count - 1) * lineGap;
                 if (halfBudget * 2f < fullWidth - 0.01f)
@@ -232,9 +236,9 @@ namespace Uptime.Connections
             {
                 Entry entry = group[i];
                 entry.Budget = halfBudgets[i] * 2f;
-                entry.Bias = 0f;
-                entry.MinimumOffset = -halfBudgets[i];
-                entry.MaximumOffset = halfBudgets[i];
+                entry.Bias = entry.AuthoredOffset;
+                entry.MinimumOffset = entry.Bias - halfBudgets[i];
+                entry.MaximumOffset = entry.Bias + halfBudgets[i];
             }
             return true;
         }

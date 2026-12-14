@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:883432f06f4fc6db37857b3a476a9fd4a4f08898f6f0f1e7983f7a928fb02a70`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:e6eca0376c842af351fe58cd81492054bc89e69494c9abac7fdbc213e2fd14db`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -390,13 +390,23 @@ Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeerin
 
 # Connections — Current State
 
+**Endgame edge geometry experiment (review branch):** The standalone Endgame
+scene now tests E3 as an offset orthogonal route sharing WEB's right face with
+E2, and E6 as a short near-corner diagonal beside translated cardinal E9.
+The renderer's authored-offset packing and socket alignment receive narrow
+corrections. One- and three-connection presentation remains inspectable, but
+at six connections E6's bundle uses API's left face and collides with E2's
+face region. This is evidence for topology-generation design, not an accepted
+general geometry rule. See [the experiment record](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsEndgameEdgeExperiment/README.md).
+
 **Endgame Network V0 — implementation branch from merged `main` (`5b278f7`):**
 `ConnectionsEndgame.unity` is a standalone, authored nine-internal-node,
 three-ingress single-shift board based on Advanced. It adds QUEUE, FILES and
 EXT3, thirteen physical links, two graph cycles, and scene-specific queued-job
-and file-archive PURPOSE traffic using existing operations. E6 remains one
-API–JOBS edge with two orthogonal turns and a face-relative API departure
-beside E9. Ordinary physical edges do not cross other edges or unrelated
+and file-archive PURPOSE traffic using existing operations. At the V0
+baseline, E6 used two orthogonal turns and a face-relative API departure
+beside E9; the experiment above changes presentation geometry only. Ordinary
+physical edges do not cross other edges or unrelated
 infrastructure. Its scene-local demand, hostile cadence and CREDIT target are
 provisional playtest values; Endgame is not part of Employment Run V0's
 topology schedule. [Review and manual Play Mode checks](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsEndgameV0/README.md)
