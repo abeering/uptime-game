@@ -212,6 +212,29 @@ namespace Uptime.Connections
                                 score += 8f;
                         }
                     }
+            // Absolute attachment position matters at a straight transit node.
+            // This is a preference after the relative-order penalties above; each
+            // edge still computes its own width and spacing at its own density.
+            foreach (Route route in routes)
+                for (int hop = 0; hop + 1 < route.Links.Length; hop++)
+                {
+                    PhysicalLinkView incoming = route.Links[hop];
+                    PhysicalLinkView outgoing = route.Links[hop + 1];
+                    NodeView junction = route.Nodes[hop + 1];
+                    if (Vector2.Dot(incoming.ApproachDirection(junction, area),
+                        outgoing.ApproachDirection(junction, area)) > -.97f)
+                        continue;
+                    List<string> left = orders[incoming], right = orders[outgoing];
+                    float leftStep = Mathf.Min(17f, incoming.BundleWidth(area) /
+                        Mathf.Max(1, left.Count));
+                    float rightStep = Mathf.Min(17f, outgoing.BundleWidth(area) /
+                        Mathf.Max(1, right.Count));
+                    float leftPosition = (left.IndexOf(route.Id) - (left.Count - 1) * .5f) * leftStep;
+                    float rightPosition = (right.IndexOf(route.Id) - (right.Count - 1) * .5f) *
+                        rightStep * Mathf.Sign(Vector2.Dot(Normal(incoming, junction, area),
+                            Normal(outgoing, junction, area)));
+                    score += .035f * Mathf.Abs(leftPosition - rightPosition);
+                }
             return score;
         }
 

@@ -10,6 +10,8 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Current state and integrated contracts
 
+- [Connection Presentation V1.0](connection-presentation-v1.md) — compact full-fidelity rails and pills, bent-section packing, soft straight-through alignment, and the measured handoff to future summary presentation.
+
 - [Employment Run V0](connections-employment-run-v0.md) — optional consecutive shifts, deterministic progression, preparation and topology transition.
 - [Current State](Current_State.md) — implementation baseline, validation, and source authority.
 - [Small readable baseline](connections-small-readable-baseline-v0.md) — primary human-playtest scene; Advanced remains the stress scenario.
@@ -49,7 +51,7 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Working designs, not implemented contracts
 
-- [Authored edge paths](connections-visual-integration-v0.md#fixed-board-follow-up-authored-edge-paths-future-direction) — future orthogonal and multi-turn physical-edge presentation on the fixed board; waypoints and crossings are not implemented.
+- [Authored edge-path proposal](connections-visual-integration-v0.md#fixed-board-follow-up-authored-edge-paths-future-direction) — design provenance for the implemented E6 waypoint; multi-turn crossings remain future work.
 
 - [Ambient hostile clustering](connections-ambient-hostile-activity-v2.md#future-experiment-clustered-hostile-opportunities) — future mixed-activity clumps/lulls with volume separate from burstiness; existing hostile timing is already exponential.
 - [SIGNALING — one-shot completion tell](THREATS.md#keyword-idea-signaling-one-shot-completion-tell) — speculative requested-LOAD burst adjacent to harmful completion; a retrospective tell, not an extra interception window.

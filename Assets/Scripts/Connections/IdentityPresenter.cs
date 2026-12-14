@@ -22,10 +22,15 @@ namespace Uptime.Connections
             public bool HasPill;
             public bool ServiceDanger;
             public ConnectionDisplayState DisplayState;
+            public Vector2[] TargetPoints;
+            public Vector2[] VisualPoints;
+            public bool Reverse;
 
             public LiveLine(string id, Vector2 targetStart, Vector2 targetEnd,
                 Vector2 visualStart, Vector2 visualEnd, Color accent, float visibleFraction,
-                float width, bool hasPill = true, string displayId = null, bool serviceDanger = false, ConnectionDisplayState displayState = default)
+                float width, bool hasPill = true, string displayId = null, bool serviceDanger = false,
+                ConnectionDisplayState displayState = default, Vector2[] targetPoints = null,
+                Vector2[] visualPoints = null, bool reverse = false)
             {
                 Id = id;
                 DisplayId = displayId ?? id;
@@ -39,6 +44,9 @@ namespace Uptime.Connections
                 VisibleFraction = visibleFraction;
                 Width = width;
                 HasPill = hasPill;
+                TargetPoints = targetPoints ?? new[] { targetStart, targetEnd };
+                VisualPoints = visualPoints ?? new[] { visualStart, visualEnd };
+                Reverse = reverse;
             }
         }
 
@@ -83,6 +91,8 @@ namespace Uptime.Connections
             public float NextCycleAt;
             public bool Seen;
             public bool WarnedNoRoom;
+            public Vector2[] PathPoints;
+            public float FidelityWidth;
         }
 
         private readonly Dictionary<PhysicalLinkView, EdgeState> edges =
@@ -93,6 +103,9 @@ namespace Uptime.Connections
         public float MinimumPillGap => Mathf.Max(0f, minimumPillGap);
         public float StaggerStep => Mathf.Max(4f, staggerStep);
         public float EndInset => Mathf.Max(0f, endInset);
+        [SerializeField, Min(2.5f), Tooltip("Minimum reference-pixel rail width retaining boundaries, body and activity at 720p.")]
+        private float fullFidelityLineWidth = 8f;
+        public float FullFidelityLineWidth => Mathf.Max(2.5f, fullFidelityLineWidth);
         public bool AutomaticCycling => automaticCycling;
         public string StageDiagnostic
         {
@@ -103,7 +116,8 @@ namespace Uptime.Connections
                     if (state.Layout != null)
                         lines.Add($"{state.Link.LinkId}: {StageLetter(state.Layout.Stage)} " +
                             $"{state.Layout.Stage} " +
-                            $"({state.Count} lines, {VisibleCount(state)} pills)");
+                            $"({state.Count} lines, {VisibleCount(state)} pills, " +
+                            $"summary: {state.Layout.SummaryRequired})");
                 lines.Sort(StringComparer.Ordinal);
                 return lines.Count == 0 ? "No active edge" : string.Join(" | ", lines);
             }
@@ -154,22 +168,9 @@ namespace Uptime.Connections
             float sourceBias = port.Budget > 0f ? port.AtA : 0f;
             float destinationBias = port.Budget > 0f ? port.AtB : 0f;
             IdentityPacking.PillBounds[] obstacles = Obstacles(link);
-            if (edge.IsBent)
-            {
-                var blocked = new List<IdentityPacking.PillBounds>(obstacles);
-                for (int segment = 0; segment < centerline.Length - 1; segment++)
-                {
-                    if (segment == identitySegment) continue;
-                    Vector2 a = centerline[segment], b = centerline[segment + 1];
-                    blocked.Add(new IdentityPacking.PillBounds((a + b) * .5f,
-                        (b - a).normalized,
-                        new Vector2(Vector2.Distance(a, b), budget)));
-                }
-                obstacles = blocked.ToArray();
-            }
             if (NeedsPlan(state, start, end, budget, count, maximumLineWidth,
                 minimumReadableLineWidth, minimumLineGap, obstacles,
-                sourceBias, destinationBias, pillEligible))
+                sourceBias, destinationBias, pillEligible, centerline))
             {
                 state.Start = start;
                 state.End = end;
@@ -189,18 +190,39 @@ namespace Uptime.Connections
                 state.SourceBias = sourceBias;
                 state.DestinationBias = destinationBias;
                 state.Obstacles = obstacles;
+                state.PathPoints = (Vector2[])centerline.Clone();
+                state.FidelityWidth = FullFidelityLineWidth;
                 state.PillSize = PillSize;
                 state.Gap = MinimumPillGap;
                 state.Step = StaggerStep;
                 state.Inset = EndInset;
                 state.Clearance = Mathf.Max(0f, pillToLineClearance);
+                Func<float, float, IdentityPacking.Lane[][]> segmentFactory = null;
+                if (edge.IsBent)
+                    segmentFactory = (width, gap) =>
+                    {
+                        var sections = new IdentityPacking.Lane[edge.SegmentCount][];
+                        for (int section = 0; section < sections.Length; section++)
+                            sections[section] = new IdentityPacking.Lane[count];
+                        for (int lane = 0; lane < count; lane++)
+                        {
+                            float offset = EdgeGeometry.Offset(lane, count, width, gap);
+                            Vector2[] points = edge.Lane(offset + sourceBias,
+                                offset + destinationBias, 0f, false);
+                            for (int section = 0; section < sections.Length; section++)
+                                sections[section][lane] = new IdentityPacking.Lane("c" + (lane + 1),
+                                    points[section], points[section + 1], width);
+                        }
+                        return sections;
+                    };
                 state.Layout = IdentityPacking.Solve(start, end, budget, count,
                     maximumLineWidth, minimumReadableLineWidth, minimumLineGap,
                     PillSize, MinimumPillGap,
                     StaggerStep, EndInset, state.Clearance, obstacles,
                     edge.IsBent ? (Rect?)null : EdgeGeometry.CardRect(link.NodeA, networkArea),
                     edge.IsBent ? (Rect?)null : EdgeGeometry.CardRect(link.NodeB, networkArea),
-                    sourceBias, destinationBias, state.PillEligible);
+                    sourceBias, destinationBias, state.PillEligible,
+                    segmentFactory, FullFidelityLineWidth);
                 if (link.ResourceLabel != null)
                 {
                     Vector2[] spine = link.GetTargetPoints();
@@ -387,10 +409,36 @@ namespace Uptime.Connections
             }
             List<IdentityPacking.Placement> visible = state.Layout.Schedule[state.Cycle];
             var displayed = new List<IdentityPacking.Placement>();
-            var visualLanes = new List<IdentityPacking.Lane>();
-            foreach (LiveLine line in state.Lines)
-                visualLanes.Add(new IdentityPacking.Lane(line.Id,
-                    line.VisualStart, line.VisualEnd, line.Width));
+            int sectionCount = state.Layout.Segments.Length;
+            var visualPoints = new Vector2[state.Lines.Count][];
+            for (int lane = 0; lane < state.Lines.Count; lane++)
+            {
+                LiveLine line = state.Lines[lane];
+                if (line.VisualPoints != null && line.VisualPoints.Length == sectionCount + 1)
+                    visualPoints[lane] = line.VisualPoints;
+                else
+                {
+                    var reconstructed = new Vector2[sectionCount + 1];
+                    reconstructed[0] = state.Layout.Segments[0][lane].Start;
+                    for (int section = 0; section < sectionCount; section++)
+                        reconstructed[section + 1] = state.Layout.Segments[section][lane].End;
+                    if (line.Reverse) Array.Reverse(reconstructed);
+                    visualPoints[lane] = reconstructed;
+                }
+            }
+            var visualSections = new IdentityPacking.Lane[sectionCount][];
+            for (int section = 0; section < sectionCount; section++)
+            {
+                visualSections[section] = new IdentityPacking.Lane[state.Lines.Count];
+                for (int lane = 0; lane < state.Lines.Count; lane++)
+                {
+                    LiveLine line = state.Lines[lane];
+                    int index = line.Reverse ? sectionCount - 1 - section : section;
+                    Vector2[] points = visualPoints[lane];
+                    visualSections[section][lane] = new IdentityPacking.Lane(line.Id,
+                        points[index], points[index + 1], line.Width);
+                }
+            }
             bool avoidLines = state.Layout.Stage == IdentityPacking.ReadabilityStage.Centered ||
                 state.Layout.Stage == IdentityPacking.ReadabilityStage.Staggered;
             for (int i = 0; i < state.Pills.Count; i++)
@@ -398,33 +446,39 @@ namespace Uptime.Connections
                 if (state.Pills[i] == null) continue;
                 bool selected = false;
                 float fraction = 0f;
+                int section = 0;
                 foreach (IdentityPacking.Placement placement in visible)
                     if (placement.LaneIndex == i)
                     {
                         selected = true;
                         fraction = placement.Fraction;
+                        section = placement.SegmentIndex;
                         break;
                     }
                 LiveLine line = state.Lines[i];
-                // The schedule uses the physical link's A-to-B lanes. Live paths can
-                // travel B-to-A, so measure their placement from the opposite end.
-                if (Vector2.Dot(line.TargetEnd - line.TargetStart,
-                    state.Layout.Lanes[i].End - state.Layout.Lanes[i].Start) < 0f)
-                    fraction = 1f - fraction;
-                float length = Vector2.Distance(line.VisualStart, line.VisualEnd);
-                bool show = selected && length > 0.01f &&
-                    line.VisibleFraction + 0.001f >= fraction + state.PillSize.x * 0.5f / length;
+                int routeSection = line.Reverse ? sectionCount - 1 - section : section;
+                float routeFraction = line.Reverse ? 1f - fraction : fraction;
+                Vector2[] visual = visualPoints[i];
+                float length = Vector2.Distance(visual[routeSection], visual[routeSection + 1]);
+                float before = 0f;
+                for (int prior = 0; prior < routeSection; prior++)
+                    before += Vector2.Distance(visual[prior], visual[prior + 1]);
+                bool show = selected && length > .01f &&
+                    PhysicalEdgePath.Length(visual) * line.VisibleFraction + .001f >=
+                    before + routeFraction * length + state.PillSize.x * .5f;
                 IdentityPillView pill = state.Pills[i];
                 IdentityPacking.PillBounds bounds =
-                    IdentityPacking.Bounds(visualLanes[i], fraction, state.PillSize);
+                    IdentityPacking.Bounds(visualSections[section][i], routeFraction,
+                        state.PillSize);
                 if (show)
-                    show = IdentityPacking.CanShow(bounds, i, visualLanes,
-                        displayed, state.Obstacles, state.Gap, avoidLines, state.Clearance);
+                    show = IdentityPacking.CanShowSegmented(bounds, i, section,
+                        visualSections, displayed, state.Obstacles, state.Gap,
+                        avoidLines, state.Clearance);
                 if (pill.gameObject.activeSelf != show)
                     pill.gameObject.SetActive(show);
                 if (show)
                 {
-                    displayed.Add(new IdentityPacking.Placement(i, fraction, bounds));
+                    displayed.Add(new IdentityPacking.Placement(i, fraction, bounds, section));
                     pill.SetPose(bounds.Center, bounds.Along);
                     pill.SetAccentColor(line.Accent);
                 }
@@ -435,7 +489,7 @@ namespace Uptime.Connections
             int count, float maximumLineWidth, float minimumReadableLineWidth,
             float minimumLineGap, IdentityPacking.PillBounds[] obstacles,
             float sourceBias, float destinationBias,
-            IReadOnlyList<bool> pillEligible)
+            IReadOnlyList<bool> pillEligible, Vector2[] centerline)
         {
             if (state.Layout == null || state.Count != count || state.PillSize != PillSize ||
                 (state.Start - start).sqrMagnitude > 0.25f ||
@@ -443,14 +497,19 @@ namespace Uptime.Connections
                 !Mathf.Approximately(state.Budget, budget) ||
                 !Mathf.Approximately(state.MaximumWidth, maximumLineWidth) ||
                 !Mathf.Approximately(state.MinimumReadableWidth, minimumReadableLineWidth) ||
+                !Mathf.Approximately(state.FidelityWidth, FullFidelityLineWidth) ||
                 !Mathf.Approximately(state.MinimumGap, minimumLineGap) ||
                 !Mathf.Approximately(state.SourceBias, sourceBias) ||
                 !Mathf.Approximately(state.DestinationBias, destinationBias) ||
                 !Mathf.Approximately(state.Gap, MinimumPillGap) ||
                 !Mathf.Approximately(state.Step, StaggerStep) || !Mathf.Approximately(state.Inset, EndInset) ||
                 !Mathf.Approximately(state.Clearance, Mathf.Max(0f, pillToLineClearance)) ||
-                state.Obstacles == null || state.Obstacles.Length != obstacles.Length)
+                state.Obstacles == null || state.Obstacles.Length != obstacles.Length ||
+                state.PathPoints == null || state.PathPoints.Length != centerline.Length)
                 return true;
+            for (int i = 0; i < centerline.Length; i++)
+                if ((state.PathPoints[i] - centerline[i]).sqrMagnitude > .25f)
+                    return true;
             if (state.PillEligible == null || state.PillEligible.Length != count)
                 return true;
             for (int i = 0; i < count; i++)
