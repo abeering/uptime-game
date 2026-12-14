@@ -16,6 +16,8 @@ An opportunity result retains the selected type, selection roll, success or fail
 
 The activity selector, ordinary hostile recipes, benign purpose sampling, Payload route/timing, Worm propagation, and hostile arrival clock retain deterministic seeded state. The original V2 witness processed large steps in one-second pieces to match repeated one-second stepping. Current canonical runs use the authoritative fixed-step lifecycle with shift/Integrity/event boundaries; the old witness granularity is not a current timing contract.
 
+**Next design direction (December 9–10, 2026):** The two [Run V0 human playtests](../Review/ConnectionsEmploymentRunV0/README.md#human-playtests-december-910-2026) motivate [Attack Events — first design pass](connections-attack-events-design.md): reusable intentional coordination of existing hostile activities, distinct from merely increasing their frequency or stochastic clustering. This is exploratory direction, not an implemented scheduler or finalized event contract.
+
 ## Future experiment: clustered hostile opportunities
 
 **Design note from [PR #133](https://github.com/abeering/uptime-game/pull/133), November 25, reconciled December 1, 2026; not implemented.** The current exponential hostile clock is already irregular: it can put two opportunities close together or leave a long lull. However, a due opportunity selects **one** activity. The concern is that the overall play rhythm can still feel like isolated, carefully metered threats rather than occasional sudden concurrency. This is a play-feel hypothesis, not a claim that the clock has a fixed interval.
