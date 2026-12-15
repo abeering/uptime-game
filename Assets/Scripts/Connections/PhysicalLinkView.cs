@@ -149,6 +149,28 @@ namespace Uptime.Connections
             RenderLink();
         }
 
+        public void ConfigureSnapshotLink(string id, NodeView a, NodeView b,
+            RectTransform area, RectTransform newLabel, TMP_Text newReadout,
+            Vector2[] points)
+        {
+            if (points == null || points.Length < 2)
+                throw new ArgumentException("Snapshot link needs its authored border path.");
+            waypoints = new Vector2[points.Length - 2];
+            Array.Copy(points, 1, waypoints, 0, waypoints.Length);
+            authoredApproaches = true;
+            entryApproach = (points[1] - points[0]).normalized;
+            exitApproach = (points[points.Length - 1] - points[points.Length - 2]).normalized;
+            Vector2 centerA = area.InverseTransformPoint(a.transform.position);
+            Vector2 centerB = area.InverseTransformPoint(b.transform.position);
+            Vector2 normalA = new Vector2(-entryApproach.y, entryApproach.x);
+            Vector2 towardB = -exitApproach;
+            Vector2 normalB = new Vector2(-towardB.y, towardB.x);
+            attachmentAtA = Vector2.Dot(points[0] - centerA, normalA);
+            attachmentAtB = Vector2.Dot(points[points.Length - 1] - centerB, normalB);
+            ConfigureStressLink(id, a, b, area, newLabel, newReadout);
+            AdvanceVisual(0f);
+        }
+
         public float BundleWidth(RectTransform area)
         {
             PhysicalEdgePath path = Geometry(area);

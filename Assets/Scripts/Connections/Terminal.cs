@@ -828,7 +828,7 @@ namespace Uptime.Connections
                             ConnectionSpawnPlan plan = trafficDirector.QueueHighDemandWitness();
                             recorder?.RecordPlayerAction(command, plan.ConnectionId, true);
                             AppendText("QUEUED  " + plan.ConnectionId.ToLowerInvariant() +
-                                " high demand to DB", normalColor);
+                                " high demand to " + plan.Target.NodeId, normalColor);
                         }
                         catch (System.InvalidOperationException error)
                         {

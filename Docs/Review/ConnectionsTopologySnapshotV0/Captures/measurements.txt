@@ -1,0 +1,28 @@
+00-idle-1920x1080 t=0.02 active=0 summaryPanels=0 No active edge
+00-idle-1280x720 t=0.02 active=0 summaryPanels=0 No active edge
+01-one-each-1920x1080 t=4.02 active=2 summaryPanels=0 E3: A Centered (1 lines, 1 pills, summary: None, active: False) | E4: A Centered (1 lines, 1 pills, summary: None, active: False)
+01-one-each-1280x720 t=4.02 active=2 summaryPanels=0 E3: A Centered (1 lines, 1 pills, summary: None, active: False) | E4: A Centered (1 lines, 1 pills, summary: None, active: False)
+02-uneven-3-1-1920x1080 t=6.02 active=4 summaryPanels=0 E3: B Staggered (3 lines, 3 pills, summary: None, active: False) | E4: A Centered (1 lines, 1 pills, summary: None, active: False)
+02-uneven-3-1-1280x720 t=6.02 active=4 summaryPanels=0 E3: B Staggered (3 lines, 3 pills, summary: None, active: False) | E4: A Centered (1 lines, 1 pills, summary: None, active: False)
+03-three-each-1920x1080 t=8.02 active=6 summaryPanels=0 E3: B Staggered (3 lines, 3 pills, summary: None, active: False) | E4: A Centered (3 lines, 3 pills, summary: None, active: False)
+03-three-each-1280x720 t=8.02 active=6 summaryPanels=0 E3: B Staggered (3 lines, 3 pills, summary: None, active: False) | E4: A Centered (3 lines, 3 pills, summary: None, active: False)
+04-six-each-1920x1080 t=12.02 active=12 summaryPanels=2 E3: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True) | E4: C Overlaid (6 lines, 6 pills, summary: IdentityObstruction, active: True)
+  E3 API1~DB1 actual=(x:242.00, y:-145.50, width:128.00, height:99.00) lab=(x:241.00, y:-137.00, width:130.00, height:134.00) intersection=True
+  E4 API1~DB2 actual=(x:242.00, y:-1.50, width:128.00, height:99.00) lab=(x:241.00, y:299.00, width:130.00, height:134.00) intersection=False
+04-six-each-1280x720 t=12.02 active=12 summaryPanels=2 E3: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True) | E4: C Overlaid (6 lines, 6 pills, summary: IdentityObstruction, active: True)
+  E3 API1~DB1 actual=(x:242.00, y:-145.50, width:128.00, height:99.00) lab=(x:241.00, y:-137.00, width:130.00, height:134.00) intersection=True
+  E4 API1~DB2 actual=(x:242.00, y:-1.50, width:128.00, height:99.00) lab=(x:241.00, y:299.00, width:130.00, height:134.00) intersection=False
+05-probe-clipping-1920x1080 t=12.02 active=12 summaryPanels=2 E3: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True) | E4: C Overlaid (6 lines, 6 pills, summary: IdentityObstruction, active: True)
+  E3 API1~DB1 actual=(x:242.00, y:-161.50, width:128.00, height:131.00) lab=(x:241.00, y:-137.00, width:130.00, height:134.00) intersection=True
+  E4 API1~DB2 actual=(x:242.00, y:-17.50, width:128.00, height:131.00) lab=(x:241.00, y:299.00, width:130.00, height:134.00) intersection=False
+05-probe-clipping-1280x720 t=12.02 active=12 summaryPanels=2 E3: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True) | E4: C Overlaid (6 lines, 6 pills, summary: IdentityObstruction, active: True)
+  E3 API1~DB1 actual=(x:242.00, y:-161.50, width:128.00, height:131.00) lab=(x:241.00, y:-137.00, width:130.00, height:134.00) intersection=True
+  E4 API1~DB2 actual=(x:242.00, y:-17.50, width:128.00, height:131.00) lab=(x:241.00, y:299.00, width:130.00, height:134.00) intersection=False
+06-neighbor-summaries-1920x1080 t=14.02 active=24 summaryPanels=2 E1: D Rotating (12 lines, 8 pills, summary: IdentityObstruction, active: True) | E3: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True) | E4: C Overlaid (6 lines, 6 pills, summary: IdentityObstruction, active: True)
+  E3 API1~DB1 actual=(x:242.00, y:-161.50, width:128.00, height:131.00) lab=(x:241.00, y:-137.00, width:130.00, height:134.00) intersection=True
+  E4 API1~DB2 actual=(x:242.00, y:-17.50, width:128.00, height:131.00) lab=(x:241.00, y:299.00, width:130.00, height:134.00) intersection=False
+06-neighbor-summaries-1280x720 t=14.02 active=24 summaryPanels=2 E1: D Rotating (12 lines, 8 pills, summary: IdentityObstruction, active: True) | E3: D Rotating (6 lines, 4 pills, summary: IdentityObstruction, active: True) | E4: C Overlaid (6 lines, 6 pills, summary: IdentityObstruction, active: True)
+  E3 API1~DB1 actual=(x:242.00, y:-161.50, width:128.00, height:131.00) lab=(x:241.00, y:-137.00, width:130.00, height:134.00) intersection=True
+  E4 API1~DB2 actual=(x:242.00, y:-17.50, width:128.00, height:131.00) lab=(x:241.00, y:299.00, width:130.00, height:134.00) intersection=False
+07-return-to-detail-1920x1080 t=14.04 active=1 summaryPanels=0 E3: A Centered (1 lines, 1 pills, summary: None, active: False)
+07-return-to-detail-1280x720 t=14.04 active=1 summaryPanels=0 E3: A Centered (1 lines, 1 pills, summary: None, active: False)

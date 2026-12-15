@@ -1,5 +1,19 @@
 # Connections — Current State
 
+**Topology Snapshot V0 — opt-in implementation branch:**
+`ConnectionsTopologySnapshot.unity` loads one exact state from a local V1.1
+offline-lab path export at Play start. The supplied seven path fixtures cover
+nine review states from the three-internal starter through nine-internal
+networks. The scene keeps the authored 32% terminal board, fixed instrument
+sizes and existing Connections simulation, traffic and presentation. It
+resolves PURPOSE destinations to actual instances with explicit optional
+service fallbacks, and uses weighted EXT origins without scaling demand by
+network size. API1 and CACHE1 remain the single configurable policy nodes.
+The [implementation review](../Review/ConnectionsTopologySnapshotV0/README.md)
+records the fixture map, binding choices, batch evidence and manual Play Mode
+work. This is a standalone topology experiment, not production generation or
+Employment Run growth.
+
 **Endgame Network V0 — implementation branch from merged `main` (`5b278f7`):**
 `ConnectionsEndgame.unity` is a standalone, authored nine-internal-node,
 three-ingress single-shift board based on Advanced. It adds QUEUE, FILES and

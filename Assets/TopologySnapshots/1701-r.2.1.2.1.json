@@ -1,0 +1,7572 @@
+{
+  "version": "1.1",
+  "seed": "1701",
+  "settings": {
+    "branches": 3,
+    "preserve": 1,
+    "affinity": 1,
+    "flow": 1,
+    "ingress": 1,
+    "cycles": 1,
+    "cache": true,
+    "windows": {
+      "API": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "DB": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "AUTH": [
+        1,
+        0.55,
+        0.55,
+        0.65,
+        0.75,
+        0.8,
+        0.85
+      ],
+      "WEB": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "CACHE": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "JOBS": [
+        0,
+        0.4,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "RPT": [
+        0,
+        0.4,
+        0.4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "FILES": [
+        0,
+        0,
+        0.4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "QUEUE": [
+        0,
+        0,
+        0.4,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "matrix": [
+      [
+        0,
+        3,
+        3,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1
+      ],
+      [
+        3,
+        2,
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        3,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        3,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        3,
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+      ],
+      [
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      [
+        2,
+        3,
+        1,
+        1,
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      [
+        1,
+        2,
+        1,
+        1,
+        1,
+        3,
+        2,
+        2,
+        1
+      ]
+    ]
+  },
+  "geometryModel": {
+    "band": 90,
+    "offset": 48,
+    "gap": 6,
+    "margin": 3,
+    "panel": [
+      130,
+      134
+    ],
+    "identities": 6
+  },
+  "treeComplete": true,
+  "focus": {
+    "nodeCount": 6,
+    "branch": "r.2.1.2",
+    "before": "r.2.1.2",
+    "after": "r.2.1.2.1",
+    "mode": "changes",
+    "activeEdge": null,
+    "route": null
+  },
+  "selected": [],
+  "preview": [
+    "r.2.1.2.1.1",
+    "r.2.1.2.1.1.1"
+  ],
+  "review": [
+    "r.2",
+    "r.2.1",
+    "r.2.1.2",
+    "r.2.1.2.1"
+  ],
+  "decisions": [
+    {
+      "branch": "r",
+      "status": "start",
+      "offer": "Starting installation",
+      "children": [
+        "r.1",
+        "r.2",
+        "r.3"
+      ]
+    },
+    {
+      "branch": "r.2",
+      "status": "review",
+      "offer": "+ WEB1",
+      "children": [
+        "r.2.1",
+        "r.2.2",
+        "r.2.3"
+      ]
+    },
+    {
+      "branch": "r.2.1",
+      "status": "review",
+      "offer": "+ JOBS1",
+      "children": [
+        "r.2.1.1",
+        "r.2.1.2",
+        "r.2.1.3"
+      ]
+    },
+    {
+      "branch": "r.2.1.2",
+      "status": "review",
+      "offer": "+ CACHE1",
+      "children": [
+        "r.2.1.2.1",
+        "r.2.1.2.2",
+        "r.2.1.2.3"
+      ]
+    },
+    {
+      "branch": "r.2.1.2.1",
+      "status": "review",
+      "offer": "+ FILES1",
+      "children": [
+        "r.2.1.2.1.1",
+        "r.2.1.2.1.2",
+        "r.2.1.2.1.3"
+      ]
+    },
+    {
+      "branch": "r.2.1.2.1.1",
+      "status": "preview",
+      "offer": "+ JOBS2",
+      "children": [
+        "r.2.1.2.1.1.1",
+        "r.2.1.2.1.1.2",
+        "r.2.1.2.1.1.3"
+      ]
+    },
+    {
+      "branch": "r.2.1.2.1.1.1",
+      "status": "preview",
+      "offer": "+ RPT1",
+      "children": []
+    }
+  ],
+  "offers": [
+    {
+      "id": "r.2.1.2.1",
+      "acquisition": "+ FILES1",
+      "kind": "Service leaf",
+      "reason": "Attach FILES1 to AUTH1.",
+      "space": {
+        "shared": 1,
+        "bent": 1,
+        "elbows": 0,
+        "doubleTurns": 1,
+        "panels": 8
+      },
+      "explanation": "4% of modeled traffic ends at FILES1. It carries no through traffic. All prior positions and connections are retained.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 5
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        },
+        {
+          "id": "JOBS1",
+          "type": "JOBS",
+          "slot": 6
+        },
+        {
+          "id": "CACHE1",
+          "type": "CACHE",
+          "slot": 1
+        },
+        {
+          "id": "FILES1",
+          "type": "FILES",
+          "slot": 8
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~CACHE1",
+          "a": "API1",
+          "b": "CACHE1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              236
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~DB1",
+          "a": "API1",
+          "b": "DB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~EXT2",
+          "a": "API1",
+          "b": "EXT2",
+          "style": "horizontal Z",
+          "turns": 2,
+          "length": 883,
+          "panel": [
+            88,
+            73,
+            218,
+            207
+          ],
+          "path": [
+            [
+              624,
+              458
+            ],
+            [
+              530,
+              458
+            ],
+            [
+              530,
+              140
+            ],
+            [
+              59,
+              140
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            509,
+            595,
+            643
+          ],
+          "path": [
+            [
+              624,
+              554
+            ],
+            [
+              436,
+              554
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "AUTH1~FILES1",
+          "a": "AUTH1",
+          "b": "FILES1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            805,
+            975,
+            939
+          ],
+          "path": [
+            [
+              816,
+              872
+            ],
+            [
+              1004,
+              872
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~WEB1",
+          "a": "JOBS1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            275,
+            622,
+            405,
+            756
+          ],
+          "path": [
+            [
+              340,
+              776
+            ],
+            [
+              340,
+              602
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "FILES1"
+        ],
+        "moved": [],
+        "addedEdges": [
+          "AUTH1~FILES1"
+        ],
+        "removedEdges": [],
+        "redrawn": []
+      },
+      "diagnostics": {
+        "evaluated": 87,
+        "tries": 19,
+        "accepted": 9,
+        "geometryRejected": 10,
+        "counts": {
+          "blocked": 165,
+          "overlap": 10
+        },
+        "sample": {
+          "blocked": "Attach FILES1 to API1. With FILES1 in A1, API1~EXT2 has no clear route.",
+          "overlap": "Attach FILES1 to WEB1. FILES1 at C3."
+        },
+        "wantIngress": false,
+        "wantCycle": false,
+        "score": {
+          "value": 11.165625,
+          "functional": 11.165625,
+          "continuity": 0,
+          "moves": 0,
+          "rewire": 0,
+          "flow": 0.7265625,
+          "pos": 6.779999999999999,
+          "wire": 2.68
+        },
+        "role": {
+          "score": 0,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": []
+        },
+        "rankScore": 10.000712461054736,
+        "spatialCost": 1.44544,
+        "pass": "local",
+        "extra": 0,
+        "alternative": {
+          "detail": "Attach FILES1 to JOBS1.",
+          "shared": 2,
+          "bent": 2,
+          "moves": 1,
+          "score": 9.703559848892464,
+          "slot": "B3"
+        }
+      }
+    },
+    {
+      "id": "r.2.1.2.2",
+      "acquisition": "+ QUEUE1",
+      "kind": "Service leaf",
+      "reason": "Attach QUEUE1 to JOBS1.",
+      "space": {
+        "shared": 2,
+        "bent": 2,
+        "elbows": 0,
+        "doubleTurns": 2,
+        "panels": 8
+      },
+      "explanation": "4% of modeled traffic ends at QUEUE1. It carries no through traffic. 1 existing node moves to make room.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 5
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 8
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        },
+        {
+          "id": "JOBS1",
+          "type": "JOBS",
+          "slot": 6
+        },
+        {
+          "id": "CACHE1",
+          "type": "CACHE",
+          "slot": 1
+        },
+        {
+          "id": "QUEUE1",
+          "type": "QUEUE",
+          "slot": 7
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "horizontal Z",
+          "turns": 2,
+          "length": 506,
+          "panel": [
+            845,
+            805,
+            975,
+            939
+          ],
+          "path": [
+            [
+              816,
+              554
+            ],
+            [
+              910,
+              554
+            ],
+            [
+              910,
+              872
+            ],
+            [
+              1004,
+              872
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "API1~CACHE1",
+          "a": "API1",
+          "b": "CACHE1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              236
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~DB1",
+          "a": "API1",
+          "b": "DB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            369,
+            975,
+            503
+          ],
+          "path": [
+            [
+              816,
+              458
+            ],
+            [
+              1004,
+              458
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "API1~EXT2",
+          "a": "API1",
+          "b": "EXT2",
+          "style": "horizontal Z",
+          "turns": 2,
+          "length": 883,
+          "panel": [
+            88,
+            73,
+            218,
+            207
+          ],
+          "path": [
+            [
+              624,
+              458
+            ],
+            [
+              530,
+              458
+            ],
+            [
+              530,
+              140
+            ],
+            [
+              59,
+              140
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            509,
+            595,
+            643
+          ],
+          "path": [
+            [
+              624,
+              554
+            ],
+            [
+              436,
+              554
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~QUEUE1",
+          "a": "JOBS1",
+          "b": "QUEUE1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            805,
+            595,
+            939
+          ],
+          "path": [
+            [
+              436,
+              872
+            ],
+            [
+              624,
+              872
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~WEB1",
+          "a": "JOBS1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            275,
+            622,
+            405,
+            756
+          ],
+          "path": [
+            [
+              340,
+              776
+            ],
+            [
+              340,
+              602
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "QUEUE1"
+        ],
+        "moved": [
+          {
+            "id": "AUTH1",
+            "from": 7,
+            "to": 8
+          }
+        ],
+        "addedEdges": [
+          "JOBS1~QUEUE1"
+        ],
+        "removedEdges": [],
+        "redrawn": [
+          "API1~AUTH1",
+          "API1~DB1"
+        ]
+      },
+      "diagnostics": {
+        "evaluated": 92,
+        "tries": 22,
+        "accepted": 9,
+        "geometryRejected": 13,
+        "counts": {
+          "blocked": 160,
+          "overlap": 13
+        },
+        "sample": {
+          "blocked": "Attach QUEUE1 to API1. With QUEUE1 in A1, API1~EXT2 has no clear route.",
+          "overlap": "Attach QUEUE1 to WEB1. QUEUE1 at C3."
+        },
+        "wantIngress": false,
+        "wantCycle": false,
+        "score": {
+          "value": 12.415624999999999,
+          "functional": 13.045625,
+          "continuity": 0.63,
+          "moves": 1,
+          "rewire": 0,
+          "flow": 0.7265625,
+          "pos": 6.14,
+          "wire": 2.91
+        },
+        "role": {
+          "score": 0,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": []
+        },
+        "rankScore": 10.183592641258572,
+        "spatialCost": 2.5149600000000003,
+        "pass": "local",
+        "extra": 0,
+        "alternative": {
+          "detail": "Attach QUEUE1 to API1.",
+          "shared": 2,
+          "bent": 2,
+          "moves": 0,
+          "score": 9.773558865837678,
+          "slot": "C3"
+        }
+      }
+    },
+    {
+      "id": "r.2.1.2.3",
+      "acquisition": "+ API2",
+      "kind": "Branch transfer",
+      "reason": "Connect API2 to API1 and transfer EXT2 and CACHE1 to API2.",
+      "space": {
+        "shared": 0,
+        "bent": 0,
+        "elbows": 0,
+        "doubleTurns": 0,
+        "panels": 8
+      },
+      "explanation": "API1 alone reaches AUTH1, DB1 on some routes. API2 alone reaches CACHE1. 1 existing node moves to make room.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 5
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        },
+        {
+          "id": "JOBS1",
+          "type": "JOBS",
+          "slot": 6
+        },
+        {
+          "id": "CACHE1",
+          "type": "CACHE",
+          "slot": 2
+        },
+        {
+          "id": "API2",
+          "type": "API",
+          "slot": 1
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~API2",
+          "a": "API1",
+          "b": "API2",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              236
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~DB1",
+          "a": "API1",
+          "b": "DB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            439,
+            595,
+            573
+          ],
+          "path": [
+            [
+              624,
+              506
+            ],
+            [
+              436,
+              506
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API2~CACHE1",
+          "a": "API2",
+          "b": "CACHE1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            73,
+            975,
+            207
+          ],
+          "path": [
+            [
+              816,
+              140
+            ],
+            [
+              1004,
+              140
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API2~EXT2",
+          "a": "API2",
+          "b": "EXT2",
+          "style": "straight",
+          "turns": 0,
+          "length": 565,
+          "panel": [
+            276.5,
+            73,
+            406.5,
+            207
+          ],
+          "path": [
+            [
+              624,
+              140
+            ],
+            [
+              59,
+              140
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~WEB1",
+          "a": "JOBS1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            275,
+            622,
+            405,
+            756
+          ],
+          "path": [
+            [
+              340,
+              776
+            ],
+            [
+              340,
+              602
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "API2"
+        ],
+        "moved": [
+          {
+            "id": "CACHE1",
+            "from": 1,
+            "to": 2
+          }
+        ],
+        "addedEdges": [
+          "API1~API2",
+          "API2~CACHE1",
+          "API2~EXT2"
+        ],
+        "removedEdges": [
+          "API1~CACHE1",
+          "API1~EXT2"
+        ],
+        "redrawn": [
+          "API1~WEB1"
+        ]
+      },
+      "diagnostics": {
+        "evaluated": 128,
+        "tries": 11,
+        "accepted": 3,
+        "geometryRejected": 8,
+        "counts": {
+          "blocked": 250,
+          "both": 3,
+          "order": 1,
+          "overlap": 4
+        },
+        "sample": {
+          "blocked": "Attach API2 to API1. With API2 in A1, API1~EXT2 has no clear route.",
+          "both": "Move WEB1 and AUTH1 from API1 to API2. API2 at B3.",
+          "order": "Move WEB1 and AUTH1 from API1 to API2. API2 at B2.",
+          "overlap": "Insert API2 between JOBS1 and WEB1. API2 at B3."
+        },
+        "wantIngress": false,
+        "wantCycle": false,
+        "score": {
+          "value": 15.0725,
+          "functional": 16.9225,
+          "continuity": 1.8499999999999999,
+          "moves": 1,
+          "rewire": 2,
+          "flow": 0.4804687499999999,
+          "pos": 6.9799999999999995,
+          "wire": 2.0700000000000003
+        },
+        "role": {
+          "score": 3.8343749999999996,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": [
+            {
+              "a": "API1",
+              "b": "API2",
+              "onlyA": 0.1171875,
+              "onlyB": 0.1171875,
+              "both": 0.3515625,
+              "adjacent": true,
+              "split": true,
+              "subset": false,
+              "common": [
+                "CACHE1",
+                "AUTH1",
+                "JOBS1",
+                "DB1",
+                "WEB1"
+              ],
+              "aTargets": [
+                "AUTH1",
+                "DB1"
+              ],
+              "bTargets": [
+                "CACHE1"
+              ]
+            }
+          ]
+        },
+        "rankScore": 18.395399542701394,
+        "spatialCost": 0.80096,
+        "pass": "split a branch",
+        "extra": 0,
+        "alternative": {
+          "detail": "Insert API2 between API1 and EXT2.",
+          "shared": 1,
+          "bent": 1,
+          "moves": 0,
+          "score": 13.449707730846145,
+          "slot": "A1"
+        }
+      }
+    }
+  ],
+  "states": [
+    {
+      "id": "r",
+      "parent": null,
+      "depth": 3,
+      "type": "START",
+      "label": "Starting installation",
+      "reason": "API distributes traffic to DB and AUTH from one permanent ingress.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 5
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~DB1",
+          "a": "API1",
+          "b": "DB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~EXT1",
+          "a": "API1",
+          "b": "EXT1",
+          "style": "straight",
+          "turns": 0,
+          "length": 565,
+          "panel": [
+            276.5,
+            439,
+            406.5,
+            573
+          ],
+          "path": [
+            [
+              624,
+              506
+            ],
+            [
+              59,
+              506
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "API1",
+          "DB1",
+          "AUTH1",
+          "EXT1"
+        ],
+        "moved": [],
+        "addedEdges": [
+          "API1~AUTH1",
+          "API1~DB1",
+          "API1~EXT1"
+        ],
+        "removedEdges": [],
+        "redrawn": []
+      },
+      "space": {
+        "shared": 0,
+        "bent": 0,
+        "elbows": 0,
+        "doubleTurns": 0,
+        "panels": 3
+      },
+      "stats": {
+        "routes": [
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 1.5,
+            "path": [
+              "EXT1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 753
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "AUTH1",
+            "weight": 1,
+            "path": [
+              "EXT1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 739
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 1,
+            "path": [
+              "EXT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 565
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.63,
+            "path": [
+              "EXT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 565
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.27,
+            "path": [
+              "EXT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 565
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.24,
+            "path": [
+              "EXT1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 753
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.36,
+            "path": [
+              "EXT1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 753
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.25,
+            "path": [
+              "EXT1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 753
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.39,
+            "path": [
+              "EXT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 565
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.26,
+            "path": [
+              "EXT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 565
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.125,
+            "path": [
+              "EXT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 565
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.125,
+            "path": [
+              "EXT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 565
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.15,
+            "path": [
+              "EXT1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 753
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.1,
+            "path": [
+              "EXT1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 753
+          }
+        ],
+        "missing": [],
+        "policies": {},
+        "edgeUse": {
+          "API1~EXT1": 1,
+          "API1~DB1": 0.40625,
+          "API1~AUTH1": 0.15625
+        },
+        "transit": {
+          "API1": 0.5625
+        },
+        "dest": {
+          "DB1": 0.40625,
+          "AUTH1": 0.15625,
+          "API1": 0.4375
+        },
+        "avgHops": 1.5625,
+        "maxHops": 2,
+        "avgDistance": 668.5625,
+        "detour": 1,
+        "west": 0,
+        "cycles": 0,
+        "unused": 0
+      },
+      "children": [
+        "r.1",
+        "r.2",
+        "r.3"
+      ],
+      "diagnostics": {},
+      "validation": [],
+      "expanded": true,
+      "rejected": [],
+      "selection": "start"
+    },
+    {
+      "id": "r.2",
+      "parent": "r",
+      "depth": 4,
+      "type": "WEB",
+      "label": "+ WEB1",
+      "kind": "Transit insertion",
+      "reason": "Insert WEB1 between API1 and EXT1. Add EXT2 at API1.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 5
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~DB1",
+          "a": "API1",
+          "b": "DB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~EXT2",
+          "a": "API1",
+          "b": "EXT2",
+          "style": "elbow",
+          "turns": 1,
+          "length": 931,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              140
+            ],
+            [
+              59,
+              140
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "R",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            439,
+            595,
+            573
+          ],
+          "path": [
+            [
+              624,
+              506
+            ],
+            [
+              436,
+              506
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "WEB1",
+          "EXT2"
+        ],
+        "moved": [],
+        "addedEdges": [
+          "API1~EXT2",
+          "API1~WEB1",
+          "EXT1~WEB1"
+        ],
+        "removedEdges": [
+          "API1~EXT1"
+        ],
+        "redrawn": []
+      },
+      "stats": {
+        "routes": [
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.75,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.75,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "AUTH1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "AUTH1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 1105
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 931
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.315,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.315,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 931
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.135,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.135,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 931
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.12,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.12,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.18,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.18,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.125,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.125,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.195,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.195,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.0625,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.0625,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 931
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.0625,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.0625,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 931
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.075,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.075,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.05,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.05,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          }
+        ],
+        "missing": [],
+        "policies": {},
+        "edgeUse": {
+          "EXT1~WEB1": 0.5,
+          "API1~WEB1": 0.5,
+          "API1~DB1": 0.40625000000000006,
+          "API1~EXT2": 0.5,
+          "API1~AUTH1": 0.15625
+        },
+        "transit": {
+          "WEB1": 0.44921875,
+          "API1": 0.61328125
+        },
+        "dest": {
+          "DB1": 0.40625000000000006,
+          "AUTH1": 0.15625,
+          "API1": 0.33593750000000006,
+          "WEB1": 0.1015625
+        },
+        "avgHops": 2.0625,
+        "maxHops": 3,
+        "avgDistance": 755.5625000000001,
+        "detour": 1.0578616941529235,
+        "west": 0.05078125,
+        "cycles": 0,
+        "unused": 0
+      },
+      "space": {
+        "shared": 0,
+        "bent": 1,
+        "elbows": 1,
+        "doubleTurns": 0,
+        "panels": 5
+      },
+      "children": [
+        "r.2.1",
+        "r.2.2",
+        "r.2.3"
+      ],
+      "diagnostics": {
+        "evaluated": 300,
+        "tries": 7,
+        "accepted": 6,
+        "geometryRejected": 1,
+        "counts": {
+          "blocked": 168,
+          "order": 1
+        },
+        "sample": {
+          "blocked": "Attach WEB1 to API1. With WEB1 in B2, API1~AUTH1 has no clear route.",
+          "order": "Insert WEB1 between API1 and AUTH1. Add EXT2 at WEB1. WEB1 at A1."
+        },
+        "wantIngress": true,
+        "wantCycle": false,
+        "score": {
+          "value": 10.456484375,
+          "functional": 11.156484375,
+          "continuity": 0.7,
+          "moves": 0,
+          "rewire": 1,
+          "flow": 0.208203125,
+          "pos": 4.45,
+          "wire": 1.9900000000000002
+        },
+        "role": {
+          "score": 1.65,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": []
+        },
+        "rankScore": 15.713157751553469,
+        "spatialCost": 0.81976,
+        "pass": "local",
+        "extra": 1,
+        "alternative": {
+          "detail": "Insert WEB1 between API1 and AUTH1. Add EXT2 at WEB1.",
+          "shared": 1,
+          "bent": 1,
+          "moves": 0,
+          "score": 15.38143914584864,
+          "slot": "A3"
+        }
+      },
+      "explanation": "EXT1 lands on WEB1. 45% of the route mix passes through it.",
+      "validation": [],
+      "expanded": true,
+      "rejected": [],
+      "selection": "review"
+    },
+    {
+      "id": "r.2.1",
+      "parent": "r.2",
+      "depth": 5,
+      "type": "JOBS",
+      "label": "+ JOBS1",
+      "kind": "Service leaf",
+      "reason": "Attach JOBS1 to WEB1.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 5
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        },
+        {
+          "id": "JOBS1",
+          "type": "JOBS",
+          "slot": 6
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~DB1",
+          "a": "API1",
+          "b": "DB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~EXT2",
+          "a": "API1",
+          "b": "EXT2",
+          "style": "elbow",
+          "turns": 1,
+          "length": 931,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              140
+            ],
+            [
+              59,
+              140
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "R",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            439,
+            595,
+            573
+          ],
+          "path": [
+            [
+              624,
+              506
+            ],
+            [
+              436,
+              506
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~WEB1",
+          "a": "JOBS1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            275,
+            622,
+            405,
+            756
+          ],
+          "path": [
+            [
+              340,
+              776
+            ],
+            [
+              340,
+              602
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "JOBS1"
+        ],
+        "moved": [],
+        "addedEdges": [
+          "JOBS1~WEB1"
+        ],
+        "removedEdges": [],
+        "redrawn": []
+      },
+      "stats": {
+        "routes": [
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.75,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.75,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "AUTH1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "AUTH1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 1105
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 931
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.315,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.315,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 931
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.135,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.135,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 931
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.12,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.12,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1293
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.18,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.18,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1293
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.125,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.125,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.195,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.195,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1293
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1293
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.075,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.075,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.05,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.05,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1119
+          }
+        ],
+        "missing": [],
+        "policies": {},
+        "edgeUse": {
+          "EXT1~WEB1": 0.5,
+          "API1~WEB1": 0.5,
+          "API1~DB1": 0.3125,
+          "API1~EXT2": 0.5,
+          "API1~AUTH1": 0.15625,
+          "JOBS1~WEB1": 0.1328125
+        },
+        "transit": {
+          "WEB1": 0.515625,
+          "API1": 0.5859375
+        },
+        "dest": {
+          "DB1": 0.3125,
+          "AUTH1": 0.15625,
+          "API1": 0.29687500000000006,
+          "JOBS1": 0.1328125,
+          "WEB1": 0.1015625
+        },
+        "avgHops": 2.1015625,
+        "maxHops": 3,
+        "avgDistance": 761.0468750000001,
+        "detour": 1.1067181801161377,
+        "west": 0.1171875,
+        "cycles": 0,
+        "unused": 0
+      },
+      "space": {
+        "shared": 0,
+        "bent": 1,
+        "elbows": 1,
+        "doubleTurns": 0,
+        "panels": 6
+      },
+      "children": [
+        "r.2.1.1",
+        "r.2.1.2",
+        "r.2.1.3"
+      ],
+      "diagnostics": {
+        "evaluated": 209,
+        "tries": 10,
+        "accepted": 7,
+        "geometryRejected": 3,
+        "counts": {
+          "blocked": 106,
+          "overlap": 3
+        },
+        "sample": {
+          "blocked": "Attach JOBS1 to API1. With JOBS1 in A1, API1~EXT2 has no clear route.",
+          "overlap": "Attach JOBS1 to WEB1. JOBS1 at B1."
+        },
+        "wantIngress": false,
+        "wantCycle": false,
+        "score": {
+          "value": 11.4375,
+          "functional": 11.4375,
+          "continuity": 0,
+          "moves": 0,
+          "rewire": 0,
+          "flow": 0.48046875,
+          "pos": 4.87,
+          "wire": 2.22
+        },
+        "role": {
+          "score": 0.35,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": []
+        },
+        "rankScore": 11.283782491658254,
+        "spatialCost": 0.8824,
+        "pass": "local",
+        "extra": 0,
+        "alternative": {
+          "detail": "Insert JOBS1 between API1 and EXT2.",
+          "shared": 0,
+          "bent": 0,
+          "moves": 0,
+          "score": 10.990628829065376,
+          "slot": "B1"
+        }
+      },
+      "explanation": "13% of modeled traffic ends at JOBS1. It carries no through traffic. All prior positions and connections are retained.",
+      "validation": [],
+      "expanded": true,
+      "rejected": [],
+      "selection": "review"
+    },
+    {
+      "id": "r.2.1.2",
+      "parent": "r.2.1",
+      "depth": 6,
+      "type": "CACHE",
+      "label": "+ CACHE1",
+      "kind": "Service leaf",
+      "reason": "Attach CACHE1 to API1.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 5
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        },
+        {
+          "id": "JOBS1",
+          "type": "JOBS",
+          "slot": 6
+        },
+        {
+          "id": "CACHE1",
+          "type": "CACHE",
+          "slot": 1
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~CACHE1",
+          "a": "API1",
+          "b": "CACHE1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              236
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~DB1",
+          "a": "API1",
+          "b": "DB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~EXT2",
+          "a": "API1",
+          "b": "EXT2",
+          "style": "horizontal Z",
+          "turns": 2,
+          "length": 883,
+          "panel": [
+            88,
+            73,
+            218,
+            207
+          ],
+          "path": [
+            [
+              624,
+              458
+            ],
+            [
+              530,
+              458
+            ],
+            [
+              530,
+              140
+            ],
+            [
+              59,
+              140
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            509,
+            595,
+            643
+          ],
+          "path": [
+            [
+              624,
+              554
+            ],
+            [
+              436,
+              554
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~WEB1",
+          "a": "JOBS1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            275,
+            622,
+            405,
+            756
+          ],
+          "path": [
+            [
+              340,
+              776
+            ],
+            [
+              340,
+              602
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "CACHE1"
+        ],
+        "moved": [],
+        "addedEdges": [
+          "API1~CACHE1"
+        ],
+        "removedEdges": [],
+        "redrawn": [
+          "API1~EXT2",
+          "API1~WEB1"
+        ]
+      },
+      "stats": {
+        "routes": [
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "CACHE1",
+            "weight": 0.75,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 547
+          },
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "CACHE1",
+            "weight": 0.75,
+            "path": [
+              "EXT2",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 1057
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "AUTH1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "AUTH1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 1057
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.315,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.315,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.135,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.135,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.12,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.12,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.18,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.18,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.125,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.125,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.195,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.195,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.075,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.075,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.05,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.05,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          }
+        ],
+        "missing": [],
+        "policies": {
+          "lookup": "CACHE1"
+        },
+        "edgeUse": {
+          "EXT1~WEB1": 0.5,
+          "API1~WEB1": 0.5,
+          "API1~CACHE1": 0.23437500000000003,
+          "API1~EXT2": 0.5,
+          "API1~AUTH1": 0.15625,
+          "JOBS1~WEB1": 0.1328125,
+          "API1~DB1": 0.078125
+        },
+        "transit": {
+          "WEB1": 0.515625,
+          "API1": 0.5859375
+        },
+        "dest": {
+          "CACHE1": 0.23437500000000003,
+          "AUTH1": 0.15625,
+          "API1": 0.29687500000000006,
+          "JOBS1": 0.1328125,
+          "DB1": 0.078125,
+          "WEB1": 0.1015625
+        },
+        "avgHops": 2.1015625,
+        "maxHops": 3,
+        "avgDistance": 733.765625,
+        "detour": 1.2326818365038028,
+        "west": 0.1171875,
+        "cycles": 0,
+        "unused": 0
+      },
+      "space": {
+        "shared": 1,
+        "bent": 1,
+        "elbows": 0,
+        "doubleTurns": 1,
+        "panels": 7
+      },
+      "children": [
+        "r.2.1.2.1",
+        "r.2.1.2.2",
+        "r.2.1.2.3"
+      ],
+      "diagnostics": {
+        "evaluated": 59,
+        "tries": 16,
+        "accepted": 9,
+        "geometryRejected": 7,
+        "counts": {
+          "blocked": 53,
+          "overlap": 7
+        },
+        "sample": {
+          "blocked": "Attach CACHE1 to API1. With CACHE1 in A1, API1~EXT2 has no clear route.",
+          "overlap": "Attach CACHE1 to WEB1. CACHE1 at B1."
+        },
+        "wantIngress": false,
+        "wantCycle": false,
+        "score": {
+          "value": 11.823906250000002,
+          "functional": 11.823906250000002,
+          "continuity": 0,
+          "moves": 0,
+          "rewire": 0,
+          "flow": 0.7265625,
+          "pos": 5.72,
+          "wire": 2.45
+        },
+        "role": {
+          "score": 0,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": []
+        },
+        "rankScore": 10.40493138067961,
+        "spatialCost": 1.6577600000000001,
+        "pass": "local",
+        "extra": 0,
+        "alternative": {
+          "detail": "Attach CACHE1 to API1.",
+          "shared": 1,
+          "bent": 2,
+          "moves": 0,
+          "score": 10.261878792953269,
+          "slot": "C3"
+        }
+      },
+      "explanation": "The sample lookup READ policy sends 23% of traffic to CACHE1. All prior positions and connections are retained.",
+      "validation": [],
+      "expanded": true,
+      "rejected": [],
+      "selection": "review"
+    },
+    {
+      "id": "r.2.1.2.1",
+      "parent": "r.2.1.2",
+      "depth": 7,
+      "type": "FILES",
+      "label": "+ FILES1",
+      "kind": "Service leaf",
+      "reason": "Attach FILES1 to AUTH1.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 5
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        },
+        {
+          "id": "JOBS1",
+          "type": "JOBS",
+          "slot": 6
+        },
+        {
+          "id": "CACHE1",
+          "type": "CACHE",
+          "slot": 1
+        },
+        {
+          "id": "FILES1",
+          "type": "FILES",
+          "slot": 8
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~CACHE1",
+          "a": "API1",
+          "b": "CACHE1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              236
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~DB1",
+          "a": "API1",
+          "b": "DB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~EXT2",
+          "a": "API1",
+          "b": "EXT2",
+          "style": "horizontal Z",
+          "turns": 2,
+          "length": 883,
+          "panel": [
+            88,
+            73,
+            218,
+            207
+          ],
+          "path": [
+            [
+              624,
+              458
+            ],
+            [
+              530,
+              458
+            ],
+            [
+              530,
+              140
+            ],
+            [
+              59,
+              140
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            509,
+            595,
+            643
+          ],
+          "path": [
+            [
+              624,
+              554
+            ],
+            [
+              436,
+              554
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "AUTH1~FILES1",
+          "a": "AUTH1",
+          "b": "FILES1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            805,
+            975,
+            939
+          ],
+          "path": [
+            [
+              816,
+              872
+            ],
+            [
+              1004,
+              872
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~WEB1",
+          "a": "JOBS1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            275,
+            622,
+            405,
+            756
+          ],
+          "path": [
+            [
+              340,
+              776
+            ],
+            [
+              340,
+              602
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "FILES1"
+        ],
+        "moved": [],
+        "addedEdges": [
+          "AUTH1~FILES1"
+        ],
+        "removedEdges": [],
+        "redrawn": []
+      },
+      "stats": {
+        "routes": [
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "CACHE1",
+            "weight": 0.75,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 547
+          },
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "CACHE1",
+            "weight": 0.75,
+            "path": [
+              "EXT2",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 1057
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "AUTH1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "AUTH1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 1057
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.315,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.315,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.135,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.135,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.12,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.12,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.18,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.18,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.125,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.125,
+            "path": [
+              "EXT2",
+              "API1",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.195,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.195,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.0625,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "FILES1",
+            "weight": 0.075,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "FILES1",
+            "weight": 0.075,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "FILES1",
+            "weight": 0.05,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "FILES1",
+            "weight": 0.05,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 1245
+          }
+        ],
+        "missing": [],
+        "policies": {
+          "lookup": "CACHE1"
+        },
+        "edgeUse": {
+          "EXT1~WEB1": 0.5,
+          "API1~WEB1": 0.5,
+          "API1~CACHE1": 0.23437500000000003,
+          "API1~EXT2": 0.5,
+          "API1~AUTH1": 0.1953125,
+          "JOBS1~WEB1": 0.1328125,
+          "API1~DB1": 0.0390625,
+          "AUTH1~FILES1": 0.0390625
+        },
+        "transit": {
+          "WEB1": 0.515625,
+          "API1": 0.5859375,
+          "AUTH1": 0.0390625
+        },
+        "dest": {
+          "CACHE1": 0.23437500000000003,
+          "AUTH1": 0.15625,
+          "API1": 0.29687500000000006,
+          "JOBS1": 0.1328125,
+          "DB1": 0.0390625,
+          "WEB1": 0.1015625,
+          "FILES1": 0.0390625
+        },
+        "avgHops": 2.140625,
+        "maxHops": 4,
+        "avgDistance": 740.5625,
+        "detour": 1.2326818365038028,
+        "west": 0.1171875,
+        "cycles": 0,
+        "unused": 0
+      },
+      "space": {
+        "shared": 1,
+        "bent": 1,
+        "elbows": 0,
+        "doubleTurns": 1,
+        "panels": 8
+      },
+      "children": [
+        "r.2.1.2.1.1",
+        "r.2.1.2.1.2",
+        "r.2.1.2.1.3"
+      ],
+      "diagnostics": {
+        "evaluated": 87,
+        "tries": 19,
+        "accepted": 9,
+        "geometryRejected": 10,
+        "counts": {
+          "blocked": 165,
+          "overlap": 10
+        },
+        "sample": {
+          "blocked": "Attach FILES1 to API1. With FILES1 in A1, API1~EXT2 has no clear route.",
+          "overlap": "Attach FILES1 to WEB1. FILES1 at C3."
+        },
+        "wantIngress": false,
+        "wantCycle": false,
+        "score": {
+          "value": 11.165625,
+          "functional": 11.165625,
+          "continuity": 0,
+          "moves": 0,
+          "rewire": 0,
+          "flow": 0.7265625,
+          "pos": 6.779999999999999,
+          "wire": 2.68
+        },
+        "role": {
+          "score": 0,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": []
+        },
+        "rankScore": 10.000712461054736,
+        "spatialCost": 1.44544,
+        "pass": "local",
+        "extra": 0,
+        "alternative": {
+          "detail": "Attach FILES1 to JOBS1.",
+          "shared": 2,
+          "bent": 2,
+          "moves": 1,
+          "score": 9.703559848892464,
+          "slot": "B3"
+        }
+      },
+      "explanation": "4% of modeled traffic ends at FILES1. It carries no through traffic. All prior positions and connections are retained.",
+      "validation": [],
+      "expanded": true,
+      "rejected": [],
+      "selection": "review"
+    },
+    {
+      "id": "r.2.1.2.1.1",
+      "parent": "r.2.1.2.1",
+      "depth": 8,
+      "type": "JOBS",
+      "label": "+ JOBS2",
+      "kind": "Transit insertion",
+      "reason": "Insert JOBS2 between API1 and DB1. Add EXT3 at JOBS1.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 2
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        },
+        {
+          "id": "JOBS1",
+          "type": "JOBS",
+          "slot": 6
+        },
+        {
+          "id": "CACHE1",
+          "type": "CACHE",
+          "slot": 1
+        },
+        {
+          "id": "FILES1",
+          "type": "FILES",
+          "slot": 8
+        },
+        {
+          "id": "JOBS2",
+          "type": "JOBS",
+          "slot": 5
+        },
+        {
+          "id": "EXT3",
+          "type": "EXT",
+          "slot": 11
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~CACHE1",
+          "a": "API1",
+          "b": "CACHE1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              236
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~EXT2",
+          "a": "API1",
+          "b": "EXT2",
+          "style": "horizontal Z",
+          "turns": 2,
+          "length": 883,
+          "panel": [
+            88,
+            73,
+            218,
+            207
+          ],
+          "path": [
+            [
+              624,
+              458
+            ],
+            [
+              530,
+              458
+            ],
+            [
+              530,
+              140
+            ],
+            [
+              59,
+              140
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "API1~JOBS2",
+          "a": "API1",
+          "b": "JOBS2",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            509,
+            595,
+            643
+          ],
+          "path": [
+            [
+              624,
+              554
+            ],
+            [
+              436,
+              554
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "AUTH1~FILES1",
+          "a": "AUTH1",
+          "b": "FILES1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            805,
+            975,
+            939
+          ],
+          "path": [
+            [
+              816,
+              872
+            ],
+            [
+              1004,
+              872
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "DB1~JOBS2",
+          "a": "DB1",
+          "b": "JOBS2",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            1035,
+            256,
+            1165,
+            390
+          ],
+          "path": [
+            [
+              1100,
+              236
+            ],
+            [
+              1100,
+              410
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT3~JOBS1",
+          "a": "EXT3",
+          "b": "JOBS1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            805,
+            216.5,
+            939
+          ],
+          "path": [
+            [
+              59,
+              872
+            ],
+            [
+              244,
+              872
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~WEB1",
+          "a": "JOBS1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            275,
+            622,
+            405,
+            756
+          ],
+          "path": [
+            [
+              340,
+              776
+            ],
+            [
+              340,
+              602
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "JOBS2",
+          "EXT3"
+        ],
+        "moved": [
+          {
+            "id": "DB1",
+            "from": 5,
+            "to": 2
+          }
+        ],
+        "addedEdges": [
+          "API1~JOBS2",
+          "DB1~JOBS2",
+          "EXT3~JOBS1"
+        ],
+        "removedEdges": [
+          "API1~DB1"
+        ],
+        "redrawn": []
+      },
+      "stats": {
+        "routes": [
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "CACHE1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 547
+          },
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "CACHE1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 1057
+          },
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "CACHE1",
+            "weight": 0.5,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 721
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "AUTH1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "AUTH1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 1057
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "AUTH1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 721
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "API1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.21,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.21,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "API1",
+            "weight": 0.21,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.09000000000000001,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.09000000000000001,
+            "path": [
+              "EXT2",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 883
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "API1",
+            "weight": 0.09000000000000001,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.04,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "JOBS2",
+            "weight": 0.04,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.04,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "JOBS2",
+            "weight": 0.04,
+            "path": [
+              "EXT2",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "JOBS1",
+            "weight": 0.04,
+            "path": [
+              "EXT3",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "JOBS2",
+            "weight": 0.04,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.06,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS2",
+            "weight": 0.06,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.06,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS2",
+            "weight": 0.06,
+            "path": [
+              "EXT2",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "JOBS1",
+            "weight": 0.06,
+            "path": [
+              "EXT3",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "JOBS2",
+            "weight": 0.06,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "DB1",
+            "weight": 0.08333333333333333,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "DB1",
+            "weight": 0.08333333333333333,
+            "path": [
+              "EXT2",
+              "API1",
+              "JOBS2",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "DB1",
+            "weight": 0.08333333333333333,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2",
+              "DB1"
+            ],
+            "cache": false,
+            "distance": 909
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.08666666666666667,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.08666666666666667,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "WEB1",
+            "weight": 0.08666666666666667,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT2",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT3",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT2",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT2",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 1071
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT3",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "FILES1",
+            "weight": 0.049999999999999996,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "FILES1",
+            "weight": 0.049999999999999996,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "FILES1",
+            "weight": 0.049999999999999996,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 909
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "FILES1",
+            "weight": 0.03333333333333333,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "FILES1",
+            "weight": 0.03333333333333333,
+            "path": [
+              "EXT2",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 1245
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "FILES1",
+            "weight": 0.03333333333333333,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 909
+          }
+        ],
+        "missing": [],
+        "policies": {
+          "lookup": "CACHE1"
+        },
+        "edgeUse": {
+          "EXT1~WEB1": 0.33333333333333354,
+          "API1~WEB1": 0.6106770833333344,
+          "API1~CACHE1": 0.23437500000000025,
+          "API1~EXT2": 0.33333333333333354,
+          "EXT3~JOBS1": 0.33333333333333354,
+          "JOBS1~WEB1": 0.3554687500000002,
+          "API1~AUTH1": 0.1953125000000002,
+          "API1~JOBS2": 0.10546875000000014,
+          "DB1~JOBS2": 0.03906250000000004,
+          "AUTH1~FILES1": 0.03906250000000004
+        },
+        "transit": {
+          "WEB1": 0.5989583333333344,
+          "API1": 0.5911458333333345,
+          "JOBS1": 0.3111979166666669,
+          "JOBS2": 0.03906250000000004,
+          "AUTH1": 0.03906250000000004
+        },
+        "dest": {
+          "CACHE1": 0.23437500000000025,
+          "AUTH1": 0.15625000000000017,
+          "API1": 0.29687500000000033,
+          "JOBS1": 0.06640625000000007,
+          "JOBS2": 0.06640625000000007,
+          "DB1": 0.03906250000000004,
+          "WEB1": 0.10156250000000008,
+          "FILES1": 0.03906250000000004
+        },
+        "avgHops": 2.579427083333336,
+        "maxHops": 5,
+        "avgDistance": 703.0598958333337,
+        "detour": 1.212786117297262,
+        "west": 0.05598958333333339,
+        "cycles": 0,
+        "unused": 0
+      },
+      "space": {
+        "shared": 1,
+        "bent": 1,
+        "elbows": 0,
+        "doubleTurns": 1,
+        "panels": 10
+      },
+      "children": [
+        "r.2.1.2.1.1.1",
+        "r.2.1.2.1.1.2",
+        "r.2.1.2.1.1.3"
+      ],
+      "diagnostics": {
+        "evaluated": 87,
+        "tries": 19,
+        "accepted": 8,
+        "geometryRejected": 11,
+        "counts": {
+          "blocked": 359,
+          "overlap": 10,
+          "both": 1
+        },
+        "sample": {
+          "blocked": "Attach JOBS2 to API1. With JOBS2 in A1, API1~EXT2 has no clear route.",
+          "overlap": "Attach JOBS2 to WEB1. Add EXT3 at JOBS1. JOBS2 at C1.",
+          "both": "Insert JOBS2 between AUTH1 and FILES1. Add EXT3 at JOBS1. JOBS2 at C2."
+        },
+        "wantIngress": true,
+        "wantCycle": false,
+        "score": {
+          "value": 10.511562499999997,
+          "functional": 11.661562499999997,
+          "continuity": 1.15,
+          "moves": 1,
+          "rewire": 1,
+          "flow": 0.5576822916666672,
+          "pos": 7.199999999999999,
+          "wire": 3.14
+        },
+        "role": {
+          "score": -0.36276041666666736,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": []
+        },
+        "rankScore": 13.736093396010817,
+        "spatialCost": 1.57468,
+        "pass": "local",
+        "extra": 1,
+        "alternative": {
+          "detail": "Insert JOBS2 between API1 and DB1. Add EXT3 at JOBS1.",
+          "shared": 1,
+          "bent": 2,
+          "moves": 0,
+          "score": 13.46042687440456,
+          "slot": "C1"
+        }
+      },
+      "explanation": "7% of modeled traffic ends at JOBS2. 4% passes through it. 1 existing node moves to make room.",
+      "validation": [],
+      "expanded": true,
+      "rejected": [
+        {
+          "type": "CACHE",
+          "reason": "No fit in this search. A card occupies the direct corridor or turn.",
+          "example": "Attach CACHE2 to API1. With CACHE2 in A1, API1~EXT2 has no clear route.",
+          "evaluated": 93,
+          "tries": 89,
+          "accepted": 0,
+          "geometryRejected": 89,
+          "counts": {
+            "blocked": 1777,
+            "both": 30,
+            "third": 39,
+            "overlap": 20
+          },
+          "sample": {
+            "blocked": "Attach CACHE2 to API1. With CACHE2 in A1, API1~EXT2 has no clear route.",
+            "both": "Attach CACHE2 to WEB1. CACHE2 at B2.",
+            "third": "Attach CACHE2 to API1. CACHE2 at B2.",
+            "overlap": "Attach CACHE2 to WEB1. CACHE2 at C1."
+          },
+          "wantIngress": false,
+          "wantCycle": false
+        }
+      ],
+      "selection": "preview"
+    },
+    {
+      "id": "r.2.1.2.1.1.1",
+      "parent": "r.2.1.2.1.1",
+      "depth": 9,
+      "type": "RPT",
+      "label": "+ RPT1",
+      "kind": "Transit insertion",
+      "reason": "Insert RPT1 between API1 and EXT2.",
+      "nodes": [
+        {
+          "id": "API1",
+          "type": "API",
+          "slot": 4
+        },
+        {
+          "id": "DB1",
+          "type": "DB",
+          "slot": 2
+        },
+        {
+          "id": "AUTH1",
+          "type": "AUTH",
+          "slot": 7
+        },
+        {
+          "id": "EXT1",
+          "type": "EXT",
+          "slot": 10
+        },
+        {
+          "id": "WEB1",
+          "type": "WEB",
+          "slot": 3
+        },
+        {
+          "id": "EXT2",
+          "type": "EXT",
+          "slot": 9
+        },
+        {
+          "id": "JOBS1",
+          "type": "JOBS",
+          "slot": 6
+        },
+        {
+          "id": "CACHE1",
+          "type": "CACHE",
+          "slot": 1
+        },
+        {
+          "id": "FILES1",
+          "type": "FILES",
+          "slot": 8
+        },
+        {
+          "id": "JOBS2",
+          "type": "JOBS",
+          "slot": 5
+        },
+        {
+          "id": "EXT3",
+          "type": "EXT",
+          "slot": 11
+        },
+        {
+          "id": "RPT1",
+          "type": "RPT",
+          "slot": 0
+        }
+      ],
+      "edges": [
+        {
+          "id": "API1~AUTH1",
+          "a": "API1",
+          "b": "AUTH1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            622,
+            785,
+            756
+          ],
+          "path": [
+            [
+              720,
+              602
+            ],
+            [
+              720,
+              776
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~CACHE1",
+          "a": "API1",
+          "b": "CACHE1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            655,
+            256,
+            785,
+            390
+          ],
+          "path": [
+            [
+              720,
+              410
+            ],
+            [
+              720,
+              236
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~JOBS2",
+          "a": "API1",
+          "b": "JOBS2",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            439,
+            975,
+            573
+          ],
+          "path": [
+            [
+              816,
+              506
+            ],
+            [
+              1004,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "API1~RPT1",
+          "a": "API1",
+          "b": "RPT1",
+          "style": "horizontal Z",
+          "turns": 2,
+          "length": 506,
+          "panel": [
+            465,
+            73,
+            595,
+            207
+          ],
+          "path": [
+            [
+              624,
+              458
+            ],
+            [
+              530,
+              458
+            ],
+            [
+              530,
+              140
+            ],
+            [
+              436,
+              140
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "API1~WEB1",
+          "a": "API1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            465,
+            509,
+            595,
+            643
+          ],
+          "path": [
+            [
+              624,
+              554
+            ],
+            [
+              436,
+              554
+            ]
+          ],
+          "faceA": "L",
+          "faceB": "R",
+          "sharedA": true,
+          "sharedB": false
+        },
+        {
+          "id": "AUTH1~FILES1",
+          "a": "AUTH1",
+          "b": "FILES1",
+          "style": "straight",
+          "turns": 0,
+          "length": 188,
+          "panel": [
+            845,
+            805,
+            975,
+            939
+          ],
+          "path": [
+            [
+              816,
+              872
+            ],
+            [
+              1004,
+              872
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "DB1~JOBS2",
+          "a": "DB1",
+          "b": "JOBS2",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            1035,
+            256,
+            1165,
+            390
+          ],
+          "path": [
+            [
+              1100,
+              236
+            ],
+            [
+              1100,
+              410
+            ]
+          ],
+          "faceA": "D",
+          "faceB": "U",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT1~WEB1",
+          "a": "EXT1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            439,
+            216.5,
+            573
+          ],
+          "path": [
+            [
+              59,
+              506
+            ],
+            [
+              244,
+              506
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT2~RPT1",
+          "a": "EXT2",
+          "b": "RPT1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            73,
+            216.5,
+            207
+          ],
+          "path": [
+            [
+              59,
+              140
+            ],
+            [
+              244,
+              140
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "EXT3~JOBS1",
+          "a": "EXT3",
+          "b": "JOBS1",
+          "style": "straight",
+          "turns": 0,
+          "length": 185,
+          "panel": [
+            86.5,
+            805,
+            216.5,
+            939
+          ],
+          "path": [
+            [
+              59,
+              872
+            ],
+            [
+              244,
+              872
+            ]
+          ],
+          "faceA": "R",
+          "faceB": "L",
+          "sharedA": false,
+          "sharedB": false
+        },
+        {
+          "id": "JOBS1~WEB1",
+          "a": "JOBS1",
+          "b": "WEB1",
+          "style": "straight",
+          "turns": 0,
+          "length": 174,
+          "panel": [
+            275,
+            622,
+            405,
+            756
+          ],
+          "path": [
+            [
+              340,
+              776
+            ],
+            [
+              340,
+              602
+            ]
+          ],
+          "faceA": "U",
+          "faceB": "D",
+          "sharedA": false,
+          "sharedB": false
+        }
+      ],
+      "changes": {
+        "addedNodes": [
+          "RPT1"
+        ],
+        "moved": [],
+        "addedEdges": [
+          "API1~RPT1",
+          "EXT2~RPT1"
+        ],
+        "removedEdges": [
+          "API1~EXT2"
+        ],
+        "redrawn": []
+      },
+      "stats": {
+        "routes": [
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "CACHE1",
+            "weight": 0.5,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 547
+          },
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "CACHE1",
+            "weight": 0.5,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 865
+          },
+          {
+            "purpose": "lookup",
+            "name": "Product lookup",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "CACHE1",
+            "weight": 0.5,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "CACHE1"
+            ],
+            "cache": true,
+            "distance": 721
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "AUTH1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "AUTH1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 865
+          },
+          {
+            "purpose": "login",
+            "name": "Customer authentication",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "AUTH1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "AUTH1"
+            ],
+            "cache": false,
+            "distance": 721
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 691
+          },
+          {
+            "purpose": "pricing",
+            "name": "Cart pricing",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "API1",
+            "weight": 0.3333333333333333,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.21,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.21,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 691
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "API1",
+            "weight": 0.21,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "API1",
+            "weight": 0.09000000000000001,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 373
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "API1",
+            "weight": 0.09000000000000001,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 691
+          },
+          {
+            "purpose": "checkout",
+            "name": "Checkout",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "API1",
+            "weight": 0.09000000000000001,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1"
+            ],
+            "cache": false,
+            "distance": 547
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.04,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "JOBS2",
+            "weight": 0.04,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.04,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1053
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "JOBS2",
+            "weight": 0.04,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 879
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "JOBS1",
+            "weight": 0.04,
+            "path": [
+              "EXT3",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "JOBS2",
+            "weight": 0.04,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.06,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS2",
+            "weight": 0.06,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.06,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1053
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS2",
+            "weight": 0.06,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 879
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "JOBS1",
+            "weight": 0.06,
+            "path": [
+              "EXT3",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "inventory",
+            "name": "Inventory reconciliation",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "JOBS2",
+            "weight": 0.06,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "RPT1",
+            "weight": 0.08333333333333333,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "RPT1"
+            ],
+            "cache": false,
+            "distance": 879
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "RPT1",
+            "weight": 0.08333333333333333,
+            "path": [
+              "EXT2",
+              "RPT1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "export",
+            "name": "Sales export",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "RPT1",
+            "weight": 0.08333333333333333,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "RPT1"
+            ],
+            "cache": false,
+            "distance": 1053
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 879
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "WEB1",
+            "weight": 0.13,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "WEB1",
+            "weight": 0.08666666666666667,
+            "path": [
+              "EXT1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "WEB1",
+            "weight": 0.08666666666666667,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 879
+          },
+          {
+            "purpose": "storefront",
+            "name": "Storefront †",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "WEB1",
+            "weight": 0.08666666666666667,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1053
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 879
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT3",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 359
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT1",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 561
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "WEB1",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 1053
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT2",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 879
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "JOBS1",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT3",
+              "JOBS1"
+            ],
+            "cache": false,
+            "distance": 185
+          },
+          {
+            "purpose": "dispatch",
+            "name": "Queue dispatch †",
+            "op": "EXECUTE",
+            "origin": "EXT3",
+            "target": "JOBS2",
+            "weight": 0.020833333333333332,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "JOBS2"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT1",
+            "target": "FILES1",
+            "weight": 0.049999999999999996,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT2",
+            "target": "FILES1",
+            "weight": 0.049999999999999996,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 1053
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "WRITE",
+            "origin": "EXT3",
+            "target": "FILES1",
+            "weight": 0.049999999999999996,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 909
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT1",
+            "target": "FILES1",
+            "weight": 0.03333333333333333,
+            "path": [
+              "EXT1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 735
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT2",
+            "target": "FILES1",
+            "weight": 0.03333333333333333,
+            "path": [
+              "EXT2",
+              "RPT1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 1053
+          },
+          {
+            "purpose": "archive",
+            "name": "File archive †",
+            "op": "READ",
+            "origin": "EXT3",
+            "target": "FILES1",
+            "weight": 0.03333333333333333,
+            "path": [
+              "EXT3",
+              "JOBS1",
+              "WEB1",
+              "API1",
+              "AUTH1",
+              "FILES1"
+            ],
+            "cache": false,
+            "distance": 909
+          }
+        ],
+        "missing": [],
+        "policies": {
+          "lookup": "CACHE1"
+        },
+        "edgeUse": {
+          "EXT1~WEB1": 0.33333333333333354,
+          "API1~WEB1": 0.6106770833333344,
+          "API1~CACHE1": 0.23437500000000025,
+          "EXT2~RPT1": 0.33333333333333354,
+          "API1~RPT1": 0.3463541666666669,
+          "EXT3~JOBS1": 0.33333333333333354,
+          "JOBS1~WEB1": 0.3554687500000002,
+          "API1~AUTH1": 0.1953125000000002,
+          "API1~JOBS2": 0.06640625000000007,
+          "AUTH1~FILES1": 0.03906250000000004
+        },
+        "transit": {
+          "WEB1": 0.5989583333333344,
+          "API1": 0.5781250000000011,
+          "RPT1": 0.32031250000000017,
+          "JOBS1": 0.3111979166666669,
+          "AUTH1": 0.03906250000000004
+        },
+        "dest": {
+          "CACHE1": 0.23437500000000025,
+          "AUTH1": 0.15625000000000017,
+          "API1": 0.29687500000000033,
+          "JOBS1": 0.06640625000000007,
+          "JOBS2": 0.06640625000000007,
+          "RPT1": 0.03906250000000004,
+          "WEB1": 0.10156250000000008,
+          "FILES1": 0.03906250000000004
+        },
+        "avgHops": 2.8476562500000036,
+        "maxHops": 5,
+        "avgDistance": 631.5078125000005,
+        "detour": 1.2282188817618582,
+        "west": 0.08203125000000011,
+        "cycles": 0,
+        "unused": 1
+      },
+      "space": {
+        "shared": 1,
+        "bent": 1,
+        "elbows": 0,
+        "doubleTurns": 1,
+        "panels": 11
+      },
+      "children": [],
+      "diagnostics": {
+        "evaluated": 17,
+        "tries": 10,
+        "accepted": 1,
+        "geometryRejected": 9,
+        "counts": {
+          "blocked": 153,
+          "both": 5,
+          "third": 3,
+          "overlap": 1
+        },
+        "sample": {
+          "blocked": "Attach RPT1 to API1. With RPT1 in A1, API1~EXT2 has no clear route.",
+          "both": "Attach RPT1 to JOBS1. Add alternate edge JOBS2–RPT1. RPT1 at B2.",
+          "third": "Attach RPT1 to API1. RPT1 at B2.",
+          "overlap": "Insert RPT1 between API1 and JOBS2. RPT1 at B2."
+        },
+        "wantIngress": false,
+        "wantCycle": true,
+        "score": {
+          "value": 8.165937499999993,
+          "functional": 8.865937499999992,
+          "continuity": 0.7,
+          "moves": 0,
+          "rewire": 1,
+          "flow": 0.6371093750000006,
+          "pos": 7.419999999999999,
+          "wire": 2.7600000000000002
+        },
+        "role": {
+          "score": -1.5686197916666678,
+          "blocked": false,
+          "weakAPI": false,
+          "comparisons": []
+        },
+        "rankScore": 5.391445440647084,
+        "spatialCost": 1.50556,
+        "pass": "local",
+        "extra": 0,
+        "alternative": null
+      },
+      "explanation": "EXT2 lands on RPT1. 32% of the route mix passes through it.",
+      "validation": [],
+      "selection": "preview"
+    }
+  ]
+}
