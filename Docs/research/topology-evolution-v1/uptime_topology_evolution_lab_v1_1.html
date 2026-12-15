@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Uptime / Topology Evolution Lab V1.1</title>
+<style>
+:root{color-scheme:dark;--bg:#10161b;--panel:#151e25;--panel2:#19242c;--line:#2b3b45;--ink:#e1e9e9;--muted:#93a6ae;--dim:#607680;--accent:#69cfb6;--amber:#e4b56c;--red:#e18b8b;--blue:#8caee2;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit;color:inherit}button,select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:5px;background:var(--panel2);padding:8px 11px}button{cursor:pointer;transition:border-color .12s,background .12s}button:hover,button:focus-visible{border-color:var(--accent)}button:disabled{opacity:.35;cursor:default}button.primary{background:#1a403b;border-color:#4c9d8c;color:#bdf6e7;font-weight:650}button.selected{border-color:var(--accent);background:#203831}button.small{font-size:12px;padding:5px 8px}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}a{color:var(--accent)}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.035em;font-weight:650}h2{font-size:16px;letter-spacing:-.015em}h3{font-size:13px}header{padding:21px 28px 17px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#111a20}.eyebrow{font:11px var(--mono);letter-spacing:.12em;color:var(--accent);text-transform:uppercase}.muted{color:var(--muted)}.tiny{font-size:11px}.mono{font-family:var(--mono)}.toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.toolbar label{font:11px var(--mono);color:var(--muted)}#seed{width:126px}.wrap{max-width:1800px;padding:18px 24px 36px;margin:auto}.progressline{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 16px}.progressbar{height:6px;background:#24333b;flex:1;min-width:100px;border-radius:5px;overflow:hidden}.progressbar span{display:block;height:100%;background:var(--accent);transition:width .2s}.tag{display:inline-block;font:11px var(--mono);padding:3px 6px;border-radius:3px;background:#22343b;color:#b3c4cb;border:1px solid #30444e}.tag.good{color:#a9e9d7;border-color:#3f7369;background:#203a35}.tag.warn{color:var(--amber);border-color:#715b3b;background:#362f24}.section{margin-bottom:17px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}.sectionhead .sub{color:var(--muted);font-size:12px;margin-left:8px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}.pad{padding:14px}.timeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.stage{padding:8px;min-width:0;display:flex;flex-direction:column;text-align:left;gap:4px;background:var(--panel);border-radius:7px;border:1px solid var(--line)}.stage.active{border-color:var(--accent);background:#1d302f}.stage.empty{opacity:.45;cursor:default}.stage .stage-num{font:11px var(--mono);color:var(--muted);display:flex;justify-content:space-between;align-items:center}.stage strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage svg{width:100%;display:block;aspect-ratio:1240/1012;max-height:99px}.mini-meta{color:var(--muted);font:10px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.choice{position:relative;background:var(--panel);padding:10px;display:flex;gap:12px;text-align:left;min-height:94px;align-items:center;min-width:0}.choice svg{width:110px;height:86px;flex-shrink:0}.choice .text{min-width:0;flex:1}.choice strong{display:block;font:650 16px var(--mono);color:var(--ink);margin-bottom:2px}.choice .meta{font-size:12px;color:var(--muted);margin:4px 0}.choice .detail{font:11px var(--mono);color:var(--muted)}.choice .pick{font-size:10px;font-family:var(--mono);text-transform:uppercase;color:var(--accent)}.main-grid{display:grid;grid-template-columns:minmax(0,2.7fr) minmax(270px,1fr);gap:12px}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}.board-wrap{background:var(--panel);min-width:0}.board-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:6px;border-bottom:1px solid var(--line)}.board-head b{font-size:13px}.board{background:#0e171d;position:relative;min-height:180px}.board svg{display:block;width:100%;height:auto;aspect-ratio:1240/1012}.board-footer{font:11px var(--mono);padding:8px 12px;color:var(--muted);border-top:1px solid var(--line)}.board-actions{padding:8px 12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:9px 12px;background:var(--panel)}.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.linekey{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}.inspector .sectionblock{padding:12px;border-bottom:1px solid var(--line)}.inspector .sectionblock:last-child{border:0}.inspector h3{margin-bottom:7px;font-family:var(--mono);font-weight:600;color:#c0d0d5}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.metric{background:#101a20;border:1px solid #24343d;border-radius:5px;padding:9px}.metric .v{font:600 21px var(--mono);color:var(--ink)}.metric .k{font-size:11px;color:var(--muted)}.delta-list{display:grid;gap:7px;margin-top:8px}.delta-list .label{color:var(--muted);font-size:11px}.delta-list .value{font:11px/1.6 var(--mono);overflow-wrap:anywhere}.goodtext{color:var(--accent)}.warntext{color:var(--amber)}.badtext{color:var(--red)}.route-controls{display:grid;grid-template-columns:1fr;gap:6px}.route-controls select{width:100%;min-width:0;font-size:12px}.route-chain{font:11px/1.8 var(--mono);overflow-wrap:anywhere;margin-top:8px;color:#bfe7fb}.tablewrap{overflow:auto;max-height:360px}table{border-collapse:collapse;width:100%;font-size:12px}th{text-align:left;font:11px var(--mono);color:var(--muted);font-weight:500;white-space:nowrap;background:#18242b;position:sticky;top:0;z-index:1}th,td{padding:8px 10px;border-bottom:1px solid #263640;vertical-align:middle}tr:last-child td{border:0}tr[data-route]{cursor:pointer}tr[data-route]:hover,tr.active{background:#233b3b}td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}td.route{font:11px/1.5 var(--mono);color:#b5c8cf;min-width:170px}.lowergrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px}.details-row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.scrollx{overflow:auto}.settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.slider{display:grid;grid-template-columns:1fr 55px;gap:4px;align-items:center}.slider input[type=range]{width:100%;accent-color:var(--accent)}.slider .lab{grid-column:1/-1;color:var(--muted);font-size:12px}.slider output{font:12px var(--mono);text-align:right}.settings-table th,.settings-table td{padding:4px;text-align:center;font-family:var(--mono)}.settings-table th:first-child,.settings-table td:first-child{text-align:left;padding-left:10px}.cellbtn{width:100%;min-width:33px;padding:6px 3px;border-radius:3px;font-size:10px}.cellbtn.off{background:#1a252c;color:#75878e}.cellbtn.low{background:#25413e;color:#b2c5bb}.cellbtn.on{background:#316959;color:#defff3}.settingtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.settingtabs h3{margin-bottom:4px}details.panel>summary{padding:12px 14px;cursor:pointer;font-weight:600}details.panel[open]>summary{border-bottom:1px solid var(--line)}.tree-stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-bottom:10px}.tree-stats div{padding:8px;text-align:center;background:#101a20;border-radius:4px;border:1px solid #293b43}.tree-stats b{font:600 17px var(--mono)}.tree-stats small{display:block;color:var(--muted);font-size:10px}.callout{padding:10px 12px;color:var(--muted);background:#101b20;border-left:3px solid #4b7c73;font-size:12px;border-radius:3px}.hidden{display:none!important}.empty-note{padding:18px;color:var(--muted)}.board-solo .compare{grid-template-columns:1fr}.board-solo #beforeWrap{display:none}.board-solo #afterWrap svg{max-height:680px}.footnote{color:var(--muted);font-size:12px;margin-top:12px}.danger{color:var(--red)}.badge{color:var(--accent);font-family:var(--mono);font-size:10px;letter-spacing:.06em}.filterrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.filterrow label{font-size:11px;color:var(--muted)}.route-table-head{padding:12px;border-bottom:1px solid var(--line)}.status{min-height:17px}.reason{font-size:13px;color:#cbd7d9}.nowrap{white-space:nowrap}
+@media(max-width:1100px){.main-grid{grid-template-columns:1fr}.inspector{display:grid;grid-template-columns:repeat(3,1fr)}.inspector .sectionblock{border-right:1px solid var(--line)}.choice svg{width:80px;height:70px}.lowergrid{grid-template-columns:1fr}.timeline{overflow-x:auto;grid-template-columns:repeat(7,minmax(112px,1fr))}.settingtabs{grid-template-columns:1fr}}
+@media(max-width:680px){header{padding:16px}.wrap{padding:12px}.choice-grid{grid-template-columns:1fr}.choice{min-height:65px}.choice svg{width:70px;height:55px}.inspector{grid-template-columns:1fr}.compare{grid-template-columns:1fr}.settings-grid{grid-template-columns:1fr}.tree-stats{grid-template-columns:repeat(4,1fr)}.stage svg{max-height:74px}.main-grid{gap:8px}}
+:root{--bg:#0a1116;--panel:#101d23;--panel2:#16272f;--line:#2b4048;--muted:#a0b6c0;--dim:#6e8893;--accent:#79e7c5;--ink:#ecf5f6;--amber:#efbe76;--red:#fb9996;--blue:#8ccaff;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{font-size:13px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.45}
+button,select,input[type=text]{border-radius:6px;padding:7px 11px}
+button{font-weight:550}
+button:disabled{opacity:.48}
+button.primary{color:#092820;background:var(--accent);border-color:#8ff5d7}
+button.primary:hover{background:#a2f4db}
+input[type=checkbox]{accent-color:var(--accent);vertical-align:-2px}
+button.small{font-size:12px;padding:5px 10px}
+header{display:block;padding:0;background:#101c22}
+.top,.wrap{max-width:1680px;margin:auto;padding:0 clamp(12px,2.3vw,40px)}
+.top,.brand,.heads,.toggleline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top{justify-content:space-between;padding-block:15px}
+.brand svg{flex-shrink:0}.brand h1{font-size:22px;line-height:1.25;letter-spacing:-.035em}
+.eyebrow{font-size:10px;letter-spacing:.16em;margin-bottom:3px}
+.eyebrow span{color:#628797}.control input{width:97px!important;font:14px var(--mono);color:#e2fcf6;background:var(--bg)}
+.progressline{height:auto;min-height:40px;gap:12px;margin:0 0 5px}
+.progressbar{height:4px;background:#19323b;min-width:50px}
+#buildStatus,#validStatus,#endStatus,.toolbar label,.mono,.tiny{font-family:var(--mono);font-size:11px}
+#buildStatus{color:var(--accent)}
+#buildStatus:before{content:"";display:inline-block;border-radius:50%;width:7px;height:7px;background:currentColor;margin-right:8px}
+#buildError{margin-bottom:10px;color:var(--red)}
+#validStatus{padding:0;border:0;background:none}#validStatus.good{color:#b1e6d7}#validStatus.warn{color:var(--red)}
+#settings{display:none}#settings[open]{display:block}details{scroll-margin-top:10px}
+#example{background:none;color:var(--accent);border-color:transparent}
+#example:hover{border-color:var(--line)}
+.section{margin-bottom:15px}.sectionhead{margin-bottom:7px;min-height:26px}
+h2{font-size:15px;font-weight:640}
+.heads{gap:10px}
+.stage{padding:8px 9px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;min-height:70px;position:relative;overflow:hidden;border-radius:6px}
+.stage .stage-num{display:block;font-weight:500;font-size:11px}.stage .set{display:grid;gap:2px;min-width:0}
+.stage strong{font:600 13px var(--mono);color:#d6e7ed}
+.stage.active,.choice.selected{background:linear-gradient(110deg,#163633,#112a2a);border-color:#66d8b6}
+.stage.active:before,.choice.selected:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent)}
+.stage.active .stage-num,.stage.active strong,.choice.selected strong,.stage .confirmed{color:var(--accent)}
+.stage.preview:not(.active){border-style:dashed;background:#0e1b20}
+.stage svg{width:clamp(44px,4.7vw,80px);height:56px;max-width:100%;max-height:56px}.stage.empty{opacity:.5}
+.mini-meta{font-size:10px;color:#8da5af}.timeline{gap:7px}
+.choice{padding:8px 13px;min-height:85px;gap:12px;border-radius:7px;overflow:hidden}
+.choice svg{width:96px;height:72px;background:#09191e;border:1px solid #28434a;border-radius:5px;padding:3px}
+.choice .pick{color:#a5bbc6;letter-spacing:.07em;display:flex;gap:8px;align-items:center}
+.choice.selected .pick{color:var(--accent)}.choice strong{font-size:16px}.choice .detail{line-height:1.55}
+.choice .titleline{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:4px 0 2px}
+.choice .type{font-size:11px;color:#bdd0da}
+.choice .shortcut{font:11px var(--mono);border:1px solid #41616a;min-width:19px;line-height:18px;text-align:center;border-radius:4px;position:absolute;top:10px;right:12px;color:#adc6d1}
+.choice.selected .shortcut{border-color:#5bb398;color:var(--accent)}
+.seg{background:#111e24;border:1px solid var(--line);border-radius:6px;display:flex;flex-wrap:wrap;gap:2px;padding:2px}
+.seg button{background:transparent;border:0;color:#a2b9c1;padding:4px 11px;font-weight:540;border-radius:4px}
+.seg button.selected{background:#254a45;color:#a3f6dc}.seg button:hover{background:#234047}
+.main-grid{grid-template-columns:minmax(0,1fr) clamp(265px,22vw,345px);align-items:start;gap:14px}
+.panel{border-radius:8px}
+.board-head,.board-footer{padding:9px 12px}
+.board-head b{font:600 13px var(--mono);letter-spacing:.025em}
+#afterTitle{color:var(--accent)}
+.board{background-color:#0a151b;background-image:radial-gradient(#264149 0.8px,transparent .95px);background-size:15px 15px;min-height:110px}
+.board svg{font-family:var(--mono)}
+.board [data-edge]{cursor:pointer}.board [data-edge]:hover{filter:brightness(1.24)}
+.board-footer{font-size:11px}.board-solo #afterWrap svg{max-height:calc(100vh - 175px);min-height:390px}
+.legend{font:11px/1.4 var(--mono);border-top:1px solid var(--line);gap:8px 16px}
+.legend .linekey{border-top-width:3px}.legend i{vertical-align:middle}
+.inspector{background:#101e24;display:flex;flex-direction:column}
+.inspector h3,.sectionlabel{font:600 11px var(--mono);text-transform:uppercase;color:#92c3c0;letter-spacing:.1em}
+.inspector .sectionblock{padding:13px;min-width:0}.reason{font-size:14px;line-height:1.48;color:#ebf3f4;font-weight:560}
+#why,.summarytext{margin-top:6px;font-size:12px;color:#b3c8d1}
+.delta-list{display:grid;gap:5px;margin:10px 0 0}.delta-list .entry{display:grid;grid-template-columns:65px 1fr;align-items:baseline;gap:5px}.delta-list .value{line-height:1.46}
+.metric{padding:7px 9px}.metric .v{font-size:18px}.metric .tiny{font-size:10px}
+#traceBlock{order:-1}#spaceControls{order:-1}
+.toggleline{gap:12px;font:12px var(--mono)}.toggleline input{margin-left:0}
+.chiplist{margin:9px 0 10px;display:flex;flex-wrap:wrap;gap:4px}
+.chiplist button{padding:4px 6px;font:12px var(--mono);min-width:32px}
+.chiplist .shared{color:#ffd18a}.chiplist .selected{background:var(--accent);color:#08241e}
+#edgeDetail{font-size:12px;color:#cbdbdf}
+.textbtn{font:12px var(--mono);border:0;padding:11px 12px;text-align:left;background:#13282d;color:var(--accent);border-radius:0}
+.textbtn:hover{background:#203b40}
+.tablewrap{scrollbar-color:#2e5058 #10181d}td{font-size:12px}
+.diag-flex{display:grid;gap:15px;grid-template-columns:1fr 1.25fr}
+#diagnosticContent h3{margin:10px 0 6px}
+#diagnosticContent .callout{margin-bottom:10px}
+#diagnosticContent .tiny,.settings-table,.footnote,#treeSummary,.callout,.inspector .tiny.muted{font-family:inherit;line-height:1.5;font-size:12px}
+.inspector .metric .tiny.muted{font:10px var(--mono)}
+#model th{min-width:145px;position:static}#model td{line-height:1.55}
+#treeSummary{display:flex;flex-wrap:wrap;gap:6px 18px}#treeSummary strong{color:var(--ink)}
+#treeRows .tiny{white-space:normal}
+.footnote{padding-bottom:22px}
+code,kbd{font-family:var(--mono)}
+.empty-note{font-size:13px}.stop{padding:22px;min-height:145px;color:var(--amber);font-size:14px}
+.stage:focus-visible,.choice:focus-visible{outline:2px solid var(--accent)}
+@media (max-width:1270px){.stage svg{width:43px}.stage{padding-inline:7px}.choice svg{width:75px}.choice .detail{font-size:10px}.choice .shortcut{right:6px;top:6px}}
+@media (max-width:1100px){.timeline{grid-template-columns:repeat(7,1fr)}.stage{display:block}.stage svg{display:none}.main-grid{grid-template-columns:1fr}.inspector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.inspector .textbtn{grid-column:1/-1}.choice{padding:8px;gap:8px}.choice svg{width:57px}.choice .shortcut{display:none}.choice .detail{white-space:normal}.choice strong{font-size:14px}.choice .pick{font-size:9px}.choice .type{font-size:10px}}
+@media (max-width:850px){.choice svg{display:none}.timeline{overflow-x:auto;grid-template-columns:repeat(7,minmax(97px,1fr))}.inspector,.diag-flex{grid-template-columns:1fr}.progressline{gap:6px}.top{gap:10px}.tiny{font-size:11px}.stage strong{font-size:12px}.choice .pick{flex-wrap:wrap}.heads{gap:4px 10px}}
+@media (max-width:680px){.choice-grid{grid-template-columns:1fr!important}.choice{min-height:68px;padding:6px 11px}.choice svg{display:block;width:70px;height:58px}.choice .shortcut{display:inline-block}.sectionhead{gap:6px}.progressbar{order:5;flex-basis:100%}.progressline{padding:7px 0}.seg button.small{font-size:11px;padding:5px 7px}.board-footer{font-size:10px}.eyebrow{font-size:9px}.toolbar{gap:5px}.compare{grid-template-columns:1fr}.board-solo #afterWrap svg{min-height:0}.control button{font-size:12px}.wrap{padding:0 12px}.top{padding:12px}#model th{min-width:0;white-space:normal}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style></head><body>
+<header><div class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M7 7H33V20H7V33H33M20 7V33" fill="none" stroke="#457b76" stroke-width="2"/><g fill="#70eac6"><rect x="3" y="3" width="8" height="8"/><rect x="16" y="16" width="8" height="8"/><rect x="29" y="29" width="8" height="8"/></g><g fill="#21403e" stroke="#80bfb2" stroke-width="1.5"><rect x="29" y="3" width="8" height="8"/><rect x="3" y="29" width="8" height="8"/></g></svg>
+    <div><div class="eyebrow">Uptime <span> / </span> Network design <span> / </span> V1.1</div><h1>Topology evolution lab</h1></div>
+  </div>
+  <div class="toolbar control"><label for="seed">Seed</label><input id="seed" type="text" value="1701" spellcheck="false" maxlength="120">
+    <button id="generate" class="primary">Generate tree</button><button id="random">Shuffle seed</button>
+    <button id="settingsToggle" aria-controls="settings">Tuning</button><button id="openTree" aria-controls="treeBrowser">Full tree</button>
+  </div>
+</div></header>
+<main class="wrap">
+<div class="progressline">
+  <span id="buildStatus">Initializing</span><div class="progressbar"><span id="progress" style="width:0%"></span></div>
+  <span id="buildCount" class="mono tiny muted"></span><span id="validStatus"></span><span id="endStatus" class="mono tiny muted"></span>
+</div><div id="buildError" role="alert" class="callout hidden"></div>
+<details id="settings" class="panel section"><summary>Generation parameters <span class="muted tiny">· change, then regenerate</span></summary><div class="pad"><p class="callout">Regenerating applies the weights to the entire tree and resets your path. The initial roster always includes API, DB, AUTH and one ingress.</p><div class="settings-grid" style="margin-top:14px"><div><label for="branches" class="muted tiny">Choices per acquisition</label><br><select id="branches"><option value="2">2 · up to 127 states</option><option value="3" selected>3 · up to 1,093 states</option><option value="1">1 · up to 7 states</option></select></div><div class="slider"><label class="lab" for="preserve">Continuity preference</label><input id="preserve" type="range" min="0" max="3" step=".25" value="1"><output id="preserveOut">1.00</output></div><div class="slider"><label class="lab" for="affinity">Type adjacency preference</label><input id="affinity" type="range" min="0" max="3" step=".25" value="1"><output id="affinityOut">1.00</output></div><div class="slider"><label class="lab" for="flow">Traffic flow coherence</label><input id="flow" type="range" min="0" max="3" step=".25" value="1"><output id="flowOut">1.00</output></div><div class="slider"><label class="lab" for="ingress">Ingress opportunity multiplier</label><input id="ingress" type="range" min="0" max="2" step=".25" value="1"><output id="ingressOut">1.00</output></div><div class="slider"><label class="lab" for="cycles">Cycle opportunity multiplier</label><input id="cycles" type="range" min="0" max="2" step=".25" value="1"><output id="cyclesOut">1.00</output></div><label class="muted tiny"><input id="cacheScenario" type="checkbox" checked> Model illustrative CACHE READ policies</label></div><div class="settingtabs"><div><h3>Type availability windows</h3><p class="tiny muted">Click cells to cycle unavailable / uncommon / normal. Columns show the resulting node count. Root roster is fixed.</p><div id="windowTable" class="scrollx"></div></div><div><h3>Symmetric adjacency affinities</h3><p class="tiny muted">Click a cell to cycle 0–3. A score of 0 discourages that pair. DB/CACHE remain strict leaves.</p><div id="affinityTable" class="scrollx"></div></div></div><div class="toolbar" style="margin-top:13px"><button id="apply" class="primary">Apply & regenerate</button><button id="resetSettings">Restore defaults</button><span id="tuningStatus" class="tiny muted">Defaults loaded</span></div></div></details>
+
+<section class="section">
+  <div class="sectionhead"><h2>Growth sequence</h2><div class="toolbar">
+    <button class="small example" id="example" hidden>Revisit CACHE1 → DB2</button>
+    <button class="small" id="resetPath">Reset path</button><button class="small" id="exportPath">Export path JSON</button>
+  </div></div>
+  <div class="timeline" id="timeline"></div>
+</section>
+<section class="section">
+  <div class="sectionhead"><div class="heads"><h2 id="choiceHeading">Acquisition choices</h2><span id="choiceMeta" class="tiny muted">Preparing the seed…</span></div>
+    <div class="toolbar"><button id="prevStage" class="small">← Back</button><button id="nextStage" class="small primary">Follow choice →</button></div>
+  </div>
+  <div class="choice-grid" id="choices"></div>
+</section>
+<section class="section">
+  <div class="sectionhead"><div class="heads"><h2 id="compareHeading">Compare snapshots</h2><span class="mono tiny muted" id="branchHeading"></span></div>
+    <div class="toolbar"><div class="seg" aria-label="Board view">
+      <button class="small selected" data-mode="changes">Changes</button>
+      <button class="small" data-mode="space">Clearance</button>
+      <button class="small" data-mode="traffic">Expected flow</button>
+      <button class="small" data-mode="route">Trace route</button></div><button class="small" id="solo">Enlarge after</button>
+    </div>
+  </div>
+  <div class="main-grid">
+    <div class="panel" id="boardsPanel">
+      <div class="compare">
+      <div class="board-wrap" id="beforeWrap"><div class="board-head"><b id="beforeTitle">Before</b><span id="beforeInfo" class="tiny mono muted"></span></div><div class="board" id="beforeBoard"></div><div class="board-footer" id="beforeFoot"></div></div>
+      <div class="board-wrap" id="afterWrap"><div class="board-head"><b id="afterTitle">After</b><span id="afterInfo" class="tiny mono muted"></span></div><div class="board" id="afterBoard"></div><div class="board-footer" id="afterFoot"></div></div>
+      </div>
+      <div id="legend" class="legend"></div>
+    </div>
+    <aside class="panel inspector">
+      <div class="sectionblock" id="impact"><h3 id="impactTitle">Why this expansion</h3><p id="reason" class="reason"></p><div id="why"></div><div id="deltaList" class="delta-list"></div></div>
+      <div class="sectionblock hidden" id="spaceControls">
+        <h3>Reserved space</h3><div class="toggleline"><label><input type="checkbox" id="showPanels" checked> Summaries</label><label><input type="checkbox" id="showRails" checked> Rails</label></div>
+        <div class="chiplist" id="edgeList"></div><div id="edgeDetail" aria-live="polite"></div>
+        <div class="tiny muted" style="margin-top:10px">All edges reserve space together. Six identities per edge illustrate the footprint. Live placement still needs Unity review.</div>
+      </div>
+      <div class="sectionblock" id="coherence"><h3>Route coherence</h3><div id="metrics" class="metrics"></div></div>
+      <div class="sectionblock" id="traceBlock"><h3>Trace a purpose</h3><div class="route-controls">
+        <select id="purposeSelect" aria-label="Purpose"></select><select id="originSelect" aria-label="Ingress"></select><select id="routeSelect" aria-label="Operation and target"></select>
+      </div><p id="routeChain" class="route-chain"></p><p id="routeInfo" class="tiny muted"></p></div>
+      <button class="textbtn" id="jumpDiagnostic">Inspect generation decisions ↓</button>
+    </aside>
+  </div>
+</section>
+<details class="panel section" id="diagnostics"><summary>Generation diagnostics <span class="tiny muted"> · alternatives, rejected placements and route overlap</span></summary><div id="diagnosticContent" class="pad"></div></details>
+<section class="section lowergrid"><div class="panel"><div class="route-table-head"><div class="sectionhead" style="margin-bottom:2px"><h2>Expected legitimate routes</h2><div class="filterrow"><label for="routeFilter">Filter</label><input id="routeFilter" type="text" placeholder="PURPOSE / node / operation" style="width:190px;padding:5px 8px;font-size:12px"></div></div><p class="tiny muted">Click a row to trace it. Shares represent modeled traffic. † marks additional lab demand.</p></div><div class="tablewrap"><table><thead><tr><th>Purpose</th><th>Op</th><th>Physical route</th><th class="num">Hops</th><th class="num">Share</th></tr></thead><tbody id="routeRows"></tbody></table></div></div><div class="panel"><div class="pad"><div class="sectionhead"><h2>Infrastructure utilization</h2><span class="tiny muted">Route-weight share</span></div><div class="tablewrap"><table><thead><tr><th>Node</th><th class="num">Destination</th><th class="num">Transit</th><th class="num">Degree</th></tr></thead><tbody id="nodeRows"></tbody></table></div><p id="cachePolicies" class="tiny muted" style="margin-top:8px"></p></div></div></section>
+
+<details class="panel section" id="treeBrowser"><summary>Full seeded tree <span class="tiny muted"> · find shared faces, redraws and incomplete branches</span></summary>
+<div class="pad"><div id="treeStats" class="tree-stats"></div><div id="treeSummary" class="callout"></div>
+  <div class="toolbar" style="margin:12px 0"><label for="treeDepth">Nodes</label><select id="treeDepth"><option value="0">All</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option selected>9</option></select>
+    <select id="treeKind" aria-label="Characteristic"><option value="">All layouts</option><option value="shared">Shared faces</option><option value="bent">Bends only, no shared faces</option><option value="straight">Straight only</option><option value="shift">Moved nodes</option><option value="reconnect">Reconnected</option><option value="rejected">Rejected types</option><option value="stopped">Fewer choices</option><option value="dead">Dead ends</option><option value="overlap">API overlap</option></select>
+    <input id="treeFilter" type="text" aria-label="Filter tree" placeholder="Branch, type or node">
+    <button class="small" id="treePrev" aria-label="Previous results">←</button><span id="treePage" class="tiny mono muted"></span><button class="small" id="treeNext" aria-label="Next results">→</button>
+    <button class="small" id="exportTree">Export tree JSON</button></div>
+  <div class="tablewrap" style="max-height:420px"><table><thead><tr><th>Branch</th><th>Acquired</th><th>Roster</th><th class="num">Ingress</th><th class="num">Shared faces</th><th class="num">Bends¹</th><th class="num">Moved</th><th class="num">Avg hops</th><th></th></tr></thead><tbody id="treeRows"></tbody></table></div>
+  <p class="tiny muted" style="margin-top:8px">¹ Counts physical links with one or more turns. Inspect opens a path for review without recording acquisition choices.</p>
+</div></details>
+<details class="panel" id="model"><summary>How to read this experiment</summary>
+<div class="pad">
+<p class="reason">The lab explores how a small installation grows into a nine-node network. Every option adds one internal node. Some offers also change ingress or create another path.</p>
+<div class="scrollx"><table style="margin-top:12px"><tbody>
+<tr><th>Choices</th><td>Click a stage to inspect it. Keys 1–3 choose an offer. Right arrow follows it, left arrow goes back and C toggles clearance. The first offer fills future previews. The path export marks clicked, followed, reviewed and previewed stages separately and includes the alternatives in view.</td></tr>
+<tr><th>Placement</th><td>Internal nodes have a fixed footprint of 192 × 192. Up to three 40 × 192 interfaces sit on the left. This view shows only the board. The game retains its 32% terminal. Routes are straight, turn once in vacant space, or turn twice through an interior gap. The lab excludes diagonal paths and perimeter detours.</td></tr>
+<tr><th>Shared faces</th><td>A face can carry two edges. A bent edge requires an exclusive face at one end and an available summary position there when its other end is shared. Shared attachments use opposite 48-unit offsets. Reconnecting a neighbor can force an earlier link to move or change shape.</td></tr>
+<tr><th>Clearance</th><td>Each edge reserves a 90-unit band and one 130 × 134 summary footprint simultaneously. The example uses six 56 × 29 identity pills and six rails, each 12 units wide with gaps of 2. A panel may cover its own band. Other bands and panels must stay 6 units away, with 3 units of clearance to unrelated nodes. This is a fixed spatial estimate. Unity's adaptive widths, labels, sockets, animation and panel search still require playtesting.</td></tr>
+<tr><th>Function</th><td>DB and CACHE are leaves. JOBS cannot be a compulsory stop on every route to non-JOBS services. A second ingress can make JOBS a gateway. Adjacent APIs with duplicate coverage lose preference. Separate branches and meaningful downstream subsets earn better scores. A close fit may still leave an unattractive offer.</td></tr>
+<tr><th>Flow</th><td>Six ecommerce purposes plus three illustrative scenarios marked †. A purpose goes to the first available priority type, then splits across its instances and the available entrances. Routes use shortest hops and stable node IDs to break ties. Illustrative CACHE policies can redirect READs. Detour compares distance through node centers with the direct Manhattan distance. Traffic shares are weighted examples, independent of live LOAD and concurrent demand.</td></tr>
+<tr><th>Growth</th><td>The seed, settings and branch determine all offers. Choosing one never redraws the rest. A local search tries adding leaves, inserting transit nodes, transferring branches, moving up to two existing internal nodes, or moving an ingress. A rejected type stays in diagnostics if a replacement is drawn. The search can stop short. Its failures describe the search budget and rules, and do not prove that every possible placement would fail.</td></tr>
+<tr><th>Scoring</th><td>After the type draw, the score balances adjacency, useful routes, role, physical space, travel, continuity, seeded opportunities and a small seeded tie-break. Compare ranks only within the same offer. The tree keeps distinct paths even if they end with equivalent layouts.</td></tr>
+<tr><th>Scope</th><td>Acquisition economy, shift schedule, company and hacker profiles, new SSH operations and later replacements remain open design questions.</td></tr>
+</tbody></table></div>
+</div></details>
+<p class="footnote">Uptime · Offline lab V1.1 · <a href="https://github.com/abeering/uptime-game/issues/174" target="_blank" rel="noopener">Topology generation</a> · <a href="https://github.com/abeering/uptime-game/pull/161" target="_blank" rel="noopener">Functional design</a> · <a href="https://github.com/abeering/uptime-game/pull/176" target="_blank" rel="noopener">Geometry experiment</a></p>
+</main>
+
+<script id="engineScript">const UptimeEngine = (()=>{
+'use strict';
+const TYPES=['WEB','API','AUTH','DB','CACHE','JOBS','RPT','QUEUE','FILES'];
+const STRICT=new Set(['DB','CACHE']);
+const AFF=[[0,3,3,1,2,1,1,2,1],[3,2,3,3,3,3,2,3,2],[3,3,1,1,1,1,1,1,1],[1,3,1,0,1,1,1,1,1],[2,3,1,1,0,1,1,1,1],[1,3,1,1,1,2,2,3,3],[1,2,1,1,1,2,1,1,2],[2,3,1,1,1,3,1,2,2],[1,2,1,1,1,3,2,2,1]];
+const WINDOWS={API:[1,1,1,1,1,1,1],DB:[1,1,1,1,1,1,1],AUTH:[1,.55,.55,.65,.75,.8,.85],WEB:[1,1,1,1,1,1,1],CACHE:[0,1,1,1,1,1,1],JOBS:[0,.4,1,1,1,1,1],RPT:[0,.4,.4,1,1,1,1],FILES:[0,0,.4,1,1,1,1],QUEUE:[0,0,.4,1,1,1,1]};
+const DEFAULT={branches:3,preserve:1,affinity:1,flow:1,ingress:1,cycles:1,cache:true,windows:WINDOWS};
+const W=1240,H=1012,X=[340,720,1100],Y=[140,506,872],SLOTS=[...Array.from({length:9},(_,s)=>({x:X[s%3],y:Y[Math.floor(s/3)],w:192,h:192})),...Y.map(y=>({x:39,y,w:40,h:192}))];
+const col=s=>s>=9?-1:s%3, row=s=>s>=9?s-9:Math.floor(s/3);
+const rnd=(seed)=>{let a=hash(seed);return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};};
+function hash(s){let h=2166136261;for(let i=0;i<String(s).length;i++){h^=String(s).charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const key=(a,b)=>a<b?a+'~'+b:b+'~'+a;
+const edge=(a,b)=>({id:key(a,b),a:a<b?a:b,b:a<b?b:a});
+const cloneNodes=ns=>ns.map(n=>({...n}));
+const internal=ns=>ns.filter(n=>n.type!=='EXT');
+const ext=ns=>ns.filter(n=>n.type==='EXT');
+function degree(es,id){let d=0;for(let e of es)if(e.a===id||e.b===id)d++;return d;}
+function other(e,id){return e.a===id?e.b:e.a;}
+function graphOK(ns,es){const map=new Map(ns.map(n=>[n.id,n]));if(map.size!==ns.length||new Set(ns.map(n=>n.slot)).size!==ns.length||internal(ns).length>9||ext(ns).length<1||ext(ns).length>3)return false;let seen=new Set();for(let e of es){if(!map.has(e.a)||!map.has(e.b)||e.a===e.b||seen.has(e.id))return false;seen.add(e.id);}for(let n of ns){let d=degree(es,n.id);if(!d||((n.type==='EXT'||STRICT.has(n.type))&&d!==1))return false;if((n.slot>=9)!==(n.type==='EXT'))return false;if(n.type==='EXT'&&map.get(other(es.find(e=>e.a===n.id||e.b===n.id),n.id)).type==='EXT')return false;}return reach(ns,es,ext(ns)[0].id).size===ns.length;}
+function reach(ns,es,start){let a=new Map(ns.map(n=>[n.id,[]]));for(let e of es){a.get(e.a).push(e.b);a.get(e.b).push(e.a);}const dist=new Map([[start,[start]]]),q=[start];for(let i=0;i<q.length;i++){let u=q[i];for(let v of a.get(u).sort())if(!dist.has(v)){dist.set(v,[...dist.get(u),v]);q.push(v);}}return dist;}
+
+// Reference-space design envelopes. These are deliberately independent of live traffic.
+const SPACE={band:90,offset:48,gap:6,margin:3,panel:[130,134],identities:6};
+const HALF=SPACE.band/2, GAP=SPACE.gap, OFFSET=SPACE.offset;
+const cards=SLOTS.map(s=>[s.x-s.w/2,s.y-s.h/2,s.x+s.w/2,s.y+s.h/2]);
+const bound=(x,y,w,h)=>[x-w/2,y-h/2,x+w/2,y+h/2];
+function touches(a,b,g=0){return a[0]<b[2]+g&&a[2]>b[0]-g&&a[1]<b[3]+g&&a[3]>b[1]-g;}
+const inside=p=>p[0]>=3&&p[1]>=3&&p[2]<=W-3&&p[3]<=H-3;
+const pathLen=p=>p.slice(1).reduce((s,q,i)=>s+Math.abs(q[0]-p[i][0])+Math.abs(q[1]-p[i][1]),0);
+function sweep(p){
+  // Square elbows, flush against the card at each endpoint.
+  const out=[];
+  for(let i=1;i<p.length;i++){
+    const [x,y]=p[i-1],[u,v]=p[i],a=i>1?HALF:0,b=i<p.length-1?HALF:0;
+    if(y===v)out.push([x<u?x-a:u-b,y-HALF,x<u?u+b:x+a,y+HALF]);
+    else out.push([x-HALF,y<v?y-a:v-b,x+HALF,y<v?v+b:y+a]);
+  }
+  return out;
+}
+const face=(p,q)=>p[0]===q[0]?(p[1]<q[1]?'D':'U'):(p[0]<q[0]?'R':'L');
+const faceName={L:'left',R:'right',U:'top',D:'bottom'};
+const faceKey=(i,f)=>i*4+'LRUD'.indexOf(f);
+const templates=Array.from({length:144},()=>[]);
+const corrections={blocked:'A card occupies the direct corridor or turn.',third:'A third edge would need the same face.',both:'A bend would share its face at both ends.',order:'The two attachments would have to cross or change sides.',hit:'A bundle would clip a node or leave the board.',overlap:'The reserved bundles would intersect.',panel:'There is no separate summary position for every edge.',limit:'The local routing search reached its limit.',jobs:'JOBS would be the only gateway for unrelated traffic.',placement:'No nearby position meets the fixed board rules.',routes:'A required service has no valid route.'};
+// Only monotone grid routes. No travels along the outside of the board.
+// One elbow uses an unoccupied slot. Two turns use an interior gap.
+for(let i=0;i<12;i++)for(let j=0;j<12;j++){
+  if(i===j||i>=9&&j>=9)continue;
+  const A=SLOTS[i],B=SLOTS[j],x=A.x,y=A.y,u=B.x,v=B.y;
+  function include(mids){
+    const a=[x,y],b=[u,v],q=mids[0]||b,r=mids[mids.length-1]||a;
+    const fa=face(a,q),fb=face(b,r);
+    if(i>=9&&fa!=='R'||j>=9&&fb!=='R')return;
+    const signA=a[1]===q[1]?Math.sign(v-y):Math.sign(u-x);
+    const signB=b[1]===r[1]?Math.sign(y-v):Math.sign(x-u);
+    const p=[[x+Math.sign(q[0]-x)*A.w/2,y+Math.sign(q[1]-y)*A.h/2],...mids,
+             [u+Math.sign(r[0]-u)*B.w/2,v+Math.sign(r[1]-v)*B.h/2]];
+    const strips=sweep(p);
+    let mask=0;
+    for(let k=0;k<12;k++)if(k!==i&&k!==j&&strips.some(box=>touches(box,cards[k],3)))mask|=1<<k;
+    const style=mids.length===0?'straight':mids.length===1?'elbow':a[1]===q[1]?'horizontal Z':'vertical Z';
+    templates[i*12+j].push({i,j,fa,fb,sa:faceKey(i,fa),sb:faceKey(j,fb),signA,signB,p,mask,style,turns:mids.length});
+  }
+  if(x===u||y===v)include([]);
+  else {
+    include([[x,v]]); include([[u,y]]);
+    for(let g of [151.5,530,910])if(g>Math.min(x,u)&&g<Math.max(x,u))include([[g,y],[g,v]]);
+    for(let g of [323,689])if(g>Math.min(y,v)&&g<Math.max(y,v))include([[x,g],[u,g]]);
+  }
+}
+function adjusted(t,da,db){
+  const p=t.p.map(q=>q.slice());
+  const axisA=t.fa==='L'||t.fa==='R'?1:0,axisB=t.fb==='L'||t.fb==='R'?1:0;
+  if(!t.turns){
+    for(let q of p)q[axisA]+=da||db;
+  }else{
+    p[0][axisA]+=da;p[1][axisA]+=da;
+    p[p.length-1][axisB]+=db;p[p.length-2][axisB]+=db;
+  }
+  return p;
+}
+// A summary may cover its own rail only. Start in an exclusive approach, then
+// try placements further along it. Restrict all cards and all competing bands.
+function reserve(edges,occupied){
+  const list=[];
+  for(let e of edges){
+    const p=e.path,places=[];
+    function tryPlace(x,y){
+      const box=bound(x,y,...SPACE.panel);
+      if(!inside(box)||!e.bands.some(b=>touches(b,box)))return;
+      for(let slot of occupied)if(touches(cards[slot],box,3))return;
+      for(let other of edges)if(other!==e&&other.bands.some(b=>touches(box,b,GAP)))return;
+      if(!places.some(z=>z[0]===box[0]&&z[1]===box[1]))places.push(box);
+    }
+    function approach(k,other){
+      let q=p[k],r=p[other],h=q[1]===r[1],dir=h?Math.sign(r[0]-q[0]):Math.sign(r[1]-q[1]);
+      const max=h?Math.abs(r[0]-q[0]):Math.abs(r[1]-q[1]);
+      const d=Math.min(h?94:87,max),dd=h?Math.abs(q[1]-r[1]):Math.abs(q[0]-r[0]);
+      if(dd)return;
+      if(h)tryPlace(q[0]+dir*d,q[1]);else tryPlace(q[0],q[1]+dir*d);
+    }
+    if(e.turns){
+      if(!e.sharedA)approach(0,1);
+      if(!e.sharedB)approach(p.length-1,p.length-2);
+      // Require an exclusive approach for a bent edge with one shared end.
+      if(!e.sharedA&&!e.sharedB)for(let q of p.slice(1,-1))tryPlace(...q);
+    }
+    if(!e.turns||!e.sharedA&&!e.sharedB){
+      const segments=p.slice(1).map((r,k)=>[p[k],r]).sort((a,b)=>pathLen(b)-pathLen(a));
+      for(let [q,r] of segments){
+        const h=q[1]===r[1],x=(q[0]+r[0])/2,y=(q[1]+r[1])/2;
+        const slides=e.turns?[0]:[0,-22,22,-32,32];
+        for(let s of slides)tryPlace(x+(h?0:s),y+(h?s:0));
+        if(!e.turns&&pathLen([q,r])>300){approach(0,1);approach(1,0);}
+      }
+    }
+    if(!places.length)return false;
+    list.push({e,places});
+  }
+  list.sort((a,b)=>a.places.length-b.places.length);
+  let budget=144;
+  function assign(i){
+    if(i===list.length)return true;
+    if(--budget<0)return false;
+    const item=list[i];
+    next:for(let p of item.places){
+      for(let j=0;j<i;j++)if(touches(p,list[j].e.panel,GAP))continue next;
+      item.e.panel=p;
+      if(assign(i+1))return true;
+    }
+    return false;
+  }
+  return assign(0);
+}
+function realize(chosen,busy,occupied){
+  const out=[];
+  for(let t of chosen){
+    const aa=busy[t.sa],bb=busy[t.sb],a=aa.length>1,b=bb.length>1;
+    if(t.turns&&a&&b)return 'both';
+    function offset(arr,port,sign){
+      if(arr.length===1)return 0;
+      const s=arr[0]===t?arr[1]:arr[0],dir=s.sa===port?s.signA:s.signB;
+      if(dir===sign)return NaN;
+      return (sign||-dir)*OFFSET;
+    }
+    let da=offset(aa,t.sa,t.signA),db=offset(bb,t.sb,t.signB);
+    if(!Number.isFinite(da+db)||!t.turns&&a&&b&&da!==db)return 'order';
+    let path=adjusted(t,da,db),bands=sweep(path);
+    for(let strip of bands){
+      if(!inside(strip))return 'hit';
+      for(let i of occupied)if(i!==t.i&&i!==t.j&&touches(cards[i],strip,3))return 'hit';
+      for(let other of out)for(let box of other.bands)if(touches(strip,box,GAP))return 'overlap';
+    }
+    out.push({path,bands,turns:t.turns,style:t.style,faceA:t.fa,faceB:t.fb,sharedA:a,sharedB:b,length:pathLen(path)});
+  }
+  return reserve(out,occupied)?out:'panel';
+}
+// Memoize by occupied slots and pairs only. Node labels, weights and visit order
+// cannot influence the resolution of identical physical layouts.
+const layoutsCache=new Map();
+function findLayout(pairs,mask){
+  const token=mask+'|'+pairs.join(',');
+  let cached=layoutsCache.get(token);
+  if(cached)return cached;
+  const sets=[],busy=Array.from({length:48},()=>[]),occupied=[],chosen=[];
+  for(let i=0;i<12;i++)if(mask&(1<<i))occupied.push(i);
+  for(const k of pairs){
+    const paths=templates[k].filter(t=>!(t.mask&mask));
+    if(!paths.length)return 'blocked';
+    sets.push(paths);
+  }
+  const order=sets.map((s,i)=>i).sort((a,b)=>sets[a].length-sets[b].length);
+  let budget=80,reason='blocked',answer=null;
+  function visit(idx){
+    if(idx===order.length){
+      let solution=realize(chosen,busy,occupied);
+      if(typeof solution==='string')reason=solution;
+      else answer=solution;
+      return;
+    }
+    const k=order[idx];
+    for(let t of sets[k]){
+      if(--budget<0){reason='limit';return;}
+      const a=busy[t.sa],b=busy[t.sb];
+      if(a.length>=2||b.length>=2){reason='third';continue;}
+      if(t.turns&&a.length&&b.length){reason='both';continue;}
+      a.push(t);b.push(t);chosen[k]=t;visit(idx+1);a.pop();b.pop();
+      if(answer||budget<0)return;
+    }
+  }
+  visit(0);
+  if(layoutsCache.size>=6000)layoutsCache.clear();
+  layoutsCache.set(token,answer||reason);
+  return answer||reason;
+}
+function geometry(ns,es){
+  const slots={},pairs=[];let mask=0;
+  for(let n of ns){slots[n.id]=n.slot;mask|=1<<n.slot;}
+  for(let e of es){
+    const i=slots[e.a],j=slots[e.b],k=Math.min(i,j)*12+Math.max(i,j);
+    if(!templates[k].some(t=>!(t.mask&mask)))return 'blocked';
+    pairs.push({e,k,flip:i>j});
+  }
+  pairs.sort((a,b)=>a.k-b.k);
+  const plan=findLayout(pairs.map(x=>x.k),mask);
+  if(typeof plan==='string')return plan;
+  return pairs.map(({e,flip},idx)=>{
+    const t=plan[idx];
+    return {...e,style:t.style,turns:t.turns,length:t.length,panel:t.panel.slice(),
+      path:(flip?t.path.slice().reverse():t.path).map(q=>q.slice()),
+      faceA:flip?t.faceB:t.faceA,faceB:flip?t.faceA:t.faceB,
+      sharedA:flip?t.sharedB:t.sharedA,sharedB:flip?t.sharedA:t.sharedB};
+  }).sort((a,b)=>a.id<b.id?-1:1);
+}
+function spaceStats(es){
+  let shared=0,bent=0,elbows=0,panels=0;
+  for(let e of es){shared+=Number(e.sharedA)+Number(e.sharedB);bent+=Number(e.turns>0);elbows+=Number(e.turns===1);panels+=Number(!!e.panel);}
+  return {shared:shared/2,bent,elbows,doubleTurns:bent-elbows,panels};
+}
+
+// Fixed workload vocabulary, no extra demand simply because a node was acquired.
+const PURPOSES=[{id:'lookup',name:'Product lookup',w:1.5,ops:[['READ',1]],targets:['DB']},{id:'login',name:'Customer authentication',w:1,ops:[['EXECUTE',1]],targets:['AUTH']},{id:'pricing',name:'Cart pricing',w:1,ops:[['EXECUTE',1]],targets:['API']},{id:'checkout',name:'Checkout',w:.9,ops:[['WRITE',.7],['READ',.3]],targets:['API','DB']},{id:'inventory',name:'Inventory reconciliation',w:.6,ops:[['READ',.4],['WRITE',.6]],targets:['JOBS','DB']},{id:'export',name:'Sales export',w:.25,ops:[['READ',1]],targets:['RPT','DB']},{id:'storefront',name:'Storefront †',w:.65,ops:[['READ',.6],['EXECUTE',.4]],targets:['WEB','API']},{id:'dispatch',name:'Queue dispatch †',w:.25,ops:[['WRITE',.5],['EXECUTE',.5]],targets:['QUEUE','JOBS','API']},{id:'archive',name:'File archive †',w:.25,ops:[['WRITE',.6],['READ',.4]],targets:['FILES','RPT','DB']}];
+function traffic(ns,es,settings){let ins=internal(ns),ex=ext(ns),map=new Map(ns.map(n=>[n.id,n])),byType=t=>ins.filter(n=>n.type===t).sort((a,b)=>a.id.localeCompare(b.id));const caches=byType('CACHE'),cp=['lookup','export','inventory','checkout','storefront','archive'];let policies={};if(settings.cache)for(let i=0;i<Math.min(caches.length,cp.length);i++)policies[cp[i]]=caches[i].id;let paths=ex.map(n=>reach(ns,es,n.id)),routes=[],missing=[];for(let p of PURPOSES){let ord=p.targets.map(byType).find(x=>x.length);if(!ord){missing.push(p.name);continue;}for(let [op,share] of p.ops){let targets=op==='READ'&&policies[p.id]?[map.get(policies[p.id])]:ord;for(let i=0;i<ex.length;i++)for(let target of targets){let route=paths[i].get(target.id);if(!route){missing.push(p.name);continue;}routes.push({purpose:p.id,name:p.name,op,origin:ex[i].id,target:target.id,weight:p.w*share/ex.length/targets.length,path:route,cache:target.type==='CACHE'});}}}return {routes,missing,policies};}
+const ingressAffinity={WEB:3,API:2,AUTH:1.5,JOBS:1.5,QUEUE:.8,FILES:.5,RPT:0,DB:-3,CACHE:-3};
+const posAffinity={WEB:[3,1,-1],API:[1,3,1],AUTH:[2,1,0],DB:[-1,1,3],CACHE:[0,1.5,1.5],JOBS:[1,2,1],RPT:[0,1,2],QUEUE:[.5,2,1],FILES:[0,1,2]};
+function graphInfo(ns,es,settings){const map=new Map(ns.map(n=>[n.id,n])),d={};for(let n of ns)d[n.id]=degree(es,n.id);let aff=0,shape=0;for(let e of es){let a=map.get(e.a),b=map.get(e.b);if(a.type==='EXT'||b.type==='EXT')aff+=ingressAffinity[a.type==='EXT'?b.type:a.type]??0;else aff+=(settings.matrix||AFF)[TYPES.indexOf(a.type)][TYPES.indexOf(b.type)]-1.25;}for(let n of internal(ns)){let v=d[n.id];if(n.type==='API'||n.type==='WEB')shape+=Math.min(v-1,3)*.5-(v>4?(v-4)*.6:0);else if(n.type==='JOBS'||n.type==='QUEUE')shape-=Math.max(v-2,0)*.65;else shape-=Math.max(v-1,0)*1.25;}let ingressTargets=ext(ns).map(n=>other(es.find(e=>e.a===n.id||e.b===n.id),n.id));shape-=(ingressTargets.length-new Set(ingressTargets).size)*2.35;let tr=traffic(ns,es,settings),total=tr.routes.reduce((s,r)=>s+r.weight,0)||1;let hops=0,edgeUse={},transit={},dest={};for(let r of tr.routes){let w=r.weight/total;hops+=w*(r.path.length-1);dest[r.target]=(dest[r.target]||0)+w;for(let i=0;i<r.path.length-1;i++){let k=key(r.path[i],r.path[i+1]);edgeUse[k]=(edgeUse[k]||0)+w;if(i>0)transit[r.path[i]]=(transit[r.path[i]]||0)+w;}}for(let n of internal(ns)){if(n.type==='API'||n.type==='WEB'){shape+=Math.min(1,(transit[n.id]||0)*2);if(!transit[n.id]&&!dest[n.id])shape-=2;}else if(!dest[n.id]&&n.type!=='CACHE')shape-=.4;}let unused=es.filter(e=>!edgeUse[e.id]).length;let cycleCount=es.length-ns.length+1;return {tr,total,hops,edgeUse,transit,dest,aff,shape,unused,cycles:cycleCount};}
+function score(ns,es,prev,settings,info){let m=new Map(ns.map(n=>[n.id,n])),pos=0,flow=0,wire=0,moves=0,moveDist=0,rewire=0,relative=0;for(let n of internal(ns)){pos+=posAffinity[n.type][col(n.slot)]*.42;if(n.type==='API')pos+=row(n.slot)===1?.25:0;if(['CACHE','RPT','FILES'].includes(n.type))pos+=row(n.slot)!==1?.22:0;}for(let e of es){let a=m.get(e.a),b=m.get(e.b);wire+=(Math.abs(col(a.slot)-col(b.slot))+Math.abs(row(a.slot)-row(b.slot)))*.23; if(a.type==='EXT'||b.type==='EXT')wire+=Math.abs(row(a.slot)-row(b.slot))*.38;}
+for(let r of info.tr.routes){let d=0,west=0;for(let i=1;i<r.path.length;i++){let a=m.get(r.path[i-1]).slot,b=m.get(r.path[i]).slot;d+=Math.abs(col(a)-col(b))+Math.abs(row(a)-row(b));west+=Math.max(0,col(a)-col(b));}let a=m.get(r.origin).slot,b=m.get(r.target).slot,ideal=Math.abs(col(a)-col(b))+Math.abs(row(a)-row(b));flow+=r.weight/info.total*(Math.max(0,d-ideal)*1.05+west*2.0);}
+if(prev){let old=new Map(prev.nodes.map(n=>[n.id,n.slot]));for(let n of ns)if(old.has(n.id)&&old.get(n.id)!==n.slot){moves++;moveDist+=Math.abs(col(n.slot)-col(old.get(n.id)))+Math.abs(row(n.slot)-row(old.get(n.id)));}let now=new Set(es.map(e=>e.id));rewire=prev.edges.filter(e=>!now.has(e.id)).length;for(let e of prev.edges){if(!now.has(e.id))continue;let a=m.get(e.a),b=m.get(e.b);let ca=col(a.slot)-col(b.slot),ra=row(a.slot)-row(b.slot),oa=col(old.get(e.a))-col(old.get(e.b)),ob=row(old.get(e.a))-row(old.get(e.b));if(ca!==oa||ra!==ob)relative+=.18;}}
+let crowd=0;for(let n of internal(ns))if(degree(es,n.id)>4)crowd+=(degree(es,n.id)-4)*.7;
+// Higher is better. Absolute score is only useful within a candidate set.
+let functional=info.aff*settings.affinity*.75+info.shape+pos-wire-crowd-(info.hops*1.3+flow)*settings.flow-info.unused*.38-info.cycles*.2-info.tr.missing.length*50;
+let continuity=(moves*.25+moveDist*.20+rewire*.7+relative)*settings.preserve;return {value:functional-continuity,functional,continuity,moves,rewire,flow,pos,wire};}
+function stats(ns,es,settings){let info=graphInfo(ns,es,settings),em=new Map(es.map(e=>[e.id,e])),nmap=new Map(ns.map(n=>[n.id,n]));let dist=0,detour=0,west=0,maxHops=0;for(let r of info.tr.routes){let len=0,w=r.weight/info.total;for(let i=1;i<r.path.length;i++){let a=nmap.get(r.path[i-1]),b=nmap.get(r.path[i]);len+=em.get(key(a.id,b.id))?.length||0;if(col(a.slot)>col(b.slot))west+=w;}r.distance=len;dist+=len*w;maxHops=Math.max(maxHops,r.path.length-1);let a=SLOTS[nmap.get(r.origin).slot],b=SLOTS[nmap.get(r.target).slot];let ideal=Math.max(1,Math.abs(a.x-b.x)+Math.abs(a.y-b.y));let centerLen=0;for(let i=1;i<r.path.length;i++){let aa=SLOTS[nmap.get(r.path[i-1]).slot],bb=SLOTS[nmap.get(r.path[i]).slot];centerLen+=Math.abs(aa.x-bb.x)+Math.abs(aa.y-bb.y);}detour+=w*centerLen/ideal;}return {routes:info.tr.routes,missing:info.tr.missing,policies:info.tr.policies,edgeUse:info.edgeUse,transit:info.transit,dest:info.dest,avgHops:info.hops,maxHops,avgDistance:dist,detour,west,cycles:info.cycles,unused:info.unused};}
+function changes(prev,ns,es){if(!prev)return {addedNodes:ns.map(n=>n.id),moved:[],addedEdges:es.map(e=>e.id),removedEdges:[],redrawn:[]};let pm=new Map(prev.nodes.map(n=>[n.id,n])),em=new Map(prev.edges.map(e=>[e.id,e])),now=new Set(es.map(e=>e.id));return {addedNodes:ns.filter(n=>!pm.has(n.id)).map(n=>n.id),moved:ns.filter(n=>pm.has(n.id)&&pm.get(n.id).slot!==n.slot).map(n=>({id:n.id,from:pm.get(n.id).slot,to:n.slot})),addedEdges:es.filter(e=>!em.has(e.id)).map(e=>e.id),removedEdges:prev.edges.filter(e=>!now.has(e.id)).map(e=>e.id),redrawn:es.filter(e=>em.has(e.id)&&JSON.stringify(e.path)!==JSON.stringify(em.get(e.id).path)).map(e=>e.id)};}
+function root(seed,settings){let r=rnd(seed+'|root'),best=null;let variants=shuffle(r,[[3,4,0],[3,4,6],[4,5,1],[4,5,7],[4,1,3],[4,7,3],[3,5,0],[3,5,6],[0,1,3],[6,7,3],[4,2,3],[4,8,3]]);for(let v of variants){for(let er of [row(v[0]),1]){let ns=[{id:'API1',type:'API',slot:v[0]},{id:'DB1',type:'DB',slot:v[1]},{id:'AUTH1',type:'AUTH',slot:v[2]},{id:'EXT1',type:'EXT',slot:9+er}];let es=[edge('EXT1','API1'),edge('API1','DB1'),edge('API1','AUTH1')];let noise=r()*2.2,geom=geometry(ns,es,null);if(typeof geom==='string')continue;let info=graphInfo(ns,es,settings);let s=score(ns,es,null,settings,info).value+noise; // center small group without rescaling
+let xx=internal(ns).reduce((s,n)=>s+col(n.slot),0)/3,yy=internal(ns).reduce((s,n)=>s+row(n.slot),0)/3;s-=Math.abs(xx-1)*.7+Math.abs(yy-1)*.8;if(!best||s>best.s)best={nodes:ns,edges:geom,s};}}if(!best)throw Error('No valid root');return {id:'r',parent:null,depth:3,type:'START',label:'Starting installation',reason:'API distributes traffic to DB and AUTH from one permanent ingress.',nodes:best.nodes,edges:best.edges,changes:changes(null,best.nodes,best.edges),space:spaceStats(best.edges),stats:stats(best.nodes,best.edges,settings),children:[],diagnostics:{}};}
+function typeOrder(parent,seed,settings){let r=rnd(seed+'|'+parent.id+'|types'),size=parent.depth+1,counts={};for(let n of internal(parent.nodes))counts[n.type]=(counts[n.type]||0)+1;let pool=TYPES.map(t=>({t,w:(settings.windows?.[t]?.[size-3]??WINDOWS[t][size-3])*(counts[t]?Math.pow(.68,counts[t]):1)*(t==='CACHE'?1.08:1)})).filter(x=>x.w>0);let order=[];while(pool.length){let tot=pool.reduce((s,x)=>s+x.w,0),u=r()*tot,i=0;while(i<pool.length-1&&u>=pool[i].w){u-=pool[i++].w;}order.push(pool.splice(i,1)[0].t);}return order;}
+function mutate(parent,type,seed,settings){let r=rnd(seed+'|'+parent.id+'|'+type),ns0=parent.nodes,es0=parent.edges.map(e=>edge(e.a,e.b)),ins=internal(ns0),exts=ext(ns0),size=parent.depth+1,id=type+(ins.filter(n=>n.type===type).length+1),newN={id,type,slot:-1};let candidates=[],seenGraphs=new Set(),free=Array.from({length:9},(_,i)=>i).filter(s=>!ns0.some(n=>n.slot===s));const eligible=ins.filter(n=>!STRICT.has(n.type));
+function add(es,kind,detail){let k=es.map(e=>e.id).sort().join(',');if(seenGraphs.has(k))return;seenGraphs.add(k);candidates.push({es,kind,detail});}
+for(let p of eligible)add([...es0,edge(p.id,id)],'Service leaf',`Attach ${id} to ${p.id}.`);
+if(!STRICT.has(type)){for(let e of es0){add([...es0.filter(v=>v.id!==e.id),edge(e.a,id),edge(e.b,id)],'Transit insertion',`Insert ${id} between ${e.a} and ${e.b}.`);}for(let p of eligible){let es=es0.filter(e=>e.a===p.id||e.b===p.id).filter(e=>!exts.some(n=>n.id===other(e,p.id)));if(es.length>=2){for(let cut of es.slice(0,3)){add([...es0.filter(e=>e.id!==cut.id),edge(p.id,id),edge(id,other(cut,p.id))],'Branch transfer',`Transfer ${other(cut,p.id)} from ${p.id} to ${id}.`);}if(es.length>=3){let cut=shuffle(r,es).slice(0,2);add([...es0.filter(e=>!cut.some(c=>c.id===e.id)),edge(p.id,id),...cut.map(e=>edge(id,other(e,p.id)))],'Branch transfer',`Move ${cut.map(e=>other(e,p.id)).join(' and ')} from ${p.id} to ${id}.`);}}}}
+// Ingress / cycle occurrence comes from this branch's seed, not from performance. Try feature first, fall back explicitly.
+let pIngress=exts.length===1?({4:.18,5:.34,6:.38,7:.44,8:.46,9:.5}[size]||0):exts.length===2?({7:.14,8:.3,9:.42}[size]||0):0;
+let wantIngress=r()<Math.min(1,pIngress*settings.ingress),cycleN=es0.length-ns0.length+1,pCycle=cycleN<2?({5:.08,6:.15,7:.22,8:.28,9:.3}[size]||0):0,wantCycle=r()<Math.min(1,pCycle*settings.cycles);
+let graphVariants=[];for(let c of candidates){let base=[...ns0,newN];graphVariants.push({...c,ns:base,extra:0});if(wantIngress){let eId='EXT'+(exts.length+1);let possible=[...eligible,...(!STRICT.has(type)?[newN]:[])].sort((a,b)=>(ingressAffinity[b.type]||0)-(ingressAffinity[a.type]||0));let already=new Set(c.es.filter(e=>exts.some(n=>n.id===e.a||n.id===e.b)).map(e=>exts.some(n=>n.id===e.a)?e.b:e.a));let fresh=possible.filter(n=>!already.has(n.id));let choices=[...new Set([fresh[0],pick(r,fresh.length?fresh:possible),possible[0],...possible.filter(n=>n.type==='JOBS'||n.id===id&&['WEB','API'].includes(n.type))])].filter(Boolean);for(let target of choices)graphVariants.push({...c,ns:[...base,{id:eId,type:'EXT',slot:-1}],es:[...c.es,edge(eId,target.id)],extra:1,detail:c.detail+` Add ${eId} at ${target.id}.`});}
+if(wantCycle){let non=[...eligible,...(!STRICT.has(type)?[newN]:[])],pairs=[];for(let i=0;i<non.length;i++)for(let j=i+1;j<non.length;j++){let e=edge(non[i].id,non[j].id);if(!c.es.some(v=>v.id===e.id))pairs.push(e);}if(pairs.length){let e=pick(r,pairs);graphVariants.push({...c,ns:base,es:[...c.es,e],extra:2,detail:c.detail+` Add alternate edge ${e.a}–${e.b}.`});}}}
+
+  // Retain the ordinary mutation pool when optional ingress and cycle proposals fail.
+  const counts={},sample={},byRule=(code,detail)=>{
+    counts[code]=(counts[code]||0)+1;
+    if(!sample[code])sample[code]=detail;
+  };
+  let evaluated=0,tries=0,accepted=0,best=null,runner=null,pass='local';
+  const oldPaths=new Map(parent.edges.map(e=>[e.id,e.path.toString()]));
+  const seenPlans=new Set(),freeExt=[9,10,11].filter(s=>!ns0.some(n=>n.slot===s));
+  const graphSet=new Set();
+  graphVariants=graphVariants.filter(c=>{
+    const k=c.es.map(e=>e.id).sort().join(',');
+    if(graphSet.has(k))return false;
+    graphSet.add(k);return true;
+  });
+  const anchors=graphVariants.filter(c=>!c.extra),bonus=shuffle(r,graphVariants.filter(c=>c.extra));
+  const order=[...anchors,...bonus.slice(0,Math.max(15,39-anchors.length))];
+  const names=new Map([...ns0,newN].map(n=>[n.id,n.type]));
+  function search(variants,wide){
+    const ranked=[];
+    for(const c of variants){
+      const info=graphInfo(c.ns,c.es,settings);
+      if(info.tr.missing.length){byRule('routes',c.detail);continue;}
+      const role=roles(c.ns,c.es,info,id);
+      if(role.blocked){byRule('jobs',c.detail);continue;}
+      const addExt=c.extra===1,ingSlots=addExt?freeExt:[null];
+      const neighbors=new Set(c.es.filter(e=>e.a===id||e.b===id).map(e=>other(e,id)));
+      const moveList=shuffle(r,ins).sort((a,b)=>Number(neighbors.has(b.id))-Number(neighbors.has(a.id)));
+      const loc=[],station=new Map(c.ns.map((n,i)=>[n.id,i]));
+      const at=c.ns.map(n=>n.slot),idx=station.get(id),ports=c.es.map(e=>[station.get(e.a),station.get(e.b),e.id]);
+      const endpoint=addExt?other(c.es.at(-1),c.ns.at(-1).id):null;
+      const gain=(addExt?3.25:c.extra===2?2.3:0)+(addExt&&names.get(endpoint)==='JOBS'?1.8:0)+
+        (type==='WEB'&&c.kind==='Transit insertion'?1:0);
+      function place(slot){
+        let mask=0;
+        for(let pos of slot)mask|=1<<pos;
+        for(let [a,b,k] of ports){
+          let valid=false;
+          for(let t of templates[slot[a]*12+slot[b]])if(!(t.mask&mask)){valid=true;break;}
+          if(!valid){byRule('blocked',sample.blocked||c.detail+' With '+id+' in '+slotName(slot[idx])+', '+k+' has no clear route.');return;}
+        }
+        let ns=c.ns.map((n,i)=>n.slot===slot[i]?n:{...n,slot:slot[i]});
+        const s=score(ns,c.es,parent,settings,info);
+        const val=s.value+gain+role.score+r()*.38;
+        evaluated++;
+        loc.push({ns,c,s,val,role,slot:slot[idx]});
+      }
+      for(let fs of free)for(let xs of ingSlots){
+        const base=at.slice();base[idx]=fs;if(addExt)base[base.length-1]=xs;
+        if(!wide){
+          place(base);
+          for(let m of moveList.slice(0,4)){
+            let a=base.slice();a[idx]=m.slot;a[station.get(m.id)]=fs;place(a);
+          }
+          if(!addExt&&freeExt.length)for(let old of exts){
+            const a=base.slice(),i=station.get(old.id);
+            for(let s of freeExt){a[i]=s;place(a);}
+          }
+        }else{
+          for(let m of ins){
+            let i=station.get(m.id),a=base.slice();
+            a[idx]=m.slot;a[i]=fs;place(a);
+            for(let z of ins){
+              if(m===z)continue;
+              const j=station.get(z.id);
+              const b=base.slice();b[idx]=m.slot;b[i]=z.slot;b[j]=fs;place(b);
+              if(i<j){let v=base.slice();v[i]=z.slot;v[j]=m.slot;place(v);}
+            }
+          }
+        }
+      }
+      loc.sort((a,b)=>b.val-a.val);ranked.push(...loc.slice(0,wide?28:16));
+    }
+    ranked.sort((a,b)=>b.val-a.val);
+    const initial=accepted;
+    let checks=0;
+    for(let v of ranked){
+      if(checks>=(wide?340:225)||accepted-initial>=9||best&&v.val<best.value-.08)break;
+      const plan=v.c.es.map(x=>x.id).join(',')+':'+v.ns.map(n=>n.slot).join('.');
+      if(seenPlans.has(plan))continue;
+      seenPlans.add(plan);tries++;checks++;
+      const g=geometry(v.ns,v.c.es);
+      if(typeof g==='string'){byRule(g,v.c.detail+' '+id+' at '+slotName(v.slot)+'.');continue;}
+      const met=spaceStats(g);
+      let distance=0,redraw=0;
+      for(let e of g){
+        distance+=e.length;
+        if(oldPaths.has(e.id)&&oldPaths.get(e.id)!==e.path.toString())redraw++;
+      }
+      let cost=met.shared*.30+met.bent*.22+met.doubleTurns*.15+distance*.00036+redraw*.14*settings.preserve;
+      let value=v.val-cost;accepted++;
+      const option={...v,g,value,met,cost,pass};
+      if(!best||value>best.value){runner=best;best=option;}
+      else if(!runner||value>runner.value)runner=option;
+    }
+  }
+  search(order,false);
+  if(!best||best.role.weakAPI&&type==='API'||wantIngress&&best.c.extra!==1&&type==='JOBS'){
+    pass='two-card search';
+    search(order.slice(0,24),true);
+  }
+  // A vacant slot can have an ingress and a second branch going through it.
+  // Let a new distributor take over both. Also try it for a duplicate API.
+  if((!best&&!STRICT.has(type))||type==='API'){
+    pass='split a branch';
+    const splits=[];
+    for(let pivot of eligible){
+      let incident=es0.filter(e=>e.a===pivot.id||e.b===pivot.id);
+      if(incident.length<3)continue;
+      for(let lead of incident){
+        const source=other(lead,pivot.id);
+        if(!source.startsWith('EXT')&&best)continue;
+        for(let cut of incident){
+          const target=other(cut,pivot.id);
+          if(cut===lead||target.startsWith('EXT'))continue;
+          splits.push({ns:[...ns0,newN],es:[...es0.filter(e=>e!==lead&&e!==cut),edge(id,source),edge(id,target),edge(id,pivot.id)],
+            kind:'Branch transfer',detail:`Connect ${id} to ${pivot.id} and transfer ${source} and ${target} to ${id}.`,extra:0});
+        }
+      }
+    }
+    if(splits.length)search(splits.slice(0,18),!best);
+  }
+  if(!best){
+    pass='local reconnection';
+    const repair=[];
+    for(const p of eligible)for(const old of ins){
+      if(degree(es0,old.id)!==1||old.id===p.id)continue;
+      const line=es0.find(e=>e.a===old.id||e.b===old.id);
+      const was=other(line,old.id);
+      if(was===p.id||!eligible.some(x=>x.id===was))continue;
+      repair.push({ns:[...ns0,newN],es:[...es0.filter(e=>e!==line),edge(old.id,p.id),edge(was,id)],
+        kind:'Local reconnection',detail:`Move ${old.id} to ${p.id} and attach ${id} to ${was}.`,extra:0});
+    }
+    search(shuffle(r,repair).slice(0,14),true);
+  }
+  const diagnostics={evaluated,tries,accepted,geometryRejected:tries-accepted,counts,sample,wantIngress,wantCycle};
+  if(!best){
+    const code=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||'placement';
+    return {failure:{type,reason:`No fit in this search. ${corrections[code]}`,example:sample[code],...diagnostics}};
+  }
+  const ch=changes(parent,best.ns,best.g),st=stats(best.ns,best.g,settings);
+  const n={id:'',parent:parent.id,depth:size,type,label:`+ ${id}`,kind:best.c.kind,reason:best.c.detail,
+    nodes:best.ns,edges:best.g,changes:ch,stats:st,space:best.met,children:[],
+    diagnostics:{...diagnostics,score:best.s,role:best.role,rankScore:best.value,spatialCost:best.cost,pass:best.pass,
+      extra:best.c.extra,alternative:runner?{detail:runner.c.detail,shared:runner.met.shared,bent:runner.met.bent,
+        moves:runner.s.moves,score:runner.value,slot:slotName(runner.slot)}:null}};
+  n.explanation=explain(n,id);
+  return {node:n};
+
+}
+
+function slotName(s){return s>=9?'EXT slot '+(s-8):'ABC'[s%3]+(Math.floor(s/3)+1);}
+function roles(ns,es,info,added){
+  const apis=ns.filter(n=>n.type==='API'),jobs=new Set(ns.filter(n=>n.type==='JOBS').map(n=>n.id));
+  const rs=info.tr.routes,general=rs.filter(t=>!jobs.has(t.target));
+  let blocked=jobs.size>0&&general.length>0&&general.every(t=>t.path.slice(1,-1).some(x=>jobs.has(x)));
+  let score=0,weakAPI=false,comparisons=[];
+  const arriving=ns.filter(n=>n.type==='EXT').map(n=>other(es.find(e=>e.a===n.id||e.b===n.id),n.id));
+  for(let n of ns){
+    if(n.type==='EXT')continue;
+    const flow=info.transit[n.id]||0,dest=info.dest[n.id]||0;
+    if(!['WEB','API','JOBS'].includes(n.type)&&arriving.includes(n.id)){
+      score-=arriving.length===1?5.4:n.type==='AUTH'?.45:1.15;
+    }
+    if(['RPT','FILES','AUTH'].includes(n.type))score-=Math.max(0,flow-.3)*2.75;
+    if(n.type==='JOBS'){
+      if(arriving.includes(n.id)&&arriving.length>1)score+=.4;
+      const unrelated=general.filter(t=>t.path.slice(1,-1).includes(n.id)&&!['dispatch','inventory','export','archive'].includes(t.purpose));
+      score-=unrelated.reduce((a,t)=>a+t.weight/info.total,0)*2.9;
+    }
+    if(n.id===added){
+      if(!flow&&!dest&&n.type!=='CACHE')score-=1.5;
+      if(n.type==='API')score+=Math.min(1.25,flow*4)-(flow===0?2.4:0);
+      if(n.type==='WEB')score+=arriving.includes(n.id)?1.65:flow>0?.35:-1.2;
+      if(n.type==='JOBS'&&!arriving.includes(n.id)&&!flow)score+=.35;
+    }
+  }
+  // Exclude target traffic to the pair itself from the comparison.
+  for(let i=0;i<apis.length;i++)for(let j=i+1;j<apis.length;j++){
+    const a=apis[i].id,b=apis[j].id;
+    let onlyA=0,onlyB=0,both=0;
+    const aTargets=new Set(),bTargets=new Set(),common=new Set();
+    for(let r of rs){
+      if(r.target===a||r.target===b)continue;
+      const x=r.path.includes(a),y=r.path.includes(b),w=r.weight/info.total;
+      if(x&&y){both+=w;common.add(r.target);}
+      else if(x){onlyA+=w;aTargets.add(r.target);}
+      else if(y){onlyB+=w;bTargets.add(r.target);}
+    }
+    const adjacent=es.some(e=>e.id===key(a,b)),split=onlyA>0&&onlyB>0;
+    const subset=!split&&both>0&&(onlyA>0||onlyB>0);
+    if(adjacent){
+      score+=split?.7:subset?-.5:-2.1;
+      if(both&&!subset&&!split)score-=5+2.5*both;
+      if(!split&&!subset&&(a===added||b===added))weakAPI=true;
+    }
+    if(a===added||b===added)score+=split?1.65+Math.min(onlyA,onlyB)*2:subset?Math.min(.9,common.size*.35):-.55;
+    comparisons.push({a,b,onlyA,onlyB,both,adjacent,split,subset,common:[...common],aTargets:[...aTargets],bTargets:[...bTargets]});
+  }
+  return {score,blocked,weakAPI,comparisons};
+}
+function explain(n,id){
+  const s=n.stats,d=n.diagnostics,pct=x=>Math.round(100*(x||0))+'%';
+  const gateway=n.edges.find(e=>(e.a===id||e.b===id)&&other(e,id).startsWith('EXT'));
+  const paired=d.role.comparisons.find(p=>p.a===id||p.b===id);
+  let why;
+  if(n.type==='API'&&paired){
+    why=paired.split?`${paired.a} alone reaches ${paired.aTargets.join(', ')} on some routes. ${paired.b} alone reaches ${paired.bTargets.join(', ')}.`:
+    paired.subset?`Both APIs serve ${paired.common.join(', ')}. Routes to ${[...paired.aTargets,...paired.bTargets].join(', ')} bypass ${paired.onlyA?paired.b:paired.a}.`:
+    `Traffic through both APIs accounts for ${pct(paired.both)} of all routes, excluding trips to the pair. One lacks an exclusive route.`;
+  }else if(gateway)why=`${other(gateway,id)} lands on ${id}. ${pct(s.transit[id])} of the route mix passes through it.`;
+  else if(n.type==='CACHE'){
+    const item=Object.entries(s.policies).find(([,v])=>v===id);
+    why=item?`The sample ${item[0]} READ policy sends ${pct(s.dest[id])} of traffic to ${id}.`:`${id} is an available leaf with no active policy in this mix.`;
+  }else if(!s.dest[id]&&!s.transit[id])why=`No modeled route uses ${id} yet. This addition only creates capacity.`;
+  else why=`${pct(s.dest[id])} of modeled traffic ends at ${id}. ${s.transit[id]?pct(s.transit[id])+' passes through it.':'It carries no through traffic.'}`;
+  if(!n.changes.moved.length&&!n.changes.removedEdges.length)why+=' All prior positions and connections are retained.';
+  else if(n.changes.moved.length)why+=` ${n.changes.moved.length} existing ${n.changes.moved.length===1?'node moves':'nodes move'} to make room.`;
+  return why;
+}
+function generateChildren(parent,seed,settings){
+  const out=[],rejected=[];
+  for(let t of typeOrder(parent,seed,settings)){
+    const v=mutate(parent,t,seed,settings);
+    if(v.failure){rejected.push(v.failure);continue;}
+    let n=v.node;n.id=parent.id+'.'+(out.length+1);out.push(n);
+    if(out.length>=settings.branches)break;
+  }
+  parent.expanded=true;parent.children=out.map(n=>n.id);parent.rejected=rejected;
+  if(!out.length&&!rejected.length)parent.unavailable='All types are switched off for this size.';
+  return out;
+}
+
+
+// Validate the serialized paths and reservations separately from the search.
+function validate(n,parent){
+  let errors=[];
+  if(!graphOK(n.nodes,n.edges)||n.depth!==internal(n.nodes).length||n.depth<3)return ['Invalid roster or graph'];
+  if(parent&&(n.depth!==parent.depth+1||parent.nodes.some(x=>!n.nodes.some(y=>y.id===x.id&&y.type===x.type))
+      ||ext(n.nodes).length>ext(parent.nodes).length+1))errors.push('Identity or growth');
+  let lookup=new Map(n.nodes.map(v=>[v.id,v.slot])),scans=[],sides={};
+  for(let e of n.edges){
+    const a=lookup.get(e.a),b=lookup.get(e.b),p=e.path;
+    if(p.length<2||p.length>4||e.turns!==p.length-2){errors.push('Turn count '+e.id);continue;}
+    let f1=face(p[0],p[1]),f2=face(p.at(-1),p.at(-2)),one=e.a+' '+f1,two=e.b+' '+f2;
+    sides[one]=(sides[one]||0)+1;sides[two]=(sides[two]||0)+1;
+    const onCard=(s,q,f)=>{
+      const [x,y]=q,v=SLOTS[s],dx=x-v.x,dy=y-v.y;
+      if(s>=9&&f!=='R')return false;
+      if(f==='L'||f==='R')return Math.abs(dy)<=48&&dx===(f==='L'?-1:1)*v.w/2;
+      return Math.abs(dx)<=48&&dy===(f==='D'?1:-1)*v.h/2;
+    };
+    if(!onCard(a,p[0],f1)||!onCard(b,p.at(-1),f2)||f1!==e.faceA||f2!==e.faceB)errors.push('Attachment '+e.id);
+    let axis=-1;
+    for(let i=1;i<p.length;i++){
+      let [x,y]=p[i],[u,v]=p[i-1],dx=x-u,dy=y-v,ax=dx?0:1;
+      if((!dx===!dy)||x<59||x>1148||y<92||y>920||axis===ax||
+         dx*(SLOTS[b].x-SLOTS[a].x)<0||dy*(SLOTS[b].y-SLOTS[a].y)<0)errors.push('Corridor '+e.id);
+      axis=ax;
+    }
+    if(p.length===4&&!(p[0][0]===p[1][0]?[323,689].includes(p[1][1]):[151.5,530,910].includes(p[1][0])))errors.push('Illegal turn '+e.id);
+    const bands=sweep(p),panel=e.panel;
+    if(!Array.isArray(panel)||panel.length!==4){errors.push('Missing summary '+e.id);continue;}
+    if(!inside(panel)||panel[2]-panel[0]!==SPACE.panel[0]||panel[3]-panel[1]!==SPACE.panel[1]||
+        !bands.some(v=>touches(v,panel)))errors.push('Summary reservation '+e.id);
+    for(let node of n.nodes){
+      const box=cards[node.slot];
+      if(touches(box,panel,3)||bands.some(z=>touches(z,box,node.id===e.a||node.id===e.b?0:3)))errors.push('Node hit '+e.id);
+    }
+    for(let s of scans){
+      if(touches(panel,s.panel,GAP)||s.bands.some(v=>touches(v,panel,GAP))||
+          bands.some(v=>touches(v,s.panel,GAP)||s.bands.some(b=>touches(v,b,GAP))))errors.push('Conflict '+e.id+' / '+s.e.id);
+    }
+    scans.push({e,bands,panel,one,two});
+  }
+  for(let {e,one,two} of scans){
+    if(sides[one]>2||sides[two]>2||e.turns&&sides[one]>1&&sides[two]>1||
+       e.sharedA!==(sides[one]>1)||e.sharedB!==(sides[two]>1))errors.push('Face occupancy '+e.id);
+  }
+  const links=new Set(n.edges.map(e=>e.id)),jobs=new Set(n.nodes.filter(z=>z.type==='JOBS').map(q=>q.id));
+  let admits=false;
+  for(let r of n.stats.routes){
+    if(r.path[0]!==r.origin||r.path.at(-1)!==r.target||r.path.some((z,i)=>i&&!links.has(key(z,r.path[i-1]))))errors.push('Traffic path '+r.purpose);
+    if(!r.path.some(x=>jobs.has(x)))admits=true;
+  }
+  if(!admits||n.stats.missing.length)errors.push('Missing service or mandatory JOBS gateway');
+  return [...new Set(errors)];
+}
+function tree(seed,settings=DEFAULT){
+  const all=[root(seed,settings)];let dead=0;
+  all[0].validation=validate(all[0]);
+  for(let p of all){
+    if(p.depth>=9)continue;
+    const children=generateChildren(p,seed,settings);
+    if(!children.length)dead++;
+    for(let n of children){n.validation=validate(n,p);all.push(n);}
+  }
+  return {all,dead};
+}
+return {TYPES,AFF,WINDOWS,DEFAULT,W,H,SLOTS,SPACE,PURPOSES,root,generateChildren,tree,validate,stats,hash,
+  geometry,spaceStats,faceName,corrections,sweep,edge,roles,graphInfo};
+
+})();
+if(typeof module!=='undefined')module.exports=UptimeEngine;
+</script>
+<script>
+'use strict';
+const E=UptimeEngine,$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),pct=v=>(100*v).toFixed(1)+'%',f2=v=>Number(v).toFixed(2),countExt=n=>n.nodes.filter(x=>x.type==='EXT').length;
+let windows=JSON.parse(JSON.stringify(E.WINDOWS)),matrix=E.AFF.map(x=>x.slice()),settings,seed,worker,states=new Map(),selected={},focus=0,mode='changes',routeId='',routePurpose='',routeOrigin='',treePage=0,complete=false,lastSignature='',buildSummary={},generationError='';
+const typeColor={WEB:'#8caee2',API:'#65b9af',AUTH:'#bda7db',DB:'#d9bb83',CACHE:'#72d3b2',JOBS:'#9fb3c5',RPT:'#adbf8d',QUEUE:'#c9a3cb',FILES:'#9eafd2',EXT:'#718b97'};
+const routeKey=r=>r?`${r.purpose}/${r.origin}/${r.op}/${r.target}`:'';const displayEdge=e=>e.replace('~',' ↔ ');const slotLabel=s=>s>=9?`ingress ${s-8}`:`${'ABC'[s%3]}${1+Math.floor(s/3)}`;
+function readSettings(){return {branches:+$('branches').value,preserve:+$('preserve').value,affinity:+$('affinity').value,flow:+$('flow').value,ingress:+$('ingress').value,cycles:+$('cycles').value,cache:$('cacheScenario').checked,windows:JSON.parse(JSON.stringify(windows)),matrix:matrix.map(x=>x.slice())};}
+function renderSettings(){const types=E.TYPES;$('windowTable').innerHTML=`<table class="settings-table"><thead><tr><th>Type</th>${[3,4,5,6,7,8,9].map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${types.map(t=>`<tr><td>${t}</td>${windows[t].map((v,i)=>`<td><button class="cellbtn ${v===0?'off':v<.9?'low':'on'}" data-window="${t},${i}" title="${t}, ${i+3} nodes">${v.toFixed(2).replace(/0$/,'').replace(/\.$/,'')}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`;$('affinityTable').innerHTML=`<table class="settings-table"><thead><tr><th></th>${types.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${types.map((t,i)=>`<tr><td>${t}</td>${matrix[i].map((v,j)=>`<td><button class="cellbtn ${v===0?'off':v<3?'low':'on'}" data-aff="${i},${j}" title="${t} / ${types[j]}">${v}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+function dirty(){$('tuningStatus').textContent='Pending changes — regenerate to apply';}
+function resetSettings(){windows=JSON.parse(JSON.stringify(E.WINDOWS));matrix=E.AFF.map(x=>x.slice());for(let k of ['preserve','affinity','flow','ingress','cycles']){$(k).value=1;$(k+'Out').value='1.00';} $('branches').value=3;$('cacheScenario').checked=true;renderSettings();dirty();}
+function getPath(){let root=states.get('r'),a=[];if(!root)return a;let n=root;while(n){a.push(n);let ids=n.children||[];let next=selected[n.id]&&ids.includes(selected[n.id])?selected[n.id]:ids[0];n=states.get(next);}return a;}
+function currentPair(){let path=getPath(),idx=Math.min(focus,Math.max(0,path.length-1));if(idx===path.length-1&&path[idx]?.depth===9)return {path,before:path[idx-1],after:path[idx],parent:path[idx-1],idx:idx-1,final:true};return {path,before:path[idx],after:path[idx+1],parent:path[idx],idx,final:false};}
+
+const pickedBy={},version='1.1';
+let activeEdge='',edgeNumbers=new Map();
+const statusOf=n=>!n.parent?'start':selected[n.parent]===n.id?pickedBy[n.parent]||'preview':'preview';
+const actionName={start:'Starting',chosen:'Chosen',followed:'Followed',review:'Review',preview:'Preview'};
+const escapeSeed=()=>seed.replace(/[^A-Za-z0-9_.-]/g,'-').slice(0,90);
+const slotColors={primary:'#77efca',move:'#f4bc71',remove:'#f48f86',route:'#89c7ff'};
+function prioritize(id){if(worker&&id&&!complete)worker.postMessage({type:'prioritize',id});}
+function review(n,source='review'){
+  while(n?.parent){
+    if(selected[n.parent]!==n.id){selected[n.parent]=n.id;pickedBy[n.parent]=source;}
+    n=states.get(n.parent);
+  }
+}
+function pickChoice(id,source='chosen'){
+  const n=states.get(id);if(!n?.parent)return;
+  let before=states.get(n.parent);
+  review(before,source==='followed'?'followed':'review');
+  if(selected[n.parent]!==id||pickedBy[n.parent]!=='chosen')pickedBy[n.parent]=source;
+  selected[n.parent]=id;
+  prioritize(id);activeEdge='';routeId='';renderAll();
+}
+function adopt(id){
+  const n=states.get(id);if(!n)return;
+  review(n);focus=n.depth<=3?0:n.expanded&&(!n.children.length||n.rejected?.length||n.children.length<settings.branches)?n.depth-3:n.depth-4;
+  activeEdge='';prioritize(id);routeId='';renderAll();
+  $('timeline').scrollIntoView({block:'start'});
+}
+function useExample(){
+  if(!states.has('r.3.2'))return;
+  review(states.get('r.3.2'));
+  focus=2;mode='space';activeEdge='';routeId='';prioritize('r.3.2');renderAll();
+}
+function shiftLine(p,d){
+  return p.map(([x,y],i)=>{
+    let a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)];
+    return [x-Math.sign(b[1]-a[1])*d,y+Math.sign(b[0]-a[0])*d];
+  });
+}
+const linePoints=p=>p.map(q=>q.join(',')).join(' ');
+const tagFor=e=>'E'+edgeNumbers.get(e.id);
+function boardSVG(n,{mini=false,delta=null,side='after',route=null,flow=false,changes=true,space=false}={}){
+  if(!n)return `<div class="empty-note">Computing this snapshot…</div>`;
+  const added=new Set(delta?.addedNodes||[]),moved=new Set((delta?.moved||[]).map(x=>x.id));
+  const adE=new Set(delta?.addedEdges||[]),rmE=new Set(delta?.removedEdges||[]),rdE=new Set(delta?.redrawn||[]);
+  const rp=new Set(route?.path||[]),re=new Set();
+  if(route)for(let i=1;i<route.path.length;i++)re.add([route.path[i-1],route.path[i]].sort().join('~'));
+  const lit=n.edges.find(e=>e.id===activeEdge),spaceLit=space&&activeEdge;
+  let svg=`<svg viewBox="0 0 ${E.W} ${E.H}" role="img" aria-label="${esc(n.label)} with ${n.depth} internal nodes" xmlns="http://www.w3.org/2000/svg">`;
+  if(!mini)for(let i=0;i<12;i++){
+    let s=E.SLOTS[i];
+    if(n.nodes.some(n=>n.slot===i))continue;
+    svg+=`<rect x="${s.x-s.w/2}" y="${s.y-96}" width="${s.w}" height="192" rx="8" fill="#0b181d" fill-opacity=".6" stroke="#2a4048" stroke-width="2" stroke-dasharray="9 10"/>`;
+    if(i<9)svg+=`<text x="${s.x-79}" y="${s.y-61}" font-size="23" fill="#45616b">${slotLabel(i)}</text>`;
+  }
+  let labels='',shares='',panels='',anchors='';
+  for(let e of n.edges){
+    let c='#6f909b',w=mini?28:7,dash='',u=n.stats.edgeUse[e.id]||0,op=1;
+    if(flow){c=u?'#65d6b5':'#394d56';w=Math.max(6,6+29*Math.sqrt(u));op=u?.96:.6;}
+    if(changes&&delta){
+      if(side==='after'&&adE.has(e.id)){c=slotColors.primary;w=mini?36:10;}
+      if(rdE.has(e.id)){c=slotColors.move;w=mini?29:8;}
+      if(side==='before'&&rmE.has(e.id)){c=slotColors.remove;w=8;dash=' stroke-dasharray="18 12"';}
+    }
+    if(route){if(re.has(e.id)){c=slotColors.route;w=14;}else op=.22;}
+    const pts=linePoints(e.path);
+    const label=esc(`${displayEdge(e.id)} · ${e.style} · ${pct(u)} of modeled routes`);
+    const title=`<title>${label}</title>`;
+    if(space){
+      const shared=e.sharedA||e.sharedB,chosen=activeEdge===e.id;
+      const opacity=spaceLit&&!chosen?.17:1;
+      c=chosen?'#e9fff8':shared?'#ffcc87':'#76d7ca';
+      const interactive=`data-edge="${e.id}" opacity="${opacity}"`;
+      svg+=`<g ${interactive}>${title}<polyline points="${pts}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="90" stroke-linejoin="miter"/>`;
+      if($('showRails').checked){
+        for(let lane of [-35,-21,-7,7,21,35])svg+=`<polyline points="${linePoints(shiftLine(e.path,lane))}" fill="none" stroke="${c}" stroke-width="11.8" stroke-opacity="${chosen?1:.67}" stroke-linejoin="miter"/>`;
+      }else svg+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="6"/>`;
+      svg+='</g>';
+      for(let k of [0,e.path.length-1]){
+        let [x,y]=e.path[k],f=k?e.faceB:e.faceA,h=f==='L'||f==='R',split=k?e.sharedB:e.sharedA;
+        const tick=`M${x-(h?0:45)},${y-(h?45:0)}${h?'v':'h'}90`;
+        anchors+=`<g ${interactive}>${title}<path d="${tick}" stroke="#09191d" stroke-width="18"/><path d="${tick}" stroke="${split?'#ffb554':'#92f0df'}" stroke-width="9"/></g>`;
+      }
+      const [x,y]=e.panel;
+      if($('showPanels').checked){
+        panels+=`<g ${interactive} transform="translate(${x},${y})">${title}<rect width="130" height="134" rx="5" fill="#0a1921" fill-opacity=".98" stroke="${c}" stroke-width="3"/><text x="65" y="26" font-weight="bold" font-size="25" text-anchor="middle" fill="${c}">${tagFor(e)}</text>`;
+        for(let j=0;j<6;j++)panels+=`<rect x="${7+(j%2)*60}" y="${33+Math.floor(j/2)*33}" width="56" height="29" rx="6" stroke="${c}" stroke-width="2.5" fill="${c}" fill-opacity=".24"/>`;
+        panels+='</g>';
+      }else{
+        panels+=`<g ${interactive}>${title}<rect x="${x+30}" y="${y+44}" width="70" height="46" rx="8" fill="#10232b"/><text x="${x+65}" y="${y+77}" fill="${c}" font-size="28" font-weight="bold" text-anchor="middle">${tagFor(e)}</text></g>`;
+      }
+      continue;
+    }
+    svg+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${dash} opacity="${op}">${title}</polyline>`;
+    if(!mini){
+      for(let k of [0,e.path.length-1]){
+        const [x,y]=e.path[k];
+        anchors+=`<circle cx="${x}" cy="${y}" r="10" fill="${c}" stroke="#0d1b22" stroke-width="4" opacity="${op}"/>`;
+      }
+      if(flow){
+        let [x,y]=e.panel;
+        labels+=`<g><rect x="${x+14}" y="${y+44}" width="102" height="46" rx="6" fill="#0a181f" stroke="#456563" stroke-width="2"/><text x="${x+65}" y="${y+78}" text-anchor="middle" font-weight="bold" font-size="31" fill="${u?'#afefde':'#7793a0'}">${u&&u<.005?'&lt;1':Math.round(u*100)}%</text>${title}</g>`;
+      }
+    }
+  }
+  for(let node of n.nodes){
+    const s=E.SLOTS[node.slot],x=s.x-s.w/2,y=s.y-96,t=node.type,c=typeColor[t],isExt=t==='EXT';
+    let border=c,fill=isExt?'#1b313c':'#142932',op=1,mark='';
+    if(changes&&delta){
+      if(side==='after'&&added.has(node.id)){border=slotColors.primary;fill='#154038';mark='NEW';}
+      else if(moved.has(node.id)){border=slotColors.move;fill='#352f27';mark='MOVED';}
+    }
+    if(route){if(rp.has(node.id)){border=slotColors.route;fill='#17364a';}else op=.4;}
+    if(spaceLit&&node.id!==lit?.a&&node.id!==lit?.b)op=.4;
+    if(mini){
+      svg+=`<rect x="${x}" y="${y}" width="${isExt?54:s.w}" height="192" rx="17" fill="${mark?border:c}" fill-opacity="${mark?1:.66}" stroke="${border}" stroke-width="14"/>`;continue;
+    }
+    const inset=isExt?8:15,ww=s.w,degree=n.edges.filter(e=>e.a===node.id||e.b===node.id).length;
+    svg+=`<g transform="translate(${x},${y})" opacity="${op}"><title>${node.id} · ${slotLabel(node.slot)} · ${degree} physical links · ${pct(n.stats.dest[node.id]||0)} destination share</title>
+    <path d="M${inset} 0 H${ww-inset} L${ww} ${inset} V${192-inset} L${ww-inset} 192 H${inset} L0 ${192-inset} V${inset}Z" fill="${fill}" stroke="${border}" stroke-width="${mark?7:4}"/>`;
+    if(isExt)svg+=`<text x="20" y="96" text-anchor="middle" dominant-baseline="central" font-size="27" fill="${mark?border:'#c0dae6'}" font-weight="bold" transform="rotate(-90 20 96)">${node.id}</text>`;
+    else{
+      let desc={WEB:'GATEWAY',API:'DISTRIBUTOR',CACHE:'READ CACHE',AUTH:'IDENTITY',DB:'DATA STORE',QUEUE:'DISPATCH',FILES:'ARCHIVE',RPT:'REPORTS',JOBS:'WORKER'}[t];
+      svg+=`<text x="16" y="33" font-size="23" fill="${mark?border:'#8db0bc'}">${slotLabel(node.slot)}</text><g fill="${border}">`;
+      for(let i=0;i<degree;i++)svg+=`<rect x="${164-i*14}" y="17" width="9" height="16" rx="1"/>`;
+      svg+=`</g><text x="96" y="99" text-anchor="middle" font-size="40" letter-spacing="-1" font-weight="bold" fill="#f0f9fb">${node.id}</text>
+        <text x="96" y="132" text-anchor="middle" font-size="22" fill="${border}">${desc}</text>`;
+      if(mark)svg+=`<text x="96" y="171" text-anchor="middle" font-weight="bold" font-size="25" fill="${border}">${mark}</text>`;
+      else if(flow)svg+=`<rect x="14" y="158" width="164" height="10" fill="#0c171b"/><rect x="14" y="158" width="${164*(n.stats.dest[node.id]||0)}" height="10" fill="#71e5bc"/>`;
+      else if(route&&rp.has(node.id))svg+=`<text x="96" y="171" text-anchor="middle" font-size="22" fill="${border}">${node.id===route.target?'TARGET':'HOP '+route.path.indexOf(node.id)}</text>`;
+    }
+    svg+='</g>';
+  }
+  return svg+anchors+labels+panels+'</svg>';
+}
+function renderTimeline(path){
+  const stop=path.at(-1)?.expanded&&!path.at(-1)?.children.length;
+  $('timeline').innerHTML=Array.from({length:7},(_,i)=>{
+    const n=path[i],type=n?statusOf(n):'',active=i===focus;
+    return `<button class="stage ${type} ${active?'active':''} ${n?'':'empty'}" data-stage="${i}" ${active?'aria-current="step"':''} ${n?'':'disabled'}><div class="set"><span class="stage-num">0${i+3} NODES</span><strong>${n?esc(i?n.label:'Initial'):'—'}</strong><span class="mini-meta ${['chosen','followed'].includes(type)?'confirmed':''}">${n?i?actionName[type]:'1 ingress':stop?'No branch':'Pending'}</span></div>${n?boardSVG(n,{mini:true,delta:i?n.changes:null}):''}</button>`;
+  }).join('');
+  $('prevStage').disabled=focus===0;$('nextStage').disabled=focus>=path.length-1||focus>=6;
+  $('nextStage').textContent=focus===6?'Complete':'Follow choice →';
+  $('exportPath').disabled=!path.length;
+  $('example').hidden=seed!=='1701'||states.get('r.3')?.type!=='CACHE'||states.get('r.3.2')?.type!=='DB';
+}
+function renderChoices(parent,after,final){
+  const out=$('choices');
+  $('choiceHeading').textContent=final?'Nine-node installation':parent?`Acquisition  ${parent.depth} → ${parent.depth+1}`:'Acquisition choices';
+  $('choiceMeta').textContent=parent?`Branch ${parent.id}  ·  ${final?'Complete':parent.children.length+' / '+settings.branches+' offers'}`+(parent.rejected?.length?'  ·  '+parent.rejected.length+' rejected types':''):'Building root…';
+  if(final||!parent?.children.length){
+    const detail=final?'Final snapshot. Select an earlier stage to compare a different branch.':parent?.expanded?(parent.unavailable||'No fitting offer. Inspect the rejected additions or return to an earlier choice.'):'Checking placements…';
+    out.innerHTML=`<div class="callout" style="grid-column:1/-1">${esc(detail)}</div>`;
+    if(parent&&!parent.expanded&&!final)prioritize(parent.id);
+    return;
+  }
+  out.style.gridTemplateColumns=`repeat(${parent.children.length},minmax(0,1fr))`;
+  out.innerHTML=parent.children.map((id,i)=>{
+    const n=states.get(id);if(!n)return '';
+    let active=after?.id===id,c=n.changes,newExt=c.addedNodes.find(x=>x.startsWith('EXT'));
+    return `<button class="choice ${active?'selected':''}" data-choice="${id}" aria-pressed="${active}" title="${esc(n.reason)}">
+    ${boardSVG(n,{mini:true,delta:c})}<div class="text"><div class="pick">Option 0${i+1}${active?' · '+actionName[statusOf(n)]:''}</div>
+    <div class="titleline"><strong>${esc(n.label)}${newExt?' + '+newExt:''}</strong><span class="type">${n.kind}</span></div>
+    <div class="detail">${c.moved.length} moved · ${n.space.shared} shared · ${f2(n.stats.avgHops)} hops</div></div><span class="shortcut">${i+1}</span></button>`;
+  }).join('');
+}
+
+function currentRoute(n){if(!n)return null;let rs=n.stats.routes;if(!rs.length)return null;let exact=rs.find(r=>routeKey(r)===routeId);if(exact)return exact;return rs.find(r=>r.purpose===routePurpose&&r.origin===routeOrigin)||rs.find(r=>r.purpose===routePurpose)||rs[0];}
+function routeControls(n){if(!n){for(let id of ['purposeSelect','originSelect','routeSelect'])$(id).innerHTML='<option>—</option>';$('routeChain').textContent='';$('routeInfo').textContent='';return null;}let r=currentRoute(n);if(!r)return null;routeId=routeKey(r);routePurpose=r.purpose;routeOrigin=r.origin;let unique=(arr,key)=>[...new Map(arr.map(x=>[x[key],x])).values()];let rs=n.stats.routes;$('purposeSelect').innerHTML=unique(rs,'purpose').map(x=>`<option value="${x.purpose}" ${x.purpose===r.purpose?'selected':''}>${esc(x.name)}</option>`).join('');$('originSelect').innerHTML=unique(rs.filter(x=>x.purpose===r.purpose),'origin').map(x=>`<option ${x.origin===r.origin?'selected':''}>${x.origin}</option>`).join('');$('routeSelect').innerHTML=rs.filter(x=>x.purpose===r.purpose&&x.origin===r.origin).map(x=>`<option value="${routeKey(x)}" ${routeKey(x)===routeId?'selected':''}>${x.op} → ${x.target}${x.cache?' (CACHE)':''}</option>`).join('');$('routeChain').textContent=r.path.join(' → ');$('routeInfo').textContent=`${r.path.length-1} hops · ${Math.round(r.distance)} reference units · ${r.cache?'Illustrative CACHE hit':'Ordinary destination'}`;return r;}
+function renderTables(n){if(!n){$('cachePolicies').textContent='';$('routeRows').innerHTML='';$('nodeRows').innerHTML='';return;}let q=$('routeFilter').value.toLowerCase().trim(),rs=n.stats.routes,total=rs.reduce((s,r)=>s+r.weight,0);$('routeRows').innerHTML=rs.filter(r=>!q||`${r.name} ${r.op} ${r.path.join(' ')}`.toLowerCase().includes(q)).map(r=>`<tr data-route="${routeKey(r)}" class="${routeId===routeKey(r)?'active':''}"><td>${esc(r.name)}${r.cache?' <span class="goodtext">↪ CACHE</span>':''}</td><td class="mono">${r.op}</td><td class="route">${r.path.join(' → ')}</td><td class="num">${r.path.length-1}</td><td class="num">${pct(r.weight/total)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No matching routes</td></tr>';$('nodeRows').innerHTML=n.nodes.map(x=>`<tr><td class="mono" style="color:${typeColor[x.type]}">${x.id}</td><td class="num">${pct(n.stats.dest[x.id]||0)}</td><td class="num">${pct(n.stats.transit[x.id]||0)}</td><td class="num">${n.edges.filter(e=>e.a===x.id||e.b===x.id).length}</td></tr>`).join('');$('cachePolicies').textContent='Illustrative CACHE policies · '+(Object.entries(n.stats.policies).map(([p,id])=>`${id} ← ${E.PURPOSES.find(x=>x.id===p)?.name||p}`).join(' · ')||'none');}
+
+function renderBoards(before,after){
+  let c=after?.changes,r=routeControls(after||before),br=before&&r?before.stats.routes.find(x=>routeKey(x)===routeKey(r))||
+    before.stats.routes.find(x=>x.purpose===r.purpose&&x.origin===r.origin&&x.op===r.op):null;
+  edgeNumbers=new Map();
+  for(let n of [before,after])if(n)for(let e of n.edges)if(!edgeNumbers.has(e.id))edgeNumbers.set(e.id,edgeNumbers.size+1);
+  if(!edgeNumbers.has(activeEdge))activeEdge='';
+  const show={flow:mode==='traffic',changes:mode==='changes',space:mode==='space'};
+  $('beforeBoard').innerHTML=boardSVG(before,{...show,delta:c,side:'before',route:mode==='route'?br:null});
+  $('afterBoard').innerHTML=!after&&before?.expanded?'<div class="stop">No valid expansion in this search. See diagnostics for rejected options.</div>':
+    boardSVG(after,{...show,delta:c,side:'after',route:mode==='route'?r:null});
+  $('beforeTitle').textContent=before?`Before · ${before.depth} nodes`:'Before';
+  $('afterTitle').textContent=after?`After · ${after.depth} nodes`:'After';
+  for(let [n,prefix] of [[before,'before'],[after,'after']]){
+    $(prefix+'Info').textContent=n?`${countExt(n)} EXT · ${n.edges.length} links`:'';
+    $(prefix+'Foot').textContent=!n?'—':mode==='route'?(prefix==='before'?br:r)?.path.join(' → ')||'No matching route':
+      `${n.space.shared} shared ${n.space.shared===1?'face':'faces'} · ${n.space.bent} bent · ${n.stats.cycles} ${n.stats.cycles===1?'cycle':'cycles'}`+
+      (mode==='space'?` · ${n.space.panels} panels`:'');
+  }
+  $('compareHeading').textContent=after?`${before.depth} → ${after.depth}  ·  ${c.addedNodes.join(' + ')}`:'Compare snapshots';
+  $('branchHeading').textContent=after?`${after.id} · ${actionName[statusOf(after)]}`:'';
+  const legend=(a)=>a.map(([color,txt])=>`<span><i class="swatch" style="background:${color}"></i>${txt}</span>`).join('');
+  $('legend').innerHTML=mode==='space'?legend([['#83d9ce','Single face'],['#ffcc87','Shared face'],['#d0dcdf','6-ID summary footprint']])+'<span>Click a bundle or panel to isolate it.</span>':
+    mode==='traffic'?legend([['#71e5bc','Bar · destination share'],['#65d6b5','Line · share of modeled routes']]):
+    mode==='route'?legend([['#89c7ff','Shortest route for the selected purpose']])+'<span>Use the controls or click a route below.</span>':
+    legend([['#77efca','New'],['#f4bc71','Moved or redrawn'],['#f48f86','Removed']])+'<span>Top ticks show physical links.</span>';
+  $('spaceControls').classList.toggle('hidden',!show.space);
+  $('coherence').classList.toggle('hidden',mode==='route'||show.space);
+  $('traceBlock').classList.toggle('hidden',mode!=='route');
+  if(show.space){
+    let n=after||before;
+    const links=n?.edges||[];
+    $('edgeList').innerHTML=[['','All'],...[...edgeNumbers.entries()].map(([k,v])=>[k,'E'+v])].map(([id,tag])=>{
+      let e=links.find(e=>e.id===id)||before?.edges.find(e=>e.id===id);
+      return `<button class="${activeEdge===id?'selected':''} ${e?.sharedA||e?.sharedB?'shared':''}" data-edge="${id}" aria-pressed="${activeEdge===id}" title="${id?esc(displayEdge(id)):'Show all'}">${tag}</button>`;
+    }).join('');
+    let e=links.find(e=>e.id===activeEdge)||before?.edges.find(e=>e.id===activeEdge);
+    function sharedNames(v){
+      return [v.sharedA&&`${v.a} ${E.faceName[v.faceA]}`,v.sharedB&&`${v.b} ${E.faceName[v.faceB]}`].filter(Boolean);
+    }
+    const shared=[...new Set(links.flatMap(sharedNames))];
+    $('edgeDetail').innerHTML=e?`<b class="mono">${esc(displayEdge(e.id))}</b>${!links.includes(e)?' · removed':''}<p>${e.style} · ${e.turns} ${e.turns===1?'turn':'turns'} · ${e.length} units</p><p>${sharedNames(e).join(', ')||'Both faces exclusive'}</p><p class="tiny muted">Reservation at (${e.panel[0]}, ${e.panel[1]})</p>`:
+      `<p>${links.length} links · ${n?.space.elbows||0} elbows · ${n?.space.doubleTurns||0} two-turn links</p>
+       <p>${shared.length?'Shared on '+shared.join(', ')+'.':'Every attachment has its own face.'}</p>`;
+  }
+}
+function renderInspector(before,after){
+  $('impactTitle').textContent=after?'Why this expansion':'Current installation';
+  if(!after){$('reason').textContent=before?.expanded?'Expansion unavailable':'Searching for an expansion…';$('why').textContent=before?.unavailable||'';$('deltaList').innerHTML='';$('metrics').innerHTML='';return;}
+  $('reason').textContent=after.reason;$('why').textContent=after.explanation;
+  const c=after.changes; 
+  const alt=after.diagnostics.alternative;
+  if(alt&&alt.moves>c.moved.length){
+    $('why').textContent+=' The next highest score required '+(alt.moves-c.moved.length)+' more '+(alt.moves-c.moved.length===1?'move.':'moves.');
+  }else if(alt&&alt.shared>after.space.shared){
+    $('why').textContent+=' The runner-up shared '+(alt.shared-after.space.shared)+' more '+(alt.shared-after.space.shared===1?'face.':'faces.');
+  }else if(alt&&alt.bent>after.space.bent){
+    $('why').textContent+=' The runner-up needed '+(alt.bent-after.space.bent)+' more bent '+(alt.bent-after.space.bent===1?'link.':'links.');
+  }
+  const vals=[['Added',c.addedNodes.join(', '),'goodtext'],['Moved',c.moved.map(x=>`${x.id} ${slotLabel(x.from)} → ${slotLabel(x.to)}`).join(' · '),'warntext'],['New links',c.addedEdges.map(displayEdge).join(' · '),'goodtext'],['Removed',c.removedEdges.map(displayEdge).join(' · '),'badtext'],['Redrawn',c.redrawn.map(displayEdge).join(' · '),'warntext']];
+  $('deltaList').innerHTML=vals.filter(x=>x[1]).map(([k,v,cls])=>`<div class="entry"><div class="label">${k}</div><div class="value ${cls}">${esc(v)}</div></div>`).join('');
+  const s=after.stats,b=before.stats,metric=(k,v,delta)=>`<div class="metric"><div class="k">${k}</div><div class="v">${v}</div><div class="tiny muted">${delta}</div></div>`;
+  $('metrics').innerHTML=metric('Avg hops',f2(s.avgHops),`${f2(b.avgHops)} before`)+metric('Max hops',s.maxHops,`${b.maxHops} before`)+metric('Detour',f2(s.detour)+'×',`${f2(b.detour)}× before`)+metric('Unused links',s.unused,`${b.unused} before`);
+}
+function renderDiagnostics(parent,n){
+  const el=$('diagnosticContent'),d=n?.diagnostics,s=d?.score,rej=parent?.rejected||[],alt=d?.alternative;
+  const pairs=d?.role?.comparisons||[];
+  const table=(rows)=>`<table><tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${esc(v??'—')}</td></tr>`).join('')}</tbody></table>`;
+  const opportunities=d?[d.wantIngress?d.extra===1?'New ingress included':'Ingress considered but skipped':'No ingress drawn',d.wantCycle?d.extra===2?'New loop included':'Loop considered but skipped':'No loop drawn'].join(' · '):'';
+  const failureExamples=Object.entries(d?.counts||{}).sort((a,b)=>b[1]-a[1]);
+  const desc=txt=>esc((txt||'').replaceAll('~',' ↔ '));
+  el.innerHTML=`<div class="diag-flex"><div>
+    <h3>${n?`Search for ${esc(n.label)} · ${esc(d.pass)}`:'Current branch'}</h3>
+    ${n?table([['Ranked placements',d.evaluated],['Physical layouts tested',d.tries],['Physical layouts rejected',d.geometryRejected],['Viable layouts scored',d.accepted],['Functional score',f2(s.functional)],['Role adjustment',f2(d.role.score)],['Continuity cost',f2(s.continuity)],['Space cost',f2(d.spatialCost)],['Final rank, including draws',f2(d.rankScore)],['Independent validation',n.validation?.length?n.validation.join(', '):'Passed']]):''}
+    <p class="summarytext">${opportunities}</p>
+    ${alt?`<h3>Next best tested for this offer</h3><p class="summarytext">${desc(alt.detail)} Slot ${alt.slot} · ${alt.moves} moved · ${alt.shared} shared · ${alt.bent} bent · rank ${f2(alt.score)}</p>`:''}
+    <h3>Types that could not be placed</h3>${rej.length?rej.map(x=>`<div class="callout"><b class="warntext">${x.type}</b> · ${x.tries} layouts. ${desc(x.reason)} ${desc(x.example)}</div>`).join(''):`<p class="summarytext">${esc(parent?.unavailable||'None among the types tried. Drawing stops when all offer slots are full.')}</p>`}
+  </div><div>
+    <h3>Reasons for skipping candidates</h3>
+    <p class="tiny muted">Counts include graph checks, early slot checks and final layout attempts. Each failed attempt records one reason.</p>
+    ${failureExamples.length?`<table><tbody>${failureExamples.map(([code,count])=>`<tr><td class="num warntext">${count}</td><td>${esc(E.corrections[code])}<div class="tiny muted">${desc(d.sample[code])}</div></td></tr>`).join('')}</tbody></table>`:'<p class="summarytext">No skipped candidates for this offer.</p>'}
+    ${pairs.length?`<h3>Who handles the downstream traffic?</h3><p class="tiny muted">Share of total route weight. Trips ending at either API are excluded from the counts.</p>`+pairs.map(p=>`<div class="callout" style="margin-top:6px"><b>${p.a} / ${p.b}</b> · ${p.split?'Distinct routes':p.subset?'Nested coverage':'Limited differentiation'}<br>${p.a} only ${pct(p.onlyA)} · both ${pct(p.both)} · ${p.b} only ${pct(p.onlyB)}
+    ${p.common.length?`<br>Through both to ${p.common.join(', ')}`:''}</div>`).join(''):''}
+    ${n?`<h3>Unused links</h3><p class="summarytext">${n.edges.filter(e=>!n.stats.edgeUse[e.id]).map(e=>esc(displayEdge(e.id))).join(', ')||'Every physical link carries a modeled route.'}</p><p class="summarytext">${f2(n.stats.west)} weighted westward hops per route.</p>`:''}
+  </div></div>`;
+}
+function aggregate(all){
+  const leaves=all.filter(n=>n.depth===9),xs=all.filter(n=>n.parent),parents=all.filter(n=>n.expanded);
+  const freq=(ns,f)=>ns.reduce((a,n)=>a+(f(n)?1:0),0);
+  const layouts=new Set(leaves.map(n=>n.nodes.map(x=>x.id+'@'+x.slot).sort().join(',')+'|'+n.edges.map(x=>x.id).sort().join(',')));
+  return {states:all.length,checked:all.filter(n=>n.validation).length,errors:freq(all,n=>n.validation?.length),expansions:xs.length,
+    completePaths:leaves.length,uniqueLayouts:layouts.size,withMoves:freq(xs,n=>n.changes.moved.length),withReconnections:freq(xs,n=>n.changes.removedEdges.length),withRedraws:freq(xs,n=>n.changes.redrawn.length),
+    shared:freq(leaves,n=>n.space.shared),bendsNoSharing:freq(leaves,n=>!n.space.shared&&n.space.bent),
+    straight:freq(leaves,n=>!n.space.bent),rejections:parents.reduce((a,n)=>a+n.rejected.length,0),
+    partial:freq(parents,n=>n.children.length<settings.branches),dead:freq(parents,n=>!n.children.length)};
+}
+function renderTree(){
+  const all=[...states.values()],summary=aggregate(all),counts={};
+  for(let n of all)counts[n.depth]=(counts[n.depth]||0)+1;
+  $('treeStats').innerHTML=Array.from({length:7},(_,i)=>`<div><b>${counts[i+3]||0}</b><small>${i+3} nodes</small></div>`).join('');
+  $('treeSummary').innerHTML=[[summary.completePaths,'nine-node paths'],[summary.uniqueLayouts,'distinct labeled layouts'],[summary.shared,'final layouts with shared faces'],[summary.bendsNoSharing,'bends without sharing'],[summary.straight,'straight only'],[summary.expansions,'total expansions'],[summary.withMoves,'with movement'],[summary.withReconnections,'with reconnection'],[summary.withRedraws,'with redraws'],[summary.rejections,'type rejections'],[summary.partial,'short offer sets'],[summary.dead,'dead ends']].map(([num,label])=>`<span><strong>${num}</strong> ${label}</span>`).join('');
+  const filters={shared:n=>n.space.shared,bent:n=>!n.space.shared&&n.space.bent,straight:n=>!n.space.bent,shift:n=>n.changes.moved.length,reconnect:n=>n.changes.removedEdges.length,rejected:n=>n.rejected?.length,stopped:n=>n.expanded&&n.children.length<settings.branches,dead:n=>n.expanded&&!n.children.length,overlap:n=>n.diagnostics.role?.comparisons.some(p=>p.adjacent&&!p.split&&!p.subset)};
+  const pred=filters[$('treeKind').value]||(()=>true),q=$('treeFilter').value.toLowerCase().trim(),depth=+$('treeDepth').value;
+  const rows=all.filter(n=>(!depth||n.depth===depth)&&pred(n)&&(!q||`${n.id} ${n.type} ${n.nodes.map(x=>x.id).join(' ')}`.toLowerCase().includes(q))).sort((a,b)=>a.id.localeCompare(b.id));
+  let pages=Math.max(1,Math.ceil(rows.length/30));treePage=Math.min(treePage,pages-1);
+  $('treePage').textContent=`${treePage+1}/${pages} · ${rows.length}`;
+  $('treePrev').disabled=!treePage;$('treeNext').disabled=treePage>=pages-1;
+  $('treeRows').innerHTML=rows.slice(treePage*30,treePage*30+30).map(n=>`<tr><td class="mono">${n.id}</td><td>${esc(n.label)}</td><td class="tiny mono">${n.nodes.filter(x=>x.type!=='EXT').map(x=>x.id).join(' · ')}</td><td class="num">${countExt(n)}</td><td class="num">${n.space.shared}</td><td class="num">${n.space.bent}</td><td class="num">${n.changes.moved.length}</td><td class="num">${f2(n.stats.avgHops)}</td><td><button class="small" data-adopt="${n.id}">Inspect</button></td></tr>`).join('')||'<tr><td colspan="9" class="muted">No states match this filter.</td></tr>';
+  $('exportTree').disabled=!complete||!!generationError;
+}
+
+function download(name,data){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+$('generate').onclick=start;$('apply').onclick=start;$('random').onclick=()=>{$('seed').value=String(crypto.getRandomValues(new Uint32Array(1))[0]);start();};$('seed').onkeydown=e=>{if(e.key==='Enter')start();};$('settingsToggle').onclick=()=>{$('settings').open=!$('settings').open;if($('settings').open)$('settings').scrollIntoView({behavior:'smooth',block:'start'});};$('resetSettings').onclick=resetSettings;for(let k of ['preserve','affinity','flow','ingress','cycles'])$(k).oninput=()=>{$(k+'Out').value=f2($(k).value);dirty();};$('branches').onchange=dirty;$('cacheScenario').onchange=dirty;
+$('windowTable').onclick=e=>{let b=e.target.closest('[data-window]');if(!b)return;let [t,i]=b.dataset.window.split(',');let v=windows[t][i];windows[t][i]=v===0?.4:v<.9?1:0;renderSettings();dirty();};$('affinityTable').onclick=e=>{let b=e.target.closest('[data-aff]');if(!b)return;let [i,j]=b.dataset.aff.split(',').map(Number),v=(matrix[i][j]+1)%4;matrix[i][j]=matrix[j][i]=v;renderSettings();dirty();};
+
+function renderAll(){
+  const {path,before,after,parent,final}=currentPair();
+  renderTimeline(path);renderChoices(parent,after,final);renderBoards(before,after);
+  renderInspector(before,after);renderTables(after||before);renderDiagnostics(parent,after);
+  if($('treeBrowser').open)renderTree();
+  for(let b of document.querySelectorAll('[data-mode]')){
+    b.classList.toggle('selected',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  }
+}
+function updateProgress(){
+  const max=Array.from({length:7},(_,i)=>settings.branches**i).reduce((a,b)=>a+b,0);
+  $('progress').style.width=((complete&&!generationError)?100:Math.min(100,states.size/max*100))+'%';
+  $('buildCount').textContent=`${states.size.toLocaleString()} / ${max.toLocaleString()} possible states`;
+  $('buildStatus').textContent=generationError?'Build stopped':complete?'Tree complete':'Growing tree locally';
+  $('buildError').classList.toggle('hidden',!generationError);
+  $('buildError').textContent=generationError;
+  const {errors=0,checked=0,dead=0,leaves=0}=buildSummary;
+  $('validStatus').textContent=`${checked.toLocaleString()} checked · ${errors} invalid`;
+  $('validStatus').className=errors?'warn':'good';
+  $('endStatus').textContent=`${leaves.toLocaleString()} paths to nine · ${dead} dead ends`;
+}
+function workerLoop(Engine,send){
+  let config,id,q=[],pending=new Map(),checked=0,errors=0,dead=0,leaves=0,priority=null,running=true;
+  function check(n,parent){
+    n.validation=Engine.validate(n,parent);checked++;if(n.validation.length)errors++;
+    if(n.depth===9)leaves++;
+  }
+  function tick(){
+    if(!running)return;
+    try{
+      let batch=[],then=performance.now();
+      while(q.length&&performance.now()-then<45){
+        const idx=priority&&pending.has(priority)?q.findIndex(x=>x.id===priority):0;
+        const p=q.splice(Math.max(0,idx),1)[0];priority=null;pending.delete(p.id);
+        const children=Engine.generateChildren(p,id,config);
+        if(!children.length)dead++;
+        batch.push(p);
+        for(const n of children){
+          check(n,p);batch.push(n);
+          if(n.depth<9){q.push(n);pending.set(n.id,n);}
+        }
+        if(children[0]?.depth<9&&p.id.split('.').slice(1).every(x=>x==='1'))priority=children[0].id;
+      }
+      send({type:'batch',nodes:batch,checked,errors,dead,leaves,complete:!q.length});
+      if(q.length)setTimeout(tick,0);
+    }catch(e){send({type:'error',message:String(e.message||e)});}
+  }
+  return d=>{
+    if(d.type==='start'){
+      try{
+        config=d.settings;id=d.seed;
+        const root=Engine.root(id,config);check(root,null);q=[root];pending.set(root.id,root);tick();
+      }catch(e){send({type:'error',message:String(e.message||e)});}
+    }else if(d.type==='prioritize')priority=d.id;
+    else if(d.type==='stop')running=false;
+  };
+}
+let generation=0;
+function start(){
+  if(worker)worker.terminate();
+  const token=++generation;worker=null;
+  settings=readSettings();seed=$('seed').value.trim()||'1701';$('seed').value=seed;
+  states=new Map();selected={};for(let k of Object.keys(pickedBy))delete pickedBy[k];focus=0;routeId='';routePurpose='';routeOrigin='';activeEdge='';
+  complete=false;generationError='';buildSummary={};lastSignature='';treePage=0;
+  $('tuningStatus').textContent='Applied to seed '+seed;$('exportTree').disabled=true;
+  $('settings').open=false;renderAll();updateProgress();
+  function receive(d){
+    if(token!==generation)return;
+    if(d.type==='error'){generationError=d.message;complete=true;updateProgress();$('reason').textContent=d.message;return;}
+    if(d.type!=='batch')return;
+    for(let n of d.nodes)states.set(n.id,n);
+    buildSummary=d;complete=d.complete;updateProgress();
+    const p=currentPair(),sig=p.path.map(n=>`${n.id}:${n.children.join(',')}:${n.expanded||false}`).join('|')+';'+p.parent?.id+';'+p.after?.id;
+    if(sig!==lastSignature||complete){lastSignature=sig;renderAll();}
+    else {
+      $('example').hidden=seed!=='1701'||states.get('r.3')?.type!=='CACHE'||states.get('r.3.2')?.type!=='DB';
+      if($('treeBrowser').open)renderTree();
+    }
+    if(complete)worker.terminate();
+  }
+  const init={type:'start',seed,settings};
+  function local(){
+    if(token!==generation)return;
+    const run=workerLoop(E,d=>receive(structuredClone(d)));
+    worker={postMessage:run,terminate:()=>run({type:'stop'})};
+    setTimeout(()=>{if(token===generation)run(init);},0);
+  }
+  try{
+    const source=$('engineScript').textContent+'\nconst handle=('+workerLoop.toString()+')(UptimeEngine,d=>postMessage(d));onmessage=e=>handle(e.data);';
+    const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+    try{worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
+    worker.onmessage=e=>receive(e.data);
+    worker.onerror=e=>{if(token!==generation)return;worker.terminate();if(states.size)receive({type:'error',message:e.message||'Worker stopped.'});else local();};
+    worker.postMessage(init);
+  }catch(e){local();}
+}
+function pathExport(){
+  const {path,before,after,parent}=currentPair();
+  const snap=n=>({id:n.id,acquisition:n.label,kind:n.kind,reason:n.reason,space:n.space,explanation:n.explanation,
+    nodes:n.nodes,edges:n.edges,changes:n.changes,diagnostics:n.diagnostics});
+  return {version,seed,settings,geometryModel:E.SPACE,treeComplete:complete&&!generationError,
+    focus:{nodeCount:focus+3,branch:path[focus]?.id,before:before?.id,after:after?.id||null,mode,activeEdge:activeEdge||null,route:mode==='route'?routeId:null},
+    selected:path.filter(n=>['chosen','followed'].includes(statusOf(n))).map(n=>n.id),
+    preview:path.filter(n=>statusOf(n)==='preview').map(n=>n.id),
+    review:path.filter(n=>statusOf(n)==='review').map(n=>n.id),
+    decisions:path.map(n=>({branch:n.id,status:statusOf(n),offer:n.label,children:n.children})),
+    offers:(parent?.children||[]).map(id=>snap(states.get(id))),states:path.map(n=>({...n,selection:statusOf(n)}))};
+}
+function openSection(id){
+  $(id).open=true;if(id==='treeBrowser')renderTree();$(id).scrollIntoView({block:'start'});
+}
+function moveStage(i){
+  const path=getPath();
+  if(i<0||i>=path.length)return;
+  focus=i;routeId='';activeEdge='';prioritize(path[i].id);renderAll();
+}
+function follow(){
+  const p=currentPair();
+  if(p.final||!p.after)return;
+  pickChoice(p.after.id,'followed');moveStage(focus+1);
+}
+$('timeline').onclick=e=>{let b=e.target.closest('[data-stage]');if(b&&!b.disabled)moveStage(+b.dataset.stage);};
+$('prevStage').onclick=()=>moveStage(focus-1);$('nextStage').onclick=follow;
+$('resetPath').onclick=()=>{selected={};for(let k of Object.keys(pickedBy))delete pickedBy[k];focus=0;routeId='';activeEdge='';renderAll();};
+$('example').onclick=useExample;
+$('choices').onclick=e=>{let b=e.target.closest('[data-choice]');if(b)pickChoice(b.dataset.choice);};
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;renderAll();};
+$('solo').onclick=()=>{const p=$('boardsPanel');p.classList.toggle('board-solo');$('solo').textContent=p.classList.contains('board-solo')?'Compare both':'Enlarge after';};
+$('openTree').onclick=()=>openSection('treeBrowser');
+$('jumpDiagnostic').onclick=()=>openSection('diagnostics');
+$('showPanels').onchange=$('showRails').onchange=renderAll;
+$('boardsPanel').onclick=$('edgeList').onclick=e=>{
+  const b=e.target.closest('[data-edge]');if(!b||mode!=='space')return;
+  activeEdge=b.dataset.edge===activeEdge?'':b.dataset.edge;renderAll();
+};
+$('treeKind').onchange=()=>{
+  if(['dead','stopped','rejected'].includes($('treeKind').value))$('treeDepth').value=0;
+  treePage=0;renderTree();
+};
+$('exportPath').onclick=()=>download(`uptime-${escapeSeed()}-v1.1-path.json`,pathExport());
+$('exportTree').onclick=()=>{const arr=[...states.values()].sort((a,b)=>a.depth-b.depth||a.id.localeCompare(b.id));download(`uptime-${escapeSeed()}-v1.1-tree.json`,{version,seed,settings,geometryModel:E.SPACE,summary:aggregate(arr),states:arr});};
+document.addEventListener('keydown',ev=>{
+  if(ev.altKey||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.repeat||/INPUT|TEXTAREA|SELECT|SUMMARY/.test(ev.target.tagName))return;
+  if(ev.key==='ArrowRight'){ev.preventDefault();follow();}
+  else if(ev.key==='ArrowLeft'){ev.preventDefault();moveStage(focus-1);}
+  else if(/^[123]$/.test(ev.key)){
+    let {parent,final}=currentPair(),id=parent?.children[Number(ev.key)-1];if(id&&!final)pickChoice(id);
+  }else if(ev.key.toLowerCase()==='c'){mode=mode==='space'?'changes':'space';renderAll();}
+});
+
+$('purposeSelect').onchange=()=>{routePurpose=$('purposeSelect').value;routeId='';mode='route';renderAll();};$('originSelect').onchange=()=>{routeOrigin=$('originSelect').value;routeId='';mode='route';renderAll();};$('routeSelect').onchange=()=>{routeId=$('routeSelect').value;mode='route';renderAll();};$('routeRows').onclick=e=>{let tr=e.target.closest('[data-route]');if(!tr)return;routeId=tr.dataset.route;mode='route';renderAll();};$('routeFilter').oninput=()=>{let p=currentPair();renderTables(p.after||p.before);};$('treeBrowser').ontoggle=()=>{if($('treeBrowser').open)renderTree();};$('treeDepth').onchange=$('treeFilter').oninput=()=>{treePage=0;renderTree();};$('treePrev').onclick=()=>{treePage--;renderTree();};$('treeNext').onclick=()=>{treePage++;renderTree();};$('treeRows').onclick=e=>{let b=e.target.closest('[data-adopt]');if(b){adopt(b.dataset.adopt);$('timeline').scrollIntoView({behavior:'smooth',block:'start'});}};
+start();
+</script>
+</body></html>
