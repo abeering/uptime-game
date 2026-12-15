@@ -55,6 +55,9 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Working designs, not implemented contracts
 
+- [Topology Generation V1](connections-topology-generation-v1.md) — initial infrastructure catalog, placement rules, growth and unresolved ingress tradeoffs for [#174](https://github.com/abeering/uptime-game/issues/174). The [offline evolution lab V1.1](../research/topology-evolution-v1/README.md) includes replay instructions and results.
+- [Play one topology snapshot in Unity](connections-topology-snapshot-loading-v0.md) — proposed isolated test of exported layouts, presentation under congestion and the operating cost of another entrance.
+
 - [Node interactions & functional topology](connections-node-interactions-functional-topology.md) — December 10 playtest design: DB table maintenance, concurrent PURPOSE optimization as a candidate API FAST LANE replacement, exploratory WEB ingress control, and type-specific topology generation/growth. CACHE is the successful existing reference; new mechanics remain unimplemented.
 
 - [Authored edge-path proposal](connections-visual-integration-v0.md#fixed-board-follow-up-authored-edge-paths-future-direction) — design provenance for the implemented E6 waypoint; multi-turn crossings remain future work.
