@@ -81,11 +81,12 @@ namespace Uptime.Connections
                 float thinWidth = Mathf.Min(Mathf.Max(1f, lineWidth), layout.Width);
                 Vector2[] points = geometry.LaneFrom(state.CurrentNode,
                     layout.StartOffset, layout.EndOffset, thinWidth);
-                Vector2 towardSource = (points[points.Length - 2] -
-                    points[points.Length - 1]).normalized;
-                Vector2 socket = LogicalPathView.TerminalSocketCenter(
-                    EdgeGeometry.CardRect(state.NextNode, networkArea), towardSource,
-                    -layout.EndOffset, visual.Socket.BorderOutset);
+                Vector2[] borderPoints = geometry.LaneFrom(state.CurrentNode,
+                    layout.StartOffset, layout.EndOffset, thinWidth, false);
+                Vector2 border = borderPoints[borderPoints.Length - 1];
+                Vector2 towardSource = (borderPoints[borderPoints.Length - 2] -
+                    border).normalized;
+                Vector2 socket = border + towardSource * visual.Socket.BorderOutset;
                 if (!visual.HasPose || visual.Hop != state.Hop ||
                     visual.Points == null || visual.Points.Length != points.Length)
                 {

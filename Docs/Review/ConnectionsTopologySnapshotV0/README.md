@@ -71,55 +71,133 @@ new node or link resource costs. Waypoints are presentation geometry only.
 ## Automated evidence
 
 Unity 6000.3.11f1 compiled the branch. `TopologySnapshotWitness.Run` passed
-for all nine exact state selections, sorted short IDs, the numeric `r.3.2`
-shared-face path, scene defaults, and malformed version, missing state,
-duplicate slot, dangling endpoint, diagonal path, third attachment and
-conflicting summary reservation. The Play Mode [batch record](play-batch.txt)
-checks the actual node roster, card footprint and position, every forward and
-reverse path waypoint, target references, API/CACHE bindings and generated
-arrivals. It contains all nine states; the starter and reference shifts ended
-with `CoreBreached` under no player action. The three nine-node matrix cases
-were observed through 81 simulation seconds. A longer one-entrance nine-node
-run was observed through about 345 seconds: CREDIT plateaued at 1788.9/1800,
-without an ending, and became very slow under sustained crowding. It was
-stopped before a full-shift result. This is an automated performance
-observation, not a measured interactive frame rate.
+all nine state selections and malformed-input checks. The Play Mode
+[batch record](play-batch.txt) verifies each bound card and actual visible
+`NodeInstrumentView` ID, including DB1/DB2 and multi-EXT cases. It checks
+forward/reverse physical waypoints and occupied straight edges with authored
+offsets, plus target and policy bindings. API1 and CACHE1 are the configurable
+instances; the starter without CACHE reports it unavailable. Terminal help
+uses the available instance IDs. A separate nine-state
+[binding record](binding-checks.txt) confirms that all eight applicable
+fixtures keep their occupied straight edge on the authored idle path in both
+directions, with a 96-pixel single-line attachment budget in these cases.
 
-The [capture plates](Captures) show the default reference scene at 1920x1080
-and 1280x720: idle, one per shared edge, uneven 3/1, three per edge, six per
-edge, `probe e3`, concurrent neighboring traffic, and return to individual
-detail. These use the real scene and renderer with synthetic long-lived hostile
-connections to hold exact occupancies. The [panel measurements](Captures/measurements.txt)
-compare actual summary bounds in board-local coordinates with the lab's
-reserved rectangles. At six per edge, E3 and E4 enter summary mode. E4's
-actual summary sits near API1 at `(242,-17.5)` with size `128x131` when
-neighboring traffic is present; its lab reservation is `(241,299)` with size
-`130x134`, and the two do not intersect. With 12 on neighboring E1 plus six
-each on E3/E4, E1 reports summary active but has no visible summary panel in
-either resolution (two panels for three summary edges). This is the first
-observed renderer limit; the topology and route remain valid. After the
-departures, E3 returns to one individual identity and no summary panel. The
-captures do not establish keyboard focus or subjective readability in motion.
+### Capture method and observed presentation
 
-The same-seed `r.3.2.3` ingress comparison generated 26 arrivals with the
-same arrival times, profiles and targets in both runs. A (EXT1=1, EXT2=0)
-assigned all 26 to EXT1; B (1/1) assigned 11 to EXT1 and 15 to EXT2. Physical
-link uses changed from E5=26/E6=0 to E5=11/E6=15; API1 route coverage fell
-from 26/26 to 22/26, and mean route length rose from 1.58 to 1.85 links.
-Both runs had peak target requested LOAD/capacity 2.24, five service timeouts,
-five legitimate failures, CREDIT 448.6 and `CoreBreached` near 194 seconds.
-In equal probe windows from t=100 to 110, one-second samples saw `probe E5`
-classify one live connection in A and zero in B; `probe E6` classified one
-in B. A route count
-alone would not have established this result. Operator attention and travel
-remain unmeasured without an interactive playtest.
+The old capture disabled `SimulationHost`. That also made
+`ConnectionGameplayDisplay.Frozen` true, giving every shared `LogicalPathView`
+a zero `FrameDelta`. `AdvanceVisual`, relayout, heartbeat and summary recovery
+could not settle before the offscreen render. This explains the stale one-edge
+and E1 plates. The corrected plate pass leaves the host enabled, disables
+ambient generation, adds long-lived synthetic review connections, and waits
+for the expected number of established visual paths, completed relayout and
+three ready frames. It allows at least 1.8 real seconds after each change and
+3.2 seconds for summary recovery; a 12-second timeout reports counts and the
+identity diagnostic. Identity layout, TMP and canvas updates run in ordinary
+frames. It then renders comparison plates with the existing temporary
+Screen Space Camera and RenderTexture at 1920x1080 and 1280x720.
 
-The existing Lifecycle, Traffic and Endgame scene witnesses passed. Two older witnesses
-failed on current canonical assets outside this scene: Geometry expects a
-four-node, three-link `Connections.unity` although it now has five nodes and
-four links; Resource expects an older inspect-header pill geometry/color.
-Neither failure was treated as snapshot-scene evidence. Unity did not run a
-human interactive session.
+The graphics-enabled batch Editor did not write a file when
+`ScreenCapture.CaptureScreenshot` was requested. Thus these plates remain
+**offscreen comparison images**, not verified normal Game View captures. To
+capture the authored canvas during ordinary Play Mode, use
+**Tools > Connections > Snapshot > Capture Current Game View** after allowing
+traffic and labels to settle. That action requests `ScreenCapture` on the next
+rendered frame without changing the canvas. Compare an ordinary Game View
+image at the same resolution and traffic against the plates before using
+offscreen color, shader, text size or subjective readability as visual truth.
+
+Against the previous plates at the same requested resolutions, the new
+`01-one-each` image has both logical paths, pills and refreshed `1 / 10`
+instrument LOAD where the old image had none and showed `0 / 10`.
+`04-six-each` now shows six identities per shared edge before the probe stage;
+previously the six identities only appeared in the next plate at the same
+simulation time. The occupied strips now meet the authored physical centers
+and destination sockets, rather than a second attachment offset. The
+terminal frame and typography retain the same offscreen scaling and retro
+palette; instance IDs are now explicit. These comparisons show the effects
+of settlement, port and label corrections. They cannot isolate Game View
+shader, color or text rendering differences because batch `ScreenCapture`
+produced no image.
+
+In the regenerated [plates](Captures), one connection on each shared edge is
+visible, six per edge show six visual paths, and 12 on E1 alongside six each on
+E3/E4 show all 24 paths and three summary panels at both resolutions. The old
+missing E1 panel was a capture artifact. After the extra connections depart,
+E3 returns to one individual identity and no panel. The
+[measurements](Captures/measurements.txt) show a remaining placement difference:
+E4's panel is `(242,60)` with size `128x131` in board-local coordinates, while
+the lab reservation is `(241,299)` with size `130x134`; they do not intersect.
+The lab reservation is a hypothesis, not a runtime constraint. Its effect on
+readability and input still needs a normal Play Mode review.
+
+### Planned traffic, committed routes and PROBE
+
+The controlled `r.3.2.3` runs leave **API policy=none, CACHE policy=none**.
+Both generated the same 26 arrival times, profiles and targets. With ingress
+weights `(EXT1,EXT2)=(1,0)`, all 26 planned arrivals use EXT1; with `(1,1)`,
+11 use EXT1 and 15 use EXT2. Planned API1 coverage is 26/26 versus 22/26;
+planned E5/E6 link use is 26/0 versus 11/15. Mean planned route length is
+1.58 versus 1.85 physical links.
+
+The recorder has 32 committed operation routes in each run, including later
+operations on the 26 connections. The witness uses the last recorded route
+per connection and operation, including reroute/reconfiguration records when
+present. No route changes occurred in these runs. Committed API1 coverage is
+32/32 versus 28/32; committed E5/E6 use is 32/0 versus 15/17. These operation
+counts have a different denominator from arrival counts. Peak target requested
+LOAD/capacity was 2.24 in both. Both reached CREDIT 448.6/1800, five timeouts,
+five legitimate failures and `CoreBreached` near 194 simulation seconds.
+
+At t=100, `probe E5` was activated in each run; `probe E6` was activated in a
+third `(1,1)` run. The witness sampled every 0.02 simulation seconds through
+t=110 and applied the runtime's live-route and traversal eligibility rule.
+Each window yielded **zero unique eligible connections**, legitimate or
+hostile, and zero disguised revelations. The prior count of one was based on
+`Identity.IsRevealed`, which only covers disguised identities and came from a
+run with unintended policies enabled. Route coverage alone does not establish
+PROBE benefit; choose additional windows in interactive play.
+
+A separate snapshot route check selects **CACHE policy=product-lookup,
+API policy=none**. A matching READ planned for DB1 commits `EXT1~API1~CACHE1`
+with actual destination CACHE1; the recorder agrees. This is isolated from
+the ingress comparison. It checks route commitment and destination, while
+interactive SSH selection and in-flight redirection remain manual checks.
+
+### Nine-node performance and regressions
+
+The [performance samples](performance.csv) compare normal and accelerated
+one-ingress nine-node runs with simulation/real time, active and resolved
+connections, logical/departing views, pills, panels and memory. Both reached
+the same natural `ShiftComplete` at t=347.35 with CREDIT 1836.5/1800 and 43
+arrivals. Normal speed took about 350 real seconds after initialization
+(366 seconds including Editor startup). It kept path views near the live
+connection count: at t=200 it had 9 live/9 views/0 departing; at t=300,
+10/10/0; at ending, 8/9/1. The accelerated witness disabled the host and
+advanced ten simulation seconds per Editor update. The disabled host froze
+`ConnectionGameplayDisplay.FrameDelta`, so completed path views could not
+finish their real-time departure. At t=200 it had 9 live/27 views/18
+departing; at t=310, 10/38/28; at ending, 8/43/35. Its t=200-to-250 interval
+took 42 real seconds and t=310-to-ending took 338, for 562 real seconds total.
+The old near-ending slowdown is therefore reproducible as a **witness
+artifact** from stale presentation objects and rising layout work. The
+normal-speed simulation reached the ending without that backlog. Managed
+bytes fluctuated in both runs; Unity allocated memory stayed roughly
+239–258 MB in these samples, with no sustained growth matching the slowdown.
+This is batch timing, not an interactive frame-rate measurement. A full
+manual nine-node session remains useful for assessing responsiveness.
+
+The fixed-board, orthogonal-edge, identity and traffic regression suites
+passed; the 28-case summary presentation, Lifecycle, Endgame scene, 221-check
+operation routing/CACHE, PROBE and Payload Launcher witnesses also passed.
+The broad presentation regression runner still reports Geometry's former
+four-node `Connections.unity` expectation. Its Payload and Worm witnesses
+also throw when they access `NodeStatusPresenter.ViewFor` in the fixed-board
+Advanced scene; that status view is absent in the current authored
+presentation, before either witness reaches its later checks. These are
+unresolved legacy-witness failures, not evidence of a snapshot route or
+socket failure. The previously identified Resource inspect-header expectation
+was outside this pass and was not rerun. No human interactive session has run.
 
 ## Manual review
 
@@ -136,13 +214,15 @@ For the ingress comparison, select `r.3.2.3` twice with identical traffic
 seed and other scene settings. In A set EXT1=1 and EXT2=0; in B set both to
 1. Leave both entries in the Inspector. Compare route and probe coverage on
 the two entrances, target pressure, missed deadlines and operator travel.
-The batch record lists actual queued arrivals and link uses; route passing
-alone does not establish a probe classification.
+The batch record separates queued plans from committed operation routes and
+their link uses; route passing alone does not establish a probe classification.
 
-For the visual limit, compare `06-neighbor-summaries` with `07-return-to-detail`
-in the capture folder. In Play Mode, test forward and reverse travel, payload
-paths, live probe clipping, identity ownership, sockets and terminal focus.
+For shared-face presentation, compare `06-neighbor-summaries` with
+`07-return-to-detail` in the capture folder, then capture the same states
+through the ordinary Game View. In Play Mode, test forward and reverse travel,
+payload paths, live probe clipping, identity ownership, sockets and terminal
+focus.
 A human should operate a full starter, five-node and nine-node shift with
 commands, then open Small, Advanced, Endgame and Packet scenes independently.
-The nine-node full shift, CACHE READ redirection, and interactive input focus
-remain open review steps.
+A human-operated nine-node full shift, in-flight CACHE READ redirection and
+interactive input focus remain open review steps.

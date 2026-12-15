@@ -35,13 +35,10 @@ namespace Uptime.Connections
         public void ConfigureSnapshotNode(string id, string role)
         {
             nodeId = id;
-            bool found = false;
-            foreach (TMP_Text label in GetComponentsInChildren<TMP_Text>(true))
-            {
-                if (label.name == "NodeId") { label.text = id; found = true; }
-                else if (label.name == "NodeRole") label.text = role;
-            }
-            if (!found) throw new System.InvalidOperationException("Snapshot node template has no NodeId label: " + id);
+            NodeInstrumentView instrument = GetComponentInChildren<NodeInstrumentView>(true);
+            if (instrument == null)
+                throw new System.InvalidOperationException("Snapshot node template has no instrument: " + id);
+            instrument.Configure(id, instrument.Role, role == "EXT");
         }
 
         public float BundleWidthToward(Vector2 direction)

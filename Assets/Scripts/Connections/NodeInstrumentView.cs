@@ -35,6 +35,8 @@ namespace Uptime.Connections
         private float loadFraction;
 
         public string Role => role;
+        public string DisplayedId => idLabel != null ? idLabel.text : null;
+        public string DisplayedRole => roleLabel != null && roleLabel.gameObject.activeSelf ? roleLabel.text : null;
         public bool External => external;
         public int StatusCount => statuses.Count;
         public float LoadFraction => loadFraction;

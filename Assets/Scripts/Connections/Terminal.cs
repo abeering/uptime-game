@@ -863,7 +863,12 @@ namespace Uptime.Connections
                     else AppendText("USAGE  log save | dir | folder", CommandFailureColor());
                     break;
                 case "help":
-                    AppendText("ssh api | ssh cache  // PURPOSE allocation or READ efficiency", mutedColor);
+                    string apiId = simulationHost?.ApiConfigurationNode != null ?
+                        simulationHost.ApiConfigurationNode.NodeId.ToLowerInvariant() : "<api-nodeId>";
+                    string cacheId = simulationHost?.CacheConfigurationNode != null ?
+                        " | ssh " + simulationHost.CacheConfigurationNode.NodeId.ToLowerInvariant() : "";
+                    AppendText("ssh " + apiId + cacheId +
+                        "  // PURPOSE allocation or READ efficiency", mutedColor);
                     AppendText("COMMANDS  inspect|i [-v] <id> [id ...]  load <nodeId>  work <nodeId>", mutedColor);
                     AppendText("LOGS  logs <id>  logs -n <1..30> <id>", mutedColor);
                     AppendText("ACTION  kill|k <id> [id ...]", mutedColor);

@@ -17,7 +17,9 @@ namespace Uptime.Connections.EditorTools
         private const string Active = "Uptime.SnapshotCapture.Active";
         private const string Folder = "Docs/Review/ConnectionsTopologySnapshotV0/Captures";
         private static int stage;
-        private static double recoveryAt;
+        private static bool prepared;
+        private static int readyFrames;
+        private static double preparedAt;
         private static readonly List<string> ids = new List<string>();
         private static readonly List<string> notes = new List<string>();
         static TopologySnapshotCapture() => EditorApplication.update += Tick;
@@ -43,8 +45,22 @@ namespace Uptime.Connections.EditorTools
             Directory.CreateDirectory(Folder);
             EditorSceneManager.OpenScene("Assets/Scenes/ConnectionsTopologySnapshot.unity");
             SessionState.SetBool(Active, true);
-            stage = 0; ids.Clear(); notes.Clear();
+            stage = 0; prepared = false; readyFrames = 0; ids.Clear(); notes.Clear();
             EditorApplication.isPlaying = true;
+        }
+
+        [MenuItem("Tools/Connections/Snapshot/Capture Current Game View")]
+        public static void CaptureCurrentGameView()
+        {
+            if (!EditorApplication.isPlaying ||
+                UnityEngine.Object.FindFirstObjectByType<TopologySnapshotHarness>() == null)
+                throw new InvalidOperationException("Open the snapshot scene in ordinary Play Mode first.");
+            Directory.CreateDirectory(Folder);
+            string path = Path.Combine(Folder, "game-view-" +
+                DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png");
+            ScreenCapture.CaptureScreenshot(path);
+            Debug.Log("Game View screenshot requested for next rendered frame: " + path +
+                " (" + Screen.width + "x" + Screen.height + ")");
         }
 
         private static void Tick()
@@ -55,52 +71,51 @@ namespace Uptime.Connections.EditorTools
                 var harness = UnityEngine.Object.FindFirstObjectByType<TopologySnapshotHarness>();
                 var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
                 if (harness?.Snapshot == null || host?.RuntimeConnections == null) return;
-                host.enabled = false;
                 host.GetComponent<ConnectionTrafficDirector>().AutoGenerationEnabled = false;
-                if (host.RuntimeConnections == null) host.StepSimulation(0.02f);
-                if (stage == 0) { Capture("00-idle", harness, host); stage++; return; }
-                if (stage == 1) { Add(host, "DB1", 1); Add(host, "DB2", 1); Capture("01-one-each", harness, host); stage++; return; }
-                if (stage == 2) { Add(host, "DB1", 2); Capture("02-uneven-3-1", harness, host); stage++; return; }
-                if (stage == 3) { Add(host, "DB2", 2); Capture("03-three-each", harness, host); stage++; return; }
-                if (stage == 4) { Add(host, "DB1", 3); Add(host, "DB2", 3); Capture("04-six-each", harness, host); stage++; return; }
-                if (stage == 5)
-                {
-                    if (!host.TryActivateProbe("E3", "probe e3", out string receipt))
-                        throw new InvalidOperationException("Capture probe: " + receipt);
-                    Capture("05-probe-clipping", harness, host); stage++; return;
-                }
-                if (stage == 6) { Add(host, "AUTH1", 12); Capture("06-neighbor-summaries", harness, host); stage++; return; }
-                if (stage == 7)
-                {
-                    foreach (string id in ids.Skip(1).ToArray()) host.KillConnection(id);
-                    host.StepSimulation(0.02f);
-                    var paths = UnityEngine.Object.FindObjectsByType<LogicalPathView>(FindObjectsSortMode.None);
-                    foreach (var path in paths) _ = path.DisplayState;
-                    UnityEngine.Object.FindFirstObjectByType<ConnectionHeartbeat>().Advance(3);
-                    foreach (var path in paths) path.AdvanceVisual(3f);
-                    stage++; return;
-                }
                 if (stage == 8)
-                {
-                    foreach (var view in UnityEngine.Object.FindObjectsByType<LogicalPathView>(FindObjectsSortMode.None))
-                        view.AdvanceVisual(3f);
-                    UnityEngine.Object.FindFirstObjectByType<LogicalPathPresenter>().RefreshLayouts();
-                    UnityEngine.Object.FindFirstObjectByType<IdentityPresenter>().Tick();
-                    recoveryAt = EditorApplication.timeSinceStartup + 2.0;
-                    stage++; return;
-                }
-                if (stage == 9)
-                {
-                    if (EditorApplication.timeSinceStartup < recoveryAt) return;
-                    Capture("07-return-to-detail", harness, host); stage++; return;
-                }
-                if (stage == 10)
                 {
                     File.WriteAllLines(Path.Combine(Folder, "measurements.txt"), notes);
                     SessionState.SetBool(Active, false);
-                    Debug.Log("TopologySnapshotCapture PASS: eight states at two resolutions.");
-                    EditorApplication.Exit(0);
+                    Debug.Log("TopologySnapshotCapture PASS: eight settled states at two resolutions.");
+                    EditorApplication.Exit(0); return;
                 }
+                if (!prepared)
+                {
+                    if (stage == 1) { Add(host, "DB1", 1); Add(host, "DB2", 1); }
+                    if (stage == 2) Add(host, "DB1", 2);
+                    if (stage == 3) Add(host, "DB2", 2);
+                    if (stage == 4) { Add(host, "DB1", 3); Add(host, "DB2", 3); }
+                    if (stage == 5 && !host.TryActivateProbe("E3", "probe e3", out string receipt))
+                        throw new InvalidOperationException("Capture probe: " + receipt);
+                    if (stage == 6) Add(host, "AUTH1", 12);
+                    if (stage == 7)
+                    {
+                        foreach (string id in ids.Skip(1).ToArray()) host.KillConnection(id);
+                        host.StepSimulation(.02f);
+                    }
+                    prepared = true; readyFrames = 0; preparedAt = EditorApplication.timeSinceStartup;
+                    return;
+                }
+                var views = UnityEngine.Object.FindObjectsByType<LogicalPathView>(FindObjectsSortMode.None);
+                int expected = stage == 0 ? 0 : stage == 1 ? 2 : stage == 2 ? 4 :
+                    stage == 3 ? 6 : stage == 4 || stage == 5 ? 12 : stage == 6 ? 24 : 1;
+                int visual = views.Count(v => v.HasEstablishedVisual && v.VisualSegmentCount > 0);
+                int settled = views.Count(v => v.HasEstablishedVisual && v.VisualSegmentCount > 0 && v.RelayoutComplete);
+                bool ready = views.Length == expected && visual == expected && settled == expected;
+                readyFrames = ready ? readyFrames + 1 : 0;
+                // Let normal LateUpdate, heartbeat, identity layout, TMP and canvas rendering
+                // run across ordinary frames after each simulation mutation.
+                if (readyFrames < 3 || EditorApplication.timeSinceStartup - preparedAt < (stage == 7 ? 3.2 : 1.8))
+                {
+                    if (EditorApplication.timeSinceStartup - preparedAt > 12)
+                        throw new InvalidOperationException($"Capture {stage} did not settle: views={views.Length}, expected={expected}, visual={visual}, relayout={settled}, diagnostic=" +
+                            UnityEngine.Object.FindFirstObjectByType<IdentityPresenter>().StageDiagnostic);
+                    return;
+                }
+                string[] names = { "00-idle", "01-one-each", "02-uneven-3-1", "03-three-each",
+                    "04-six-each", "05-probe-clipping", "06-neighbor-summaries", "07-return-to-detail" };
+                Capture(names[stage], harness, host);
+                stage++; prepared = false;
             }
             catch (Exception ex)
             {
@@ -130,9 +145,7 @@ namespace Uptime.Connections.EditorTools
         {
             var presenter = UnityEngine.Object.FindFirstObjectByType<LogicalPathPresenter>();
             var identity = UnityEngine.Object.FindFirstObjectByType<IdentityPresenter>();
-            foreach (var link in harness.GeneratedLinks) link.AdvanceVisual(0.5f);
-            presenter.SendMessage("UpdateLayouts");
-            identity.Tick();
+            foreach (var link in harness.GeneratedLinks) link.AdvanceVisual(0f);
             Canvas.ForceUpdateCanvases();
             foreach (var size in new[] { (1920, 1080), (1280, 720) })
             {
