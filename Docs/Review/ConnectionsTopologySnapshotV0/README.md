@@ -16,6 +16,10 @@ Open the snapshot scene directly. On `SimulationHost`, edit the
 - **State ID:** the exact `states[].id`; previews later in the path are ignored.
   The default is `r.3.2` in `1701-r.3.2.3.json`.
 - **Traffic Seed:** fixed by default at `1701` for repeatable arrivals.
+- **Reference Shift Number:** `3` by default. The disabled Run Director's
+  configuration resolves legitimate and hostile mean arrivals, company event
+  gaps and CREDIT using the normal progression formula. The traffic seed stays
+  independent of the Run Director shift seed.
 - **Ingress Weights:** `EXT1`, `EXT2`, `EXT3`. Only present interfaces are bound.
   Keep `EXT2` in the list at weight `0` for the controlled comparison.
 
@@ -45,30 +49,99 @@ contains its ancestors and automatically populated future preview states.
 
 ## Gameplay binding
 
-The scene keeps Endgame's fixed total legitimate demand, hostile opportunity
-interval, PURPOSE weights, workloads, CREDIT target and failure limit for all
-snapshots. Each present EXT becomes a weighted ambient origin, including a
+The scene uses the selected reference shift's total legitimate demand, hostile
+opportunity interval, company event cadence and CREDIT target. It retains the
+authored PURPOSE relative weights, workloads and failure limit. Each present
+EXT becomes a weighted ambient origin, including a
 zero-weight entry so classification and random-draw order remain stable.
-Every configured PURPOSE uses all instances of the first available target
-type. The explicit fallback order is:
+Every eligible PURPOSE uses all instances of the first available compatible
+target type. Selection weights are normalized over that eligible pool, so
+duplicate instances split destinations without increasing total arrival rate.
+The service rules are:
 
 | PURPOSE | Destination order |
 | --- | --- |
 | `inventory-sync` | JOBS, DB |
 | `sales-export` | RPT, DB |
-| `storefront-page` | WEB, API |
-| `queue-dispatch` | QUEUE, JOBS, API |
-| `file-archive` | FILES, RPT, DB |
+| `storefront-page` | WEB only |
+| `queue-dispatch` | QUEUE only |
+| `file-archive` | FILES only |
 
-All other authored PURPOSEs and development profiles retain their original
-service type, resolved to the available instance IDs. The authored
+The original `product-lookup`/DB, `customer-login`/AUTH,
+`cart-pricing`/API and `order-submit`/API rules remain. Missing services remove
+their PURPOSEs from ambient traffic and API/CACHE choices. Hostile wrong
+destination anomalies still use their existing generation path. Company
+Operations uses Small content on the starter and five-node reference, and
+filters Advanced events against the available PURPOSEs on larger snapshots.
+Its recorded shift manifest includes explicit event exclusions and opening
+substitutions. The authored
 `payload-launcher`'s DB destination resolves to DB1. API1 and CACHE1 are the
 only configurable policy instances; absent CACHE returns the existing
 unavailable receipt. Existing WORK, target-node LOAD, routing, deadlines,
 probe, infection, payload, worm, integrity and ending code executes without
 new node or link resource costs. Waypoints are presentation geometry only.
 
+The Run Director defaults and serialized settings in the four Connections
+scenes are legitimate growth `0.10`, hostile growth `0.25`, event growth `0`,
+and CREDIT growth `0.25`. The snapshot uses reference shift 3 with its own
+seed `1701`; the earlier Endgame-fixed observations below are historical and
+must not be read as measurements of this stabilization pass.
+
 ## Automated evidence
+
+### Stabilization pass (current branch)
+
+`SnapshotStabilizationWitness` ran in Unity 6000.3.11f1 batch Play Mode on a
+disposable copy of this project. Its [per-destination record](stabilization-diagnostics.txt)
+covers 180 simulation seconds each on r.3.2 with hostile generation off and on,
+the starter, and the nine-internal-node one-entrance path. It checks every
+queued legitimate operation's intended destination against its PURPOSE service
+role, validates all 20 scheduled company events, verifies the reference shift
+demand/CREDIT, and records planned arrivals and peak requested, allocated and
+shortfall LOAD by node with legitimate and hostile contributions separated.
+The fixed seed selected accidental virality. The reference has five internal
+nodes plus EXT1, so it uses the existing Small event catalog with 60 planned
+requests in its full manifest; no substitution is needed there. Larger
+snapshots use Advanced content and record exclusions and opening substitutions
+when an authored event needs an absent service. A separate composer check passed
+Product Launch and Accidental Virality with WEB absent: it kept 20 compatible
+events in each circumstance and recorded both opening substitutions. A configured `product-lookup` READ
+on r.3.2 committed to CACHE and applied the authored LOAD and WORK multipliers
+to the authoritative connection state. The witness opened API and CACHE SSH,
+applied a selection through each authored button and checked terminal input
+restoration after closing. It also checked that Endgame's nine PURPOSEs plus
+NONE fit the ten authored rows. Keyboard arrow/Enter navigation and visual
+layout still require a human Game View check.
+
+At r.3.2, legitimate-only API1 peaked at **8.4 requested / 8.4 allocated
+LOAD**, with **no shortfall**. Hostile-enabled API1 peaked at 8.7 legitimate
+and 15.0 hostile requested; its total node shortfall peaked at 6.9. DB1
+reached 14.2 legitimate requested with 4.2 shortfall in the legitimate-only
+run. Planned legitimate destinations were API1 3, DB1 6, DB2 3 and AUTH1 2,
+so the missing WEB/QUEUE/FILES services no longer route to API. The five-node
+CREDIT result was 628.5/1250 at t=180 in both diagnostic runs, with no player
+intervention. The player's previously reported 18 legitimate API LOAD is not
+reproduced under the corrected Small event content and reference shift 3
+settings. DB1 pressure is the next balance observation for the human playtest;
+the configured CACHE READ is a relevant management option.
+
+The starter's legitimate API peak was 8.7, while DB1 reached 19.8 requested.
+The nine-node case planned 21 legitimate arrivals across API, DB, RPT and WEB;
+its API legitimate peak was 4.4. These are deterministic diagnostics, not a
+measure of interactive frame time or a balance sample across seeds.
+`RunDirectorWitness` passed its progression and authored Small/Advanced scene
+checks. `RunDirectorPlayWitness` passed an actual Play Mode Small-to-Advanced
+shift transfer, preparation, failed shift, and fresh employment restart in the
+disposable project copy. Its wait now observes the Advanced scene load before
+asserting transfer state. No normal
+interactive frame-time, CPU/UI, GC or memory profile was captured. In the next
+human playtest, run r.3.2 at 16:9 for one ordinary shift, compare the Small and
+Advanced scenes at similar activity, and capture Unity Profiler Timeline,
+CPU Usage and UI details plus GC allocation spikes when stutter occurs.
+Inspect SSH arrow/Enter selection, Escape closing and terminal prompt focus,
+and `inspect` readability while multiple labels are active.
+
+### Original V0 capture and traffic evidence (historical)
 
 Unity 6000.3.11f1 compiled the branch. `TopologySnapshotWitness.Run` passed
 all nine state selections and malformed-input checks. The Play Mode

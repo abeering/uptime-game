@@ -39682,9 +39682,9 @@ MonoBehaviour:
     startingShiftNumber: 1
     fixedRunSeed: 1701
     randomizeRunSeed: 1
-    legitimateGrowth: 0.25
+    legitimateGrowth: 0.1
     hostileGrowth: 0.25
-    eventGrowth: 0.25
+    eventGrowth: 0
     creditGrowth: 0.25
     topologyPolicy: 0
   terminal: {fileID: 1950420486}

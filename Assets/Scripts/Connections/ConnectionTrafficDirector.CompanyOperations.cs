@@ -44,7 +44,7 @@ namespace Uptime.Connections
             {
                 if(instruction.kind!=CompanyInstructionKind.SpawnLegitimate)continue;
                 ConnectionTrafficProfile profile=Array.Find(profiles,p=>p!=null&&string.Equals(p.id,instruction.purposeId,StringComparison.OrdinalIgnoreCase));
-                if(profile==null||!profile.purposeTemplate||profile.isHostile)throw new ArgumentException("Unavailable legitimate event PURPOSE: "+instruction.purposeId);
+                if(profile==null||!profile.purposeTemplate||profile.isHostile||!IsPurposeAvailable(profile.id))throw new ArgumentException("Unavailable legitimate event PURPOSE: "+instruction.purposeId);
                 var targets=EffectiveTargetIds(profile);
                 if(targets==null||targets.Length==0)throw new ArgumentException("Event PURPOSE has no eligible destinations: "+instruction.purposeId);
                 foreach(var origin in EffectiveAmbientOrigins)if(origin.weight>0)
@@ -62,7 +62,7 @@ namespace Uptime.Connections
                 throw new ArgumentException("Invalid company generation context.");
             ConnectionTrafficProfile selected=null;
             foreach(var profile in profiles)if(profile!=null && string.Equals(profile.id,purposeId,StringComparison.OrdinalIgnoreCase)){selected=profile;break;}
-            if(selected==null || !selected.purposeTemplate || selected.isHostile)throw new ArgumentException("Company requests require a named legitimate PURPOSE recipe.");
+            if(selected==null || !selected.purposeTemplate || selected.isHostile || !IsPurposeAvailable(selected.id))throw new ArgumentException("Company requests require an available legitimate PURPOSE recipe.");
             Random previous=random;random=recipeRandom;
             try { return BuildPlan(selected,atTime,true,forceBenign:true,importanceChanceOverride:importantChance,importanceStream:requestImportanceRandom); }
             finally { random=previous; }

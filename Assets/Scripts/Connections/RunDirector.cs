@@ -51,7 +51,7 @@ namespace Uptime.Connections
     {
         public int startingShiftNumber = 1, fixedRunSeed = 1701;
         public bool randomizeRunSeed = true;
-        public float legitimateGrowth = .25f, hostileGrowth = .25f, eventGrowth = .25f, creditGrowth = .25f;
+        public float legitimateGrowth = .10f, hostileGrowth = .25f, eventGrowth = 0f, creditGrowth = .25f;
         public RunTopologyPolicy topologyPolicy;
     }
 

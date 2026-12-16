@@ -57,6 +57,7 @@ namespace Uptime.Connections
             companyId=company?.CompanyId,settings=JsonUtility.FromJson<PromotionalEmailSettings>(JsonUtility.ToJson(promotionalEmail)) };
 
         private float runCapMultiplier = 1f;
+        private IReadOnlyCollection<string> snapshotPurposes;
         public void ApplyRunSettings(ShiftSettings settings)
         {
             mode = CompanyOperationsMode.ProceduralShift;
@@ -64,6 +65,18 @@ namespace Uptime.Connections
             runCapMultiplier = settings.legitimateMultiplier;
             proceduralShift.eventGapMinSeconds = settings.eventGapMinSeconds;
             proceduralShift.eventGapMaxSeconds = settings.eventGapMaxSeconds;
+        }
+        public void ConfigureSnapshotEvents(bool smallTopology,IReadOnlyCollection<string> availablePurposes)
+        {
+            contentVariant=smallTopology?CompanyContentVariant.Small:CompanyContentVariant.Advanced;
+            snapshotPurposes=availablePurposes ?? throw new ArgumentNullException(nameof(availablePurposes));
+            if(smallTopology)
+            {
+                var small=SmallCompanyBusinessEvents.PromotionSettings();
+                promotionalEmail.ambientCapMeanSeconds=small.ambientCapMeanSeconds;
+                promotionalEmail.capDurationSeconds=small.capDurationSeconds;
+                promotionalEmail.bursts=small.bursts;
+            }
         }
         public void Prepare()
         {
@@ -88,7 +101,7 @@ namespace Uptime.Connections
             }
             else if(mode==CompanyOperationsMode.ProceduralShift)
             {
-                CurrentShiftPlan=CompanyShiftComposer.Compose(proceduralShift,traffic.Seed,promotionalEmail,contentVariant);
+                CurrentShiftPlan=CompanyShiftComposer.Compose(proceduralShift,traffic.Seed,promotionalEmail,contentVariant,snapshotPurposes);
                 foreach(var plan in CurrentShiftPlan.Events)traffic.ValidateCompanyEvent(plan);
                 host.Recorder?.RecordCompanyShift(CurrentShiftPlan.Record(),host.SimulationTimeSeconds);
                 Schedule(CurrentShiftPlan.Briefing);

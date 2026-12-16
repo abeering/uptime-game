@@ -22,6 +22,7 @@ namespace Uptime.Connections
         [SerializeField] private TextAsset pathExport;
         [SerializeField] private string stateId = "r.3.2";
         [SerializeField] private int trafficSeed = 1701;
+        [SerializeField, Min(1)] private int referenceShiftNumber = 3;
         [SerializeField] private SnapshotIngressWeight[] ingressWeights =
             { new SnapshotIngressWeight { nodeId = "EXT1", weight = 1f },
               new SnapshotIngressWeight { nodeId = "EXT2", weight = 1f },
@@ -40,6 +41,7 @@ namespace Uptime.Connections
         public IReadOnlyList<PhysicalLinkView> GeneratedLinks => generatedLinks;
         public string StateId => stateId;
         public int TrafficSeed => trafficSeed;
+        public int ReferenceShiftNumber => referenceShiftNumber;
 
         private void Awake()
         {
@@ -148,12 +150,23 @@ namespace Uptime.Connections
             host.ConfigureSnapshotTopology(resources, references, api, cache, critical);
             var origins = BuildOrigins();
             string[] fallbacks = traffic.ConfigureSnapshotTraffic(trafficSeed, origins, snapshot.Nodes);
+            var run=GetComponent<RunDirector>();
+            var company=GetComponent<CompanyOperationsDirector>();
+            if(run==null || company==null || referenceShiftNumber<1)
+                throw new InvalidOperationException("Snapshot needs a Run Director, Company Operations and positive reference shift.");
+            ShiftSettings settings=RunDirector.Resolve(run.Configuration,run.Configuration.fixedRunSeed,referenceShiftNumber);
+            host.SetShiftWorkTarget(settings.creditTarget);
+            traffic.SetRunDemand(settings.legitimateMeanSeconds,settings.hostileMeanSeconds,trafficSeed);
+            company.ApplyRunSettings(settings);
+            company.ConfigureSnapshotEvents(snapshot.Depth<=5,traffic.SnapshotEligiblePurposes);
             if (diagnosticLabel != null)
                 diagnosticLabel.text = "SNAPSHOT  " + snapshot.Seed + " / " + stateId +
                     "  //  " + snapshot.Nodes.Count + " NODES  " + snapshot.Edges.Count + " LINKS";
             Debug.Log("Topology snapshot " + snapshot.Seed + "/" + stateId +
                 " type " + snapshot.StateType + " parent " + (snapshot.ParentId ?? "none") +
-                " traffic seed " + trafficSeed + " origins " +
+                " traffic seed " + trafficSeed + " reference shift " + referenceShiftNumber +
+                " legitimate mean " + settings.legitimateMeanSeconds + " hostile mean " + settings.hostileMeanSeconds +
+                " CREDIT " + settings.creditTarget + " origins " +
                 string.Join(", ", origins.Select(o => o.nodeId + "=" + o.weight)) + "\n" +
                 string.Join("\n", snapshot.Edges.Select(e => e.CommandId + " = " + e.Key)) +
                 (fallbacks.Length == 0 ? "" : "\n" + string.Join("\n", fallbacks)), this);

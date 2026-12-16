@@ -196,6 +196,9 @@ namespace Uptime.Connections
         private readonly Dictionary<string, string[]> effectivePurposeTargets =
             new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
         private string snapshotDefaultDatabaseId;
+        private HashSet<string> snapshotEligiblePurposes;
+        public bool IsPurposeAvailable(string id) => snapshotEligiblePurposes == null || snapshotEligiblePurposes.Contains(id);
+        public IReadOnlyCollection<string> SnapshotEligiblePurposes => snapshotEligiblePurposes;
 
         public bool AutoGenerationEnabled { get => autoGenerationEnabled; set => autoGenerationEnabled = value; }
         // Scene-local instance binding for the opt-in snapshot experiment.
@@ -214,6 +217,7 @@ namespace Uptime.Connections
             foreach (List<string> ids in byType.Values) ids.Sort(StringComparer.Ordinal);
             var notes = new List<string>();
             var overrides = new List<PurposeTargetOverride>();
+            snapshotEligiblePurposes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (ConnectionTrafficProfile profile in profiles)
             {
                 if (profile == null) continue;
@@ -222,11 +226,22 @@ namespace Uptime.Connections
                 foreach (string kind in preference)
                     if (byType.ContainsKey(kind)) { chosenType = kind; break; }
                 if (chosenType == null)
+                {
+                    if (profile.purposeTemplate)
+                    {
+                        profile.eligibleTargetIds = Array.Empty<string>();
+                        notes.Add(profile.id + " excluded: " + string.Join("/", preference) + " is absent");
+                        continue;
+                    }
                     throw new InvalidOperationException("Snapshot has no compatible target for profile " + profile.id);
+                }
                 string[] ids = byType[chosenType].ToArray();
                 profile.eligibleTargetIds = ids;
+                snapshotEligiblePurposes.Add(profile.id);
                 if (profile.purposeTemplate)
+                {
                     overrides.Add(new PurposeTargetOverride { purposeId = profile.id, eligibleTargetIds = ids });
+                }
                 if (chosenType != preference[0])
                     notes.Add(profile.id + " uses " + chosenType + " because " + preference[0] + " is absent");
                 if (profile.operations == null) continue;
@@ -258,9 +273,9 @@ namespace Uptime.Connections
             {
                 case "inventory-sync": return new[] { "JOBS", "DB" };
                 case "sales-export": return new[] { "RPT", "DB" };
-                case "storefront-page": return new[] { "WEB", "API" };
-                case "queue-dispatch": return new[] { "QUEUE", "JOBS", "API" };
-                case "file-archive": return new[] { "FILES", "RPT", "DB" };
+                case "storefront-page": return new[] { "WEB" };
+                case "queue-dispatch": return new[] { "QUEUE" };
+                case "file-archive": return new[] { "FILES" };
             }
             string target = profile.eligibleTargetIds != null && profile.eligibleTargetIds.Length > 0 ?
                 profile.eligibleTargetIds[0] : "DB";
@@ -390,7 +405,7 @@ namespace Uptime.Connections
         public float PayloadSpawnerWeight => payloadSpawnerWeight;
         public float BackdoorWeight => backdoorWeight;
         public float EffectiveAmbientWeight(string profileId) =>
-            profileId != null && effectiveWeights.TryGetValue(profileId, out float weight) ? weight : 0f;
+            profileId != null && IsPurposeAvailable(profileId) && effectiveWeights.TryGetValue(profileId, out float weight) ? weight : 0f;
 
         // Called once by the host at Play start, before director reset and recorder startup.
         // A new seed changes the run; later simulation resets replay this same seed.

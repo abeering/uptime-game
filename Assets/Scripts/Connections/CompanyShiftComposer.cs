@@ -35,6 +35,7 @@ namespace Uptime.Connections
         public int compositionSeed, placementSeed;
         public float briefingAtSeconds;
         public CompanyEventManifest[] events;
+        public string[] compatibilityDecisions;
     }
     public sealed class CompanyShiftPlan
     {
@@ -47,17 +48,21 @@ namespace Uptime.Connections
         public int PlacementSeed { get; }
         private readonly IReadOnlyList<CompanyEventSelection> selections;
         private readonly string[] opening;
+        private readonly string[] compatibilityDecisions;
         internal CompanyShiftPlan(string circumstance,CompanyEventPlan briefing,List<CompanyEventPlan> events,List<int> seeds,
-            List<CompanyEventSelection> choices,string[] openingSequence,int compositionSeed,int placementSeed,CompanyContentVariant variant)
+            List<CompanyEventSelection> choices,string[] openingSequence,int compositionSeed,int placementSeed,CompanyContentVariant variant,
+            string[] decisions)
         {
             CircumstanceId=circumstance;ContentVariant=variant;Briefing=briefing;Events=events.AsReadOnly();ArrivalSeeds=seeds.AsReadOnly();
             selections=choices.AsReadOnly();opening=(string[])openingSequence.Clone();
+            compatibilityDecisions=decisions;
             CompositionSeed=compositionSeed;PlacementSeed=placementSeed;
         }
         public CompanyShiftRecord Record()
         {
             var record=new CompanyShiftRecord { circumstanceId=CircumstanceId, compositionPolicy=CompanyShiftComposer.CompositionPolicy,
                 openingEventTypeIds=(string[])opening.Clone(), contentVariant=ContentVariant, compositionSeed=CompositionSeed, placementSeed=PlacementSeed,
+                compatibilityDecisions=(string[])compatibilityDecisions.Clone(),
                 briefingAtSeconds=Briefing.StartsAtSeconds, events=new CompanyEventManifest[Events.Count] };
             for(int n=0;n<Events.Count;n++)
             {
@@ -107,7 +112,8 @@ namespace Uptime.Connections
             }
             return new CompanyEventPlan("promotional-email","promotional-email",0,instructions.ToArray());
         }
-        public static CompanyShiftPlan Compose(CompanyShiftSettings settings,int seed,PromotionalEmailSettings promotion,CompanyContentVariant variant=CompanyContentVariant.Advanced)
+        public static CompanyShiftPlan Compose(CompanyShiftSettings settings,int seed,PromotionalEmailSettings promotion,
+            CompanyContentVariant variant=CompanyContentVariant.Advanced,IReadOnlyCollection<string> availablePurposes=null)
         {
             if(settings==null || !Enum.IsDefined(typeof(CompanyCircumstance),settings.forceCircumstance) || settings.eventCount<1 || !Enum.IsDefined(typeof(CompanyContentVariant),variant) ||
                 !ValidRange(settings.firstEventMinSeconds,settings.firstEventMaxSeconds) || !ValidRange(settings.eventGapMinSeconds,settings.eventGapMaxSeconds) ||
@@ -119,6 +125,29 @@ namespace Uptime.Connections
             string id=CompanyBusinessEvents.CircumstanceId(circumstance);
             var catalog=CompanyBusinessEvents.Catalog(circumstance,variant);
             var opening=CompanyBusinessEvents.Opening(circumstance,variant);
+            var decisions=new List<string>();
+            if(availablePurposes!=null)
+            {
+                var allowed=new HashSet<string>(availablePurposes,StringComparer.OrdinalIgnoreCase);
+                var compatible=new List<CompanyEventTypeDefinition>();
+                foreach(var entry in catalog)
+                {
+                    var probe=CompanyBusinessEvents.Build(entry.Id,"compatibility-probe",0,new System.Random(0),promotion,variant);
+                    if(probe.Instructions.All(i=>i.kind!=CompanyInstructionKind.SpawnLegitimate || allowed.Contains(i.purposeId)))
+                        compatible.Add(entry);
+                    else decisions.Add("excluded "+entry.Id+": destination PURPOSE absent");
+                }
+                catalog=compatible.ToArray();
+                if(catalog.Length==0 || !catalog.Any(e=>e.Repeatable))
+                    throw new InvalidOperationException("Snapshot has no sustainable compatible company event catalog for "+id);
+                var replacement=catalog.First(e=>e.Repeatable).Id;
+                for(int n=0;n<opening.Length;n++)
+                    if(!catalog.Any(e=>e.Id==opening[n]))
+                    {
+                        decisions.Add("opening["+n+"] "+opening[n]+" -> "+replacement);
+                        opening[n]=replacement;
+                    }
+            }
             var choices=SelectEventTypes(catalog,opening,settings.eventCount,selection);
             var events=new List<CompanyEventPlan>(choices.Count);var seeds=new List<int>(choices.Count);
             float start=Between(placement,settings.firstEventMinSeconds,settings.firstEventMaxSeconds);
@@ -131,7 +160,7 @@ namespace Uptime.Connections
             }
             var briefing=new CompanyEventPlan("shift-briefing","shift-briefing",settings.briefingDelaySeconds,
                 new CompanyEventInstruction { id="briefing",kind=CompanyInstructionKind.InstantMessage,message=CompanyBusinessEvents.Briefing(circumstance) });
-            return new CompanyShiftPlan(id,briefing,events,seeds,choices,opening,compositionSeed,placementSeed,variant);
+            return new CompanyShiftPlan(id,briefing,events,seeds,choices,opening,compositionSeed,placementSeed,variant,decisions.ToArray());
         }
         // Catalog recurrence is authored with event content; opening order is authored by the circumstance.
         // Short fixture schedules take the opening prefix and stop without drawing continuation events.

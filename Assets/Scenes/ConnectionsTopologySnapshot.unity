@@ -39694,9 +39694,9 @@ MonoBehaviour:
     startingShiftNumber: 1
     fixedRunSeed: 1701
     randomizeRunSeed: 1
-    legitimateGrowth: 0.25
+    legitimateGrowth: 0.1
     hostileGrowth: 0.25
-    eventGrowth: 0.25
+    eventGrowth: 0
     creditGrowth: 0.25
     topologyPolicy: 0
   terminal: {fileID: 1950420486}
@@ -42455,6 +42455,7 @@ MonoBehaviour:
   pathExport: {fileID: 4900000, guid: b35bffec055b4a4b9fccc7bf6dde96e2, type: 3}
   stateId: r.3.2
   trafficSeed: 1701
+  referenceShiftNumber: 3
   ingressWeights:
   - nodeId: EXT1
     weight: 1

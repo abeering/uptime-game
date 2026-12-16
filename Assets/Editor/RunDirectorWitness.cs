@@ -33,10 +33,10 @@ namespace Uptime.Connections.EditorTools
             Near(first.legitimateMeanSeconds, 23.225807f, "first legitimate mean");
             Near(first.hostileMeanSeconds, 45f, "first hostile mean");
             Near(first.creditTarget, 800f, "first CREDIT");
-            Near(second.legitimateMeanSeconds, 18.580646f, "second legitimate mean");
+            Near(second.legitimateMeanSeconds, 21.11437f, "second legitimate mean");
             Near(second.hostileMeanSeconds, 36f, "second hostile mean");
             Near(second.creditTarget, 1000f, "second CREDIT");
-            Near(fifth.legitimateMeanSeconds, 9.51329f, "fifth legitimate mean");
+            Near(fifth.legitimateMeanSeconds, 15.864f, "fifth legitimate mean");
             Near(fifth.hostileMeanSeconds, 18.432f, "fifth hostile mean");
             Near(fifth.creditTarget, 1953.125f, "fifth CREDIT");
             Check(third.topology == RunTopology.Advanced && second.topology == RunTopology.Small,
