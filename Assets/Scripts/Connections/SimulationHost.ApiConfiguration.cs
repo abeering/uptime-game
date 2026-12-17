@@ -22,7 +22,7 @@ namespace Uptime.Connections
                 var choices = new List<ConnectionTrafficProfile>();
                 var traffic = GetComponent<ConnectionTrafficDirector>();
                 if (traffic != null) foreach (var profile in traffic.Profiles)
-                    if (profile != null && profile.purposeTemplate) choices.Add(profile);
+                    if (profile != null && profile.purposeTemplate && traffic.IsPurposeAvailable(profile.id)) choices.Add(profile);
                 choices.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
                 return choices;
             }

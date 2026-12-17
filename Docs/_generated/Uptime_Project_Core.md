@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:883432f06f4fc6db37857b3a476a9fd4a4f08898f6f0f1e7983f7a928fb02a70`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:14f933f731b1ee6a9166baf44c75538c1935bcbab77c96a7387c7dde1c9b57b2`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -57,6 +57,7 @@ A Codex handoff prompt should identify current repository/branch implementation 
 - [Design](https://github.com/abeering/uptime-game/blob/main/Docs/Design/Uptime_Design.md) holds shared Uptime game direction, including company identity, runs, scoring, upgrades, threats, cleaning, notifications, events, and topology. Packet terminology in a source does not by itself make its larger design intent Packet-only. Documents may contain both active direction and unsettled mechanics.
 - [Packet](https://github.com/abeering/uptime-game/blob/main/Docs/Packet/Current_State.md) holds Packet-specific scanning, keywords, traversal, command examples, and interface ideas. Packet is parked and retained.
 - [Connections](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md) holds the integrated [LOAD](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-arcade-load-v1.md), [operation arcs](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-arcade-operation-arcs-v1.md), [traffic](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-arcade-traffic-v0.md), and [recorder](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-run-recorder-v1.md) contracts, plus the [recorder example](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/examples/connections-run-recorder-example.json). Their status notes distinguish original phase deferrals from later merged work.
+- [Topology Generation V1](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-generation-v1.md) records the Connections working design and [offline evolution lab](https://github.com/abeering/uptime-game/blob/main/Docs/research/topology-evolution-v1/README.md). The [snapshot experiment](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsTopologySnapshotV0/README.md) plays selected exports in a standalone scene. Generated progression remains experimental.
 - [Small Parity & Readable Baseline](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-small-readable-baseline-v0.md) is the primary Connections human-playtest environment; it shares Company Operations with explicit modest content and preserves Advanced as the stress scenario.
 - Connections includes [procedural shift composition](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-procedural-shift-v0.md), with one circumstance, distinct authored events, explicit modes and raw planned/actual evidence; existing WORK endings retain precedence.
 - Connections has an Advanced opt-in [Company Operations event](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-company-operations-v0.md), with owned ambient rate caps, raw recording and [review evidence](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsCompanyOperationsV0/README.md).
@@ -90,6 +91,17 @@ When any of those five source documents changes, regenerate the Core and commit 
 Canonical file: [`Docs/Uptime_Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Uptime_Current_State.md).
 
 # Uptime — Current State
+
+**Connections Topology Snapshot V0 (open PR #178):** A standalone scene plays
+exact V1.1 offline-lab topology states with infrastructure-compatible PURPOSE
+traffic and reference-shift demand. The player completed an ordinary run on
+the five-internal-node snapshot and reported that gameplay felt totally fine.
+This supports exploring topology progression; it does not implement that
+progression or settle larger-network balance, node benefits, acquisition
+timing, presentation concerns or comprehensive interactive profiling. See
+[Connections Current State](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md) and the
+[snapshot review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsTopologySnapshotV0/README.md). Packet is
+unchanged.
 
 **Connections Endgame Network V0 (current implementation branch):** A third
 standalone Connections shift scene, `ConnectionsEndgame.unity`, authors the
@@ -390,6 +402,31 @@ Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeerin
 
 # Connections — Current State
 
+**Topology Snapshot V0 — opt-in implementation branch, five-node human playtest accepted:**
+`ConnectionsTopologySnapshot.unity` loads one exact state from a local V1.1
+offline-lab path export at Play start. The supplied seven path fixtures cover
+nine review states from the three-internal starter through nine-internal
+networks. The scene keeps the authored 32% terminal board, fixed instrument
+sizes and existing Connections simulation and presentation. It uses a
+configurable reference shift (default 3) to resolve total demand, event cadence
+and CREDIT through the existing Run Director formula, while traffic seed stays
+independent. Eligible legitimate PURPOSEs require compatible infrastructure;
+inventory can use DB without JOBS, and sales can use DB without RPT. Missing
+WEB, QUEUE and FILES do not redirect their traffic to API. Available duplicate
+destinations split eligible demand rather than multiplying total arrivals.
+CACHE has no native legitimate PURPOSE and serves configured matching READs.
+Company events are selected for available services before the manifest is
+composed; traffic generation does not react to current LOAD or player
+performance. Weighted EXT origins remain available, and API1/CACHE1 are the
+single configurable policy nodes. The player reports that an ordinary run on
+the five-internal-node snapshot felt totally fine, supporting progression
+exploration. Interactive performance was acceptable in that playtest but lacks
+comprehensive profiling. Larger-network balance and existing presentation
+concerns remain open. [The implementation review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsTopologySnapshotV0/README.md)
+separates this human report from batch evidence. Node benefits, acquisition
+timing and topology progression remain future experiments; the snapshot is
+still standalone and does not advance the Employment Run topology.
+
 **Endgame Network V0 — implementation branch from merged `main` (`5b278f7`):**
 `ConnectionsEndgame.unity` is a standalone, authored nine-internal-node,
 three-ingress single-shift board based on Advanced. It adds QUEUE, FILES and
@@ -418,7 +455,7 @@ design hypotheses in [level and run structure](https://github.com/abeering/uptim
 
 **Coordinated Attack Events V0 — implementation branch:** The optional [Connections recipe slice](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-coordinated-attack-events-v0.md) selects converging/diverging/staggered Payloads, a BACKDOOR Worm with an actual-condition-gated INFECTOR, or reconnaissance with no, overt or credible follow-up at the existing hostile opportunity clock. Both canonical scenes serialize provisional settings with selection disabled by default for baseline comparability; development `attack` commands force recipes. Packet is unchanged. Interactive Play Mode review remains required.
 
-**Employment Run V0 — implementation branch from `4f5d87d`:** An optional Connections-owned RunDirector links successful shifts through a frozen Preparation mode, a fresh operational reset and deterministic compounded demand/CREDIT settings. Small is used for shifts 1–2 and the authored Advanced scene from shift 3, with fixed-topology test controls. The existing scenes still default to standalone single-shift play. Each active shift keeps an independent linked recording; Preparation has no simulation time or recording. See [Employment Run V0](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-employment-run-v0.md) for controls, lifecycle, tuning and manual review. Unity Play Mode acceptance and balance remain to be verified.
+**Employment Run V0 — implementation branch from `4f5d87d`:** An optional Connections-owned RunDirector links successful shifts through a frozen Preparation mode, a fresh operational reset and deterministic compounded demand/CREDIT settings. Its confirmed growth defaults are legitimate 0.10, hostile 0.25, events 0.00 and CREDIT 0.25, with the original shift-one baseline and formula retained. Small is used for shifts 1–2 and the authored Advanced scene from shift 3, with fixed-topology test controls. The existing scenes still default to standalone single-shift play. Each active shift keeps an independent linked recording; Preparation has no simulation time or recording. See [Employment Run V0](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-employment-run-v0.md) for controls, lifecycle, tuning and manual review. The Small-to-Advanced Play Mode witness passed on the snapshot implementation branch; broader human balance remains under review.
 
 **Generated Hostile LOGS Evidence V0 — focused implementation branch from `main` after PRs #149/#150:** Concrete hostile PURPOSE plans now independently replace each existing operation-log entry with a seeded authored clue at a configurable 10% chance. Four independently weighted difficulty categories default to 50/30/15/5. Replacement keeps the original WORK milestone and entry count; no line is guaranteed, and benign schedules, manually authored evidence, emission, viewer, and recorder paths retain their owners. Payload Launcher, Port Scan and Duel carrier paths have no planned LOGS slots and receive no new producer. See [the focused implementation note](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-generated-hostile-logs-v0.md) for vocabulary, sampled coverage, timing, and review limits.
 

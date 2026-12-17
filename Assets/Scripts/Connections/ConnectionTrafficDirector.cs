@@ -195,8 +195,95 @@ namespace Uptime.Connections
             new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string[]> effectivePurposeTargets =
             new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        private string snapshotDefaultDatabaseId;
+        private HashSet<string> snapshotEligiblePurposes;
+        public bool IsPurposeAvailable(string id) => snapshotEligiblePurposes == null || snapshotEligiblePurposes.Contains(id);
+        public IReadOnlyCollection<string> SnapshotEligiblePurposes => snapshotEligiblePurposes;
 
         public bool AutoGenerationEnabled { get => autoGenerationEnabled; set => autoGenerationEnabled = value; }
+        // Scene-local instance binding for the opt-in snapshot experiment.
+        public string[] ConfigureSnapshotTraffic(int trafficSeed,
+            AmbientOriginWeight[] weightedOrigins, IReadOnlyList<TopologySnapshotData.Node> snapshotNodes)
+        {
+            if (snapshotNodes == null || weightedOrigins == null || weightedOrigins.Length == 0)
+                throw new ArgumentException("Snapshot traffic requires nodes and weighted ingress.");
+            var byType = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            var available = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var node in snapshotNodes)
+            {
+                if (!byType.TryGetValue(node.Type, out List<string> ids)) byType.Add(node.Type, ids = new List<string>());
+                ids.Add(node.Id); available.Add(node.Id);
+            }
+            foreach (List<string> ids in byType.Values) ids.Sort(StringComparer.Ordinal);
+            var notes = new List<string>();
+            var overrides = new List<PurposeTargetOverride>();
+            snapshotEligiblePurposes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (ConnectionTrafficProfile profile in profiles)
+            {
+                if (profile == null) continue;
+                string[] preference = SnapshotTargetPreference(profile);
+                string chosenType = null;
+                foreach (string kind in preference)
+                    if (byType.ContainsKey(kind)) { chosenType = kind; break; }
+                if (chosenType == null)
+                {
+                    if (profile.purposeTemplate)
+                    {
+                        profile.eligibleTargetIds = Array.Empty<string>();
+                        notes.Add(profile.id + " excluded: " + string.Join("/", preference) + " is absent");
+                        continue;
+                    }
+                    throw new InvalidOperationException("Snapshot has no compatible target for profile " + profile.id);
+                }
+                string[] ids = byType[chosenType].ToArray();
+                profile.eligibleTargetIds = ids;
+                snapshotEligiblePurposes.Add(profile.id);
+                if (profile.purposeTemplate)
+                {
+                    overrides.Add(new PurposeTargetOverride { purposeId = profile.id, eligibleTargetIds = ids });
+                }
+                if (chosenType != preference[0])
+                    notes.Add(profile.id + " uses " + chosenType + " because " + preference[0] + " is absent");
+                if (profile.operations == null) continue;
+                foreach (ConnectionOperationProfile operation in profile.operations)
+                {
+                    if (operation?.launchSpec == null || !operation.launchSpec.IsValid) continue;
+                    string destination = operation.launchSpec.DestinationNodeId;
+                    if (available.Contains(destination)) continue;
+                    string target = ids[0];
+                    // The authored payload-launcher points to DB; retain that service role on snapshots.
+                    if (byType.TryGetValue(destination, out List<string> exact)) target = exact[0];
+                    else if (byType.TryGetValue("DB", out List<string> databases)) target = databases[0];
+                    operation.launchSpec = new PayloadLaunchSpec(target, operation.launchSpec.MotionProfile);
+                    notes.Add(profile.id + " payload destination " + destination + " maps to " + target);
+                }
+            }
+            seed = trafficSeed;
+            randomizeSeed = false;
+            snapshotDefaultDatabaseId = byType.TryGetValue("DB", out List<string> dbs) ? dbs[0] : null;
+            ambientOriginId = weightedOrigins[0].nodeId;
+            ambientOrigins = weightedOrigins;
+            purposeTargetOverrides = overrides.ToArray();
+            return notes.ToArray();
+        }
+
+        private static string[] SnapshotTargetPreference(ConnectionTrafficProfile profile)
+        {
+            switch (profile.id)
+            {
+                case "inventory-sync": return new[] { "JOBS", "DB" };
+                case "sales-export": return new[] { "RPT", "DB" };
+                case "storefront-page": return new[] { "WEB" };
+                case "queue-dispatch": return new[] { "QUEUE" };
+                case "file-archive": return new[] { "FILES" };
+            }
+            string target = profile.eligibleTargetIds != null && profile.eligibleTargetIds.Length > 0 ?
+                profile.eligibleTargetIds[0] : "DB";
+            if (target.StartsWith("DB", StringComparison.OrdinalIgnoreCase)) target = "DB";
+            else if (target.StartsWith("API", StringComparison.OrdinalIgnoreCase)) target = "API";
+            else if (target.StartsWith("AUTH", StringComparison.OrdinalIgnoreCase)) target = "AUTH";
+            return new[] { target };
+        }
         public int Seed { get => seed; set => seed = value; }
         public bool RandomizeSeed { get => randomizeSeed; set => randomizeSeed = value; }
         public IReadOnlyList<ConnectionTrafficProfile> Profiles => profiles;
@@ -318,7 +405,7 @@ namespace Uptime.Connections
         public float PayloadSpawnerWeight => payloadSpawnerWeight;
         public float BackdoorWeight => backdoorWeight;
         public float EffectiveAmbientWeight(string profileId) =>
-            profileId != null && effectiveWeights.TryGetValue(profileId, out float weight) ? weight : 0f;
+            profileId != null && IsPurposeAvailable(profileId) && effectiveWeights.TryGetValue(profileId, out float weight) ? weight : 0f;
 
         // Called once by the host at Play start, before director reset and recorder startup.
         // A new seed changes the run; later simulation resets replay this same seed.
@@ -715,6 +802,8 @@ namespace Uptime.Connections
         {
             if (host != null && host.RunEnded) throw new InvalidOperationException(host.RunEndedMessage);
             if (random == null) ResetDirector();
+            if (targetId == "DB" && snapshotDefaultDatabaseId != null)
+                targetId = snapshotDefaultDatabaseId;
             NodeView origin = ChooseAmbientOrigin();
             NodeView target = FindNode(targetId);
             NodeView[] route = FindRoute(origin, target);

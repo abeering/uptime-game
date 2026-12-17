@@ -496,7 +496,8 @@ namespace Uptime.Connections
             Vector2 along = (path[1] - path[0]).normalized;
             var nodes = new List<Rect>();
             foreach (NodeView node in networkArea.GetComponentsInChildren<NodeView>(true))
-                nodes.Add(RectFor(node.transform));
+                if (node.gameObject.activeInHierarchy)
+                    nodes.Add(RectFor(node.transform));
             var corridors = new List<Rect>();
             foreach (EdgeState other in edges.Values)
             {

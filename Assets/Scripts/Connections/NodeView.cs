@@ -32,6 +32,15 @@ namespace Uptime.Connections
             roleLabel.text = role;
         }
 
+        public void ConfigureSnapshotNode(string id, string role)
+        {
+            nodeId = id;
+            NodeInstrumentView instrument = GetComponentInChildren<NodeInstrumentView>(true);
+            if (instrument == null)
+                throw new System.InvalidOperationException("Snapshot node template has no instrument: " + id);
+            instrument.Configure(id, instrument.Role, role == "EXT");
+        }
+
         public float BundleWidthToward(Vector2 direction)
         {
             // Round the edge heading to the nearest of eight compass regions.

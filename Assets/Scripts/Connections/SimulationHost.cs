@@ -172,6 +172,16 @@ namespace Uptime.Connections
             runMode = ConnectionRunMode.Generated;
         }
 
+        public void ConfigureSnapshotTopology(NodeResources[] snapshotNodes,
+            PhysicalLinkReference[] snapshotLinks, NodeView api, NodeView cache,
+            string[] criticalIds)
+        {
+            ConfigureStressTopology(snapshotNodes, snapshotLinks);
+            apiConfigurationNode = api;
+            cacheConfigurationNode = cache;
+            if (integrityTuning != null) integrityTuning.criticalNodeIds = criticalIds;
+        }
+
         public void SetRunMode(ConnectionRunMode mode)
         {
             runMode = mode;
@@ -370,6 +380,11 @@ namespace Uptime.Connections
                     segment = Mathf.Min(segment,
                         attackEvents.TimeToNextAttackBoundary(simulationTimeSeconds));
                 segment = Mathf.Min(segment, TimeToNextPayloadSpawnerBoundary());
+                // Late in a shift, near-due boundaries can fall below the clock's
+                // useful float precision. Bound those segments to 1 ms so both
+                // the clock and remaining interval keep advancing.
+                if (simulationTimeSeconds >= 100f && segment < 0.001f)
+                    segment = Mathf.Min(remaining, 0.001f);
                 int payloadsBeforeSegment = payloadDirector?.Payloads.Count ?? 0;
                 StepSegment(segment, completedThisStep);
                 ResolveDueTimeouts();

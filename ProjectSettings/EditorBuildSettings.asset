@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ConnectionsEndgame.unity
     guid: 2f28c943bdc32b34b84991d6601e0db8
+  - enabled: 1
+    path: Assets/Scenes/ConnectionsTopologySnapshot.unity
+    guid: 1b1cc639b09f4cfc9cfef6b3a1d86392
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

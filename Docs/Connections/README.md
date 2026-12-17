@@ -1,5 +1,8 @@
 # Connections documentation
 
+- [Topology Snapshot V0 review](../Review/ConnectionsTopologySnapshotV0/README.md) —
+  standalone playable lab export experiment, fixture map and validation record.
+
 - [Endgame Network V0 review](../Review/ConnectionsEndgameV0/README.md) —
   standalone authored nine-node, three-ingress shift and presentation evidence;
   no Employment Run transition or network growth implementation.
@@ -54,6 +57,9 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 - [Threats V0 — original slice baseline](connections-threats-v0.md) — historical scope and provenance. OVERLOAD/SPIKING and later generator phases are implemented; use the current contracts above rather than treating this phase plan as unfinished work.
 
 ## Working designs, not implemented contracts
+
+- [Topology Generation V1](connections-topology-generation-v1.md) — initial infrastructure catalog, placement rules, growth and unresolved ingress tradeoffs for [#174](https://github.com/abeering/uptime-game/issues/174). The [offline evolution lab V1.1](../research/topology-evolution-v1/README.md) includes replay instructions and results.
+- [Play one topology snapshot in Unity](connections-topology-snapshot-loading-v0.md) — original experiment brief and review criteria; see the implementation review above for current evidence.
 
 - [Node interactions & functional topology](connections-node-interactions-functional-topology.md) — December 10 playtest design: DB table maintenance, concurrent PURPOSE optimization as a candidate API FAST LANE replacement, exploratory WEB ingress control, and type-specific topology generation/growth. CACHE is the successful existing reference; new mechanics remain unimplemented.
 

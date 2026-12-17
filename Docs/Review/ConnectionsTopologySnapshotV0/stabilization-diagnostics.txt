@@ -1,0 +1,44 @@
+Unity batch Play Mode; deterministic traffic seed 1701; 180 simulation seconds or natural ending.
+Peak fields: legitimate/hostile processing requested and allocated LOAD, then total node requested/allocated/shortfall.
+
+state=r.3.2 hostile=False time=180.0 ending=None credit=628.5/1250 arrivals=14 legitimate + 0 hostile
+eligible=cart-pricing,customer-login,inventory-sync,order-submit,product-lookup,sales-export
+company=accidental-virality events=20 planned_requests=60 generated_requests=6 decisions=
+API1 cap=10.0 planned_legitimate=3 planned_hostile=0 peak_legitimate_requested/allocated=8.4/8.4 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=8.4/8.4/0.0
+DB1 cap=10.0 planned_legitimate=6 planned_hostile=0 peak_legitimate_requested/allocated=14.2/10.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=14.2/10.0/4.2
+AUTH1 cap=10.0 planned_legitimate=2 planned_hostile=0 peak_legitimate_requested/allocated=2.1/2.1 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=2.1/2.1/0.0
+EXT1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+CACHE1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+DB2 cap=10.0 planned_legitimate=3 planned_hostile=0 peak_legitimate_requested/allocated=6.2/6.2 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=6.2/6.2/0.0
+
+state=r.3.2 hostile=True time=180.0 ending=None credit=628.5/1250 arrivals=14 legitimate + 5 hostile
+eligible=cart-pricing,customer-login,inventory-sync,order-submit,product-lookup,sales-export
+company=accidental-virality events=20 planned_requests=60 generated_requests=6 decisions=
+API1 cap=10.0 planned_legitimate=3 planned_hostile=4 peak_legitimate_requested/allocated=8.7/8.7 peak_hostile_requested/allocated=15.0/10.0 peak_total_requested/allocated/shortfall=16.9/10.0/6.9
+DB1 cap=10.0 planned_legitimate=6 planned_hostile=0 peak_legitimate_requested/allocated=14.1/10.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=14.1/10.0/4.1
+AUTH1 cap=10.0 planned_legitimate=2 planned_hostile=1 peak_legitimate_requested/allocated=2.1/2.1 peak_hostile_requested/allocated=9.5/9.4 peak_total_requested/allocated/shortfall=11.5/10.0/1.5
+EXT1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+CACHE1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+DB2 cap=10.0 planned_legitimate=3 planned_hostile=0 peak_legitimate_requested/allocated=6.3/6.3 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=6.3/6.3/0.0
+
+state=r hostile=True time=180.0 ending=None credit=364.9/1250 arrivals=14 legitimate + 5 hostile
+eligible=cart-pricing,customer-login,inventory-sync,order-submit,product-lookup,sales-export
+company=accidental-virality events=20 planned_requests=60 generated_requests=6 decisions=
+API1 cap=10.0 planned_legitimate=3 planned_hostile=4 peak_legitimate_requested/allocated=8.7/8.7 peak_hostile_requested/allocated=15.0/10.0 peak_total_requested/allocated/shortfall=16.9/10.0/6.9
+DB1 cap=10.0 planned_legitimate=9 planned_hostile=0 peak_legitimate_requested/allocated=19.8/10.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=19.8/10.0/9.8
+AUTH1 cap=10.0 planned_legitimate=2 planned_hostile=1 peak_legitimate_requested/allocated=2.1/2.1 peak_hostile_requested/allocated=9.5/9.4 peak_total_requested/allocated/shortfall=11.5/10.0/1.5
+EXT1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+
+state=r.1.1.1.2.3.1 hostile=True time=180.0 ending=None credit=790.1/1250 arrivals=21 legitimate + 5 hostile
+eligible=cart-pricing,customer-login,inventory-sync,order-submit,product-lookup,sales-export,storefront-page
+company=accidental-virality events=20 planned_requests=132 generated_requests=14 decisions=
+API1 cap=10.0 planned_legitimate=2 planned_hostile=2 peak_legitimate_requested/allocated=4.4/4.4 peak_hostile_requested/allocated=2.9/2.9 peak_total_requested/allocated/shortfall=6.9/6.9/0.0
+DB1 cap=10.0 planned_legitimate=5 planned_hostile=0 peak_legitimate_requested/allocated=3.5/3.5 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=3.5/3.5/0.0
+AUTH1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+EXT1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+DB2 cap=10.0 planned_legitimate=3 planned_hostile=0 peak_legitimate_requested/allocated=4.6/4.6 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=4.6/4.6/0.0
+JOBS1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+AUTH2 cap=10.0 planned_legitimate=0 planned_hostile=1 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=4.9/4.9 peak_total_requested/allocated/shortfall=4.9/4.9/0.0
+RPT1 cap=10.0 planned_legitimate=1 planned_hostile=2 peak_legitimate_requested/allocated=5.2/5.2 peak_hostile_requested/allocated=7.8/7.8 peak_total_requested/allocated/shortfall=8.4/8.4/0.0
+CACHE1 cap=10.0 planned_legitimate=0 planned_hostile=0 peak_legitimate_requested/allocated=0.0/0.0 peak_hostile_requested/allocated=0.0/0.0 peak_total_requested/allocated/shortfall=0.0/0.0/0.0
+WEB1 cap=10.0 planned_legitimate=10 planned_hostile=0 peak_legitimate_requested/allocated=12.1/10.0 peak_hostile_requested/allocated=0.7/0.7 peak_total_requested/allocated/shortfall=12.1/10.0/2.1

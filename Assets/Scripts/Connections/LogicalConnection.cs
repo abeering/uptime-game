@@ -505,6 +505,7 @@ namespace Uptime.Connections
         public ConnectionBehaviorRuntime Behaviors { get; }
         public ConnectionIdentityRuntime Identity { get; }
         internal PhysicalLinkReference[] RouteLinks { get; private set; }
+        public IReadOnlyList<PhysicalLinkReference> CurrentRouteLinks => RouteLinks;
         public string ConnectionId => Definition.ConnectionId;
         public string KnownIdentity => Identity.KnownIdentity;
         public bool IsHostile => Definition.IsHostile;

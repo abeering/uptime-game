@@ -112,7 +112,8 @@ namespace Uptime.Connections.EditorTools
             host.StepSimulation(4f);
             Finish.Invoke(host, new object[] { RunEnding.ShiftComplete });
             yield return WaitFor(() => UnityEngine.Object.FindFirstObjectByType<RunDirector>()?.State?.currentShift == 3 &&
-                UnityEngine.Object.FindFirstObjectByType<RunDirector>()?.Mode == EmploymentMode.Preparation,
+                UnityEngine.Object.FindFirstObjectByType<RunDirector>()?.Mode == EmploymentMode.Preparation &&
+                UnityEngine.Object.FindFirstObjectByType<SimulationHost>()?.gameObject.scene.name == "ConnectionsAdvanced",
                 "Small to Advanced preparation");
             host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
             run = host.GetComponent<RunDirector>();

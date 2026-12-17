@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -36,6 +37,69 @@ namespace Uptime.Connections
         private bool ended;
         private static readonly Color Orange = new Color(1f, .63f, .25f);
         private static readonly Color Red = new Color(1f, .25f, .30f);
+
+        public void ConfigureSnapshotBindings(
+            IReadOnlyDictionary<NodeView, NodeView> nodeTemplates,
+            IReadOnlyDictionary<PhysicalLinkView, PhysicalLinkView> linkTemplates)
+        {
+            var sourceNodes = nodes;
+            var sourceLinks = links;
+            var newNodes = new NodeBinding[nodeTemplates.Count];
+            int index = 0;
+            foreach (var pair in nodeTemplates)
+            {
+                NodeBinding source = Array.Find(sourceNodes, b => b.node == pair.Value);
+                if (source == null) throw new InvalidOperationException("No integrity card binding for " + pair.Value.NodeId);
+                var target = new NodeBinding
+                {
+                    node = pair.Key,
+                    background = Counterpart(source.background, pair.Value.transform, pair.Key.transform),
+                    accent = Counterpart(source.accent, pair.Value.transform, pair.Key.transform),
+                    border = Counterpart(source.border, pair.Value.transform, pair.Key.transform),
+                    marker = Counterpart(source.marker, pair.Value.transform, pair.Key.transform)
+                };
+                target.originalBackground = target.background.color;
+                target.originalAccent = target.accent.color;
+                target.originalBorder = target.border.effectColor;
+                newNodes[index++] = target;
+            }
+            var newLinks = new LinkBinding[linkTemplates.Count];
+            index = 0;
+            foreach (var pair in linkTemplates)
+            {
+                LinkBinding source = Array.Find(sourceLinks, b => b.link == pair.Value);
+                if (source == null) throw new InvalidOperationException("No integrity link binding for " + pair.Value.LinkId);
+                var target = new LinkBinding
+                {
+                    link = pair.Key,
+                    line = Counterpart(source.line, pair.Value.transform, pair.Key.transform),
+                    label = pair.Key.ResourceLabel.GetComponentInChildren<TMP_Text>(true)
+                };
+                target.originalLine = target.line.color;
+                target.originalLabel = target.label.color;
+                newLinks[index++] = target;
+            }
+            nodes = newNodes;
+            links = newLinks;
+        }
+
+        private static T Counterpart<T>(T source, Transform originalRoot, Transform copyRoot)
+            where T : Component
+        {
+            if (source == null) throw new InvalidOperationException("Missing authored integrity visual.");
+            var indices = new System.Collections.Generic.Stack<int>();
+            Transform cursor = source.transform;
+            while (cursor != originalRoot)
+            {
+                if (cursor == null) throw new InvalidOperationException("Integrity visual is outside its authored card or link.");
+                indices.Push(cursor.GetSiblingIndex());
+                cursor = cursor.parent;
+            }
+            while (indices.Count > 0) copyRoot = copyRoot.GetChild(indices.Pop());
+            T result = copyRoot.GetComponent<T>();
+            if (result == null) throw new InvalidOperationException("Snapshot copy lost an integrity visual.");
+            return result;
+        }
 
         private void OnEnable()
         {
