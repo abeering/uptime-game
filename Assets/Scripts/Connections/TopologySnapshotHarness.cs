@@ -20,6 +20,7 @@ namespace Uptime.Connections
     {
         [Header("Path export and exact state")]
         [SerializeField] private TextAsset pathExport;
+        [SerializeField] private TextAsset treeExport;
         [SerializeField] private string stateId = "r.3.2";
         [SerializeField] private int trafficSeed = 1701;
         [SerializeField, Min(1)] private int referenceShiftNumber = 3;
@@ -34,14 +35,25 @@ namespace Uptime.Connections
         private SimulationHost host;
         private ConnectionTrafficDirector traffic;
         private TopologySnapshotData snapshot;
+        private TopologySnapshotTree tree;
+        private static TextAsset cachedTreeAsset;
+        private static TopologySnapshotTree cachedTree;
         private NodeView[] generatedNodes;
         private PhysicalLinkView[] generatedLinks;
         public TopologySnapshotData Snapshot => snapshot;
+        public TopologySnapshotTree Tree => tree;
         public IReadOnlyList<NodeView> GeneratedNodes => generatedNodes;
         public IReadOnlyList<PhysicalLinkView> GeneratedLinks => generatedLinks;
         public string StateId => stateId;
         public int TrafficSeed => trafficSeed;
         public int ReferenceShiftNumber => referenceShiftNumber;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ClearTreeCache()
+        {
+            cachedTreeAsset = null;
+            cachedTree = null;
+        }
 
         private void Awake()
         {
@@ -50,9 +62,24 @@ namespace Uptime.Connections
             traffic = GetComponent<ConnectionTrafficDirector>();
             try
             {
-                if (pathExport == null || topologyArea == null || host == null || traffic == null)
-                    throw new InvalidOperationException("Snapshot scene needs its path TextAsset, topology area, host and traffic director.");
-                snapshot = TopologySnapshotData.Read(pathExport.text, stateId);
+                var run = GetComponent<RunDirector>();
+                bool progression = run != null && run.TopologyProgressionEnabled;
+                if ((progression ? treeExport == null : pathExport == null) ||
+                    topologyArea == null || host == null || traffic == null)
+                    throw new InvalidOperationException("Snapshot scene needs its selected TextAsset, topology area, host and traffic director.");
+                if (progression)
+                {
+                    if (cachedTree == null || cachedTreeAsset != treeExport)
+                    {
+                        cachedTree = TopologySnapshotTree.Read(treeExport.text);
+                        cachedTreeAsset = treeExport;
+                    }
+                    tree = cachedTree;
+                    if (tree.Seed != "1701" || tree.StateCount != 1093)
+                        throw new InvalidOperationException("Topology progression requires the complete seed-1701 V1.1 tree.");
+                    snapshot = tree.Snapshot(run.TopologyBindingStateId);
+                }
+                else snapshot = TopologySnapshotData.Read(pathExport.text, stateId);
                 Canvas.ForceUpdateCanvases();
                 Bind();
             }
@@ -158,11 +185,11 @@ namespace Uptime.Connections
             host.SetShiftWorkTarget(settings.creditTarget);
             traffic.SetRunDemand(settings.legitimateMeanSeconds,settings.hostileMeanSeconds,trafficSeed);
             company.ApplyRunSettings(settings);
-            company.ConfigureSnapshotEvents(snapshot.Depth<=5,traffic.SnapshotEligiblePurposes);
+            ConfigureCompanyForSnapshot();
             if (diagnosticLabel != null)
-                diagnosticLabel.text = "SNAPSHOT  " + snapshot.Seed + " / " + stateId +
+                diagnosticLabel.text = "SNAPSHOT  " + snapshot.Seed + " / " + snapshot.StateId +
                     "  //  " + snapshot.Nodes.Count + " NODES  " + snapshot.Edges.Count + " LINKS";
-            Debug.Log("Topology snapshot " + snapshot.Seed + "/" + stateId +
+            Debug.Log("Topology snapshot " + snapshot.Seed + "/" + snapshot.StateId +
                 " type " + snapshot.StateType + " parent " + (snapshot.ParentId ?? "none") +
                 " traffic seed " + trafficSeed + " reference shift " + referenceShiftNumber +
                 " legitimate mean " + settings.legitimateMeanSeconds + " hostile mean " + settings.hostileMeanSeconds +
@@ -170,6 +197,13 @@ namespace Uptime.Connections
                 string.Join(", ", origins.Select(o => o.nodeId + "=" + o.weight)) + "\n" +
                 string.Join("\n", snapshot.Edges.Select(e => e.CommandId + " = " + e.Key)) +
                 (fallbacks.Length == 0 ? "" : "\n" + string.Join("\n", fallbacks)), this);
+        }
+
+        public void ConfigureCompanyForSnapshot()
+        {
+            var company = GetComponent<CompanyOperationsDirector>();
+            if (company != null && snapshot != null)
+                company.ConfigureSnapshotEvents(snapshot.Depth <= 5, traffic.SnapshotEligiblePurposes);
         }
 
         private AmbientOriginWeight[] BuildOrigins()

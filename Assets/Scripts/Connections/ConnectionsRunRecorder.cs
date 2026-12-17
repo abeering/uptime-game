@@ -24,6 +24,8 @@ namespace Uptime.Connections
         public string employmentRunId;
         public int employmentRunSeed, employmentShiftNumber, employmentShiftSeed;
         public string employmentTopology;
+        public string topologyTreeSeed, topologyStateId, topologySelectedOfferId;
+        public string[] topologyAvailableOffers;
         public bool employmentDeveloperLaterStart;
         public double employmentUptimeAtShiftStart, employmentUptimeAtShiftEnd;
         public ShiftSettings employmentShiftSettings;
@@ -2160,6 +2162,10 @@ namespace Uptime.Connections
                 metadata.employmentShiftNumber = employment.CurrentSettings.shiftNumber;
                 metadata.employmentShiftSeed = employment.CurrentSettings.shiftSeed;
                 metadata.employmentTopology = employment.CurrentSettings.topology.ToString();
+                metadata.topologyTreeSeed = employment.State.topologyTreeSeed;
+                metadata.topologyStateId = employment.State.topologyStateId;
+                metadata.topologyAvailableOffers = employment.State.topologyAvailableOffers;
+                metadata.topologySelectedOfferId = employment.State.topologySelectedOfferId;
                 metadata.employmentDeveloperLaterStart = employment.State.developerLaterStart;
                 metadata.employmentUptimeAtShiftStart = employment.CumulativeUptimeAtShiftStart;
                 metadata.employmentShiftSettings = employment.CurrentSettings;

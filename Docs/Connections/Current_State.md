@@ -1,5 +1,18 @@
 # Connections — Current State
 
+**Topology Progression Experiment V0 — implementation branch:** The opt-in
+`ConnectionsTopologySnapshot.unity` Run mode now uses the complete pinned
+default-settings seed-1701 V1.1 lab tree (1,093 states, 729 nine-node paths).
+After a successful shift, Preparation lists the current state's children;
+`offer <number>` reloads the scene to preview the candidate board and `confirm`
+commits that one-internal-node expansion before the next shift. Existing node identities
+persist while slots, links and entrances follow the selected state. The same
+Employment Run growth defaults, baseline, formula, traffic seed progression and
+recorded shift results apply. Nine-node states continue ordinary shifts without
+more offers. Canonical authored Small → Advanced and standalone path loading
+retain their defaults. The [experiment guide](connections-topology-progression-v0.md)
+records exact Inspector steps, metadata, checks and human review limits.
+
 **Topology Snapshot V0 — opt-in implementation branch, five-node human playtest accepted:**
 `ConnectionsTopologySnapshot.unity` loads one exact state from a local V1.1
 offline-lab path export at Play start. The supplied seven path fixtures cover
@@ -22,8 +35,8 @@ exploration. Interactive performance was acceptable in that playtest but lacks
 comprehensive profiling. Larger-network balance and existing presentation
 concerns remain open. [The implementation review](../Review/ConnectionsTopologySnapshotV0/README.md)
 separates this human report from batch evidence. Node benefits, acquisition
-timing and topology progression remain future experiments; the snapshot is
-still standalone and does not advance the Employment Run topology.
+timing remain future experiments; with progression toggled off, the snapshot
+retains its standalone path-export behavior.
 
 **Endgame Network V0 — implementation branch from merged `main` (`5b278f7`):**
 `ConnectionsEndgame.unity` is a standalone, authored nine-internal-node,

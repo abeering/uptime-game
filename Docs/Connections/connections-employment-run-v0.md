@@ -29,3 +29,5 @@ Each active shift receives its own existing schema-4 recording. Additive `run` m
 [Validation results and deterministic generated diagnostics](../Review/ConnectionsEmploymentRunV0/README.md) distinguish Edit Mode model observations from Play Mode acceptance.
 
 Future Preparation may host tool and topology drafts with network previews. Upgrades, drafting, a system shell, permanent saves and final score are outside this V0.
+
+The separate [Topology Progression Experiment V0](connections-topology-progression-v0.md) reuses this Run Director formula and Preparation lifecycle in the opt-in snapshot scene. It does not change the authored Small → Advanced run described here.

@@ -35,9 +35,11 @@ namespace Uptime.Connections
         public static Vector2 ToLocal(Vector2 lab) => new Vector2(lab.x - 604f, 506f - lab.y);
 
         public static TopologySnapshotData Read(string json, string stateId)
+            => Read(Obj(MiniJson.Read(json), "export"), stateId);
+
+        internal static TopologySnapshotData Read(Dictionary<string, object> root, string stateId)
         {
             if (string.IsNullOrWhiteSpace(stateId)) throw new FormatException("Snapshot state ID is empty.");
-            var root = Obj(MiniJson.Read(json), "export");
             if (Str(root, "version", "export") != "1.1")
                 throw new FormatException("Snapshot requires export.version = 1.1.");
             object seed = Get(root, "seed", "export");
@@ -235,6 +237,111 @@ namespace Uptime.Connections
                 throw new FormatException(at + " must be a finite number");
             return (float)d;
         }
+    }
+
+    // The pinned lab tree is a set of finished states and offers, never a runtime generator.
+    public sealed class TopologySnapshotTree
+    {
+        public sealed class Offer
+        {
+            public string Id, Label, ParentId;
+            public int Depth;
+            public string[] AddedNodes, AddedEdges, RemovedEdges, RedrawnEdges;
+            public Move[] Moved;
+        }
+        public sealed class Move { public string Id; public int From, To; }
+
+        private readonly Dictionary<string, object> root;
+        private readonly Dictionary<string, Dictionary<string, object>> states = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, Offer> offers = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string[]> children = new(StringComparer.Ordinal);
+        public string Seed { get; }
+        public int StateCount => states.Count;
+
+        private TopologySnapshotTree(Dictionary<string, object> parsed)
+        {
+            root = parsed;
+            if (Value(root, "version", "tree") as string != "1.1")
+                throw new FormatException("Topology tree requires version 1.1.");
+            Seed = Convert.ToString(Value(root, "seed", "tree"), CultureInfo.InvariantCulture);
+            foreach (object item in Array(Value(root, "states", "tree"), "tree.states"))
+            {
+                var state = Object(item, "tree.states[]");
+                string id = Text(state, "id", "tree.states[]");
+                if (!states.TryAdd(id, state)) throw new FormatException("Duplicate topology tree state " + id);
+            }
+            if (!states.ContainsKey("r")) throw new FormatException("Topology tree has no root state.");
+            foreach (var pair in states)
+            {
+                string id = pair.Key;
+                var state = pair.Value;
+                int depth = Integer(state, "depth", id);
+                string parent = Value(state, "parent", id) as string;
+                if (id == "r" ? parent != null || depth != 3 :
+                    parent == null || !states.ContainsKey(parent) || depth != Integer(states[parent], "depth", parent) + 1)
+                    throw new FormatException("Invalid topology tree parent/depth at " + id);
+                children.Add(id, Array(Value(state, "children", id), id + ".children")
+                    .Select(x => x as string ?? throw new FormatException(id + " child must be a state ID")).ToArray());
+                if (id == "r") continue;
+                var change = Object(Value(state, "changes", id), id + ".changes");
+                offers.Add(id, new Offer { Id = id, ParentId = parent, Depth = depth,
+                    Label = Text(state, "label", id),
+                    AddedNodes = Strings(change, "addedNodes", id),
+                    AddedEdges = Strings(change, "addedEdges", id),
+                    RemovedEdges = Strings(change, "removedEdges", id),
+                    RedrawnEdges = Strings(change, "redrawn", id),
+                    Moved = Array(Value(change, "moved", id), id + ".moved").Select(x =>
+                    { var m = Object(x, id + ".moved[]"); return new Move {
+                        Id = Text(m, "id", id), From = Integer(m, "from", id), To = Integer(m, "to", id) }; }).ToArray() });
+            }
+            foreach (var pair in children)
+            {
+                int depth = Integer(states[pair.Key], "depth", pair.Key);
+                if (depth == 9 && pair.Value.Length != 0 || depth < 9 && pair.Value.Length == 0)
+                    throw new FormatException("Incomplete topology tree offers at " + pair.Key);
+                var unique = new HashSet<string>(StringComparer.Ordinal);
+                foreach (string child in pair.Value)
+                    if (!unique.Add(child) || !offers.TryGetValue(child, out Offer offer) || offer.ParentId != pair.Key)
+                        throw new FormatException("Invalid topology offer " + child + " at " + pair.Key);
+            }
+            if (offers.Count != states.Count - 1)
+                throw new FormatException("Topology tree contains unreachable states.");
+        }
+
+        public static TopologySnapshotTree Read(string json)
+            => new TopologySnapshotTree(Object(MiniJson.Read(json), "tree"));
+        public TopologySnapshotData Snapshot(string stateId)
+        {
+            if (!states.ContainsKey(stateId)) throw new FormatException("Unknown topology tree state " + stateId);
+            return TopologySnapshotData.Read(root, stateId);
+        }
+        public Offer[] Offers(string stateId)
+        {
+            if (!children.TryGetValue(stateId, out string[] ids))
+                throw new FormatException("Unknown topology tree state " + stateId);
+            return ids.Select(id => offers[id]).ToArray();
+        }
+        public bool IsOffer(string parentId, string childId)
+            => children.TryGetValue(parentId, out string[] ids) && System.Array.IndexOf(ids, childId) >= 0;
+
+        private static object Value(Dictionary<string, object> obj, string key, string at)
+            => obj.TryGetValue(key, out object value) ? value : throw new FormatException(at + "." + key + " is missing");
+        private static Dictionary<string, object> Object(object value, string at)
+            => value as Dictionary<string, object> ?? throw new FormatException(at + " must be an object");
+        private static List<object> Array(object value, string at)
+            => value as List<object> ?? throw new FormatException(at + " must be an array");
+        private static string Text(Dictionary<string, object> obj, string key, string at)
+            => Value(obj, key, at) as string ?? throw new FormatException(at + "." + key + " must be text");
+        private static int Integer(Dictionary<string, object> obj, string key, string at)
+        {
+            if (!(Value(obj, key, at) is double number) || !double.IsFinite(number) ||
+                number < int.MinValue || number > int.MaxValue || number != Math.Truncate(number))
+                throw new FormatException(at + "." + key + " must be an integer");
+            return (int)number;
+        }
+        private static string[] Strings(Dictionary<string, object> obj, string key, string at)
+            => Array(Value(obj, key, at), at + "." + key)
+                .Select(x => x as string ?? throw new FormatException(at + "." + key + " must contain text")).ToArray();
     }
 
     // Small, strict JSON reader for lab exports. Unity JsonUtility cannot represent nested [x,y] arrays.
