@@ -27,6 +27,8 @@ namespace Uptime.Connections
         public ShiftSnapshot result;
         public ShiftDiagnostics diagnostics;
         public double totalUptimeSeconds;
+        public string topologyStateId, topologySelectedOfferId;
+        public string[] topologyAvailableOffers;
     }
 
     [Serializable] public sealed class ShiftDiagnostics
@@ -44,6 +46,8 @@ namespace Uptime.Connections
         public bool developerLaterStart;
         public double totalUptimeSeconds;
         public RunTopology topology;
+        public string topologyTreeSeed, topologyStateId, topologySelectedOfferId;
+        public string[] topologyAvailableOffers;
         public List<EmploymentShiftSummary> completed = new();
     }
 
@@ -59,16 +63,19 @@ namespace Uptime.Connections
     public sealed class RunDirector : MonoBehaviour
     {
         [SerializeField] private bool runEnabled;
+        [SerializeField] private bool topologyProgressionEnabled;
         [SerializeField] private RunConfiguration configuration = new();
         [SerializeField] private Terminal terminal;
         private SimulationHost host;
         private ConnectionTrafficDirector traffic;
         private CompanyOperationsDirector company;
         private ConnectionsRunRecorder recorder;
+        private TopologySnapshotHarness snapshotHarness;
         private ShiftSnapshot lastResult;
         private ShiftDiagnostics diagnostics;
         private bool confirmationReleased;
         private bool initialized;
+        private string previewStateId;
         private static Transfer pendingTransfer;
 
         private sealed class Transfer
@@ -77,12 +84,18 @@ namespace Uptime.Connections
             public RunConfiguration configuration;
             public bool startActive;
             public ShiftSnapshot lastResult;
+            public bool topologyProgressionEnabled;
+            public string previewStateId;
         }
 
         public RunState State { get; private set; }
         public ShiftSettings CurrentSettings { get; private set; }
         public EmploymentMode Mode { get; private set; }
         public bool RunEnabled => runEnabled;
+        public bool TopologyProgressionEnabled => pendingTransfer?.topologyProgressionEnabled ??
+            (runEnabled && topologyProgressionEnabled);
+        public string TopologyBindingStateId => pendingTransfer?.previewStateId ??
+            pendingTransfer?.state?.topologyStateId ?? previewStateId ?? State?.topologyStateId ?? "r";
         public bool IsActiveShift => !runEnabled || Mode == EmploymentMode.ActiveShift;
         public double CumulativeUptimeAtShiftStart => State == null ? 0 : State.totalUptimeSeconds;
         public RunConfiguration Configuration => configuration;
@@ -96,13 +109,16 @@ namespace Uptime.Connections
             traffic = GetComponent<ConnectionTrafficDirector>();
             company = GetComponent<CompanyOperationsDirector>();
             recorder = GetComponent<ConnectionsRunRecorder>();
+            snapshotHarness = GetComponent<TopologySnapshotHarness>();
             if (pendingTransfer != null)
             {
                 runEnabled = true;
+                topologyProgressionEnabled = pendingTransfer.topologyProgressionEnabled;
                 State = pendingTransfer.state;
                 configuration = pendingTransfer.configuration;
                 initialized = pendingTransfer.startActive;
                 lastResult = pendingTransfer.lastResult;
+                previewStateId = pendingTransfer.previewStateId;
                 pendingTransfer = null;
             }
             if (runEnabled && host != null) host.RunFinished += OnShiftFinished;
@@ -111,6 +127,8 @@ namespace Uptime.Connections
         private void Start()
         {
             if (!runEnabled) return;
+            if (topologyProgressionEnabled && (snapshotHarness == null || snapshotHarness.Tree == null))
+                throw new InvalidOperationException("Topology progression requires the pinned snapshot tree scene.");
             if (State == null)
             {
                 ValidateConfiguration(configuration);
@@ -120,8 +138,14 @@ namespace Uptime.Connections
                     developerLaterStart = configuration.startingShiftNumber > 1 };
                 initialized = true;
             }
+            if (topologyProgressionEnabled && string.IsNullOrEmpty(State.topologyStateId))
+            {
+                State.topologyTreeSeed = snapshotHarness.Tree.Seed;
+                State.topologyStateId = "r";
+                State.topologyAvailableOffers = Array.Empty<string>();
+            }
             CurrentSettings = Resolve(configuration, State.runSeed, State.currentShift);
-            if (SceneManager.GetActiveScene().name != SceneName(CurrentSettings.topology))
+            if (!topologyProgressionEnabled && SceneManager.GetActiveScene().name != SceneName(CurrentSettings.topology))
             {
                 TransferToScene(true);
                 return;
@@ -146,7 +170,8 @@ namespace Uptime.Connections
 
         private void Update()
         {
-            if (!runEnabled || (Mode != EmploymentMode.Preparation && Mode != EmploymentMode.EmploymentEnded)) return;
+            if (!runEnabled || (Mode != EmploymentMode.Preparation && Mode != EmploymentMode.EmploymentEnded) ||
+                topologyProgressionEnabled && Mode == EmploymentMode.Preparation) return;
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (!AcceptFreshConfirmation(ref confirmationReleased,
@@ -170,6 +195,7 @@ namespace Uptime.Connections
             traffic.SetRunDemand(CurrentSettings.legitimateMeanSeconds, CurrentSettings.hostileMeanSeconds,
                 CurrentSettings.shiftSeed);
             company?.ApplyRunSettings(CurrentSettings);
+            if (topologyProgressionEnabled) snapshotHarness?.ConfigureCompanyForSnapshot();
             State.topology = CurrentSettings.topology;
         }
 
@@ -200,7 +226,15 @@ namespace Uptime.Connections
             {
                 State.completed.Add(new EmploymentShiftSummary { shiftNumber = State.currentShift,
                     result = lastResult, diagnostics = diagnostics,
-                    totalUptimeSeconds = State.totalUptimeSeconds });
+                    totalUptimeSeconds = State.totalUptimeSeconds,
+                    topologyStateId = State.topologyStateId,
+                    topologySelectedOfferId = State.topologySelectedOfferId,
+                    topologyAvailableOffers = State.topologyAvailableOffers });
+                if (topologyProgressionEnabled)
+                {
+                    State.topologyAvailableOffers = Array.ConvertAll(snapshotHarness.Tree.Offers(State.topologyStateId), o => o.Id);
+                    State.topologySelectedOfferId = null;
+                }
                 State.currentShift++;
                 CurrentSettings = Resolve(configuration, State.runSeed, State.currentShift);
             }
@@ -237,6 +271,11 @@ namespace Uptime.Connections
             if (lastResult.shiftSucceeded)
             {
                 Mode = EmploymentMode.Preparation;
+                if (topologyProgressionEnabled)
+                {
+                    TransferToScene(false);
+                    yield break;
+                }
                 if (SceneManager.GetActiveScene().name != SceneName(CurrentSettings.topology))
                 {
                     TransferToScene(false);
@@ -261,22 +300,103 @@ namespace Uptime.Connections
 
         private void PresentPreparation()
         {
-            terminal?.ClearForRunMode(true);
+            terminal?.ClearForRunMode(!topologyProgressionEnabled);
             PresentResult();
             terminal?.AppendText("PREPARING SHIFT " + State.currentShift.ToString("D2", CultureInfo.InvariantCulture), Color.cyan);
             terminal?.AppendText("Required CREDIT: " + CurrentSettings.creditTarget.ToString("N0", CultureInfo.InvariantCulture), Color.white);
             terminal?.AppendText("Business demand: +" + ((CurrentSettings.legitimateMultiplier - 1f) * 100f).ToString("N0", CultureInfo.InvariantCulture) + "%", Color.white);
             terminal?.AppendText("Hostile activity: +" + ((CurrentSettings.hostileMultiplier - 1f) * 100f).ToString("N0", CultureInfo.InvariantCulture) + "%", Color.white);
             terminal?.AppendText("Company events: +" + ((CurrentSettings.eventMultiplier - 1f) * 100f).ToString("N0", CultureInfo.InvariantCulture) + "%", Color.white);
-            terminal?.AppendText("Network: " + CurrentSettings.topology.ToString().ToUpperInvariant(), Color.white);
+            terminal?.AppendText("Network: " + (topologyProgressionEnabled ?
+                snapshotHarness.Snapshot.StateId + " / " + snapshotHarness.Snapshot.Depth + " internal nodes" :
+                CurrentSettings.topology.ToString().ToUpperInvariant()), Color.white);
             terminal?.AppendText("Ordinary mean: " + CurrentSettings.legitimateMeanSeconds.ToString("0.0", CultureInfo.InvariantCulture) +
                 "s    Hostile mean: " + CurrentSettings.hostileMeanSeconds.ToString("0.0", CultureInfo.InvariantCulture) + "s", Color.white);
             terminal?.AppendText("Company gaps: " + CurrentSettings.eventGapMinSeconds.ToString("0.0", CultureInfo.InvariantCulture) +
                 "–" + CurrentSettings.eventGapMaxSeconds.ToString("0.0", CultureInfo.InvariantCulture) + "s", Color.white);
-            terminal?.AppendText("[ENTER] Begin next shift", Color.cyan);
+            if (topologyProgressionEnabled) PresentTopologyOffers();
+            else terminal?.AppendText("[ENTER] Begin next shift", Color.cyan);
             if (recorder != null && !string.IsNullOrEmpty(recorder.LastError))
                 terminal?.AppendText("RECORDING ERROR  /  " + recorder.LastError, Color.yellow);
             confirmationReleased = false;
+            if (topologyProgressionEnabled) terminal?.RestoreKeyboardFocus();
+        }
+
+        private void PresentTopologyOffers()
+        {
+            var choices = snapshotHarness.Tree.Offers(State.topologyStateId);
+            if (choices.Length == 0)
+                terminal?.AppendText("Nine internal nodes reached. Network retained for the next shift.", Color.cyan);
+            else
+            {
+                terminal?.AppendText("INFRASTRUCTURE OFFERS  /  select with offer 1, 2 or 3", Color.cyan);
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    var offer = choices[i];
+                    terminal?.AppendText((i + 1) + ". " + offer.Label + "  /  " + offer.Id +
+                        (offer.AddedNodes.Length > 1 ? "  /  ingress " + string.Join(", ",
+                            Array.FindAll(offer.AddedNodes, id => id.StartsWith("EXT", StringComparison.Ordinal))) : ""), Color.white);
+                    var changes = new List<string>();
+                    if (offer.Moved.Length > 0) changes.Add("moved " + string.Join(", ",
+                        Array.ConvertAll(offer.Moved, m => m.Id + " " + SlotLabel(m.From) + "→" + SlotLabel(m.To))));
+                    if (offer.RemovedEdges.Length > 0) changes.Add("removed " + string.Join(", ", offer.RemovedEdges));
+                    if (offer.AddedEdges.Length > 0) changes.Add("new links " + string.Join(", ", offer.AddedEdges));
+                    if (offer.RedrawnEdges.Length > 0) changes.Add("redrawn " + string.Join(", ", offer.RedrawnEdges));
+                    if (changes.Count > 0) terminal?.AppendText("   " + string.Join("; ", changes), Color.white);
+                }
+            }
+            if (!string.IsNullOrEmpty(previewStateId))
+                terminal?.AppendText("PREVIEW  " + previewStateId + "  /  inspect the board; acquisition is unconfirmed", Color.cyan);
+            terminal?.AppendText(choices.Length == 0 || !string.IsNullOrEmpty(previewStateId) ?
+                "Type confirm to begin the next shift, or restart for a new run." :
+                "Type offer <number> to preview, then confirm to acquire and begin.", Color.cyan);
+        }
+
+        private static string SlotLabel(int slot) => slot >= 9 ? "ingress " + (slot - 8) :
+            "ABC"[slot % 3].ToString() + (slot / 3 + 1);
+
+        public bool TryHandlePreparationCommand(string[] tokens)
+        {
+            if (!topologyProgressionEnabled || Mode != EmploymentMode.Preparation) return false;
+            string verb = tokens[0].ToLowerInvariant();
+            if (verb == "offer" && tokens.Length == 2 &&
+                int.TryParse(tokens[1], NumberStyles.None, CultureInfo.InvariantCulture, out int number))
+            {
+                var offers = snapshotHarness.Tree.Offers(State.topologyStateId);
+                if (number >= 1 && number <= offers.Length)
+                {
+                    TransferToScene(false, offers[number - 1].Id);
+                    return true;
+                }
+            }
+            else if (verb == "confirm" && tokens.Length == 1)
+            {
+                if (State.topologyAvailableOffers?.Length > 0)
+                {
+                    if (!snapshotHarness.Tree.IsOffer(State.topologyStateId, previewStateId))
+                    {
+                        terminal?.AppendText("Select an offer before confirming.", Color.yellow);
+                        return true;
+                    }
+                    State.topologyStateId = previewStateId;
+                    State.topologySelectedOfferId = previewStateId;
+                }
+                previewStateId = null;
+                BeginShift();
+                return true;
+            }
+            else if (verb == "restart" && tokens.Length == 1)
+            {
+                RestartEmployment();
+                return true;
+            }
+            else if (verb == "help" && tokens.Length == 1)
+            {
+                PresentTopologyOffers();
+                return true;
+            }
+            terminal?.AppendText("PREPARATION  /  offer <number>, confirm, restart or help", Color.yellow);
+            return true;
         }
 
         private void PresentResult()
@@ -289,11 +409,12 @@ namespace Uptime.Connections
                 "    Total uptime: " + SimulationHost.FormatUptime((float)State.totalUptimeSeconds), Color.white);
         }
 
-        private void TransferToScene(bool active)
+        private void TransferToScene(bool active, string preview = null)
         {
             pendingTransfer = new Transfer { state = State, configuration = configuration,
-                startActive = active, lastResult = lastResult };
-            SceneManager.LoadScene(SceneName(CurrentSettings.topology));
+                startActive = active, lastResult = lastResult,
+                topologyProgressionEnabled = topologyProgressionEnabled, previewStateId = preview };
+            SceneManager.LoadScene(topologyProgressionEnabled ? SceneManager.GetActiveScene().name : SceneName(CurrentSettings.topology));
         }
 
         public void RestartEmployment()
@@ -305,7 +426,7 @@ namespace Uptime.Connections
                 developerLaterStart = configuration.startingShiftNumber > 1 };
             lastResult = null;
             CurrentSettings = Resolve(configuration, State.runSeed, State.currentShift);
-            if (SceneManager.GetActiveScene().name != SceneName(CurrentSettings.topology)) TransferToScene(true);
+            if (topologyProgressionEnabled || SceneManager.GetActiveScene().name != SceneName(CurrentSettings.topology)) TransferToScene(true);
             else BeginShift();
         }
 
