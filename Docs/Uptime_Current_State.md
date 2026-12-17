@@ -1,5 +1,16 @@
 # Uptime — Current State
 
+**Connections Topology Snapshot V0 (open PR #178):** A standalone scene plays
+exact V1.1 offline-lab topology states with infrastructure-compatible PURPOSE
+traffic and reference-shift demand. The player completed an ordinary run on
+the five-internal-node snapshot and reported that gameplay felt totally fine.
+This supports exploring topology progression; it does not implement that
+progression or settle larger-network balance, node benefits, acquisition
+timing, presentation concerns or comprehensive interactive profiling. See
+[Connections Current State](Connections/Current_State.md) and the
+[snapshot review](Review/ConnectionsTopologySnapshotV0/README.md). Packet is
+unchanged.
+
 **Connections Endgame Network V0 (current implementation branch):** A third
 standalone Connections shift scene, `ConnectionsEndgame.unity`, authors the
 maximum nine internal nodes and three ingress positions on the fixed board.

@@ -4,8 +4,19 @@ This branch adds `Assets/Scenes/ConnectionsTopologySnapshot.unity`, a standalone
 Connections shift that loads one exact V1.1 offline-lab path state before the
 simulation starts. It copies Endgame's authored instrument and physical-link
 objects and reuses its terminal, simulation, path/identity renderer, integrity
-presentation, traffic director and shift settings. The existing scenes and
-Employment Run schedule are unchanged.
+presentation and traffic director. It resolves reference-shift demand and
+CREDIT through the Run Director formula. The existing scene layouts and
+Employment Run topology schedule are unchanged; canonical growth defaults
+were corrected in the stabilization pass below.
+
+**Human playtest closeout (December 17, 2026):** The player completed an
+ordinary run on the default five-internal-node `r.3.2` snapshot and reported
+that the gameplay felt totally fine. This is sufficient to continue exploring
+topology progression. Interactive performance was acceptable in that session,
+but no comprehensive frame-time, CPU/UI, GC or memory profile was taken.
+Larger-network balance, existing presentation concerns, additional node
+benefits, acquisition timing and actual topology progression remain open.
+This report preserves earlier batch and offscreen evidence as provenance.
 
 ## Use
 
@@ -26,8 +37,9 @@ Open the snapshot scene directly. On `SimulationHost`, edit the
 Stop and enter Play Mode again after a selection change. No runtime topology
 swap or scene reference wiring is needed. The Unity Console prints seed/state,
 traffic seed, every deterministic `E# = endpoint~endpoint` mapping and service
-fallback. The board's command IDs use sorted endpoint keys, not the lab's
-comparison-local E-numbers. An invalid export stops the host and logs the
+compatibility fallback or exclusion. The board's command IDs use sorted
+endpoint keys, not the lab's comparison-local E-numbers. An invalid export
+stops the host and logs the
 seed/state/field diagnosis; the network header also shows the error. It never
 falls back to Endgame.
 
@@ -122,8 +134,9 @@ so the missing WEB/QUEUE/FILES services no longer route to API. The five-node
 CREDIT result was 628.5/1250 at t=180 in both diagnostic runs, with no player
 intervention. The player's previously reported 18 legitimate API LOAD is not
 reproduced under the corrected Small event content and reference shift 3
-settings. DB1 pressure is the next balance observation for the human playtest;
-the configured CACHE READ is a relevant management option.
+settings. DB1 pressure remains a batch observation; the player's subsequent
+ordinary five-node playtest felt totally fine. Configured CACHE READ remains a
+management option.
 
 The starter's legitimate API peak was 8.7, while DB1 reached 19.8 requested.
 The nine-node case planned 21 legitimate arrivals across API, DB, RPT and WEB;
@@ -133,11 +146,10 @@ measure of interactive frame time or a balance sample across seeds.
 checks. `RunDirectorPlayWitness` passed an actual Play Mode Small-to-Advanced
 shift transfer, preparation, failed shift, and fresh employment restart in the
 disposable project copy. Its wait now observes the Advanced scene load before
-asserting transfer state. No normal
-interactive frame-time, CPU/UI, GC or memory profile was captured. In the next
-human playtest, run r.3.2 at 16:9 for one ordinary shift, compare the Small and
-Advanced scenes at similar activity, and capture Unity Profiler Timeline,
-CPU Usage and UI details plus GC allocation spikes when stutter occurs.
+asserting transfer state. No detailed interactive frame-time, CPU/UI, GC or
+memory profile was captured. For performance investigation, compare the Small,
+Advanced and snapshot scenes at similar activity and capture Unity Profiler
+Timeline, CPU Usage and UI details plus GC allocation spikes when stutter occurs.
 Inspect SSH arrow/Enter selection, Escape closing and terminal prompt focus,
 and `inspect` readability while multiple labels are active.
 
@@ -270,7 +282,8 @@ Advanced scene; that status view is absent in the current authored
 presentation, before either witness reaches its later checks. These are
 unresolved legacy-witness failures, not evidence of a snapshot route or
 socket failure. The previously identified Resource inspect-header expectation
-was outside this pass and was not rerun. No human interactive session has run.
+was outside this pass and was not rerun. The later human five-node session
+reported comfortable gameplay; these legacy witness failures remain recorded.
 
 ## Manual review
 
@@ -295,7 +308,9 @@ For shared-face presentation, compare `06-neighbor-summaries` with
 through the ordinary Game View. In Play Mode, test forward and reverse travel,
 payload paths, live probe clipping, identity ownership, sockets and terminal
 focus.
-A human should operate a full starter, five-node and nine-node shift with
-commands, then open Small, Advanced, Endgame and Packet scenes independently.
-A human-operated nine-node full shift, in-flight CACHE READ redirection and
-interactive input focus remain open review steps.
+The default five-internal-node ordinary shift has now received a successful
+human playtest. Human-operated starter and nine-node full shifts, in-flight
+CACHE READ redirection, presentation at dense occupancy and detailed frame-time
+profiling remain open review steps. Additional node benefits, acquisition
+timing and progression should be tested separately rather than inferred from
+this one successful shift.

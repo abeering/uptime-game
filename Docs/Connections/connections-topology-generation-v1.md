@@ -2,7 +2,7 @@
 
 **Working design · December 14, 2026 · [#174](https://github.com/abeering/uptime-game/issues/174)**
 
-The [offline evolution lab V1.1](../research/topology-evolution-v1/README.md) can grow one installation from three to nine internal nodes. The next question is whether a player can operate those networks in Connections. The [Unity snapshot experiment](connections-topology-snapshot-loading-v0.md) is a proposal. [Current State](Current_State.md) remains the reference for shipped prototype behavior.
+The [offline evolution lab V1.1](../research/topology-evolution-v1/README.md) can grow one installation from three to nine internal nodes. The [Unity snapshot experiment](connections-topology-snapshot-loading-v0.md) now plays exact states in a standalone scene, and the player reported that the ordinary five-internal-node shift felt totally fine. Progression, acquisition decisions and larger-network balance remain experiments. [Current State](Current_State.md) remains the reference for implemented prototype behavior.
 
 ## What an expansion should do
 
@@ -35,6 +35,18 @@ The operation column describes **the lab's illustrative legitimate workload**. T
 - **Proposed in [node interactions and functional topology](connections-node-interactions-functional-topology.md).** Productive DB work, especially WRITE, could degrade individual tables. VACUUM would spend LOAD now to restore later efficiency. API could instead reduce the combined cost of concurrent matching traffic passing through or ending there, with no gain for a lone match. WEB admission control needs a clearer player decision. None of these effects enter lab scores as simulated performance.
 - **Later possibilities.** JOBS and QUEUE may support work that exists independently of a connection. An IDS could inspect a limited number of passing connections over time. FIREWALL could replace an EXT and expose trace or block controls. A LOAD BALANCER might extend API if there is a useful distribution decision at this scale. An upgraded identity and multiple SSH operations accessible with Tab could make a replacement feel substantial. These ideas are outside the initial draw.
 
+### Traffic principles confirmed by the snapshot experiment
+
+For the next topology experiment, retain the current Connections traffic model:
+
+- Legitimate PURPOSE eligibility follows compatible infrastructure. The current snapshot uses DB for product lookups, AUTH for login, API for pricing and checkout, JOBS then DB for inventory, RPT then DB for sales, WEB for storefront, QUEUE for dispatch and FILES for archive. The lab catalog above remains illustrative; its other suggested fallbacks are not implemented PURPOSE routing.
+- The existing Run Director formula sets total arrival demand. Eligibility renormalizes the relative PURPOSE mix; an additional compatible destination divides that eligible demand among instances rather than increasing the arrival rate.
+- CACHE has no native legitimate PURPOSE. Its configured READ routing and efficiency provide its current value.
+- Company event eligibility is settled from available services before composing a shift manifest. Incompatible authored events use recorded alternatives within the same circumstance.
+- Generation does not reactively compensate for current LOAD, active connection count or player performance. Differences in planned demand should come from the resolved shift and compatible service set, not live avoidance of pressure.
+
+These principles do not decide extra node benefits, when acquisitions occur or how a topology advances between shifts. The [snapshot review](../Review/ConnectionsTopologySnapshotV0/README.md) distinguishes its successful five-node human playtest from unprofiled interactive performance, larger-network balance and presentation concerns.
+
 ## Construction rules
 
 ### Fixed board
@@ -60,7 +72,7 @@ The [authored Endgame review](../Review/ConnectionsEndgameV0/README.md) and the 
 ### Placement and flow preferences
 
 - Prefer short routes that move from a recognizable entrance through distribution to a service. Favor WEB, API and sometimes AUTH near ingress. Give additional entrances a reason to exist, such as a distinct branch. Penalize repeated entrances to the same destination and long detours through unrelated services.
-- Look at legitimate paths, including the fallback destination when a service is absent. A layout such as EXT2 → JOBS → API → WEB → AUTH should lose to one with a cleaner approach to AUTH. A future origin preference by PURPOSE should follow the business fiction. First try fixing the graph.
+- Look at legitimate paths, including an established compatible fallback destination when a service is absent. A layout such as EXT2 → JOBS → API → WEB → AUTH should lose to one with a cleaner approach to AUTH. A future origin preference by PURPOSE should follow the business fiction. First try fixing the graph.
 - Compare two APIs using routes to *other* destinations. If they see almost exactly the same routes, the second offers little control. If one covers a useful subset, even adjacent APIs can make sense. Prefer a JOBS leaf over inserting it ahead of API for all traffic.
 - Reward unchanged neighborhoods, positions and recognizable routes. Weigh these against better distribution, clearer attachments and the function of the new node. Moving an existing card can preserve more of the working network than forcing every old card to stay put.
 

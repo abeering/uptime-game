@@ -1,8 +1,8 @@
 # Connections — Play one topology snapshot in Unity
 
-**Proposed milestone V0 · December 14, 2026 · [#174](https://github.com/abeering/uptime-game/issues/174)**
+**Original V0 proposal · December 14, 2026 · [#174](https://github.com/abeering/uptime-game/issues/174)**
 
-Take one exact layout from the [V1.1 offline lab](../research/topology-evolution-v1/README.md) and play an ordinary Connections shift on it. The two questions are whether the real board can present the layout under pressure and whether a different arrangement changes how the operator plays. This document describes a future experiment. The current game still uses its authored boards.
+Take one exact layout from the [V1.1 offline lab](../research/topology-evolution-v1/README.md) and play an ordinary Connections shift on it. The two questions are whether the real board can present the layout under pressure and whether a different arrangement changes how the operator plays. This document preserves the original experiment brief. The [standalone implementation and review](../Review/ConnectionsTopologySnapshotV0/README.md) are on PR #178; the player completed an ordinary five-internal-node shift and reported that gameplay felt totally fine. Small, Advanced and Endgame remain authored boards. Topology progression is still future work.
 
 ## Smallest useful slice
 
