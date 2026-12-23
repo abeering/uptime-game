@@ -1,14 +1,19 @@
 # Uptime — Current State
 
-**Connections Topology Progression Experiment V0 (implementation branch):**
-The opt-in snapshot scene links successful Employment Run shifts to the
-complete pinned seed-1701 V1.1 lab tree. Preparation offers the current
+**Connections Topology Progression Foundation V1 (implementation branch):**
+The opt-in snapshot scene links successful Employment Run shifts to one of six
+complete pinned V1.1 lab trees. The employment seed selects one deterministically
+for the whole run; the Inspector can force a specific tree. Preparation offers the current
 state's actual children, previews a selected network on the existing board,
 and commits one new internal node only on confirmation. The ordinary growth
 formula and shift records continue; the authored Small → Advanced run and
 standalone path loading retain their defaults. See the
-[experiment guide](Connections/connections-topology-progression-v0.md) for
-Inspector controls, recording and review limits. Packet is unchanged.
+[foundation guide](Connections/connections-topology-progression-v1.md) for
+Inspector controls, recording and review limits. The V0 consecutive-shift
+human playtest felt good; after database pressure in shift one, the player
+chose DB2 over CACHE. This working foundation supports subsequent gameplay
+development while acquisition and larger-network balance remain experimental.
+Packet is unchanged.
 
 **Connections Topology Snapshot V0 (merged PR #178):** A standalone scene plays
 exact V1.1 offline-lab topology states with infrastructure-compatible PURPOSE

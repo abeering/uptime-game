@@ -294,17 +294,19 @@ namespace Uptime.Connections
                     { var m = Object(x, id + ".moved[]"); return new Move {
                         Id = Text(m, "id", id), From = Integer(m, "from", id), To = Integer(m, "to", id) }; }).ToArray() });
             }
+            var listed = new HashSet<string>(StringComparer.Ordinal);
             foreach (var pair in children)
             {
                 int depth = Integer(states[pair.Key], "depth", pair.Key);
-                if (depth == 9 && pair.Value.Length != 0 || depth < 9 && pair.Value.Length == 0)
-                    throw new FormatException("Incomplete topology tree offers at " + pair.Key);
+                if (pair.Value.Length > 3 || depth == 9 && pair.Value.Length != 0)
+                    throw new FormatException("Invalid topology tree offer count at " + pair.Key);
                 var unique = new HashSet<string>(StringComparer.Ordinal);
                 foreach (string child in pair.Value)
-                    if (!unique.Add(child) || !offers.TryGetValue(child, out Offer offer) || offer.ParentId != pair.Key)
+                    if (!unique.Add(child) || !listed.Add(child) ||
+                        !offers.TryGetValue(child, out Offer offer) || offer.ParentId != pair.Key)
                         throw new FormatException("Invalid topology offer " + child + " at " + pair.Key);
             }
-            if (offers.Count != states.Count - 1)
+            if (listed.Count != states.Count - 1)
                 throw new FormatException("Topology tree contains unreachable states.");
         }
 
