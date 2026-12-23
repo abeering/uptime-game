@@ -73,10 +73,16 @@ namespace Uptime.Connections.EditorTools
                     .Count(n => n.gameObject.activeInHierarchy) == data.Nodes.Count,
                 id + " board has only current bound nodes and edges");
             var traffic = run.GetComponent<ConnectionTrafficDirector>();
+            var available = host.Nodes.Select(n => n.View.NodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
             Check(traffic.SnapshotEligiblePurposes.Count > 0 &&
+                traffic.Profiles.Where(p => p != null && p.eligibleTargetIds != null)
+                    .All(p => p.eligibleTargetIds.All(available.Contains)) &&
                 run.GetComponent<CompanyOperationsDirector>().ContentVariant ==
                     (data.Depth <= 5 ? CompanyContentVariant.Small : CompanyContentVariant.Advanced),
                 id + " traffic and company eligibility bound");
+            if (run.IsActiveShift)
+                Check(run.GetComponent<CompanyOperationsDirector>().CurrentShiftPlan != null,
+                    id + " compatible company manifest composed");
         }
         private IEnumerator Start()
         {
@@ -105,8 +111,14 @@ namespace Uptime.Connections.EditorTools
                 run.State.topologyStateId == "r", "root shift starts active");
             Bound(run, "r");
             string runId = run.State.runId;
+            string treeSeed = run.State.topologyTreeSeed;
+            Check(treeSeed == TopologyTreeCatalog.Select(run.State.runSeed, run.TopologyTreeOverride).ToString(),
+                "tree selection follows run seed or Inspector override");
+            Debug.Log("Topology progression selection: employment seed " + run.State.runSeed +
+                ", tree seed " + treeSeed);
             string state = "r";
-            int[] choices = { 1, 1, 3, 1, 1, 1 };
+            int[] choices = treeSeed == "42" ? new[] { 1, 1, 1, 1, 1, 1 } :
+                new[] { 1, 1, 3, 1, 1, 1 };
             for (int i = 0; i < choices.Length; i++)
             {
                 var host = run.GetComponent<SimulationHost>();
@@ -124,9 +136,15 @@ namespace Uptime.Connections.EditorTools
                     "Preparation preserves committed state and stops simulation");
                 Bound(run, state);
                 var saved = JsonUtility.FromJson<ConnectionsRunLog>(File.ReadAllText(recording));
-                Check(saved.run.employmentRunId == runId && saved.run.topologyTreeSeed == "1701" &&
+                string[] priorOffers = i == 0 ? Array.Empty<string>() :
+                    run.GetComponent<TopologySnapshotHarness>().Tree
+                        .Offers(state.Substring(0, state.LastIndexOf('.'))).Select(o => o.Id).ToArray();
+                Check(saved.run.employmentRunId == runId &&
+                    saved.run.employmentRunSeed == run.State.runSeed &&
+                    saved.run.topologyTreeSeed == treeSeed &&
                     saved.run.topologyStateId == state && saved.run.employmentShiftNumber == i + 1 &&
                     saved.run.employmentShiftSeed == RunDirector.ShiftSeed(run.State.runSeed, i + 1) &&
+                    saved.run.topologyAvailableOffers.SequenceEqual(priorOffers) &&
                     (i == 0 ? string.IsNullOrEmpty(saved.run.topologySelectedOfferId) :
                         saved.run.topologySelectedOfferId == state),
                     "shift recording carries tree and employment metadata");
@@ -164,10 +182,17 @@ namespace Uptime.Connections.EditorTools
                     Mathf.Approximately(run.CurrentSettings.creditTarget, 800f * Mathf.Pow(1.25f, i + 1)),
                     "confirmed acquisition and ordinary shift settings");
                 Bound(run, state);
+                if (i == 2)
+                {
+                    string attack = run.GetComponent<HostileActivityDirector>()
+                        .ForceAttackEvent("formation", "converging");
+                    Check(!string.IsNullOrEmpty(attack),
+                        state + " coordinated hostile event starts on expanded network");
+                }
             }
             Check(run.GetComponent<TopologySnapshotHarness>().Snapshot.Depth == 9 &&
-                run.GetComponent<TopologySnapshotHarness>().Snapshot.Nodes.Count(n => n.Type == "EXT") == 3,
-                "nine-node branch includes third ingress");
+                run.GetComponent<TopologySnapshotHarness>().Snapshot.Nodes.Count(n => n.Type == "EXT") >= 2,
+                "nine-node branch includes additional ingress");
             var finalHost = run.GetComponent<SimulationHost>();
             Finish.Invoke(finalHost, new object[] { RunEnding.ShiftComplete });
             var priorNineNodeRun = run;
@@ -190,7 +215,11 @@ namespace Uptime.Connections.EditorTools
                 Current()?.State?.runId != runId, "restart opens fresh employment");
             run = Current();
             Check(run.State.currentShift == 1 && run.State.topologyStateId == "r" &&
-                run.State.completed.Count == 0, "restart returns to tree root");
+                run.State.completed.Count == 0 &&
+                run.State.topologyTreeSeed == TopologyTreeCatalog.Select(run.State.runSeed, run.TopologyTreeOverride).ToString(),
+                "restart returns to root with correctly selected tree");
+            Debug.Log("Topology progression restart selection: employment seed " + run.State.runSeed +
+                ", tree seed " + run.State.topologyTreeSeed);
             Bound(run, "r");
             var restartedRoot = run;
             Finish.Invoke(run.GetComponent<SimulationHost>(), new object[] { RunEnding.ShiftComplete });
@@ -206,6 +235,50 @@ namespace Uptime.Connections.EditorTools
             Check(run.IsActiveShift && run.State.topologyStateId == "r.2",
                 "different root selection commits its own descendant");
             Bound(run, "r.2");
+            if (run.State.topologyTreeSeed == "2026")
+            {
+                string partial = "r.2";
+                foreach (int choice in new[] { 1, 2, 1, 2 })
+                {
+                    var before = run;
+                    Finish.Invoke(run.GetComponent<SimulationHost>(), new object[] { RunEnding.ShiftComplete });
+                    yield return WaitFor(() => Current() != before && Current()?.Mode == EmploymentMode.Preparation,
+                        "seed 2026 branch enters Preparation");
+                    run = Current();
+                    string child = run.GetComponent<TopologySnapshotHarness>().Tree.Offers(partial)[choice - 1].Id;
+                    Check(run.TryHandlePreparationCommand(new[] { "offer", choice.ToString() }),
+                        "seed 2026 branch offer accepted");
+                    yield return WaitFor(() => Current()?.GetComponent<TopologySnapshotHarness>()?.Snapshot?.StateId == child,
+                        "seed 2026 branch preview bound");
+                    run = Current();
+                    Check(run.State.topologyStateId == partial && run.TryHandlePreparationCommand(new[] { "confirm" }),
+                        "seed 2026 branch commits only on confirmation");
+                    partial = child;
+                    Bound(run, partial);
+                }
+                Check(partial == "r.2.1.2.1.2", "seed 2026 reaches two-offer state");
+                var beforePartial = run;
+                Finish.Invoke(run.GetComponent<SimulationHost>(), new object[] { RunEnding.ShiftComplete });
+                yield return WaitFor(() => Current() != beforePartial && Current()?.Mode == EmploymentMode.Preparation,
+                    "seed 2026 two-offer Preparation bound");
+                run = Current();
+                Check(run.State.topologyAvailableOffers.Length == 2 &&
+                    run.GetComponent<TopologySnapshotHarness>().Tree.Offers(partial).Length == 2,
+                    "seed 2026 exposes only two valid offers");
+                run.TryHandlePreparationCommand(new[] { "offer", "3" });
+                Check(run.State.topologyStateId == partial &&
+                    run.GetComponent<TopologySnapshotHarness>().Snapshot.StateId == partial,
+                    "seed 2026 does not fabricate a third offer");
+                string second = run.GetComponent<TopologySnapshotHarness>().Tree.Offers(partial)[1].Id;
+                run.TryHandlePreparationCommand(new[] { "offer", "2" });
+                yield return WaitFor(() => Current()?.GetComponent<TopologySnapshotHarness>()?.Snapshot?.StateId == second,
+                    "seed 2026 second valid offer previews");
+                run = Current();
+                Check(run.State.topologyStateId == partial && run.TryHandlePreparationCommand(new[] { "confirm" }) &&
+                    run.State.topologyStateId == second && run.IsActiveShift,
+                    "seed 2026 second valid offer commits");
+                Bound(run, second);
+            }
         }
     }
 }
