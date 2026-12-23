@@ -1,11 +1,21 @@
 # Uptime — Current State
 
-**Connections Topology Snapshot V0 (open PR #178):** A standalone scene plays
+**Connections Topology Progression Experiment V0 (implementation branch):**
+The opt-in snapshot scene links successful Employment Run shifts to the
+complete pinned seed-1701 V1.1 lab tree. Preparation offers the current
+state's actual children, previews a selected network on the existing board,
+and commits one new internal node only on confirmation. The ordinary growth
+formula and shift records continue; the authored Small → Advanced run and
+standalone path loading retain their defaults. See the
+[experiment guide](Connections/connections-topology-progression-v0.md) for
+Inspector controls, recording and review limits. Packet is unchanged.
+
+**Connections Topology Snapshot V0 (merged PR #178):** A standalone scene plays
 exact V1.1 offline-lab topology states with infrastructure-compatible PURPOSE
 traffic and reference-shift demand. The player completed an ordinary run on
 the five-internal-node snapshot and reported that gameplay felt totally fine.
-This supports exploring topology progression; it does not implement that
-progression or settle larger-network balance, node benefits, acquisition
+This supported exploring topology progression; it did not settle
+larger-network balance, node benefits, acquisition
 timing, presentation concerns or comprehensive interactive profiling. See
 [Connections Current State](Connections/Current_State.md) and the
 [snapshot review](Review/ConnectionsTopologySnapshotV0/README.md). Packet is

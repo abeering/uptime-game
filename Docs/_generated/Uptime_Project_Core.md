@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:14f933f731b1ee6a9166baf44c75538c1935bcbab77c96a7387c7dde1c9b57b2`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:9b597ed0d8d8def4e90cf6ee492dd5f82f0b91b569b7b0193f0433377eb429c8`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -92,12 +92,22 @@ Canonical file: [`Docs/Uptime_Current_State.md`](https://github.com/abeering/upt
 
 # Uptime — Current State
 
-**Connections Topology Snapshot V0 (open PR #178):** A standalone scene plays
+**Connections Topology Progression Experiment V0 (implementation branch):**
+The opt-in snapshot scene links successful Employment Run shifts to the
+complete pinned seed-1701 V1.1 lab tree. Preparation offers the current
+state's actual children, previews a selected network on the existing board,
+and commits one new internal node only on confirmation. The ordinary growth
+formula and shift records continue; the authored Small → Advanced run and
+standalone path loading retain their defaults. See the
+[experiment guide](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-progression-v0.md) for
+Inspector controls, recording and review limits. Packet is unchanged.
+
+**Connections Topology Snapshot V0 (merged PR #178):** A standalone scene plays
 exact V1.1 offline-lab topology states with infrastructure-compatible PURPOSE
 traffic and reference-shift demand. The player completed an ordinary run on
 the five-internal-node snapshot and reported that gameplay felt totally fine.
-This supports exploring topology progression; it does not implement that
-progression or settle larger-network balance, node benefits, acquisition
+This supported exploring topology progression; it did not settle
+larger-network balance, node benefits, acquisition
 timing, presentation concerns or comprehensive interactive profiling. See
 [Connections Current State](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md) and the
 [snapshot review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsTopologySnapshotV0/README.md). Packet is
@@ -402,6 +412,19 @@ Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeerin
 
 # Connections — Current State
 
+**Topology Progression Experiment V0 — implementation branch:** The opt-in
+`ConnectionsTopologySnapshot.unity` Run mode now uses the complete pinned
+default-settings seed-1701 V1.1 lab tree (1,093 states, 729 nine-node paths).
+After a successful shift, Preparation lists the current state's children;
+`offer <number>` reloads the scene to preview the candidate board and `confirm`
+commits that one-internal-node expansion before the next shift. Existing node identities
+persist while slots, links and entrances follow the selected state. The same
+Employment Run growth defaults, baseline, formula, traffic seed progression and
+recorded shift results apply. Nine-node states continue ordinary shifts without
+more offers. Canonical authored Small → Advanced and standalone path loading
+retain their defaults. The [experiment guide](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-progression-v0.md)
+records exact Inspector steps, metadata, checks and human review limits.
+
 **Topology Snapshot V0 — opt-in implementation branch, five-node human playtest accepted:**
 `ConnectionsTopologySnapshot.unity` loads one exact state from a local V1.1
 offline-lab path export at Play start. The supplied seven path fixtures cover
@@ -424,8 +447,8 @@ exploration. Interactive performance was acceptable in that playtest but lacks
 comprehensive profiling. Larger-network balance and existing presentation
 concerns remain open. [The implementation review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsTopologySnapshotV0/README.md)
 separates this human report from batch evidence. Node benefits, acquisition
-timing and topology progression remain future experiments; the snapshot is
-still standalone and does not advance the Employment Run topology.
+timing remain future experiments; with progression toggled off, the snapshot
+retains its standalone path-export behavior.
 
 **Endgame Network V0 — implementation branch from merged `main` (`5b278f7`):**
 `ConnectionsEndgame.unity` is a standalone, authored nine-internal-node,

@@ -412,6 +412,13 @@ namespace Uptime.Connections
             commandInput.SetTextWithoutNotify(string.Empty);
             AppendText($"> {command}", normalColor);
 
+            RunDirector preparation = simulationHost != null ? simulationHost.GetComponent<RunDirector>() : null;
+            if (preparation != null && preparation.TryHandlePreparationCommand(tokens))
+            {
+                StartCoroutine(FocusInputNextFrame());
+                return;
+            }
+
             if (simulationHost != null && (simulationHost.IntegrityEnabled || simulationHost.ShiftEnabled) && verb == "restart")
             {
                 RunDirector employment = simulationHost.GetComponent<RunDirector>();
