@@ -20,7 +20,6 @@ namespace Uptime.Connections
     {
         [Header("Path export and exact state")]
         [SerializeField] private TextAsset pathExport;
-        [SerializeField] private TextAsset treeExport;
         [SerializeField] private string stateId = "r.3.2";
         [SerializeField] private int trafficSeed = 1701;
         [SerializeField, Min(1)] private int referenceShiftNumber = 3;
@@ -38,6 +37,7 @@ namespace Uptime.Connections
         private TopologySnapshotTree tree;
         private static TextAsset cachedTreeAsset;
         private static TopologySnapshotTree cachedTree;
+        private static int cachedTreeSeed;
         private NodeView[] generatedNodes;
         private PhysicalLinkView[] generatedLinks;
         public TopologySnapshotData Snapshot => snapshot;
@@ -53,6 +53,7 @@ namespace Uptime.Connections
         {
             cachedTreeAsset = null;
             cachedTree = null;
+            cachedTreeSeed = 0;
         }
 
         private void Awake()
@@ -64,19 +65,26 @@ namespace Uptime.Connections
             {
                 var run = GetComponent<RunDirector>();
                 bool progression = run != null && run.TopologyProgressionEnabled;
-                if ((progression ? treeExport == null : pathExport == null) ||
+                if ((!progression && pathExport == null) ||
                     topologyArea == null || host == null || traffic == null)
                     throw new InvalidOperationException("Snapshot scene needs its selected TextAsset, topology area, host and traffic director.");
                 if (progression)
                 {
-                    if (cachedTree == null || cachedTreeAsset != treeExport)
+                    int selectedSeed = int.Parse(run.TopologyTreeSeed, System.Globalization.CultureInfo.InvariantCulture);
+                    if (cachedTree == null || cachedTreeSeed != selectedSeed)
                     {
-                        cachedTree = TopologySnapshotTree.Read(treeExport.text);
-                        cachedTreeAsset = treeExport;
+                        TextAsset selectedAsset = Resources.Load<TextAsset>(TopologyTreeCatalog.ResourcePath(selectedSeed));
+                        if (selectedAsset == null)
+                            throw new InvalidOperationException("Missing pinned topology tree for seed " + selectedSeed);
+                        TopologySnapshotTree selectedTree = TopologySnapshotTree.Read(selectedAsset.text);
+                        if (selectedTree.Seed != run.TopologyTreeSeed)
+                            throw new InvalidOperationException("Pinned topology tree seed does not match selection " + selectedSeed);
+                        if (cachedTreeAsset != null) Resources.UnloadAsset(cachedTreeAsset);
+                        cachedTree = selectedTree;
+                        cachedTreeAsset = selectedAsset;
+                        cachedTreeSeed = selectedSeed;
                     }
                     tree = cachedTree;
-                    if (tree.Seed != "1701" || tree.StateCount != 1093)
-                        throw new InvalidOperationException("Topology progression requires the complete seed-1701 V1.1 tree.");
                     snapshot = tree.Snapshot(run.TopologyBindingStateId);
                 }
                 else snapshot = TopologySnapshotData.Read(pathExport.text, stateId);

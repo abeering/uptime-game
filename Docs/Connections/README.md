@@ -4,7 +4,10 @@
   standalone playable lab export experiment, fixture map and validation record.
 
 - [Topology Progression Experiment V0](connections-topology-progression-v0.md) —
-  opt-in consecutive-shift selection from the pinned seed-1701 tree, scene controls, recording and review.
+  original single-tree experiment and successful human playtest.
+
+- [Topology Progression Foundation V1](connections-topology-progression-v1.md) —
+  six pinned trees, deterministic run-level selection, scene controls, recording and review.
 
 - [Endgame Network V0 review](../Review/ConnectionsEndgameV0/README.md) —
   standalone authored nine-node, three-ingress shift and presentation evidence;

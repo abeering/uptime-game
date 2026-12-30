@@ -60,10 +60,12 @@ namespace Uptime.Connections
     }
 
     // Scene-owned coordinator. Only the small run state travels between authored scenes.
+    [DefaultExecutionOrder(-1100)]
     public sealed class RunDirector : MonoBehaviour
     {
         [SerializeField] private bool runEnabled;
         [SerializeField] private bool topologyProgressionEnabled;
+        [SerializeField] private TopologyTreeChoice topologyTreeOverride = TopologyTreeChoice.FromRunSeed;
         [SerializeField] private RunConfiguration configuration = new();
         [SerializeField] private Terminal terminal;
         private SimulationHost host;
@@ -85,6 +87,7 @@ namespace Uptime.Connections
             public bool startActive;
             public ShiftSnapshot lastResult;
             public bool topologyProgressionEnabled;
+            public TopologyTreeChoice topologyTreeOverride;
             public string previewStateId;
         }
 
@@ -94,6 +97,8 @@ namespace Uptime.Connections
         public bool RunEnabled => runEnabled;
         public bool TopologyProgressionEnabled => pendingTransfer?.topologyProgressionEnabled ??
             (runEnabled && topologyProgressionEnabled);
+        public TopologyTreeChoice TopologyTreeOverride => topologyTreeOverride;
+        public string TopologyTreeSeed => State?.topologyTreeSeed;
         public string TopologyBindingStateId => pendingTransfer?.previewStateId ??
             pendingTransfer?.state?.topologyStateId ?? previewStateId ?? State?.topologyStateId ?? "r";
         public bool IsActiveShift => !runEnabled || Mode == EmploymentMode.ActiveShift;
@@ -114,12 +119,30 @@ namespace Uptime.Connections
             {
                 runEnabled = true;
                 topologyProgressionEnabled = pendingTransfer.topologyProgressionEnabled;
+                topologyTreeOverride = pendingTransfer.topologyTreeOverride;
                 State = pendingTransfer.state;
                 configuration = pendingTransfer.configuration;
                 initialized = pendingTransfer.startActive;
                 lastResult = pendingTransfer.lastResult;
                 previewStateId = pendingTransfer.previewStateId;
                 pendingTransfer = null;
+            }
+            if (runEnabled && topologyProgressionEnabled)
+            {
+                if (State == null)
+                {
+                    ValidateConfiguration(configuration);
+                    State = NewRunState();
+                    initialized = true;
+                }
+                if (string.IsNullOrEmpty(State.topologyTreeSeed))
+                    State.topologyTreeSeed = TopologyTreeCatalog.Select(State.runSeed, topologyTreeOverride)
+                        .ToString(CultureInfo.InvariantCulture);
+                if (string.IsNullOrEmpty(State.topologyStateId))
+                {
+                    State.topologyStateId = "r";
+                    State.topologyAvailableOffers = Array.Empty<string>();
+                }
             }
             if (runEnabled && host != null) host.RunFinished += OnShiftFinished;
         }
@@ -132,18 +155,11 @@ namespace Uptime.Connections
             if (State == null)
             {
                 ValidateConfiguration(configuration);
-                State = new RunState { runId = Guid.NewGuid().ToString("N"),
-                    runSeed = configuration.randomizeRunSeed ? BitConverter.ToInt32(Guid.NewGuid().ToByteArray(), 0) & int.MaxValue : configuration.fixedRunSeed,
-                    currentShift = configuration.startingShiftNumber,
-                    developerLaterStart = configuration.startingShiftNumber > 1 };
+                State = NewRunState();
                 initialized = true;
             }
-            if (topologyProgressionEnabled && string.IsNullOrEmpty(State.topologyStateId))
-            {
-                State.topologyTreeSeed = snapshotHarness.Tree.Seed;
-                State.topologyStateId = "r";
-                State.topologyAvailableOffers = Array.Empty<string>();
-            }
+            if (topologyProgressionEnabled && State.topologyTreeSeed != snapshotHarness.Tree.Seed)
+                throw new InvalidOperationException("Selected topology tree does not match the employment run.");
             CurrentSettings = Resolve(configuration, State.runSeed, State.currentShift);
             if (!topologyProgressionEnabled && SceneManager.GetActiveScene().name != SceneName(CurrentSettings.topology))
             {
@@ -326,10 +342,10 @@ namespace Uptime.Connections
         {
             var choices = snapshotHarness.Tree.Offers(State.topologyStateId);
             if (choices.Length == 0)
-                terminal?.AppendText("Nine internal nodes reached. Network retained for the next shift.", Color.cyan);
+                terminal?.AppendText("No further expansion offers. Network retained for the next shift.", Color.cyan);
             else
             {
-                terminal?.AppendText("INFRASTRUCTURE OFFERS  /  select with offer 1, 2 or 3", Color.cyan);
+                terminal?.AppendText("INFRASTRUCTURE OFFERS  /  select with offer <number>", Color.cyan);
                 for (int i = 0; i < choices.Length; i++)
                 {
                     var offer = choices[i];
@@ -413,17 +429,15 @@ namespace Uptime.Connections
         {
             pendingTransfer = new Transfer { state = State, configuration = configuration,
                 startActive = active, lastResult = lastResult,
-                topologyProgressionEnabled = topologyProgressionEnabled, previewStateId = preview };
+                topologyProgressionEnabled = topologyProgressionEnabled,
+                topologyTreeOverride = topologyTreeOverride, previewStateId = preview };
             SceneManager.LoadScene(topologyProgressionEnabled ? SceneManager.GetActiveScene().name : SceneName(CurrentSettings.topology));
         }
 
         public void RestartEmployment()
         {
             recorder?.EndRun();
-            State = new RunState { runId = Guid.NewGuid().ToString("N"),
-                runSeed = configuration.randomizeRunSeed ? BitConverter.ToInt32(Guid.NewGuid().ToByteArray(), 0) & int.MaxValue : configuration.fixedRunSeed,
-                currentShift = configuration.startingShiftNumber,
-                developerLaterStart = configuration.startingShiftNumber > 1 };
+            State = NewRunState();
             lastResult = null;
             CurrentSettings = Resolve(configuration, State.runSeed, State.currentShift);
             if (topologyProgressionEnabled || SceneManager.GetActiveScene().name != SceneName(CurrentSettings.topology)) TransferToScene(true);
@@ -431,6 +445,11 @@ namespace Uptime.Connections
         }
 
         public static string SceneName(RunTopology topology) => topology == RunTopology.Small ? "Connections" : "ConnectionsAdvanced";
+
+        private RunState NewRunState() => new RunState { runId = Guid.NewGuid().ToString("N"),
+            runSeed = configuration.randomizeRunSeed ? BitConverter.ToInt32(Guid.NewGuid().ToByteArray(), 0) & int.MaxValue : configuration.fixedRunSeed,
+            currentShift = configuration.startingShiftNumber,
+            developerLaterStart = configuration.startingShiftNumber > 1 };
 
         public static ShiftSettings Resolve(RunConfiguration config, int runSeed, int shiftNumber)
         {

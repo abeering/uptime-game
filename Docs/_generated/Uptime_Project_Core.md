@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:9b597ed0d8d8def4e90cf6ee492dd5f82f0b91b569b7b0193f0433377eb429c8`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:0ca4b2c88e8068ee880845536fa0fe12f6cf57bdec4e654f081007904f3b7332`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -57,7 +57,7 @@ A Codex handoff prompt should identify current repository/branch implementation 
 - [Design](https://github.com/abeering/uptime-game/blob/main/Docs/Design/Uptime_Design.md) holds shared Uptime game direction, including company identity, runs, scoring, upgrades, threats, cleaning, notifications, events, and topology. Packet terminology in a source does not by itself make its larger design intent Packet-only. Documents may contain both active direction and unsettled mechanics.
 - [Packet](https://github.com/abeering/uptime-game/blob/main/Docs/Packet/Current_State.md) holds Packet-specific scanning, keywords, traversal, command examples, and interface ideas. Packet is parked and retained.
 - [Connections](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md) holds the integrated [LOAD](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-arcade-load-v1.md), [operation arcs](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-arcade-operation-arcs-v1.md), [traffic](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-arcade-traffic-v0.md), and [recorder](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-run-recorder-v1.md) contracts, plus the [recorder example](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/examples/connections-run-recorder-example.json). Their status notes distinguish original phase deferrals from later merged work.
-- [Topology Generation V1](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-generation-v1.md) records the Connections working design and [offline evolution lab](https://github.com/abeering/uptime-game/blob/main/Docs/research/topology-evolution-v1/README.md). The [snapshot experiment](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsTopologySnapshotV0/README.md) plays selected exports in a standalone scene. Generated progression remains experimental.
+- [Topology Generation V1](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-generation-v1.md) records the Connections working design and [offline evolution lab](https://github.com/abeering/uptime-game/blob/main/Docs/research/topology-evolution-v1/README.md). The [snapshot experiment](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsTopologySnapshotV0/README.md) plays selected exports in a standalone scene. The [Topology Progression Foundation V1](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-progression-v1.md) pins six complete lab trees for optional consecutive-shift play. Acquisition and larger-network balance remain experimental.
 - [Small Parity & Readable Baseline](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-small-readable-baseline-v0.md) is the primary Connections human-playtest environment; it shares Company Operations with explicit modest content and preserves Advanced as the stress scenario.
 - Connections includes [procedural shift composition](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-procedural-shift-v0.md), with one circumstance, distinct authored events, explicit modes and raw planned/actual evidence; existing WORK endings retain precedence.
 - Connections has an Advanced opt-in [Company Operations event](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-company-operations-v0.md), with owned ambient rate caps, raw recording and [review evidence](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsCompanyOperationsV0/README.md).
@@ -92,15 +92,20 @@ Canonical file: [`Docs/Uptime_Current_State.md`](https://github.com/abeering/upt
 
 # Uptime — Current State
 
-**Connections Topology Progression Experiment V0 (implementation branch):**
-The opt-in snapshot scene links successful Employment Run shifts to the
-complete pinned seed-1701 V1.1 lab tree. Preparation offers the current
+**Connections Topology Progression Foundation V1 (implementation branch):**
+The opt-in snapshot scene links successful Employment Run shifts to one of six
+complete pinned V1.1 lab trees. The employment seed selects one deterministically
+for the whole run; the Inspector can force a specific tree. Preparation offers the current
 state's actual children, previews a selected network on the existing board,
 and commits one new internal node only on confirmation. The ordinary growth
 formula and shift records continue; the authored Small → Advanced run and
 standalone path loading retain their defaults. See the
-[experiment guide](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-progression-v0.md) for
-Inspector controls, recording and review limits. Packet is unchanged.
+[foundation guide](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-progression-v1.md) for
+Inspector controls, recording and review limits. The V0 consecutive-shift
+human playtest felt good; after database pressure in shift one, the player
+chose DB2 over CACHE. This working foundation supports subsequent gameplay
+development while acquisition and larger-network balance remain experimental.
+Packet is unchanged.
 
 **Connections Topology Snapshot V0 (merged PR #178):** A standalone scene plays
 exact V1.1 offline-lab topology states with infrastructure-compatible PURPOSE
@@ -412,9 +417,13 @@ Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeerin
 
 # Connections — Current State
 
-**Topology Progression Experiment V0 — implementation branch:** The opt-in
-`ConnectionsTopologySnapshot.unity` Run mode now uses the complete pinned
-default-settings seed-1701 V1.1 lab tree (1,093 states, 729 nine-node paths).
+**Topology Progression Foundation V1 — implementation branch:** The opt-in
+`ConnectionsTopologySnapshot.unity` Run mode chooses one complete default-settings
+V1.1 lab tree per employment run from seeds 1701, 42, 9001, 314159, 2026 and
+77. The employment seed selects deterministically without changing traffic or
+company random streams; an Inspector override forces a specific tree. Five
+trees have 1,093 states and 729 nine-node paths; seed 2026 has 1,092 states,
+728 paths and one state with two valid offers. Only the selected tree loads.
 After a successful shift, Preparation lists the current state's children;
 `offer <number>` reloads the scene to preview the candidate board and `confirm`
 commits that one-internal-node expansion before the next shift. Existing node identities
@@ -422,8 +431,13 @@ persist while slots, links and entrances follow the selected state. The same
 Employment Run growth defaults, baseline, formula, traffic seed progression and
 recorded shift results apply. Nine-node states continue ordinary shifts without
 more offers. Canonical authored Small → Advanced and standalone path loading
-retain their defaults. The [experiment guide](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-progression-v0.md)
-records exact Inspector steps, metadata, checks and human review limits.
+retain their defaults. The V0 consecutive-shift human playtest felt good. After
+database pressure in shift one, the player chose DB2 over CACHE, an early
+horizontal-scaling decision using existing mechanics. The
+[foundation guide](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-topology-progression-v1.md) records Inspector
+steps, metadata, checks and human review limits. This is a working base for
+subsequent gameplay systems; acquisition frequency and larger-network balance
+remain experimental.
 
 **Topology Snapshot V0 — opt-in implementation branch, five-node human playtest accepted:**
 `ConnectionsTopologySnapshot.unity` loads one exact state from a local V1.1

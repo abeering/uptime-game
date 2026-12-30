@@ -1,8 +1,12 @@
 # Connections — Current State
 
-**Topology Progression Experiment V0 — implementation branch:** The opt-in
-`ConnectionsTopologySnapshot.unity` Run mode now uses the complete pinned
-default-settings seed-1701 V1.1 lab tree (1,093 states, 729 nine-node paths).
+**Topology Progression Foundation V1 — implementation branch:** The opt-in
+`ConnectionsTopologySnapshot.unity` Run mode chooses one complete default-settings
+V1.1 lab tree per employment run from seeds 1701, 42, 9001, 314159, 2026 and
+77. The employment seed selects deterministically without changing traffic or
+company random streams; an Inspector override forces a specific tree. Five
+trees have 1,093 states and 729 nine-node paths; seed 2026 has 1,092 states,
+728 paths and one state with two valid offers. Only the selected tree loads.
 After a successful shift, Preparation lists the current state's children;
 `offer <number>` reloads the scene to preview the candidate board and `confirm`
 commits that one-internal-node expansion before the next shift. Existing node identities
@@ -10,8 +14,13 @@ persist while slots, links and entrances follow the selected state. The same
 Employment Run growth defaults, baseline, formula, traffic seed progression and
 recorded shift results apply. Nine-node states continue ordinary shifts without
 more offers. Canonical authored Small → Advanced and standalone path loading
-retain their defaults. The [experiment guide](connections-topology-progression-v0.md)
-records exact Inspector steps, metadata, checks and human review limits.
+retain their defaults. The V0 consecutive-shift human playtest felt good. After
+database pressure in shift one, the player chose DB2 over CACHE, an early
+horizontal-scaling decision using existing mechanics. The
+[foundation guide](connections-topology-progression-v1.md) records Inspector
+steps, metadata, checks and human review limits. This is a working base for
+subsequent gameplay systems; acquisition frequency and larger-network balance
+remain experimental.
 
 **Topology Snapshot V0 — opt-in implementation branch, five-node human playtest accepted:**
 `ConnectionsTopologySnapshot.unity` loads one exact state from a local V1.1
