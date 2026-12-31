@@ -1,5 +1,20 @@
 # Connections — Current State
 
+**Connections Performance Optimization V1 — implementation branch from merged PR #182:**
+Runtime presentation membership callbacks coalesce before dependent geometry;
+lane searches cache geometry/ranks while retaining their global score, search
+budget and tie rules. Identity packing reuses lazy candidates and exact SAT
+projection limits across trials/rotation pages. Fixed node/physical geometry,
+identity, continuity, summary/overflow, Payload/Worm and gameplay owners remain.
+Repeated rendered 3/5/9-node player runs recorded heavy-network Payload windows
+of roughly 29–46 ms, with 78–88% less total measured managed allocation; dense
+arrival bursts are sub-second but remain visible. All before/after simulation
+transcripts match; 189 exact packing/lane fingerprints and the rendered
+lifecycle witness pass. The optional V0 recorder remains available. Tree loading
+is unchanged. [Measurements, correctness receipts, limits and reproduction](../Review/ConnectionsPerformanceV1/README.md)
+separate scoped results from human review and universal performance guarantees.
+Packet is unchanged.
+
 **Automated Performance Investigation V0 — investigation branch from merged PR #181:**
 The rendered, normal-speed harness exercised 3/5/9-internal-node snapshots in
 the macOS development player and Editor: 32 controlled scenarios, 22 matching

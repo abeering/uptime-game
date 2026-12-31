@@ -1,0 +1,3 @@
+PASS comparison rejects deliberately mismatched graphics settings with a failing exit code while confirming model transcripts still match
+PASS heavy before/after transcripts and settings match (12 comparisons)
+PASS ordinary before/after transcripts and settings match (6 comparisons)

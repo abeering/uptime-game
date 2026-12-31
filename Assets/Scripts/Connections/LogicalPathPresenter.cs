@@ -5,6 +5,7 @@ using Uptime.Connections.Display;
 
 namespace Uptime.Connections
 {
+    [DefaultExecutionOrder(-100)]
     public sealed class LogicalPathPresenter : MonoBehaviour
     {
         private const float ProbeSidePadding = 14f;
@@ -154,7 +155,7 @@ namespace Uptime.Connections
                 view.SetPresentationActive(!previewMode);
                 views.Add(connection, view);
             }
-            UpdateLayouts();
+            RequestLayouts();
         }
 
         public void Add(LogicalConnectionState state)
@@ -169,7 +170,7 @@ namespace Uptime.Connections
             view.Destroyed += OnPathDestroyed;
             view.SetPresentationActive(!previewMode);
             views.Add(state, view);
-            UpdateLayouts();
+            RequestLayouts();
         }
 
         public void Retire(LogicalConnectionState state)
@@ -182,7 +183,7 @@ namespace Uptime.Connections
             connections = next.ToArray();
             // The view keeps its state through its own departure animation.
             views.Remove(state);
-            UpdateLayouts();
+            RequestLayouts();
         }
 
         private void OnPathDestroyed(LogicalConnectionState state)
@@ -194,8 +195,16 @@ namespace Uptime.Connections
                 var next = new List<LogicalConnectionState>(connections);
                 next.Remove(state);
                 connections = next.ToArray();
-                UpdateLayouts();
+                RequestLayouts();
             }
+        }
+
+        // Mutation callbacks can arrive in a burst (including destruction callbacks).
+        // Runtime LateUpdate runs before link/path/Payload/Worm geometry and flushes
+        // once for the current membership. Editor/explicit RefreshLayouts stays immediate.
+        private void RequestLayouts()
+        {
+            if (!Application.isPlaying) UpdateLayouts();
         }
 
         private void LateUpdate()

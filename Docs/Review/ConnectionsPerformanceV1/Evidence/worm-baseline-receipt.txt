@@ -1,0 +1,3 @@
+NullReferenceException: Object reference not set to an instance of an object
+  at Uptime.Connections.EditorTools.WormWitness.Run () [0x004b9] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/WormWitness.cs:85
+executeMethod method Uptime.Connections.EditorTools.WormWitness.Run threw exception.
