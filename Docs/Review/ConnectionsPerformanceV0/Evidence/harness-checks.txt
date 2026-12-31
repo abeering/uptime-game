@@ -1,0 +1,3 @@
+PASS real finalized workload counts/outcomes accepted across 32 scenarios
+PASS deliberately altered comparison transcript produces a failing exit code while workload counts remain valid
+PASS measured final runtime sources match working branch byte-for-byte

@@ -1,5 +1,18 @@
 # Connections — Current State
 
+**Automated Performance Investigation V0 — investigation branch from merged PR #181:**
+The rendered, normal-speed harness exercised 3/5/9-internal-node snapshots in
+the macOS development player and Editor: 32 controlled scenarios, 22 matching
+diagnostic comparisons, topology transitions and passive-recorder toggles.
+Heavy shared-layout membership changes produced measured CPU/allocation stalls;
+ordinary three-connection Payload events were much milder. A separate cold-tree
+parse caused a one-time load stall. Optional **Performance Diagnostics** on the
+run recorder buffers bounded frame evidence and defaults off; detailed profiling
+has measured observer cost. No gameplay/presentation optimization or authored
+scene changes are included. [Findings, raw evidence, limits and reproduction](../Review/ConnectionsPerformanceV0/README.md)
+separate controlled rendering from human playtesting and the untested second
+machine. Packet is unchanged.
+
 **Topology Progression Foundation V1 — implementation branch:** The opt-in
 `ConnectionsTopologySnapshot.unity` Run mode chooses one complete default-settings
 V1.1 lab tree per employment run from seeds 1701, 42, 9001, 314159, 2026 and

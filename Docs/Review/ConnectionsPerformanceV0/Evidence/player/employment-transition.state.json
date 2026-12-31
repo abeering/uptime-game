@@ -1,0 +1,51 @@
+{
+    "runId": "069042f138814677bf167828bad2ae75",
+    "runSeed": 1701,
+    "currentShift": 2,
+    "developerLaterStart": false,
+    "totalUptimeSeconds": 3.0399973392486574,
+    "topology": 0,
+    "topologyTreeSeed": "1701",
+    "topologyStateId": "r.1",
+    "topologySelectedOfferId": "r.1",
+    "topologyAvailableOffers": [
+        "r.1",
+        "r.2",
+        "r.3"
+    ],
+    "completed": [
+        {
+            "shiftNumber": 1,
+            "result": {
+                "enabled": true,
+                "target": 800.0,
+                "timeSeconds": 3.0399973392486574,
+                "failureLimit": 18,
+                "failures": 0,
+                "failedJobs": 0,
+                "completedJobs": 0,
+                "credited": 0.0,
+                "eligible": 0.0,
+                "lost": 0.0,
+                "unfinished": 0.0,
+                "ending": "ShiftComplete",
+                "shiftSucceeded": true,
+                "runFailed": false
+            },
+            "diagnostics": {
+                "ordinaryArrivals": 0,
+                "ordinaryAdmissions": 0,
+                "eventRequests": 0,
+                "hostileOpportunities": 0,
+                "hostileActivities": 0,
+                "peakActiveConnections": 0,
+                "peakRequestedLoad": 0.0,
+                "peakLoadShortfall": 0.0
+            },
+            "totalUptimeSeconds": 3.0399973392486574,
+            "topologyStateId": "r",
+            "topologySelectedOfferId": "",
+            "topologyAvailableOffers": []
+        }
+    ]
+}

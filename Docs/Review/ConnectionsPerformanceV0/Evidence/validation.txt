@@ -1,0 +1,16 @@
+player: PASS 18 finalized scenarios; 15 outcome comparisons; counts valid=True
+editor: PASS 9 finalized scenarios; 6 outcome comparisons; counts valid=True
+ordinary-player: PASS 3 finalized scenarios; 0 outcome comparisons; counts valid=True
+overhead-player: PASS 2 finalized scenarios; 1 outcome comparisons; counts valid=True
+final-build.log: True successful Unity exit; compiler error lines=0
+supplemental-build.log: True successful Unity exit; compiler error lines=0
+Unity 6000.3.11f1; macOS Mono development build; measured processes rendered, non-batch, 1920x1080.
+Editor and player Employment transitions PASS: root, Preparation, offer preview, confirm shift 2.
+Editor passive setting enable/disable/re-enable PASS; captures contain 120 and 114 rows with zero overwrite.
+RecorderWitness PASS with scopes enabled and on untouched main 19e9060.
+ResourceWitness FAIL in both: inspect header pill keeps authored large geometry and identity color.
+GeometryWitness FAIL in both: four nodes and three links (current canonical scene has five/four).
+PayloadWitness FAIL in both: NullReferenceException at CheckAllPayloadInterception, line 350.
+No gameplay/compile exception lines in rendered run logs. Editor startup emitted a Unity Licensing access-token-refresh warning; the licensed run completed.
+Python CLI help/bytecode compile PASS; generated Project Core --check PASS; git diff --check PASS.
+No tracked scene, prefab, ProjectSettings or Packet files changed. Human keyboard/readability review not performed.

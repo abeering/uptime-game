@@ -270,6 +270,7 @@ namespace Uptime.Connections
         // Explicit step seam for deterministic Editor witnesses. Play mode calls it only from FixedUpdate.
         public void StepSimulation(float deltaSeconds)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.Simulation);
             if (GetComponent<RunDirector>()?.IsActiveShift == false) return;
             if (RunEnded) return;
             if (deltaSeconds <= 0f || float.IsNaN(deltaSeconds) || float.IsInfinity(deltaSeconds))
@@ -1685,6 +1686,7 @@ namespace Uptime.Connections
 
         public void RefreshDisplays()
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.Displays);
             if (nodes != null)
             {
                 foreach (NodeResources node in nodes)

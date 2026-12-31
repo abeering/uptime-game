@@ -26,6 +26,7 @@ namespace Uptime.Connections.Display
         }
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.PillMesh);
             mesh.Clear(); Rect r = rectTransform.rect;
             float pad = 1.5f / Mathf.Max(.01f, canvas != null ? canvas.scaleFactor : 1);
             Vertex(mesh, new Vector2(r.xMin - pad, r.yMin - pad), r);

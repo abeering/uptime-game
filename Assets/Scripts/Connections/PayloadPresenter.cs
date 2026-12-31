@@ -61,7 +61,8 @@ namespace Uptime.Connections
 
         public void RenderNow()
         {
-            if (host?.Payloads == null || networkArea == null || pathLayer == null ||
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.PayloadRender);
+            if (PerformanceProbe.SuppressPayload || host?.Payloads == null || networkArea == null || pathLayer == null ||
                 markerLayer == null || socketPrefab == null || bodyPrefab == null ||
                 lineStyle == null) return;
             var active = new HashSet<PayloadState>();
@@ -149,6 +150,7 @@ namespace Uptime.Connections
 
         private Visual CreateVisual(PayloadState state)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.PayloadCreate);
             var lineObject = new GameObject("Payload " + state.Id + " hop", typeof(RectTransform),
                 typeof(CanvasRenderer), typeof(PathGraphic));
             var lineRect = (RectTransform)lineObject.transform;
@@ -173,6 +175,7 @@ namespace Uptime.Connections
 
         private static void DestroyVisual(Visual visual)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.PayloadDestroy);
             Remove(visual.Line);
             Remove(visual.Socket);
             Remove(visual.Traveler);
