@@ -625,6 +625,7 @@ namespace Uptime.Connections
 
         public void Tick(float simulationTime, bool allowAmbient)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.Traffic);
             if (host != null && host.RunEnded) return;
             if (random == null) ResetDirector();
             if (!allowAmbient || !autoGenerationEnabled) businessClockPaused = true;

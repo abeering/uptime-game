@@ -111,6 +111,16 @@ namespace Uptime.Connections
             public int SummaryTotal;
         }
 
+        internal void PerformanceCounts(out int pills, out int summaries)
+        {
+            pills = summaries = 0;
+            foreach (var edge in edges.Values)
+            {
+                pills += edge.Pills.Count;
+                if (edge.Summary.Active) summaries++;
+            }
+        }
+
         private readonly Dictionary<PhysicalLinkView, EdgeState> edges =
             new Dictionary<PhysicalLinkView, EdgeState>();
 
@@ -168,6 +178,7 @@ namespace Uptime.Connections
             float minimumLineGap, NodePortPacking.Port port,
             IReadOnlyList<bool> pillEligible = null)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.IdentityLayout);
             if (link == null || networkArea == null || pillPrefab == null)
                 return null;
             if (!edges.TryGetValue(link, out EdgeState state))
@@ -406,6 +417,7 @@ namespace Uptime.Connections
 
         public void Tick()
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.IdentityTick);
             if (!automaticCycling)
                 return;
             float now = Clock();

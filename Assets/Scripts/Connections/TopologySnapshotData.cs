@@ -311,7 +311,10 @@ namespace Uptime.Connections
         }
 
         public static TopologySnapshotTree Read(string json)
-            => new TopologySnapshotTree(Object(MiniJson.Read(json), "tree"));
+        {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.TopologyParse);
+            return new TopologySnapshotTree(Object(MiniJson.Read(json), "tree"));
+        }
         public TopologySnapshotData Snapshot(string stateId)
         {
             if (!states.ContainsKey(stateId)) throw new FormatException("Unknown topology tree state " + stateId);

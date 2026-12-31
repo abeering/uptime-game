@@ -703,6 +703,9 @@ namespace Uptime.Connections
         [SerializeField] private SimulationHost host;
         [SerializeField] private ConnectionTrafficDirector trafficDirector;
         [SerializeField] private bool recordingEnabled = true;
+        [SerializeField, Tooltip("Buffer bounded frame diagnostics beside the gameplay journal; write on disable/Play stop.")]
+        private bool performanceDiagnostics;
+        private PerformanceDiagnostics performanceCapture;
         [SerializeField, Min(0.1f)] private float snapshotIntervalSeconds = 1f;
 
         private RunMetadata metadata;
@@ -903,6 +906,10 @@ namespace Uptime.Connections
 #endif
         private void Update()
         {
+            if (performanceDiagnostics && performanceCapture == null)
+                performanceCapture = gameObject.AddComponent<PerformanceDiagnostics>();
+            if (performanceCapture != null && performanceCapture.enabled != performanceDiagnostics)
+                performanceCapture.enabled = performanceDiagnostics;
             // Also observes Inspector enable/disable edits, including while simulation is paused.
             if (recordingEnabled != observedRecordingEnabled)
             {
@@ -951,6 +958,7 @@ namespace Uptime.Connections
         private void PublishMetadata() => Submit("run", metadata);
         private void Submit(string kind, object value)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.RecorderSubmit);
             if (journal == null || journal.Error != null) return;
             try
             {
@@ -1976,6 +1984,7 @@ namespace Uptime.Connections
 
         public int CaptureSnapshot(float simulationTime)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.RecorderSnapshot);
             if (!IsRecording || host.RuntimeConnections == null) return -1;
             var snapshot = new NetworkSnapshot { timeSeconds = simulationTime,
                 legitimateFailureTotal = host.LegitimateFailureCount, businessFailureTotalUnits = host.BusinessFailureUnits,

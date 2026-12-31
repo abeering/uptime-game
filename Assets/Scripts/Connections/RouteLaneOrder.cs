@@ -44,6 +44,7 @@ namespace Uptime.Connections
 
         public void Update(IReadOnlyList<Route> routes, RectTransform area)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.LaneOrder);
             var active = new List<Route>(routes);
             active.Sort((a, b) => StringComparer.Ordinal.Compare(a.Id, b.Id));
             if (!Changed(active, area))

@@ -103,6 +103,7 @@ namespace Uptime.Connections
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.PathMesh);
             mesh.Clear();
             if (starts == null || reveal <= 0f)
                 return;

@@ -408,6 +408,7 @@ namespace Uptime.Connections
         // Shared by Play Mode and the deterministic geometry witness.
         public void AdvanceVisual(float deltaSeconds)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.LogicalVisual);
             if (state == null || networkArea == null || (!UsesSharedDisplay && path == null) || state.IsPending || startOffsets == null)
                 return;
 

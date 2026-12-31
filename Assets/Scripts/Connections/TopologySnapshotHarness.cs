@@ -58,6 +58,7 @@ namespace Uptime.Connections
 
         private void Awake()
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.TopologyLoad);
             if (!Application.isPlaying) return;
             host = GetComponent<SimulationHost>();
             traffic = GetComponent<ConnectionTrafficDirector>();
@@ -105,6 +106,7 @@ namespace Uptime.Connections
 
         private void Bind()
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.TopologyBind);
             NodeResources[] originals = host.Nodes;
             PhysicalLinkReference[] oldLinks = host.PhysicalLinks;
             if (originals == null || oldLinks == null)

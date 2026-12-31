@@ -145,6 +145,7 @@ namespace Uptime.Connections.Display
         }
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.RailMesh);
             mesh.Clear();
             if (style == null || lengths == null || PathLength <= 0 || reveal <= 0) { LastVertexCount = 0; return; }
             unitsPerPixel = 1 / Mathf.Max(.001f, canvas != null ? canvas.scaleFactor : 1);

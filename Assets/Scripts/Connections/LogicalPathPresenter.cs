@@ -43,6 +43,7 @@ namespace Uptime.Connections
         private float probeHalfWidth;
 
         public RectTransform NetworkArea => networkArea;
+        internal int PerformanceSolveCount => laneOrder.SolveCount;
         public RectTransform PathLayer => pathLayer;
         public RectTransform MarkerLayer => markerLayer;
         // Legacy template for geometry-only preview/study tools, not the gameplay renderer.
@@ -206,7 +207,8 @@ namespace Uptime.Connections
         // Recompute from active presentation state. Pending and departing paths hold no lane.
         private void UpdateLayouts()
         {
-            if (previewMode || connections == null)
+            using var performanceScope = PerformanceProbe.Measure(PerformanceArea.Layout);
+            if (PerformanceProbe.SuppressLayout || previewMode || connections == null)
                 return;
             var routes = new List<RouteLaneOrder.Route>();
             foreach (LogicalConnectionState connection in connections)
