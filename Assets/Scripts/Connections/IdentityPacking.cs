@@ -153,13 +153,15 @@ namespace Uptime.Connections
             Lane[][] compressed = Segments(start, end, count, fallbackWidth,
                 minimumLineGap, sourceCard, destinationCard, sourceBias,
                 destinationBias, segmentFactory);
+            var compressedSearch = new PackingSearch(compressed, pillSize, pillGap, staggerStep,
+                endInset, obstacles, false, 0f);
             List<Placement> overlaid = BestPack(compressed, eligible, pillSize,
-                pillGap, staggerStep, endInset, obstacles, false, lineClearance);
+                pillGap, staggerStep, endInset, obstacles, false, lineClearance, compressedSearch);
             if (overlaid != null && overlaid.Count == eligible.Count)
                 return Single(ReadabilityStage.Overlaid, fallbackWidth,
                     minimumLineGap, compressed, overlaid, eligible.Count, fullFidelityWidth);
             List<List<Placement>> rotation = BuildRotation(compressed, eligible,
-                pillSize, pillGap, staggerStep, endInset, obstacles);
+                pillSize, pillGap, staggerStep, endInset, obstacles, compressedSearch);
             return MakeLayout(rotation.Count > 0 ? ReadabilityStage.Rotating :
                 ReadabilityStage.Unavailable, fallbackWidth, minimumLineGap,
                 compressed, rotation, eligible.Count, fullFidelityWidth);
@@ -232,12 +234,12 @@ namespace Uptime.Connections
 
         private static List<List<Placement>> BuildRotation(Lane[][] lanes, List<int> eligible,
             Vector2 size,
-            float pillGap, float step, float inset, IReadOnlyList<PillBounds> obstacles)
+            float pillGap, float step, float inset, IReadOnlyList<PillBounds> obstacles, PackingSearch search)
         {
             var schedule = new List<List<Placement>>();
             var remaining = new List<int>(eligible);
             List<Placement> fullest = BestPack(lanes, remaining, size, pillGap, step,
-                inset, obstacles, false, 0f);
+                inset, obstacles, false, 0f, search);
             if (fullest == null || fullest.Count == 0)
                 return schedule;
             int phases = Mathf.CeilToInt((float)eligible.Count / fullest.Count);
@@ -247,7 +249,7 @@ namespace Uptime.Connections
                 for (int i = phase; i < eligible.Count; i += phases)
                     priority.Add(eligible[i]);
                 List<Placement> cycle = BestPackWithPriority(lanes, priority, size,
-                    pillGap, step, inset, obstacles, eligible);
+                    pillGap, step, inset, obstacles, eligible, search);
                 if (cycle == null || cycle.Count == 0)
                     continue;
                 schedule.Add(cycle);
@@ -257,7 +259,7 @@ namespace Uptime.Connections
             while (remaining.Count > 0)
             {
                 List<Placement> cycle = BestPackWithPriority(lanes, remaining, size,
-                    pillGap, step, inset, obstacles, eligible);
+                    pillGap, step, inset, obstacles, eligible, search);
                 if (cycle == null || cycle.Count == 0)
                     return new List<List<Placement>>();
                 int before = remaining.Count;
@@ -277,7 +279,7 @@ namespace Uptime.Connections
 
         private static List<Placement> BestPackWithPriority(Lane[][] lanes, List<int> priority,
             Vector2 size, float gap, float step, float inset, IReadOnlyList<PillBounds> obstacles,
-            List<int> eligible)
+            List<int> eligible, PackingSearch search)
         {
             var others = new List<int>(eligible);
             foreach (int index in priority)
@@ -291,7 +293,7 @@ namespace Uptime.Connections
                 for (int style = 0; style < 3; style++)
                 {
                     List<Placement> trial = Pack(lanes, order, size, gap, step, inset,
-                        obstacles, false, 0f, style);
+                        obstacles, false, 0f, style, search);
                     if (best == null || trial.Count > best.Count)
                         best = trial;
                 }
@@ -301,9 +303,10 @@ namespace Uptime.Connections
 
         private static List<Placement> BestPack(Lane[][] lanes, List<int> eligible,
             Vector2 size, float gap, float step, float inset, IReadOnlyList<PillBounds> obstacles,
-            bool avoidOtherLines, float lineClearance)
+            bool avoidOtherLines, float lineClearance, PackingSearch search = null)
         {
             List<Placement> best = null;
+            search = search ?? new PackingSearch(lanes, size, gap, step, inset, obstacles, avoidOtherLines, lineClearance);
             int stride = Mathf.Max(1, Mathf.CeilToInt(eligible.Count / 8f));
             for (int anchorIndex = 0; anchorIndex < eligible.Count; anchorIndex += stride)
             {
@@ -311,7 +314,7 @@ namespace Uptime.Connections
                 for (int style = 0; style < 3; style++)
                 {
                     List<Placement> trial = Pack(lanes, order, size, gap, step, inset,
-                        obstacles, avoidOtherLines, lineClearance, style);
+                        obstacles, avoidOtherLines, lineClearance, style, search);
                     if (best == null || trial.Count > best.Count)
                         best = trial;
                     if (best.Count == eligible.Count)
@@ -390,59 +393,146 @@ namespace Uptime.Connections
 
         private static List<Placement> Pack(Lane[][] lanes, List<int> order, Vector2 size,
             float gap, float step, float inset, IReadOnlyList<PillBounds> obstacles,
-            bool avoidOtherLines, float lineClearance, int style)
+            bool avoidOtherLines, float lineClearance, int style, PackingSearch search = null)
         {
+            search = search ?? new PackingSearch(lanes, size, gap, step, inset, obstacles, avoidOtherLines, lineClearance);
             var placed = new List<Placement>();
             foreach (int index in order)
-                TryPlace(lanes, index, placed, size, gap, step, inset, obstacles,
-                    avoidOtherLines, lineClearance, style);
+                search.TryPlace(index, placed, style);
             return placed;
         }
 
-        private static bool TryPlace(Lane[][] lanes, int index, List<Placement> placed,
-            Vector2 size, float gap, float step, float inset, IReadOnlyList<PillBounds> obstacles,
-            bool avoidOtherLines, float lineClearance, int style)
+        // Solve-local memoization, never a cross-frame/global placement cache. A candidate's
+        // node/rail clearance is independent of greedy priority and previously placed pills.
+        // Generate lazily in the original order so easy layouts do not pay for unused options.
+        private sealed class PackingSearch
         {
-            // Long sections first, then physical order for deterministic ties.
-            var sectionOrder = new List<int>();
-            for (int section = 0; section < lanes.Length; section++) sectionOrder.Add(section);
-            sectionOrder.Sort((a, b) => (lanes[b][index].End - lanes[b][index].Start)
-                .sqrMagnitude.CompareTo((lanes[a][index].End - lanes[a][index].Start).sqrMagnitude));
-            foreach (int section in sectionOrder)
+            private sealed class Candidates
             {
-                Lane lane = lanes[section][index];
-                float length = Vector2.Distance(lane.Start, lane.End);
-                if (length < 0.01f) continue;
-                float margin = (size.x * 0.5f + inset) / length;
-                if (margin > .5f) continue;
-                float fine = 4f / length;
-                float coarse = Mathf.Max(4f, step) / length;
-                int passes = style == 0 ? 2 : 1;
-                for (int pass = 0; pass < passes; pass++)
+                public readonly List<Placement> Tested = new List<Placement>();
+                public IEnumerator<Placement> Remaining;
+            }
+            private readonly Lane[][] lanes;
+            private readonly Vector2 size;
+            private readonly float gap, step, inset, lineClearance;
+            private readonly IReadOnlyList<PillBounds> obstacles;
+            private readonly bool avoidOtherLines;
+            private readonly Candidates[] candidates;
+            private Separation[] intersections;
+            private bool[] intersectionReady;
+            private readonly int orientations;
+            // For fixed lane/section orientations, pill size and gap, only center delta
+            // changes between collision tests. These are the original four SAT axes and
+            // original float limits, not an axis-aligned approximation or relaxed test.
+            private struct Separation
+            {
+                public Vector2 A, B, C, D;
+                public float LimitA, LimitB, LimitC, LimitD;
+                private static float Limit(PillBounds a, PillBounds b, Vector2 axis, float growth)
                 {
-                    float increment = pass == 0 && style == 0 ? coarse : fine;
-                    int steps = style == 3 ? 0 : Mathf.CeilToInt(1f / increment);
-                    for (int i = 0; i <= steps; i++)
+                    float reachA = Mathf.Abs(Vector2.Dot(axis, a.Along)) * (a.HalfSize.x + growth) +
+                        Mathf.Abs(Vector2.Dot(axis, a.Across)) * (a.HalfSize.y + growth);
+                    float reachB = Mathf.Abs(Vector2.Dot(axis, b.Along)) * (b.HalfSize.x + growth) +
+                        Mathf.Abs(Vector2.Dot(axis, b.Across)) * (b.HalfSize.y + growth);
+                    return reachA + reachB - .0001f;
+                }
+                public Separation(PillBounds a, PillBounds b, float gap)
+                {
+                    A = a.Along; B = a.Across; C = b.Along; D = b.Across;
+                    float growth = gap * .5f;
+                    LimitA = Limit(a, b, A, growth); LimitB = Limit(a, b, B, growth);
+                    LimitC = Limit(a, b, C, growth); LimitD = Limit(a, b, D, growth);
+                }
+                public bool Intersects(Vector2 delta) =>
+                    !(Mathf.Abs(Vector2.Dot(delta, A)) >= LimitA) &&
+                    !(Mathf.Abs(Vector2.Dot(delta, B)) >= LimitB) &&
+                    !(Mathf.Abs(Vector2.Dot(delta, C)) >= LimitC) &&
+                    !(Mathf.Abs(Vector2.Dot(delta, D)) >= LimitD);
+            }
+            private bool PillIntersects(Placement a, Placement b)
+            {
+                if (intersections == null)
+                { intersections = new Separation[orientations * orientations]; intersectionReady = new bool[intersections.Length]; }
+                int first = a.SegmentIndex * lanes[0].Length + a.LaneIndex;
+                int second = b.SegmentIndex * lanes[0].Length + b.LaneIndex;
+                int key = first * orientations + second;
+                if (!intersectionReady[key])
+                { intersections[key] = new Separation(a.Bounds, b.Bounds, gap); intersectionReady[key] = true; }
+                return intersections[key].Intersects(b.Bounds.Center - a.Bounds.Center);
+            }
+            public PackingSearch(Lane[][] lanes, Vector2 size, float gap, float step,
+                float inset, IReadOnlyList<PillBounds> obstacles, bool avoidOtherLines, float lineClearance)
+            {
+                this.lanes = lanes; this.size = size; this.gap = gap; this.step = step;
+                this.inset = inset; this.obstacles = obstacles; this.avoidOtherLines = avoidOtherLines;
+                this.lineClearance = lineClearance; candidates = new Candidates[4 * lanes[0].Length];
+                orientations = lanes.Length * lanes[0].Length;
+            }
+            public bool TryPlace(int lane, List<Placement> placed, int style)
+            {
+                int key = style * lanes[0].Length + lane;
+                var options = candidates[key];
+                if (options == null)
+                    candidates[key] = options = new Candidates { Remaining = Enumerate(lane, style).GetEnumerator() };
+                for (int index = 0; ; index++)
+                {
+                    if (index == options.Tested.Count)
                     {
-                        int sides = style == 0 && i > 0 ? 2 : 1;
-                        for (int side = 0; side < sides; side++)
+                        if (options.Remaining == null) return false;
+                        if (!options.Remaining.MoveNext())
+                        { options.Remaining.Dispose(); options.Remaining = null; return false; }
+                        options.Tested.Add(options.Remaining.Current);
+                    }
+                    Placement candidate = options.Tested[index];
+                    bool clear = true;
+                    for (int other = 0; other < placed.Count; other++)
+                        if (PillIntersects(candidate, placed[other]))
+                        { clear = false; break; }
+                    if (!clear) continue;
+                    placed.Add(candidate); return true;
+                }
+            }
+            private IEnumerable<Placement> Enumerate(int index, int style)
+            {
+                // Long sections first, then physical order for deterministic ties.
+                var sectionOrder = new List<int>();
+                for (int section = 0; section < lanes.Length; section++) sectionOrder.Add(section);
+                sectionOrder.Sort((a, b) => (lanes[b][index].End - lanes[b][index].Start)
+                    .sqrMagnitude.CompareTo((lanes[a][index].End - lanes[a][index].Start).sqrMagnitude));
+                foreach (int section in sectionOrder)
+                {
+                    Lane lane = lanes[section][index];
+                    float length = Vector2.Distance(lane.Start, lane.End);
+                    if (length < 0.01f) continue;
+                    float margin = (size.x * 0.5f + inset) / length;
+                    if (margin > .5f) continue;
+                    float fine = 4f / length;
+                    float coarse = Mathf.Max(4f, step) / length;
+                    int passes = style == 0 ? 2 : 1;
+                    for (int pass = 0; pass < passes; pass++)
+                    {
+                        float increment = pass == 0 && style == 0 ? coarse : fine;
+                        int steps = style == 3 ? 0 : Mathf.CeilToInt(1f / increment);
+                        for (int i = 0; i <= steps; i++)
                         {
-                            float fraction = style == 3 ? .5f : style == 1 ? margin + i * increment
-                                : style == 2 ? 1f - margin - i * increment
-                                : .5f + (side == 0 ? 1f : -1f) * i * increment;
-                            if (fraction < margin - .0001f || fraction > 1f - margin + .0001f)
-                                continue;
-                            PillBounds bounds = Bounds(lane, fraction, size);
-                            if (!CanShowSegmented(bounds, index, section, lanes, placed,
-                                obstacles, gap, avoidOtherLines, lineClearance))
-                                continue;
-                            placed.Add(new Placement(index, fraction, bounds, section));
-                            return true;
+                            int sides = style == 0 && i > 0 ? 2 : 1;
+                            for (int side = 0; side < sides; side++)
+                            {
+                                float fraction = style == 3 ? .5f : style == 1 ? margin + i * increment
+                                    : style == 2 ? 1f - margin - i * increment
+                                    : .5f + (side == 0 ? 1f : -1f) * i * increment;
+                                if (fraction < margin - .0001f || fraction > 1f - margin + .0001f)
+                                    continue;
+                                PillBounds bounds = Bounds(lane, fraction, size);
+                                if (!CanShowSegmented(bounds, index, section, lanes, null,
+                                    obstacles, gap, avoidOtherLines, lineClearance))
+                                    continue;
+                                yield return new Placement(index, fraction, bounds, section);
+                            }
                         }
                     }
                 }
             }
-            return false;
         }
 
         public static PillBounds Bounds(Lane lane, float fraction, Vector2 size) =>
@@ -500,12 +590,12 @@ namespace Uptime.Connections
             bool avoidOtherLines, float lineClearance)
         {
             if (obstacles != null)
-                foreach (PillBounds obstacle in obstacles)
-                    if (Intersects(bounds, obstacle, gap))
+                for (int i = 0; i < obstacles.Count; i++)
+                    if (Intersects(bounds, obstacles[i], gap))
                         return false;
             if (placed != null)
-                foreach (Placement other in placed)
-                    if (Intersects(bounds, other.Bounds, gap))
+                for (int i = 0; i < placed.Count; i++)
+                    if (Intersects(bounds, placed[i].Bounds, gap))
                         return false;
             if (avoidOtherLines)
                 for (int i = 0; i < lanes.Count; i++)
@@ -521,11 +611,11 @@ namespace Uptime.Connections
             float gap, bool avoidOtherLines, float lineClearance)
         {
             if (obstacles != null)
-                foreach (PillBounds obstacle in obstacles)
-                    if (Intersects(bounds, obstacle, gap)) return false;
+                for (int i = 0; i < obstacles.Count; i++)
+                    if (Intersects(bounds, obstacles[i], gap)) return false;
             if (placed != null)
-                foreach (Placement other in placed)
-                    if (Intersects(bounds, other.Bounds, gap)) return false;
+                for (int i = 0; i < placed.Count; i++)
+                    if (Intersects(bounds, placed[i].Bounds, gap)) return false;
             if (avoidOtherLines)
                 for (int section = 0; section < sections.Count; section++)
                     for (int lane = 0; lane < sections[section].Length; lane++)
@@ -602,8 +692,9 @@ namespace Uptime.Connections
             {
                 int choice = -1;
                 int bestDistance = -1;
-                foreach (int candidate in eligible)
+                for (int candidateIndex = 0; candidateIndex < eligible.Count; candidateIndex++)
                 {
+                    int candidate = eligible[candidateIndex];
                     if (order.Contains(candidate))
                         continue;
                     int nearest = total;

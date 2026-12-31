@@ -25,7 +25,7 @@ def read_csv(path):
         return list(csv.DictReader(stream))
 
 
-def summarize(root):
+def summarize(root, write=True):
     summaries, checks, stutters, workloads, event_windows = [], [], [], [], []
     for path in sorted(root.glob("n*-r*.csv*")):
         if not re.fullmatch(r"n\d+-.+-r\d+\.csv(?:\.gz)?", path.name):
@@ -92,8 +92,9 @@ def summarize(root):
                   all_outcomes_identical=all(c["identical"] for c in checks) if checks else None,
                   workloads=workloads, all_workloads_valid=bool(workloads) and all(w["valid"] for w in workloads),
                   event_windows=event_windows)
-    (root / "summary.json").write_text(json.dumps(output, indent=2) + "\n")
-    if stutters:
+    if write:
+        (root / "summary.json").write_text(json.dumps(output, indent=2) + "\n")
+    if write and stutters:
         with (root / "slowest-frames.csv").open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(stutters[0]))
             writer.writeheader(); writer.writerows(stutters)

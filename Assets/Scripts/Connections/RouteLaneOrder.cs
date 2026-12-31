@@ -93,31 +93,37 @@ namespace Uptime.Connections
             int placements = 0;
             foreach (PhysicalLinkView link in links) placements += orders[link].Count;
             int limit = Mathf.Min(256, Mathf.Max(16, placements * 8));
+            var scoring = new ScoringContext(active, links, orders, previousOrders, area);
             for (int pass = 0; pass < limit; pass++)
             {
-                float baseline = Score(active, links, area);
+                float baseline = scoring.Score();
                 float best = baseline - 0.001f;
                 PhysicalLinkView bestLink = null;
-                int bestIndex = -1;
-                foreach (PhysicalLinkView link in links)
+                int bestIndex = -1, bestLinkIndex = -1;
+                for (int linkIndex = 0; linkIndex < links.Count; linkIndex++)
                 {
+                    PhysicalLinkView link = links[linkIndex];
                     List<string> users = orders[link];
                     for (int i = 0; i + 1 < users.Count; i++)
                     {
                         Swap(users, i);
-                        float candidate = Score(active, links, area);
+                        scoring.Swap(linkIndex, i);
+                        float candidate = scoring.Score();
+                        scoring.Swap(linkIndex, i);
                         Swap(users, i);
                         if (candidate < best - 0.0001f)
                         {
                             best = candidate;
                             bestLink = link;
                             bestIndex = i;
+                            bestLinkIndex = linkIndex;
                         }
                     }
                 }
                 if (bestLink == null)
                     break;
                 Swap(orders[bestLink], bestIndex);
+                scoring.Swap(bestLinkIndex, bestIndex);
             }
             SolveCount++;
         }
@@ -145,105 +151,145 @@ namespace Uptime.Connections
             return false;
         }
 
-        private float Score(List<Route> routes, List<PhysicalLinkView> links, RectTransform area)
+        // Immutable geometry/topology for one membership-change search. Candidate swaps
+        // only change integer orders/ranks. Keep the original addition order, constants,
+        // search limit and tie thresholds, including repeated .55f group penalties.
+        private sealed class ScoringContext
         {
-            float score = 0f;
-            foreach (PhysicalLinkView link in links)
+            private sealed class LinkData
             {
-                List<string> users = orders[link];
-                PhysicalEdgePath path = link.Geometry(area);
-                Vector2 normalAtA = new Vector2(-path.EntryDirection.y, path.EntryDirection.x);
-                Vector2 normalAtB = new Vector2(-path.ExitDirection.y, path.ExitDirection.x);
-                for (int i = 0; i < users.Count; i++)
-                {
-                    Route a = Find(routes, users[i]);
-                    for (int j = i + 1; j < users.Count; j++)
-                    {
-                        Route b = Find(routes, users[j]);
-                        if (previousOrders.TryGetValue(link, out List<string> old) &&
-                            old.IndexOf(a.Id) >= 0 && old.IndexOf(b.Id) >= 0 &&
-                            old.IndexOf(a.Id) > old.IndexOf(b.Id))
-                            score += 0.15f;
-                        foreach (NodeView node in new[] { link.NodeA, link.NodeB })
-                        {
-                            Vector2 normal = node == link.NodeA ? normalAtA : normalAtB;
-                            PhysicalLinkView nextA = OtherLink(a, link, node);
-                            PhysicalLinkView nextB = OtherLink(b, link, node);
-                            if (nextA == nextB)
-                            {
-                                if (nextA != null)
-                                    for (int between = i + 1; between < j; between++)
-                                        if (OtherLink(Find(routes, users[between]), link, node) != nextA)
-                                            score += 0.55f;
-                                continue;
-                            }
-                            float sideA = BranchSide(nextA, node, normal, area);
-                            float sideB = BranchSide(nextB, node, normal, area);
-                            if (sideA > sideB + 0.1f)
-                                score += 2f;
-                        }
-                    }
-                }
+                public int[] Users, Ranks, Previous, AtA, AtB;
+                public float[] SideA, SideB;
+                public Vector2 NormalA, NormalB, DirectionA, DirectionB;
+                public float Step;
             }
+            private struct Continuity
+            { public int First, Second, A, B; public float Sign; }
+            private struct Transit
+            { public int First, Second, Route; public float Sign; }
+            private readonly LinkData[] data;
+            private readonly List<Continuity> continuity = new List<Continuity>();
+            private readonly List<Transit> transits = new List<Transit>();
 
-            // A pair using the same two ports should keep its relative side through the node.
-            // The sign of the canonical normals accounts for reverse traversals.
-            for (int i = 0; i < routes.Count; i++)
-                for (int j = i + 1; j < routes.Count; j++)
-                    foreach (PhysicalLinkView first in routes[i].Links)
+            public ScoringContext(List<Route> routes, List<PhysicalLinkView> links,
+                Dictionary<PhysicalLinkView, List<string>> orders,
+                Dictionary<PhysicalLinkView, List<string>> previous, RectTransform area)
+            {
+                var routeIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+                for (int i = 0; i < routes.Count; i++) routeIndex.Add(routes[i].Id, i);
+                var linkIndex = new Dictionary<PhysicalLinkView, int>();
+                data = new LinkData[links.Count];
+                for (int i = 0; i < links.Count; i++) linkIndex.Add(links[i], i);
+                for (int i = 0; i < links.Count; i++)
+                {
+                    PhysicalLinkView link = links[i];
+                    PhysicalEdgePath path = link.Geometry(area);
+                    int count = routes.Count;
+                    var d = new LinkData { Users = new int[orders[link].Count],
+                        Ranks = new int[count], Previous = new int[count],
+                        AtA = new int[count], AtB = new int[count],
+                        SideA = new float[count], SideB = new float[count],
+                        NormalA = new Vector2(-path.EntryDirection.y, path.EntryDirection.x),
+                        NormalB = new Vector2(-path.ExitDirection.y, path.ExitDirection.x),
+                        DirectionA = path.EntryDirection, DirectionB = -path.ExitDirection,
+                        Step = Mathf.Min(17f, link.BundleWidth(area) / Mathf.Max(1, orders[link].Count)) };
+                    previous.TryGetValue(link, out var old);
+                    for (int r = 0; r < count; r++)
+                    { d.Ranks[r] = -1; d.Previous[r] = old != null ? old.IndexOf(routes[r].Id) : -1; }
+                    for (int u = 0; u < d.Users.Length; u++)
+                    { int r = routeIndex[orders[link][u]]; d.Users[u] = r; d.Ranks[r] = u; }
+                    data[i] = d;
+                }
+                for (int i = 0; i < links.Count; i++)
+                    for (int r = 0; r < routes.Count; r++)
                     {
-                        if (!orders.TryGetValue(first, out List<string> firstUsers) ||
-                            firstUsers.IndexOf(routes[j].Id) < 0)
-                            continue;
-                        foreach (NodeView node in new[] { first.NodeA, first.NodeB })
+                        var d = data[i];
+                        PhysicalLinkView a = OtherLink(routes[r], links[i], links[i].NodeA);
+                        PhysicalLinkView b = OtherLink(routes[r], links[i], links[i].NodeB);
+                        d.AtA[r] = a != null ? linkIndex[a] : -1;
+                        d.AtB[r] = b != null ? linkIndex[b] : -1;
+                        d.SideA[r] = a != null ? Vector2.Dot(Direction(linkIndex[a], links[i].NodeA, links), d.NormalA) : 0f;
+                        d.SideB[r] = b != null ? Vector2.Dot(Direction(linkIndex[b], links[i].NodeB, links), d.NormalB) : 0f;
+                    }
+                for (int i = 0; i < routes.Count; i++)
+                    for (int j = i + 1; j < routes.Count; j++)
+                        foreach (PhysicalLinkView first in routes[i].Links)
                         {
-                            PhysicalLinkView second = OtherLink(routes[i], first, node);
-                            if (second == null || second != OtherLink(routes[j], first, node) ||
-                                !orders.TryGetValue(second, out List<string> secondUsers))
-                                continue;
-                            float alignment = Vector2.Dot(Normal(first, node, area),
-                                Normal(second, node, area));
-                            if (Mathf.Abs(alignment) < 0.15f)
-                                continue;
-                            int firstSign = Math.Sign(firstUsers.IndexOf(routes[i].Id) -
-                                firstUsers.IndexOf(routes[j].Id));
-                            int secondSign = Math.Sign(secondUsers.IndexOf(routes[i].Id) -
-                                secondUsers.IndexOf(routes[j].Id));
-                            if (firstSign * secondSign * Mathf.Sign(alignment) < 0f)
-                                score += 8f;
+                            int f = linkIndex[first];
+                            if (data[f].Ranks[j] < 0) continue;
+                            for (int end = 0; end < 2; end++)
+                            {
+                                NodeView node = end == 0 ? first.NodeA : first.NodeB;
+                                int second = end == 0 ? data[f].AtA[i] : data[f].AtB[i];
+                                int other = end == 0 ? data[f].AtA[j] : data[f].AtB[j];
+                                if (second < 0 || second != other) continue;
+                                float alignment = Vector2.Dot(Normal(f, node, links), Normal(second, node, links));
+                                if (Mathf.Abs(alignment) < .15f) continue;
+                                continuity.Add(new Continuity { First = f, Second = second,
+                                    A = i, B = j, Sign = Mathf.Sign(alignment) });
+                            }
+                        }
+                for (int r = 0; r < routes.Count; r++)
+                    for (int hop = 0; hop + 1 < routes[r].Links.Length; hop++)
+                    {
+                        int a = linkIndex[routes[r].Links[hop]], b = linkIndex[routes[r].Links[hop + 1]];
+                        NodeView node = routes[r].Nodes[hop + 1];
+                        if (Vector2.Dot(Direction(a, node, links), Direction(b, node, links)) > -.97f) continue;
+                        transits.Add(new Transit { First = a, Second = b, Route = r,
+                            Sign = Mathf.Sign(Vector2.Dot(Normal(a, node, links), Normal(b, node, links))) });
+                    }
+            }
+            private Vector2 Direction(int link, NodeView node, List<PhysicalLinkView> links) =>
+                node == links[link].NodeA ? data[link].DirectionA : data[link].DirectionB;
+            private Vector2 Normal(int link, NodeView node, List<PhysicalLinkView> links) =>
+                node == links[link].NodeA ? data[link].NormalA : data[link].NormalB;
+            public void Swap(int link, int index)
+            {
+                var d = data[link]; int a = d.Users[index], b = d.Users[index + 1];
+                d.Users[index] = b; d.Users[index + 1] = a;
+                d.Ranks[a] = index + 1; d.Ranks[b] = index;
+            }
+            public float Score()
+            {
+                float score = 0f;
+                foreach (var d in data)
+                    for (int i = 0; i < d.Users.Length; i++)
+                    {
+                        int a = d.Users[i];
+                        for (int j = i + 1; j < d.Users.Length; j++)
+                        {
+                            int b = d.Users[j];
+                            if (d.Previous[a] >= 0 && d.Previous[b] >= 0 && d.Previous[a] > d.Previous[b]) score += .15f;
+                            EndPenalty(ref score, d.Users, d.AtA, d.SideA, i, j, a, b);
+                            EndPenalty(ref score, d.Users, d.AtB, d.SideB, i, j, a, b);
                         }
                     }
-            // Absolute attachment position matters at a straight transit node.
-            // This is a preference after the relative-order penalties above; each
-            // edge still computes its own width and spacing at its own density.
-            foreach (Route route in routes)
-                for (int hop = 0; hop + 1 < route.Links.Length; hop++)
+                foreach (var c in continuity)
                 {
-                    PhysicalLinkView incoming = route.Links[hop];
-                    PhysicalLinkView outgoing = route.Links[hop + 1];
-                    NodeView junction = route.Nodes[hop + 1];
-                    if (Vector2.Dot(incoming.ApproachDirection(junction, area),
-                        outgoing.ApproachDirection(junction, area)) > -.97f)
-                        continue;
-                    List<string> left = orders[incoming], right = orders[outgoing];
-                    float leftStep = Mathf.Min(17f, incoming.BundleWidth(area) /
-                        Mathf.Max(1, left.Count));
-                    float rightStep = Mathf.Min(17f, outgoing.BundleWidth(area) /
-                        Mathf.Max(1, right.Count));
-                    float leftPosition = (left.IndexOf(route.Id) - (left.Count - 1) * .5f) * leftStep;
-                    float rightPosition = (right.IndexOf(route.Id) - (right.Count - 1) * .5f) *
-                        rightStep * Mathf.Sign(Vector2.Dot(Normal(incoming, junction, area),
-                            Normal(outgoing, junction, area)));
-                    score += .035f * Mathf.Abs(leftPosition - rightPosition);
+                    int first = Math.Sign(data[c.First].Ranks[c.A] - data[c.First].Ranks[c.B]);
+                    int second = Math.Sign(data[c.Second].Ranks[c.A] - data[c.Second].Ranks[c.B]);
+                    if (first * second * c.Sign < 0f) score += 8f;
                 }
-            return score;
-        }
-
-        private static Route Find(List<Route> routes, string id)
-        {
-            foreach (Route route in routes)
-                if (route.Id == id) return route;
-            throw new InvalidOperationException("Lane route missing: " + id);
+                foreach (var t in transits)
+                {
+                    var a = data[t.First]; var b = data[t.Second];
+                    float left = (a.Ranks[t.Route] - (a.Users.Length - 1) * .5f) * a.Step;
+                    float right = (b.Ranks[t.Route] - (b.Users.Length - 1) * .5f) * b.Step * t.Sign;
+                    score += .035f * Mathf.Abs(left - right);
+                }
+                return score;
+            }
+            private static void EndPenalty(ref float score, int[] users, int[] branches,
+                float[] sides, int i, int j, int a, int b)
+            {
+                if (branches[a] == branches[b])
+                {
+                    if (branches[a] >= 0)
+                        for (int between = i + 1; between < j; between++)
+                            if (branches[users[between]] != branches[a]) score += .55f;
+                }
+                else if (sides[a] > sides[b] + .1f) score += 2f;
+            }
         }
 
         private static PhysicalLinkView OtherLink(Route route, PhysicalLinkView link, NodeView node)
@@ -256,20 +302,6 @@ namespace Uptime.Connections
                         return route.Links[i + 1];
                 }
             return null;
-        }
-
-        private static float BranchSide(PhysicalLinkView branch, NodeView node,
-            Vector2 normal, RectTransform area)
-        {
-            if (branch == null) return 0f; // A route ending here takes a central position.
-            return Vector2.Dot(branch.ApproachDirection(node, area), normal);
-        }
-
-        private static Vector2 Normal(PhysicalLinkView link, NodeView node, RectTransform area)
-        {
-            PhysicalEdgePath path = link.Geometry(area);
-            Vector2 direction = node == link.NodeA ? path.EntryDirection : path.ExitDirection;
-            return new Vector2(-direction.y, direction.x);
         }
 
         private static Vector2 Position(NodeView node, RectTransform area) =>
