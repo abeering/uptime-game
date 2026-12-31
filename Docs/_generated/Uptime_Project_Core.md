@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:0ca4b2c88e8068ee880845536fa0fe12f6cf57bdec4e654f081007904f3b7332`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:74261cc340e34a5e145e0984a1943b52329791270c7c49c4fd7bf34005f12ef8`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -416,6 +416,19 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Automated Performance Investigation V0 — investigation branch from merged PR #181:**
+The rendered, normal-speed harness exercised 3/5/9-internal-node snapshots in
+the macOS development player and Editor: 32 controlled scenarios, 22 matching
+diagnostic comparisons, topology transitions and passive-recorder toggles.
+Heavy shared-layout membership changes produced measured CPU/allocation stalls;
+ordinary three-connection Payload events were much milder. A separate cold-tree
+parse caused a one-time load stall. Optional **Performance Diagnostics** on the
+run recorder buffers bounded frame evidence and defaults off; detailed profiling
+has measured observer cost. No gameplay/presentation optimization or authored
+scene changes are included. [Findings, raw evidence, limits and reproduction](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsPerformanceV0/README.md)
+separate controlled rendering from human playtesting and the untested second
+machine. Packet is unchanged.
 
 **Topology Progression Foundation V1 — implementation branch:** The opt-in
 `ConnectionsTopologySnapshot.unity` Run mode chooses one complete default-settings
