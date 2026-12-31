@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:74261cc340e34a5e145e0984a1943b52329791270c7c49c4fd7bf34005f12ef8`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:0b9ee9f84eaaf82b679acb6e8070ac77966742bc883c18b23b18a98163c8443d`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -416,6 +416,21 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Connections Performance Optimization V1 — implementation branch from merged PR #182:**
+Runtime presentation membership callbacks coalesce before dependent geometry;
+lane searches cache geometry/ranks while retaining their global score, search
+budget and tie rules. Identity packing reuses lazy candidates and exact SAT
+projection limits across trials/rotation pages. Fixed node/physical geometry,
+identity, continuity, summary/overflow, Payload/Worm and gameplay owners remain.
+Repeated rendered 3/5/9-node player runs recorded heavy-network Payload windows
+of roughly 29–46 ms, with 78–88% less total measured managed allocation; dense
+arrival bursts are sub-second but remain visible. All before/after simulation
+transcripts match; 189 exact packing/lane fingerprints and the rendered
+lifecycle witness pass. The optional V0 recorder remains available. Tree loading
+is unchanged. [Measurements, correctness receipts, limits and reproduction](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsPerformanceV1/README.md)
+separate scoped results from human review and universal performance guarantees.
+Packet is unchanged.
 
 **Automated Performance Investigation V0 — investigation branch from merged PR #181:**
 The rendered, normal-speed harness exercised 3/5/9-internal-node snapshots in

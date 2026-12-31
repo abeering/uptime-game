@@ -1,0 +1,11 @@
+{
+    "seed": 1701,
+    "internalNodes": 5,
+    "jobs": 27,
+    "longJobs": 24,
+    "completed": 3,
+    "payloads": 2,
+    "resolvedPayloads": 2,
+    "ending": "None",
+    "recorderError": ""
+}

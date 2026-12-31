@@ -1,0 +1,12 @@
+PASS 24 admissions defer redundant immediate solves
+PASS 24 admissions produce one membership solve before the next rendered frame
+PASS all new logical paths have finite initial geometry on their first rendered frame
+PASS crowded links enter summary presentation
+PASS Payload receives shared layout before automatic rendering
+PASS Worm hop receives shared layout before automatic rendering
+PASS route witness establishes before deadline capture
+PASS operation route change retains logical view and identity
+PASS route change retains service deadline and value
+PASS burst departure retires every logical view without changing simulation outcomes
+PASS summary presentation recovers after departure
+PASS node footprints and authored positions remain unchanged

@@ -1,0 +1,26 @@
+PASS heavy: 12 before/after matching transcripts and settings
+PASS ordinary: 6 before/after matching transcripts and settings
+PASS editor: 6 before/after matching transcripts and settings
+PASS rendered before-player
+PASS rendered before-ordinary
+PASS rendered coalesced-player
+PASS rendered lanes-player
+PASS rendered optimized-smoke
+PASS rendered shared-packing-smoke
+PASS rendered after-player
+PASS rendered after-ordinary
+PASS rendered after-editor
+PASS compile/fidelity/build coalesced-build.log
+PASS compile/fidelity/build lanes-build-2.log
+PASS compile/fidelity/build packing-build.log
+PASS compile/fidelity/build packing-shared-build.log
+PASS compile/fidelity/build packing-projections-build.log
+PASS Employment transition and passive toggles after-player
+PASS Employment transition and passive toggles after-editor
+PASS 189 exact baseline presentation fingerprints
+PASS 12 rendered lifecycle/first-frame geometry/deadline/footprint checks
+PASS OrthogonalEdge, OrthogonalEdgeFollowup, FixedBoardIdentityStability, PayloadLauncher, RouteTransition, SummaryPresentation, ConnectionPresentation witnesses
+BASELINE FAILURE WormWitness: same NullReferenceException at line 85 on clean merged main 72c7f79 and optimized branch; not changed
+PASS runtime source bytes match measured disposable copy
+PASS mismatched rendering configuration is rejected by the comparison CLI
+No human keyboard/readability judgment, release-build timing or second-machine timing is claimed. Tree parsing/loading unchanged.

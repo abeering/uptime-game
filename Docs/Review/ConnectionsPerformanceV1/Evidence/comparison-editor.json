@@ -1,0 +1,884 @@
+{
+  "before": "Docs/Review/ConnectionsPerformanceV0/Evidence/editor",
+  "after": "/tmp/uptime-performance-v1/after-editor",
+  "comparisons": [
+    {
+      "case": "n3-full-r0",
+      "reference": "n3-full-r0",
+      "settings_changes": [],
+      "outcomes_identical": true,
+      "before": {
+        "median_ms": 16.809323,
+        "p95_ms": 23.615259,
+        "p99_ms": 34.866251,
+        "max_ms": 8899.50526,
+        "frames": 1608,
+        "lane_solves": 58,
+        "gc_collections": 10,
+        "gc_allocated_bytes": 1314489761,
+        "gc_ms": 97.453577,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 162.860712,
+            "Layout_ms_max": 99.2004,
+            "LaneOrder_ms_max": 7.2655,
+            "IdentityLayout_ms_max": 55.543,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 3561531.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 8899.50526,
+            "Layout_ms_max": 8867.2785,
+            "LaneOrder_ms_max": 4611.6951,
+            "IdentityLayout_ms_max": 4197.0078,
+            "Layout_calls_max": 22.0,
+            "GC Allocated In Frame_max": 651303334.0
+          },
+          "payload-one": {
+            "frame_ms_max": 178.46678,
+            "Layout_ms_max": 150.3383,
+            "LaneOrder_ms_max": 104.6919,
+            "IdentityLayout_ms_max": 41.6964,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 12041613.0
+          },
+          "payload-two": {
+            "frame_ms_max": 165.742614,
+            "Layout_ms_max": 144.6772,
+            "LaneOrder_ms_max": 101.6168,
+            "IdentityLayout_ms_max": 40.712,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 12035891.0
+          },
+          "departures": {
+            "frame_ms_max": 53.289571,
+            "Layout_ms_max": 3.396,
+            "LaneOrder_ms_max": 0.0742,
+            "IdentityLayout_ms_max": 0.0406,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6123482.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 50.850847,
+            "Layout_ms_max": 35.6044,
+            "LaneOrder_ms_max": 0.6568,
+            "IdentityLayout_ms_max": 32.003,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 3634556.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 4840.75179,
+            "Layout_ms_max": 4822.8979,
+            "LaneOrder_ms_max": 771.7887,
+            "IdentityLayout_ms_max": 4006.4687,
+            "Layout_calls_max": 25.0,
+            "GC Allocated In Frame_max": 318650316.0
+          }
+        },
+        "lane_solves_after_arrival": 24
+      },
+      "after": {
+        "median_ms": 17.973269,
+        "p95_ms": 22.645911,
+        "p99_ms": 28.754308,
+        "max_ms": 83.528133,
+        "frames": 1644,
+        "lane_solves": 10,
+        "gc_collections": 2,
+        "gc_allocated_bytes": 303164339,
+        "gc_ms": 19.694514,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 83.528133,
+            "Layout_ms_max": 64.0068,
+            "LaneOrder_ms_max": 8.2245,
+            "IdentityLayout_ms_max": 22.4286,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 552408.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 72.893862,
+            "Layout_ms_max": 54.6823,
+            "LaneOrder_ms_max": 20.6824,
+            "IdentityLayout_ms_max": 11.8249,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 3487715.0
+          },
+          "payload-one": {
+            "frame_ms_max": 43.284843,
+            "Layout_ms_max": 13.142,
+            "LaneOrder_ms_max": 0.5386,
+            "IdentityLayout_ms_max": 6.5152,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 646945.0
+          },
+          "payload-two": {
+            "frame_ms_max": 26.525587,
+            "Layout_ms_max": 8.9937,
+            "LaneOrder_ms_max": 0.7449,
+            "IdentityLayout_ms_max": 5.8997,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 641563.0
+          },
+          "departures": {
+            "frame_ms_max": 56.267616,
+            "Layout_ms_max": 2.6062,
+            "LaneOrder_ms_max": 0.0443,
+            "IdentityLayout_ms_max": 0.0587,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6122692.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 22.759124,
+            "Layout_ms_max": 8.2741,
+            "LaneOrder_ms_max": 0.1573,
+            "IdentityLayout_ms_max": 5.8837,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 539504.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 56.267616,
+            "Layout_ms_max": 4.6223,
+            "LaneOrder_ms_max": 0.3989,
+            "IdentityLayout_ms_max": 0.1621,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6122692.0
+          }
+        },
+        "lane_solves_after_arrival": 2
+      }
+    },
+    {
+      "case": "n3-no-layout-r0",
+      "reference": "n3-full-r0",
+      "settings_changes": [],
+      "outcomes_identical": true,
+      "before": {
+        "median_ms": 16.809323,
+        "p95_ms": 23.615259,
+        "p99_ms": 34.866251,
+        "max_ms": 8899.50526,
+        "frames": 1608,
+        "lane_solves": 58,
+        "gc_collections": 10,
+        "gc_allocated_bytes": 1314489761,
+        "gc_ms": 97.453577,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 162.860712,
+            "Layout_ms_max": 99.2004,
+            "LaneOrder_ms_max": 7.2655,
+            "IdentityLayout_ms_max": 55.543,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 3561531.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 8899.50526,
+            "Layout_ms_max": 8867.2785,
+            "LaneOrder_ms_max": 4611.6951,
+            "IdentityLayout_ms_max": 4197.0078,
+            "Layout_calls_max": 22.0,
+            "GC Allocated In Frame_max": 651303334.0
+          },
+          "payload-one": {
+            "frame_ms_max": 178.46678,
+            "Layout_ms_max": 150.3383,
+            "LaneOrder_ms_max": 104.6919,
+            "IdentityLayout_ms_max": 41.6964,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 12041613.0
+          },
+          "payload-two": {
+            "frame_ms_max": 165.742614,
+            "Layout_ms_max": 144.6772,
+            "LaneOrder_ms_max": 101.6168,
+            "IdentityLayout_ms_max": 40.712,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 12035891.0
+          },
+          "departures": {
+            "frame_ms_max": 53.289571,
+            "Layout_ms_max": 3.396,
+            "LaneOrder_ms_max": 0.0742,
+            "IdentityLayout_ms_max": 0.0406,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6123482.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 50.850847,
+            "Layout_ms_max": 35.6044,
+            "LaneOrder_ms_max": 0.6568,
+            "IdentityLayout_ms_max": 32.003,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 3634556.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 4840.75179,
+            "Layout_ms_max": 4822.8979,
+            "LaneOrder_ms_max": 771.7887,
+            "IdentityLayout_ms_max": 4006.4687,
+            "Layout_calls_max": 25.0,
+            "GC Allocated In Frame_max": 318650316.0
+          }
+        },
+        "lane_solves_after_arrival": 24
+      },
+      "after": {
+        "median_ms": 16.798027,
+        "p95_ms": 23.536866,
+        "p99_ms": 30.091002,
+        "max_ms": 108.743419,
+        "frames": 1723,
+        "lane_solves": 0,
+        "gc_collections": 1,
+        "gc_allocated_bytes": 131102010,
+        "gc_ms": 11.49324,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 20.024449,
+            "Layout_ms_max": 0.0015,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 342636.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 40.158599,
+            "Layout_ms_max": 0.0005,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 2311160.0
+          },
+          "payload-one": {
+            "frame_ms_max": 29.613212,
+            "Layout_ms_max": 0.0021,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 318681.0
+          },
+          "payload-two": {
+            "frame_ms_max": 26.071938,
+            "Layout_ms_max": 0.0009,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 306333.0
+          },
+          "departures": {
+            "frame_ms_max": 48.447269,
+            "Layout_ms_max": 0.0004,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 5955557.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 26.255988,
+            "Layout_ms_max": 0.002,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 352766.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 108.743419,
+            "Layout_ms_max": 0.0045,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 5955557.0
+          }
+        },
+        "lane_solves_after_arrival": 0
+      }
+    },
+    {
+      "case": "n5-full-r0",
+      "reference": "n5-full-r0",
+      "settings_changes": [],
+      "outcomes_identical": true,
+      "before": {
+        "median_ms": 17.411254,
+        "p95_ms": 23.959539,
+        "p99_ms": 37.331222,
+        "max_ms": 9698.309495,
+        "frames": 1583,
+        "lane_solves": 58,
+        "gc_collections": 11,
+        "gc_allocated_bytes": 1421986547,
+        "gc_ms": 126.396084,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 55.415584,
+            "Layout_ms_max": 35.0612,
+            "LaneOrder_ms_max": 0.3504,
+            "IdentityLayout_ms_max": 31.7369,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 3533835.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 9698.309495,
+            "Layout_ms_max": 9661.3867,
+            "LaneOrder_ms_max": 5517.4344,
+            "IdentityLayout_ms_max": 4084.4158,
+            "Layout_calls_max": 22.0,
+            "GC Allocated In Frame_max": 731575989.0
+          },
+          "payload-one": {
+            "frame_ms_max": 134.785337,
+            "Layout_ms_max": 115.5767,
+            "LaneOrder_ms_max": 97.6336,
+            "IdentityLayout_ms_max": 14.2811,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 10355672.0
+          },
+          "payload-two": {
+            "frame_ms_max": 141.830189,
+            "Layout_ms_max": 120.5143,
+            "LaneOrder_ms_max": 101.9306,
+            "IdentityLayout_ms_max": 15.5366,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 10254418.0
+          },
+          "departures": {
+            "frame_ms_max": 45.18385,
+            "Layout_ms_max": 4.2455,
+            "LaneOrder_ms_max": 0.0571,
+            "IdentityLayout_ms_max": 0.1176,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6180102.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 49.891495,
+            "Layout_ms_max": 36.4637,
+            "LaneOrder_ms_max": 0.7747,
+            "IdentityLayout_ms_max": 32.2403,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 3639174.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 5003.030748,
+            "Layout_ms_max": 4986.9952,
+            "LaneOrder_ms_max": 1004.3205,
+            "IdentityLayout_ms_max": 3932.1497,
+            "Layout_calls_max": 25.0,
+            "GC Allocated In Frame_max": 336517606.0
+          }
+        },
+        "lane_solves_after_arrival": 24
+      },
+      "after": {
+        "median_ms": 18.482482,
+        "p95_ms": 23.190815,
+        "p99_ms": 29.479304,
+        "max_ms": 96.947695,
+        "frames": 1617,
+        "lane_solves": 10,
+        "gc_collections": 2,
+        "gc_allocated_bytes": 317989861,
+        "gc_ms": 25.601428,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 21.754982,
+            "Layout_ms_max": 9.1109,
+            "LaneOrder_ms_max": 0.1105,
+            "IdentityLayout_ms_max": 6.1075,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 524224.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 96.947695,
+            "Layout_ms_max": 82.8998,
+            "LaneOrder_ms_max": 22.4522,
+            "IdentityLayout_ms_max": 43.5344,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 4087442.0
+          },
+          "payload-one": {
+            "frame_ms_max": 29.479304,
+            "Layout_ms_max": 7.3503,
+            "LaneOrder_ms_max": 0.5315,
+            "IdentityLayout_ms_max": 3.4719,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 640728.0
+          },
+          "payload-two": {
+            "frame_ms_max": 23.752232,
+            "Layout_ms_max": 7.0749,
+            "LaneOrder_ms_max": 0.6231,
+            "IdentityLayout_ms_max": 3.2828,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 642608.0
+          },
+          "departures": {
+            "frame_ms_max": 47.254998,
+            "Layout_ms_max": 3.6351,
+            "LaneOrder_ms_max": 0.0377,
+            "IdentityLayout_ms_max": 0.1044,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6179248.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 22.312929,
+            "Layout_ms_max": 7.4283,
+            "LaneOrder_ms_max": 0.0995,
+            "IdentityLayout_ms_max": 5.5289,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 544306.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 47.254998,
+            "Layout_ms_max": 4.4874,
+            "LaneOrder_ms_max": 0.1121,
+            "IdentityLayout_ms_max": 0.3838,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6179248.0
+          }
+        },
+        "lane_solves_after_arrival": 2
+      }
+    },
+    {
+      "case": "n5-no-layout-r0",
+      "reference": "n5-full-r0",
+      "settings_changes": [],
+      "outcomes_identical": true,
+      "before": {
+        "median_ms": 17.411254,
+        "p95_ms": 23.959539,
+        "p99_ms": 37.331222,
+        "max_ms": 9698.309495,
+        "frames": 1583,
+        "lane_solves": 58,
+        "gc_collections": 11,
+        "gc_allocated_bytes": 1421986547,
+        "gc_ms": 126.396084,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 55.415584,
+            "Layout_ms_max": 35.0612,
+            "LaneOrder_ms_max": 0.3504,
+            "IdentityLayout_ms_max": 31.7369,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 3533835.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 9698.309495,
+            "Layout_ms_max": 9661.3867,
+            "LaneOrder_ms_max": 5517.4344,
+            "IdentityLayout_ms_max": 4084.4158,
+            "Layout_calls_max": 22.0,
+            "GC Allocated In Frame_max": 731575989.0
+          },
+          "payload-one": {
+            "frame_ms_max": 134.785337,
+            "Layout_ms_max": 115.5767,
+            "LaneOrder_ms_max": 97.6336,
+            "IdentityLayout_ms_max": 14.2811,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 10355672.0
+          },
+          "payload-two": {
+            "frame_ms_max": 141.830189,
+            "Layout_ms_max": 120.5143,
+            "LaneOrder_ms_max": 101.9306,
+            "IdentityLayout_ms_max": 15.5366,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 10254418.0
+          },
+          "departures": {
+            "frame_ms_max": 45.18385,
+            "Layout_ms_max": 4.2455,
+            "LaneOrder_ms_max": 0.0571,
+            "IdentityLayout_ms_max": 0.1176,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6180102.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 49.891495,
+            "Layout_ms_max": 36.4637,
+            "LaneOrder_ms_max": 0.7747,
+            "IdentityLayout_ms_max": 32.2403,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 3639174.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 5003.030748,
+            "Layout_ms_max": 4986.9952,
+            "LaneOrder_ms_max": 1004.3205,
+            "IdentityLayout_ms_max": 3932.1497,
+            "Layout_calls_max": 25.0,
+            "GC Allocated In Frame_max": 336517606.0
+          }
+        },
+        "lane_solves_after_arrival": 24
+      },
+      "after": {
+        "median_ms": 16.174477,
+        "p95_ms": 23.222741,
+        "p99_ms": 30.585043,
+        "max_ms": 95.372965,
+        "frames": 1711,
+        "lane_solves": 0,
+        "gc_collections": 1,
+        "gc_allocated_bytes": 135640766,
+        "gc_ms": 11.59016,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 25.381429,
+            "Layout_ms_max": 0.0005,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 352654.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 41.1447,
+            "Layout_ms_max": 0.0002,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 2300884.0
+          },
+          "payload-one": {
+            "frame_ms_max": 33.10161,
+            "Layout_ms_max": 0.0014,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 371709.0
+          },
+          "payload-two": {
+            "frame_ms_max": 20.774143,
+            "Layout_ms_max": 0.0008,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 296301.0
+          },
+          "departures": {
+            "frame_ms_max": 56.192059,
+            "Layout_ms_max": 0.0009,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6242771.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 22.074545,
+            "Layout_ms_max": 0.0004,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 356864.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 56.192059,
+            "Layout_ms_max": 0.0758,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6242771.0
+          }
+        },
+        "lane_solves_after_arrival": 0
+      }
+    },
+    {
+      "case": "n9-full-r0",
+      "reference": "n9-full-r0",
+      "settings_changes": [],
+      "outcomes_identical": true,
+      "before": {
+        "median_ms": 18.55017,
+        "p95_ms": 23.72072,
+        "p99_ms": 35.312307,
+        "max_ms": 32870.223624,
+        "frames": 1507,
+        "lane_solves": 58,
+        "gc_collections": 26,
+        "gc_allocated_bytes": 3321116984,
+        "gc_ms": 291.636906,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 37.022987,
+            "Layout_ms_max": 16.773,
+            "LaneOrder_ms_max": 1.9512,
+            "IdentityLayout_ms_max": 10.5934,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 1776968.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 32870.223624,
+            "Layout_ms_max": 32835.8856,
+            "LaneOrder_ms_max": 29693.3303,
+            "IdentityLayout_ms_max": 3061.5727,
+            "Layout_calls_max": 22.0,
+            "GC Allocated In Frame_max": 2529018883.0
+          },
+          "payload-one": {
+            "frame_ms_max": 470.261125,
+            "Layout_ms_max": 443.118,
+            "LaneOrder_ms_max": 355.8083,
+            "IdentityLayout_ms_max": 82.6696,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 32478793.0
+          },
+          "payload-two": {
+            "frame_ms_max": 513.157647,
+            "Layout_ms_max": 481.3695,
+            "LaneOrder_ms_max": 394.751,
+            "IdentityLayout_ms_max": 82.6598,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 32480445.0
+          },
+          "departures": {
+            "frame_ms_max": 45.765335,
+            "Layout_ms_max": 4.8225,
+            "LaneOrder_ms_max": 0.0403,
+            "IdentityLayout_ms_max": 0.1205,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6391418.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 39.34341,
+            "Layout_ms_max": 18.321,
+            "LaneOrder_ms_max": 2.4375,
+            "IdentityLayout_ms_max": 10.3259,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 1820737.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 4626.268051,
+            "Layout_ms_max": 4607.0019,
+            "LaneOrder_ms_max": 1845.7864,
+            "IdentityLayout_ms_max": 2691.0591,
+            "Layout_calls_max": 25.0,
+            "GC Allocated In Frame_max": 321706419.0
+          }
+        },
+        "lane_solves_after_arrival": 24
+      },
+      "after": {
+        "median_ms": 19.924135,
+        "p95_ms": 23.833682,
+        "p99_ms": 31.086935,
+        "max_ms": 250.821366,
+        "frames": 1538,
+        "lane_solves": 10,
+        "gc_collections": 3,
+        "gc_allocated_bytes": 381084155,
+        "gc_ms": 37.523901,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 25.234908,
+            "Layout_ms_max": 4.9704,
+            "LaneOrder_ms_max": 0.1339,
+            "IdentityLayout_ms_max": 2.924,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 630824.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 250.821366,
+            "Layout_ms_max": 234.0743,
+            "LaneOrder_ms_max": 151.9979,
+            "IdentityLayout_ms_max": 61.2793,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 5077227.0
+          },
+          "payload-one": {
+            "frame_ms_max": 39.523483,
+            "Layout_ms_max": 19.1813,
+            "LaneOrder_ms_max": 1.327,
+            "IdentityLayout_ms_max": 13.5504,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 997583.0
+          },
+          "payload-two": {
+            "frame_ms_max": 39.335157,
+            "Layout_ms_max": 21.0439,
+            "LaneOrder_ms_max": 1.8916,
+            "IdentityLayout_ms_max": 13.4971,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 983279.0
+          },
+          "departures": {
+            "frame_ms_max": 46.022737,
+            "Layout_ms_max": 5.4443,
+            "LaneOrder_ms_max": 0.0572,
+            "IdentityLayout_ms_max": 0.2448,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6420176.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 24.067133,
+            "Layout_ms_max": 6.7943,
+            "LaneOrder_ms_max": 0.1052,
+            "IdentityLayout_ms_max": 3.1107,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 650042.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 46.022737,
+            "Layout_ms_max": 5.8208,
+            "LaneOrder_ms_max": 0.0983,
+            "IdentityLayout_ms_max": 0.2481,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6420176.0
+          }
+        },
+        "lane_solves_after_arrival": 2
+      }
+    },
+    {
+      "case": "n9-no-layout-r0",
+      "reference": "n9-full-r0",
+      "settings_changes": [],
+      "outcomes_identical": true,
+      "before": {
+        "median_ms": 18.55017,
+        "p95_ms": 23.72072,
+        "p99_ms": 35.312307,
+        "max_ms": 32870.223624,
+        "frames": 1507,
+        "lane_solves": 58,
+        "gc_collections": 26,
+        "gc_allocated_bytes": 3321116984,
+        "gc_ms": 291.636906,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 37.022987,
+            "Layout_ms_max": 16.773,
+            "LaneOrder_ms_max": 1.9512,
+            "IdentityLayout_ms_max": 10.5934,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 1776968.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 32870.223624,
+            "Layout_ms_max": 32835.8856,
+            "LaneOrder_ms_max": 29693.3303,
+            "IdentityLayout_ms_max": 3061.5727,
+            "Layout_calls_max": 22.0,
+            "GC Allocated In Frame_max": 2529018883.0
+          },
+          "payload-one": {
+            "frame_ms_max": 470.261125,
+            "Layout_ms_max": 443.118,
+            "LaneOrder_ms_max": 355.8083,
+            "IdentityLayout_ms_max": 82.6696,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 32478793.0
+          },
+          "payload-two": {
+            "frame_ms_max": 513.157647,
+            "Layout_ms_max": 481.3695,
+            "LaneOrder_ms_max": 394.751,
+            "IdentityLayout_ms_max": 82.6598,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 32480445.0
+          },
+          "departures": {
+            "frame_ms_max": 45.765335,
+            "Layout_ms_max": 4.8225,
+            "LaneOrder_ms_max": 0.0403,
+            "IdentityLayout_ms_max": 0.1205,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6391418.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 39.34341,
+            "Layout_ms_max": 18.321,
+            "LaneOrder_ms_max": 2.4375,
+            "IdentityLayout_ms_max": 10.3259,
+            "Layout_calls_max": 4.0,
+            "GC Allocated In Frame_max": 1820737.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 4626.268051,
+            "Layout_ms_max": 4607.0019,
+            "LaneOrder_ms_max": 1845.7864,
+            "IdentityLayout_ms_max": 2691.0591,
+            "Layout_calls_max": 25.0,
+            "GC Allocated In Frame_max": 321706419.0
+          }
+        },
+        "lane_solves_after_arrival": 24
+      },
+      "after": {
+        "median_ms": 15.874095,
+        "p95_ms": 22.929088,
+        "p99_ms": 28.073388,
+        "max_ms": 68.400461,
+        "frames": 1724,
+        "lane_solves": 0,
+        "gc_collections": 1,
+        "gc_allocated_bytes": 149715511,
+        "gc_ms": 12.475387,
+        "events": {
+          "ordinary-created": {
+            "frame_ms_max": 21.987979,
+            "Layout_ms_max": 0.0003,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 360912.0
+          },
+          "heavy-created": {
+            "frame_ms_max": 33.280191,
+            "Layout_ms_max": 0.0012,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 2377804.0
+          },
+          "payload-one": {
+            "frame_ms_max": 23.488087,
+            "Layout_ms_max": 0.0019,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 306501.0
+          },
+          "payload-two": {
+            "frame_ms_max": 25.458607,
+            "Layout_ms_max": 0.0008,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 511965.0
+          },
+          "departures": {
+            "frame_ms_max": 41.4156,
+            "Layout_ms_max": 0.0016,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6108883.0
+          },
+          "short-jobs-created": {
+            "frame_ms_max": 25.529021,
+            "Layout_ms_max": 0.0004,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 373816.0
+          },
+          "departure-lifecycle": {
+            "frame_ms_max": 41.4156,
+            "Layout_ms_max": 0.0076,
+            "LaneOrder_ms_max": 0.0,
+            "IdentityLayout_ms_max": 0.0,
+            "Layout_calls_max": 1.0,
+            "GC Allocated In Frame_max": 6108883.0
+          }
+        },
+        "lane_solves_after_arrival": 0
+      }
+    }
+  ],
+  "all_outcomes_identical": true,
+  "settings_equivalent": true
+}
