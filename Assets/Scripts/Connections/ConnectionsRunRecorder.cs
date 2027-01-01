@@ -164,7 +164,10 @@ namespace Uptime.Connections
         public float blackoutWeight;
         public float spawnerWeight;
         public float payloadSpawnerWeight;
-        public float backdoorWeight;
+        public float backdoorWeight, corruptorWeight;
+        public float corruptionEventWeight, sabotageEventWeight, corruptionDelayMin, corruptionDelayMax, sabotageDelayMin, sabotageDelayMax;
+        public float dbSabotageCarrierWork, dbCarrierWork, dbCarrierLoad, dbExploitationWork, dbExploitationLoad, dbSabotageDamage;
+        public int dbExploitationMaxParticipants;
         public ProfileConfiguration[] profiles;
     }
 
@@ -314,6 +317,8 @@ namespace Uptime.Connections
         public string hostileActivity;
         public string hostileEventId;
         public string attackEventType, attackEventVariant;
+        public string attackTableId, infectionTableId;
+        public float corruptorProductiveWork, corruptorWear;
         public string[] attackParticipantIds;
         public string attackOtherTargetNodeId;
         public string attackActualTargetNodeId;
@@ -597,6 +602,8 @@ namespace Uptime.Connections
     [Serializable] public sealed class InfectionSnapshot
     {
         public string targetNodeId;
+        public string tableId;
+        public float corruptorProductiveWork, corruptorWear;
         public string kind;
         public float requestedLoad;
         public float cadenceSeconds;
@@ -1054,12 +1061,17 @@ namespace Uptime.Connections
             CommitEvent(entry);
         }
 
-        public void RecordDatabase(string type, DatabaseState db, DatabaseAccess access, float time)
+        public void RecordDatabase(string type, DatabaseState db, DatabaseAccess access, float time, NodeInfection infection = null, string tableId = null)
         {
             if (!IsRecording) return;
             var entry = CreateEvent(type, time); entry.database = DatabaseRecord.Capture(db, access);
             entry.connectionId = access?.ConnectionId; entry.operationIndex = access?.OperationIndex ?? -1;
-            entry.targetNodeId = db.Resources.View.NodeId; CommitEvent(entry);
+            entry.targetNodeId = db.Resources.View.NodeId;
+            if (tableId != null) entry.database.tableId = tableId;
+            entry.infectionKind = infection?.Payload.Kind.ToString(); entry.infectionTableId = infection?.TableId;
+            entry.sourceConnectionId = infection?.SourceConnectionId; entry.sourceOperationIndex = infection?.SourceOperationIndex ?? -1;
+            entry.infectionAppliedAtSeconds = infection?.AppliedAtSeconds ?? 0;
+            CommitEvent(entry);
         }
         public void RecordCachePolicyChange(string nodeId, string previous, string selected, float time)
         {
@@ -1251,12 +1263,16 @@ namespace Uptime.Connections
             string variant, float time, string origin, string target, string otherTarget,
             float offset, int opportunity, string[] participants, int emitted,
             string reason, float followupAt = 0f, string actualTarget = null,
-            float opportunityDueAt = 0f)
+            float opportunityDueAt = 0f, string tableId = null, NodeInfection infection = null)
         {
             if (!IsRecording) return;
             RunEvent entry = CreateEvent(type, time);
             entry.hostileEventId = eventId;
             entry.attackEventType = kind;
+            entry.attackTableId = tableId;
+            entry.infectionKind = infection?.Payload.Kind.ToString(); entry.infectionTableId = infection?.TableId;
+            entry.infectionAppliedAtSeconds = infection?.AppliedAtSeconds ?? 0;
+            entry.sourceConnectionId = infection?.SourceConnectionId; entry.sourceOperationIndex = infection?.SourceOperationIndex ?? -1;
             entry.attackEventVariant = variant;
             entry.activityOriginNodeId = origin;
             entry.targetNodeId = target;
@@ -1531,6 +1547,8 @@ namespace Uptime.Connections
             entry.operationIndex = infection.SourceOperationIndex;
             entry.targetNodeId = infection.Target.View.NodeId;
             entry.infectionKind = infection.Payload.Kind.ToString();
+            entry.infectionTableId = infection.TableId;
+            entry.corruptorProductiveWork = infection.CorruptorProductiveWork; entry.corruptorWear = infection.CorruptorWear;
             entry.infectionLoad = infection.Payload.RequestedLoad;
             entry.infectionCadence = infection.Payload.CadenceSeconds;
             entry.infectionAppliedAtSeconds = infection.AppliedAtSeconds;
@@ -2046,6 +2064,7 @@ namespace Uptime.Connections
                 {
                     targetNodeId = infection.Target.View.NodeId,
                     kind = infection.Payload.Kind.ToString(),
+                    tableId = infection.TableId, corruptorProductiveWork = infection.CorruptorProductiveWork, corruptorWear = infection.CorruptorWear,
                     requestedLoad = infection.Payload.RequestedLoad,
                     cadenceSeconds = infection.Payload.CadenceSeconds,
                     nextSpawnAtSeconds = infection.NextSpawnAtSeconds,
@@ -2250,7 +2269,7 @@ namespace Uptime.Connections
                 blackoutWeight = trafficDirector.BlackoutWeight,
                 spawnerWeight = trafficDirector.SpawnerWeight,
                 payloadSpawnerWeight = trafficDirector.PayloadSpawnerWeight,
-                backdoorWeight = trafficDirector.BackdoorWeight,
+                backdoorWeight = trafficDirector.BackdoorWeight, corruptorWeight = trafficDirector.CorruptorWeight,
                 profiles = new ProfileConfiguration[configuredProfiles != null ? configuredProfiles.Count : 0] };
             HostileActivityDirector activities = trafficDirector.GetComponent<HostileActivityDirector>();
             if (activities != null)

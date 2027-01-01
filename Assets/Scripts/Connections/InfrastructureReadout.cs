@@ -7,7 +7,7 @@ namespace Uptime.Connections
     // Truthful summaries shared by the two authored instruments. No hidden-hostility filtering.
     public static class InfrastructureReadout
     {
-        public static string Vacuum(DatabaseState db) => db.Vacuum == null ? "VACUUM IDLE · ONE PER DB" :
+        public static string Vacuum(DatabaseState db) => db.Vacuum == null ? (db.InterruptedVacuumTable == null ? "VACUUM IDLE · ONE PER DB" : "VACUUM INTERRUPTED / " + db.InterruptedVacuumTable + "\nNO RESTORATION · SELECT TABLE TO RETRY") :
             $"VACUUM {db.Vacuum.Table.Id}  {db.Vacuum.CompletedWork:0.#}/{db.Vacuum.RequiredWork:0.#} WORK\nLOAD {db.Resources.MaintenanceAllocatedLoad:0.#}/{db.Vacuum.RequestedLoad:0.#} · CONTINUES AFTER CLOSE";
         public static bool PolicyRoute(LogicalConnectionState c, NodeView api)
         { foreach (var stop in c.Route) if (stop.Node == api) return true; return false; }

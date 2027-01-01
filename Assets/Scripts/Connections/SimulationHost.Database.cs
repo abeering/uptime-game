@@ -31,6 +31,9 @@ namespace Uptime.Connections
             var candidates = new List<string>(expected);
             if (c.IsHostile && c.Definition.DatabaseBehaviorAt(c.CurrentOperationIndex)?.UnexpectedAccess == true)
             { candidates.Clear(); foreach (string id in DatabaseSchema.TableIds) if (Array.IndexOf(expected, id) < 0) candidates.Add(id); }
+            string authored = c.IsHostile ? c.Definition.DatabaseBehaviorAt(c.CurrentOperationIndex)?.AuthoredTableId : null;
+            if (!string.IsNullOrEmpty(authored) && db.FindTable(authored) != null)
+                return new DatabaseAccess(db, db.FindTable(authored), c, simulationTimeSeconds);
             string key = c.ConnectionId + ":" + c.Definition.NaturalLoadSeed + ":" + c.CurrentOperationIndex + ":" + actual.NodeId;
             return new DatabaseAccess(db, db.FindTable(candidates[DatabaseSchema.Hash(key) % candidates.Count]), c, simulationTimeSeconds);
         }
@@ -53,7 +56,10 @@ namespace Uptime.Connections
             if (access == null || work <= 0) return;
             access.ProductiveWork += work;
             float extra = c.IsHostile ? access.Behavior?.ExtraWearPerWork ?? 0 : 0;
-            access.Table.Degrade(work * (databaseTuning.Wear(access.Kind) + extra));
+            var corruptor = CorruptorFor(access.Database.Resources.View);
+            float corruption = corruptor?.TableId == access.Table.Id ? databaseTuning.corruptorWearPerWork : 0;
+            access.Table.Degrade(work * (databaseTuning.Wear(access.Kind) + extra + corruption));
+            if (corruption > 0) { corruptor.CorruptorProductiveWork += work; corruptor.CorruptorWear += work * corruption; }
         }
         private void ApplyDatabaseCompletion(LogicalConnectionState c, float time)
         {
@@ -61,7 +67,8 @@ namespace Uptime.Connections
             if (access == null || access.CompletionApplied) return;
             access.CompletionApplied = true;
             float damage = c.IsHostile ? access.Behavior?.CompletionDamage ?? 0 : 0;
-            access.Table.Degrade(damage);
+            float before = access.Table.Efficiency; access.Table.Degrade(damage);
+            access.CompletionDamageApplied = before - access.Table.Efficiency;
             recorder?.RecordDatabase("db_operation_completed", access.Database, access, time);
         }
         private void StepVacuums(float delta)
@@ -82,8 +89,15 @@ namespace Uptime.Connections
         {
             var node = FindNodeResources(nodeId)?.View;
             if (RunEnded || DatabaseFor(node) == null) { result = "DB NOT AVAILABLE"; return false; }
+            if (scenario == "corruptor")
+            {
+                var traffic = GetComponent<ConnectionTrafficDirector>();
+                var carrierPlan = traffic.GenerateDatabaseAttackPlan(simulationTimeSeconds, node, "orders", 24, 2, true, 0, new System.Random(1701));
+                if (carrierPlan == null) { result = "NO COMPATIBLE DB CARRIER"; return false; }
+                traffic.QueueSpawnPlan(carrierPlan, "developer_corruptor"); result = "CORRUPTOR FIXTURE " + carrierPlan.ConnectionId + " / " + node.NodeId + "/orders · REAL COMPLETION REQUIRED"; return true;
+            }
             if (scenario != "wear" && scenario != "damage" && scenario != "access" && scenario != "combined" && scenario != "zero")
-            { result = "USAGE dbtest <db> wear|damage|access|combined|zero"; return false; }
+            { result = "USAGE dbtest <db> wear|damage|access|combined|zero|corruptor"; return false; }
             NodeView origin = null; foreach (var n in nodes) if (n.View.NodeId.StartsWith("EXT", StringComparison.OrdinalIgnoreCase)) { origin = n.View; break; }
             var route = FindOperationRoute(origin, node, false); if (route == null) { result = "NO DB ROUTE"; return false; }
             string id = "dbtest1"; for (int i = 1; HasEverUsedId(id); i++) id = "dbtest" + (i + 1);
@@ -99,11 +113,33 @@ namespace Uptime.Connections
             return true;
         }
 #endif
+        public NodeInfection CorruptorFor(NodeView node)
+        {
+            // Called from productive WORK: avoid a capturing predicate allocation per step.
+            foreach (var infection in infections)
+                if (infection.Target.View == node && infection.Payload.Kind == InfectionKind.Corruptor) return infection;
+            return null;
+        }
+        private void InterruptCorruptedVacuum(NodeInfection infection)
+        {
+            var db = DatabaseFor(infection.Target.View);
+            if (db?.Vacuum?.Table.Id != infection.TableId) return;
+            db.InterruptedVacuumTable = infection.TableId;
+            recorder?.RecordDatabase("db_vacuum_interrupted", db, null, simulationTimeSeconds, infection, infection.TableId);
+            db.Vacuum = null;
+        }
         public bool TryStartVacuum(NodeView node, string tableId, out string result)
         {
             var db = DatabaseFor(node); var table = db?.FindTable(tableId);
             if (RunEnded || table == null || IsNodeOffline(node)) { result = "DB MAINTENANCE UNAVAILABLE"; return false; }
+            var corruptor = CorruptorFor(node);
+            if (corruptor?.TableId == table.Id)
+            {
+                recorder?.RecordDatabase("db_vacuum_refused", db, null, simulationTimeSeconds, corruptor, table.Id);
+                result = "VACUUM BLOCKED / " + table.Id + " · CLEAN DB BEFORE RETRY"; return false;
+            }
             if (db.Vacuum != null) { result = "VACUUM ALREADY ACTIVE · CANCEL BEFORE REPLACING"; return false; }
+            db.InterruptedVacuumTable = null;
             db.Vacuum = new DatabaseVacuum(table, databaseTuning);
             recorder?.RecordDatabase("db_vacuum_started", db, null, simulationTimeSeconds);
             result = "VACUUM " + node.NodeId + "/" + table.Id + " STARTED"; return true;

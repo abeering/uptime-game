@@ -489,7 +489,7 @@ namespace Uptime.Connections
                         NodeResources target = FindNodeResources(occurrence.TargetNodeId);
                         bool applied = ApplyInfection(target,
                             occurrence.Payload, occurrence.ConnectionId,
-                            occurrence.OperationIndex);
+                            occurrence.OperationIndex, tableId: completion.State.Routing?.DatabaseAccess?.Table.Id);
                         occurrence.InfectionApplied = applied;
                         if (applied && occurrence.Payload.Kind == InfectionKind.Blackout)
                             newlyBlackout.Add(target);
@@ -765,6 +765,7 @@ namespace Uptime.Connections
                 error = "Unknown node: " + nodeId;
                 return false;
             }
+            if (kind == InfectionKind.Corruptor) { error = "Use dbtest <db> corruptor for actual table delivery."; return false; }
             if (!Enum.IsDefined(typeof(InfectionKind), kind) ||
                 (kind != InfectionKind.Blackout && kind != InfectionKind.Backdoor &&
                  (parameter <= 0f || float.IsNaN(parameter) || float.IsInfinity(parameter))) ||
@@ -1010,13 +1011,18 @@ namespace Uptime.Connections
         }
 
         private bool ApplyInfection(NodeResources target, InfectionPayload payload,
-            string sourceConnectionId, int sourceOperationIndex, bool suppressIntegrityDamage = false)
+            string sourceConnectionId, int sourceOperationIndex, bool suppressIntegrityDamage = false, string tableId = null)
         {
             if (RunEnded) return false;
             if (target == null || payload == null)
                 throw new InvalidOperationException("Infection delivery needs a target and typed payload.");
             var infection = new NodeInfection(target, payload, simulationTimeSeconds,
-                sourceConnectionId, sourceOperationIndex);
+                sourceConnectionId, sourceOperationIndex, tableId);
+            if (payload.Kind == InfectionKind.Corruptor && DatabaseFor(target.View)?.FindTable(tableId) == null)
+            {
+                recorder?.RecordInfection("infection_rejected", infection, simulationTimeSeconds, "actual_db_table_required");
+                return false;
+            }
             if (infections.Exists(existing => existing.Target == target &&
                 existing.Payload.Kind == payload.Kind))
             {
@@ -1027,7 +1033,8 @@ namespace Uptime.Connections
             infections.Add(infection);
             recorder?.RecordInfection("infection_applied", infection,
                 simulationTimeSeconds, sourceConnectionId == null ? "debug_injection" : "delivery");
-            if (!suppressIntegrityDamage)
+            if (payload.Kind == InfectionKind.Corruptor) InterruptCorruptedVacuum(infection);
+            if (!suppressIntegrityDamage && payload.Kind != InfectionKind.Corruptor)
                 integrity?.Damage(target, "infection", (sourceConnectionId ?? "debug") +
                     "/op:" + sourceOperationIndex + "/" + payload.Kind, simulationTimeSeconds, false);
             if (payload.Kind == InfectionKind.Blackout)

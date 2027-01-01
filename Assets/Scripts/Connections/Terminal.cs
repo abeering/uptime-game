@@ -476,7 +476,7 @@ namespace Uptime.Connections
                 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 case "dbtest":
                     if (tokens.Length == 3 && simulationHost.TryDatabaseScenario(tokens[1], tokens[2], out string dbResult)) AppendText(dbResult, normalColor);
-                    else AppendText("USAGE dbtest <db> wear|damage|access|combined|zero", CommandFailureColor());
+                    else AppendText("USAGE dbtest <db> wear|damage|access|combined|zero|corruptor", CommandFailureColor());
                     break;
 #endif
                 case "ssh":
@@ -602,7 +602,7 @@ namespace Uptime.Connections
                             tokens.Length == 2 || tokens.Length == 3;
                         if (!valid)
                         {
-                            AppendText("USAGE  attack formation converging|diverging|staggered [target]  /  attack backdoor|recon [target]",
+                            AppendText("USAGE  attack formation converging|diverging|staggered [target]  /  attack backdoor|recon|corruption|sabotage [target]",
                                 CommandFailureColor());
                             break;
                         }
@@ -893,14 +893,14 @@ namespace Uptime.Connections
                     AppendText("SCROLL  Ctrl/Cmd + Up/Down  Page Up/Down", mutedColor);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                     AppendText("DEV  probe reset  // clear Probe cooldown", mutedColor);
-                    AppendText("MORE  spawn <profileId> [obj:delivery|loader] [inf:phantom-load|blackout|spawner|backdoor] [infp:load=N|cadence=N]", mutedColor);
+                    AppendText("MORE  spawn <profileId> [obj:delivery|loader] [inf:phantom-load|blackout|spawner|backdoor|corruptor] [infp:load=N|cadence=N]", mutedColor);
                     AppendText("DEV  spawn basic-threat idhop  // manual hostile ID hopping", mutedColor);
                     AppendText("DEV  spawn basic-threat idreact  // reactive false identity", mutedColor);
                     AppendText("DEV  notifytest im|system|burst [delay=1..30]  // authored samples", mutedColor);
                     AppendText("DEV  calltest [delay=1..30]  // sample call; not a network event", mutedColor);
                     AppendText("DEV  portscan <nodeId> | recon <nodeId>", mutedColor);
                     AppendText("DEV  attack formation converging|diverging|staggered [target]", mutedColor);
-                    AppendText("DEV  attack backdoor|recon [target]", mutedColor);
+                    AppendText("DEV  attack backdoor|recon|corruption|sabotage [target]", mutedColor);
                     AppendText("DEV  duel <nodeId> [warningSeconds] [infection|breach|worm|burst|pool:...]", mutedColor);
                     AppendText("DEV  spawn duel-auth  // completion schedules AUTH Duel", mutedColor);
                     AppendText("DEV  payload <targetNodeId> [steady|variable]", mutedColor);
@@ -942,7 +942,7 @@ namespace Uptime.Connections
             out bool idReactive, out bool idMasked, out string error)
         {
             const string usage = "USAGE  spawn <profileId> [obj:delivery|loader] " +
-                "[inf:phantom-load|blackout|spawner|backdoor] [infp:load=N|cadence=N] " +
+                "[inf:phantom-load|blackout|spawner|backdoor|corruptor] [infp:load=N|cadence=N] " +
                 "[sig:destination-mismatch] [idhop|idreact|idmask]";
             profileId = null;
             overrides = null;
@@ -1112,6 +1112,8 @@ namespace Uptime.Connections
             { kind = InfectionKind.Spawner; return true; }
             if (text.Equals("payload-spawner", System.StringComparison.OrdinalIgnoreCase))
             { kind = InfectionKind.PayloadSpawner; return true; }
+            if (text.Equals("corruptor", System.StringComparison.OrdinalIgnoreCase))
+            { kind = InfectionKind.Corruptor; return true; }
             if (text.Equals("backdoor", System.StringComparison.OrdinalIgnoreCase))
             { kind = InfectionKind.Backdoor; return true; }
             return false;

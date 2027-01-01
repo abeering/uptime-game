@@ -1,5 +1,7 @@
 # Connections documentation
 
+- [CORRUPTOR & DB attack events V1](connections-corruptor-db-attack-events-v1.md) — agreed design; [implementation, tuning and developer scenarios](connections-corruptor-db-attack-events-v1-implementation.md).
+
 - [Topology Snapshot V0 review](../Review/ConnectionsTopologySnapshotV0/README.md) —
   standalone playable lab export experiment, fixture map and validation record.
 
@@ -70,7 +72,6 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 - [AUTH, users & capability disruption V1](connections-auth-disrupted-v1.md) — agreed user-based investigation and account revocation, compact two-section SSH and monitoring summaries; DISRUPTED capability-outage direction with a proposed AUTH-first experiment. Not implemented.
 
-- [CORRUPTOR & DB attack events V1](connections-corruptor-db-attack-events-v1.md) — agreed next DB experiment: table-specific persistent corruption, CLEAN before VACUUM, and two coordinated attack recipes exploiting damage and maintenance. Not implemented.
 
 - [Tabbed monitoring workspace, SSH & infrastructure V1 direction](connections-tabbed-monitoring-infrastructure-ssh-v1.md) — agreed combined V1 direction: spatially continuous monitoring views, contextual Tab, searchable API/CACHE PURPOSE selectors, DB table wear/zero-efficiency behavior, VACUUM and DB-specific hostile access/damage. Design and playtest target, not implemented mechanics. Supersedes answered DB questions in the earlier node-interaction proposal.
 
