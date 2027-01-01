@@ -68,6 +68,10 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Working designs, not implemented contracts
 
+- [JOBS & scheduled TASKS V1](connections-jobs-v1.md) — agreed scheduler/queue direction, autonomous and connection-driven task creation, internal execution connections, play/pause and reorder/cancel controls, deadlines, identity and the three monitoring surfaces. Specific workload and hostile content remain open; not implemented.
+
+- [AUTH, users & capability disruption V1](connections-auth-disrupted-v1.md) — agreed user-based investigation and account revocation, compact two-section SSH and monitoring summaries; DISRUPTED capability-outage direction with a proposed AUTH-first experiment. Not implemented.
+
 
 - [Tabbed monitoring workspace, SSH & infrastructure V1 direction](connections-tabbed-monitoring-infrastructure-ssh-v1.md) — agreed combined V1 direction: spatially continuous monitoring views, contextual Tab, searchable API/CACHE PURPOSE selectors, DB table wear/zero-efficiency behavior, VACUUM and DB-specific hostile access/damage. Design and playtest target, not implemented mechanics. Supersedes answered DB questions in the earlier node-interaction proposal.
 
