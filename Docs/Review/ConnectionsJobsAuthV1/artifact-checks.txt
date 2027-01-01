@@ -1,0 +1,8 @@
+PASS 100 mechanical checks; 10 focused regression suites; 189 exact layout fingerprints
+PASS 344 native keyboard/frame checks and 494 consecutive progression checks
+PASS 26 native PNG dimensions at both supported resolutions
+PASS 28 rendered workload/environment receipts; all focused native development players
+PASS 14 exact outcome comparisons; equivalent ordinary main/feature settings
+PASS all full stress captures coalesce to maximum one Layout pass/frame
+PASS checksums for 209 retained performance artifacts
+LIMIT two extra historical resource/geometry fixtures fail identically on main; see separate receipts

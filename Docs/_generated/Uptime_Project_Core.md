@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:7e5556877d98d5c43a9063e7fe50ecd1e9bf4b0489e6398a01415410ba47cf2c`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:7fa08fc224c1983dbe74e475b6368cb9a7c4cadd07980a8a87cf64a20dfe55ce`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -416,6 +416,23 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**JOBS, AUTH and DISRUPTED V1 — implementation from merged #187/#188 (`b19cd55`):**
+JOBS owns per-instance ordered task queues with two configurable execution slots,
+absolute creation deadlines, progress-preserving suspension and ordinary internal
+reconnection. Existing business demand can become autonomous tasks, direct
+inventory scheduling or selected WRITE → internal scheduler → task chains.
+Original obligations retain CREDIT/IMPORTANT/failure ownership once across phases;
+clean JOBS does not invent hostile tasks. AUTH adds stable connection users and a
+shared account registry, linked SSH investigation/control, optional USER in INSPECT,
+and membership revocation/refusal. Timed DISRUPTED leaves AUTH processing online
+but temporarily removes its specialized capability; stored policies resume after
+fail-open recovery. Missing and duplicate infrastructure are supported. Existing
+topology, company/hacker cadence, CREDIT targets, API/CACHE/DB/CORRUPTOR and Packet
+remain. [Implementation/content/tuning decisions](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-jobs-auth-v1-implementation.md)
+and [validation, performance and manual review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsJobsAuthV1/README.md)
+distinguish measured behavior from pending human playtesting and final balance.
+
 
 **CORRUPTOR & DB attack events V1 — implementation branch from merged #185 (`fd5eb4a`):**
 Persistent covert CORRUPTOR belongs to one actual table per DB, adds productive-WORK

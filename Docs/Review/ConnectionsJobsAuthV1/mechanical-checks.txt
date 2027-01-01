@@ -1,0 +1,100 @@
+PASS auto creates exactly one real internal execution connection
+PASS auto causal source retained
+PASS auto task owner retained
+PASS auto task deadline starts at creation expected 90, observed 90
+PASS auto outgoing task has no duplicate local LOAD expected 0, observed 0
+PASS auto scheduler/relay completion does not duplicate CREDIT
+PASS auto execution completes obligation
+PASS auto exact single original business value expected 12, observed 12
+PASS auto exact-once successful accounting
+PASS direct creates exactly one real internal execution connection
+PASS direct causal source retained
+PASS direct task owner retained
+PASS direct task deadline starts at creation expected 91.999999, observed 92
+PASS direct outgoing task has no duplicate local LOAD expected 0, observed 0
+PASS direct scheduler/relay completion does not duplicate CREDIT
+PASS direct execution completes obligation
+PASS direct exact single original business value expected 12, observed 12
+PASS direct exact-once successful accounting
+PASS indirect creates exactly one real internal execution connection
+PASS indirect causal source retained
+PASS indirect task owner retained
+PASS indirect task deadline starts at creation expected 93.999997, observed 94
+PASS indirect outgoing task has no duplicate local LOAD expected 0, observed 0
+PASS indirect scheduler/relay completion does not duplicate CREDIT
+PASS indirect execution completes obligation
+PASS indirect exact single original business value expected 12, observed 12
+PASS indirect exact-once successful accounting
+PASS direct scheduling source can be intercepted
+PASS direct interrupted source creates no task and one failure
+PASS indirect scheduling source can be intercepted
+PASS indirect interrupted source creates no task and one failure
+PASS internal scheduler can be killed
+PASS killed relay is one failure without phantom task or credit
+PASS hostile task has completed hostile scheduler provenance
+PASS causal hostile execution delivers through ordinary infection lifecycle
+PASS hostile chain has no legitimate business receipts
+PASS two slots admit first two and retain a never-dispatched waiting task
+PASS cross-boundary reorder suspends only leaving member and admits new member
+PASS reorder within active set preserves established member
+PASS pause preserves performed WORK expected 1.999995, observed 1.999995
+PASS pause releases LOAD expected 0, observed 0
+PASS suspension is not a terminal business outcome and deadline stays absolute
+PASS resume preserves task, connection, user and productive WORK
+PASS execution uses task's original absolute service deadline expected 150, observed 150
+PASS resume requires full ordinary re-establishment from JOBS origin
+PASS reconnection performs no processing WORK expected 2.199991, observed 2.199991
+PASS queue X cancels suspended execution permanently
+PASS suspended cancellation resolves business exactly once
+PASS never-dispatched paused task expires once from creation deadline
+PASS resume respects ordinary changed CACHE destination and discards only current WORK
+PASS CACHE change does not reset task deadline
+PASS ordinary kill cancels task execution
+PASS kill is permanent exact-once task failure with no retry
+PASS task failure receipt retains actual execution WORK expected 1.999995, observed 1.999995
+PASS queue cancellation before ID assignment
+PASS waiting cancellation enters existing failure/lost accounting once
+PASS running task deadline is authoritative without a restarted service budget
+PASS shift reset clears task state without manufacturing failures
+PASS same stable account supports legitimate and hostile activity
+PASS AUTH counts active accounts across network without mandatory AUTH routing
+PASS network-wide aggregate allocated LOAD expected 4, observed 4
+PASS usable AUTH exposes USER in INSPECT
+PASS Inspector AUTH-only lookup comparison hides INSPECT field
+PASS individual AUTH kill uses ordinary visible identity without collateral account kill
+PASS account disable revokes existing membership and legitimate collateral matters
+PASS future disabled account attempt refuses once without reroll
+PASS PUBLIC cannot be disabled
+PASS DISRUPTED removes capability while node remains online
+PASS fail-open admits real activity without erasing disabled policy
+PASS disrupted AUTH continues ordinary processing LOAD
+PASS expiry restores stored enforcement and revokes surviving disabled-account activity
+PASS re-enable allows new attempts without resurrecting old connections
+PASS kill before hostile AUTH completion prevents disruption
+PASS real eligible hostile completion installs timed disruption
+PASS AUTH revocation resolves executing task once
+PASS disabled worker dispatch refuses and resolves queued obligation once
+PASS task/account recorder lineage and snapshots are additive and exact
+PASS duplicate JOBS owns independent queues
+PASS pause affects only one JOBS owner
+PASS one usable duplicate AUTH retains shared authority
+PASS duplicate AUTH shares one account registry
+PASS no-JOBS canonical network retains ordinary workload
+PASS no-JOBS developer request is bounded unavailable
+PASS no-AUTH network is fail-open with hidden USER, not anonymous reassignment
+PASS restored AUTH enforces retained account policy
+PASS clean JOBS rejects source-free hostile task
+PASS same completed scheduler cannot create duplicate obligations
+PASS waiting IMPORTANT task uses existing weighted failure cost once
+PASS task and ordinary oversubscription share authoritative target capacity expected 10, observed 10
+PASS task WORK derives from the same allocated LOAD rate expected 0.166667, observed 0.166667
+PASS suspension releases allocation to foreground traffic expected 10, observed 10
+PASS handoff keeps one business obligation across pending relay boundary expected 12, observed 12
+PASS task transfer retains original eligible business value once expected 12, observed 12
+PASS suspended hopping execution cannot stall fixed-step boundaries expected 3.05, observed 3.049999
+PASS suspended hopping execution preserves WORK expected 0.099999, observed 0.099999
+PASS hopping execution resumes ordinary processing
+PASS AUTH individual kill preserves Masked addressing protection
+PASS AUTH individual kill preserves ReactiveMisdirection addressing protection
+PASS failed AUTH alias kill triggers existing misdirection reaction
+PASS hostile identities share ordinary users with a bounded unexpected-user subset
