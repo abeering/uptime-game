@@ -1,8 +1,8 @@
 # Connections — Attack Surfaces, Counterplay & Behavioral Anomalies (Brainstorm)
 
-> **Status:** Open-ended idea catalogue from the November 13–18, 2026 design conversation. **Speculative, not an approved backlog, implementation contract, feature list, tuning decision, or Codex handoff.** Do not change gameplay because an idea is recorded here. Connections is the active experiment; Packet remains a separate, retained prototype.
+> **Status:** Open-ended idea catalogue from the November 13–18, 2026 design conversation, with a January 1, 2027 infrastructure-generation addendum. **Speculative, not an approved backlog, implementation contract, feature list, tuning decision, or Codex handoff.** Do not change gameplay because an idea is recorded here. Connections is the active experiment; Packet remains a separate, retained prototype.
 >
-> **Scope:** What appears in the network view, how it behaves, how the player recognizes it, and what the player might do about it. **Not a catalogue of consequences/effects.** For implemented behavior, defer to [Current State](Current_State.md), focused contracts, runtime code, and serialized Unity scenes.
+> **Scope:** What appears in the network view, how it behaves, how the player recognizes it, and what the player might do about it. The original sections are **not a catalogue of consequences/effects**; the January addendum explores mechanical combinations with the newer infrastructure capabilities, without approving any effects. For implemented behavior, defer to [Current State](Current_State.md), focused contracts, runtime code, and serialized Unity scenes.
 
 ## Reconciliation with the December 1, 2026 baseline
 
@@ -218,3 +218,113 @@ Do **not** generalize this into a universal entity-modifier graph yet. Compatibi
 8. **Distinctness:** In human play, would this feel like a new problem or merely “another Payload/Worm/Spawner” with different art?
 
 **Disposition:** Preserve all fourteen surface candidates, the starting Tunnel idea, the counterplay patterns, and all nine keyword candidates as an open pool. No rankings, acceptance criteria, implementation sequence, new runtime abstractions, art contract, or gameplay behavior are authorized by this note.
+
+## F. January 1, 2027 — Infrastructure interactions and hostile generation
+
+**Exploratory mechanical ideas only, not a new implementation phase.** This follows merged [Infrastructure monitoring, SSH & DB V1](connections-infrastructure-ssh-db-v1.md) and [CORRUPTOR & DB attack events](connections-corruptor-db-attack-events-v1-implementation.md), and the agreed but not yet implemented [JOBS](connections-jobs-v1.md) and [AUTH / DISRUPTED](connections-auth-disrupted-v1.md) designs. The combined JOBS + AUTH implementation has its own scope. Nothing in this addendum expands that scope or constitutes approved variants, keywords, attack recipes, weights, commands, or content.
+
+The older Scheduled Jobs, Queue Poisoning and Access Leases surface ideas above remain useful inspiration. Parts now have concrete candidate substrates: tasks attached to a JOBS queue and user identity/account-level enforcement through AUTH. That does not approve the earlier proposed universal job/entity system, credential simulation, generalized permission leases, or other surface ideas.
+
+### F1. Expanded mechanical vocabulary
+
+The important new dimensions are not fiction or additional species of threat:
+
+- DB table choice and efficiency, continuous productive-WORK wear, completion damage, and persistent CORRUPTOR obstruction of maintenance.
+- JOBS task creation, source-to-scheduler-to-execution provenance, queue order, slot occupancy, suspension and deadlines.
+- AUTH user identity, expected user/PURPOSE/destination relationships, simultaneous legitimate and hostile activity under an account, and enforcement state.
+- Specialized infrastructure capability availability: DISRUPTED can affect what a node lets the player do without taking ordinary network processing offline.
+
+These can be composed with existing PURPOSE, operation kind, origin, destination, actual route, LOAD/WORK signatures, identity deception, infections, timed Conditions and coordinated attack selection. Keep observation, effect, and selection distinct: an unexpected association is a clue, not itself necessarily a damaging behavior; an attack recipe is a way to compose independently understood behaviors, not a new entity genus.
+
+### F2. Additional observable anomalies
+
+| Candidate anomaly | Mechanical deviation |
+| --- | --- |
+| Unexpected user | A valid PURPOSE is attributed to an atypical named account or PUBLIC. |
+| Unexpected user destination | An account accesses infrastructure outside its normal pattern. PUBLIC directly scheduling at JOBS is one possible example, not a universally impossible operation. |
+| Unexpected origin | An otherwise ordinary PURPOSE starts internally rather than at ingress, or at an unusual internal producer. Legitimate scheduling and JOBS execution already motivate internal origins; internal alone is not proof of hostility. |
+| Unexpected task PURPOSE | A scheduler-owned execution connection performs work that is not normally delegated to background tasks. |
+| Unexpected table | Existing DB access variation: an actual table outside the expected set for that PURPOSE/operation. It may combine with unusual identity or origin; it is not a new DB rule. |
+| Account activity burst | A normally low-concurrency user owns several simultaneous connections. This may simply be legitimate activity, or an authored hostile grouping. |
+
+For example, a connection might have the expected PURPOSE, destination and operation kind but the wrong user; another may have the correct user and PURPOSE but be doing surprising asynchronous work or accessing an unexpected table. These are independently composable deviations, not a requirement that every hostile connection accumulate several clues. Valid but rare legitimate combinations remain possible.
+
+Avoid turning PURPOSE-to-user mappings into a perfect classification table. PUBLIC is a category of unmanaged activity, not a globally revocable account nor a reliable threat label. Honor the agreed AUTH information boundary: absent or disrupted AUTH must not leave a generated threat with only an unavailable identity clue as its means of investigation. Existing visible identity/alias rules still apply.
+
+### F3. Candidate hostile behaviors and consequences
+
+Labels here are mnemonic working names, not a requirement to print them on a connection, introduce commands for them, or implement a new keyword framework.
+
+| Candidate | Mechanical idea |
+| --- | --- |
+| **DELEGATING** | A successful eligible hostile operation at another node creates a single real internal scheduling connection headed to JOBS. The carrier and scheduling connection are independently interruptible stages. |
+| **SCHEDULING** | Successful completion of a hostile scheduling operation at JOBS creates a malicious task in its actual queue. Its execution follows normal task admissions, traversal and outcomes; it may wait or be canceled. |
+| **FANOUT** | A scheduling completion could create several bounded tasks instead of one. This is an explicit future variation beyond the agreed V1 one-task scheduling effect; not default job generation. |
+| **PROMOTING** | A successful hostile operation at JOBS moves a specific existing malicious task forward in that queue. It competes for the same active slots and ordinary suspend/resume transitions rather than secretly adding a slot or resetting a deadline. The player and hacker manipulate the same underlying order. |
+| **LOCKOUT** | A successful hostile operation at AUTH disables an enabled legitimate account under the account enforcement semantics (possible collateral disconnections and denied future activity). Scope, duration, recovery and resistance are unresolved; a clean, usable AUTH may allow the player to reverse the change. |
+| **INTERFERING** | Delivers DISRUPTED to undermine a specialized capability while the node remains able to process ordinary traffic. The AUTH-first design has its own proposed initial effect; additional capability mappings and delivery variants remain open. |
+| **RECURRING** | A persistent infection on JOBS creates malicious tasks over time. Different from an ordinary infection Spawner directly creating independent connections: the children are queued tasks subject to scheduler controls. Cleaning prevents further creation; already created tasks are separate obligations that may still require cancellation or interception. Not a new infection available by default in V1. |
+| **CORRUPTOR delivery through a task** | A task-owned ordinary execution connection could be a carrier for existing table-specific CORRUPTOR, or another existing DB damage behavior. No new remote application or special immunity. Actual successful operation/table commitment still matters, including normal CACHE interception/redirect compatibility. |
+
+A clean JOBS must not generate malicious autonomous tasks without causal provenance. Do not recursively turn every task WRITE into another scheduling call. Preserve the distinct lifecycles of carrier, scheduler, queued task, execution and any installed infection. Existing TASK suspension/cancellation, account revocation and ordinary connection terminal outcomes should not be conflated.
+
+### F4. Generation-level groupings
+
+Not every new situation needs a behavior flag or an additional hostile entity. Candidate generation parameters and bounded groupings:
+
+- **Shared account:** several hostile connections use an account also used by legitimate connections. Individual kill preserves unrelated legitimate work; account-wide revocation removes many hostile attempts but may sacrifice good traffic and deny future legitimate access.
+- **Account rotation:** successive hostile connections use different existing accounts. This changes account choice across newly generated connections, not the identity of an individual live connection. It is distinct from existing ID hopping; there is no need for a new username-hopping modifier.
+- **Queue saturation:** several hostile schedulers create tasks that occupy limited JOBS execution slots for an extended time, putting legitimate task deadlines at risk. Consumption of time, slots and ordinary destination capacity can be the entire objective, without delivering a further infection. The player can reorder, suspend or cancel as appropriate.
+- **Distributed corruption:** several otherwise ordinary-looking operations contribute extra WORK-driven wear or completion damage to the same actual DB table. Participants can include ordinary external connections and internal JOBS execution. Pressure accumulates across real accesses rather than one obviously destructive carrier.
+
+These are possible generation ingredients: account membership, internal origin, destination/table compatibility, task duration, queue slot pressure and timing. Groups can be preplanned or depend on an earlier real hostile consequence through existing coordinated-event semantics. No proposal here adds a player-reactive account-switching director, a new hostile clock, guaranteed damage, hidden queue mutation or compensation for a badly planned legitimate workload.
+
+### F5. Candidate coordinated attack patterns
+
+These are illustrative causal sequences, not approved attack recipes or forced player scripts.
+
+**Delegated infection**
+
+```text
+Hostile WRITE succeeds at API
+  -> internal scheduling connection succeeds at JOBS
+  -> hostile task is queued
+  -> task-owned connection executes at DB
+  -> successful real delivery installs infection
+```
+
+The player may stop the initial carrier, the scheduling connection, the pending task, or the execution connection before harmful completion. The forwarding/scheduling chain should have real provenance; a failed required stage cannot create the next stage anyway. The final infection uses its existing removal rules. Equivalent targets other than DB could eventually be explored.
+
+**Authentication sabotage**
+
+```text
+Hostile traffic shares a named account
+  -> independent hostile action successfully disrupts AUTH
+  -> follow-up traffic arrives using the same account
+```
+
+If account revocation was protecting the network, the agreed provisional fail-open AUTH interruption may temporarily undermine that protection. Restoration reinstates existing policies under the AUTH design. A bounded follow-up can be selected around actual disruption being present without requiring the player to have previously disabled that account, forcing the opening effect to succeed, or bypassing real route/eligibility constraints.
+
+**Maintenance pressure**
+
+```text
+Actual DB CORRUPTOR or table damage
+  + legitimate and/or hostile JOBS execution pressure
+  -> contention, wear and approaching task deadlines
+```
+
+Possible response: pause some background execution, use ordinary CLEAN to remove the persistent cause of damage, VACUUM the affected table to repair it, then resume work before the task deadlines expire. Pausing alone does not remove infection, and cleaning alone does not repair accumulated damage. This is one possible sequence, not a mandatory linear solution or a guarantee that every incident admits all steps. The real task deadlines and ordinary LOAD/WORK progression make timing consequential.
+
+### F6. DISRUPTED as a reusable consequence
+
+The broader idea is selecting a specialized capability to undermine, then applying pressure that exploits its absence. Examples:
+
+- Disrupt API before a high-concurrency traffic surge.
+- Disrupt CACHE before a READ-heavy company operation.
+- Disrupt AUTH before a group of account-related attempts.
+- Disrupt DB maintenance after actual table damage.
+- Disrupt JOBS controls while undesirable or time-sensitive work occupies its queue.
+
+Only the AUTH-first experiment has a proposed initial disruption scope in the working designs. The other capability effects (including ongoing CACHE redirection and JOBS execution policy during interruption) are explicitly unsettled. Do not treat these examples as authorization to implement generalized capability outages, change existing CORRUPTOR semantics, alter company schedules or make every threat a timed two-step event. Ordinary node processing should remain distinguishable from loss of the specialized administrative/optimization function.
+
+**Disposition of this addendum:** preserve these anomalies, mechanic-level effects and generation compositions for future brainstorming after human playtesting the JOBS + AUTH foundation. They are not an implementation checklist, priority order, catalogue of required new PURPOSEs, or extension of the active Codex handoff.
