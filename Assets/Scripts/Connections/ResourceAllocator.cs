@@ -29,7 +29,8 @@ namespace Uptime.Connections
             Func<LogicalConnectionState, bool> mayStartTransition = null,
             Func<NodeView, float> defensiveDemand = null,
             float stepEndTimeSeconds = 0f,
-            Action<EmittedConnectionLog> onLogEmitted = null, Action afterDemandPublished = null)
+            Action<EmittedConnectionLog> onLogEmitted = null, Action afterDemandPublished = null,
+            Action<LogicalConnectionState, float> onProductiveWork = null, Action<LogicalConnectionState> onOperationCompleted = null)
         {
             if (deltaSeconds <= 0f)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
@@ -51,6 +52,7 @@ namespace Uptime.Connections
                 Publish(nodes, ordered);
                 afterDemandPublished();
             }
+            foreach (var c in ordered) { c.SegmentWorkRate = c.ActualWorkRate; c.SegmentDesiredLoad = c.DesiredLoad; }
             foreach (LogicalConnectionState connection in ordered)
             {
                 if (!connection.IsDemanding) continue;
@@ -58,7 +60,8 @@ namespace Uptime.Connections
                 // A reduced requirement cannot erase WORK already accomplished.
                 connection.CompletedWork = Mathf.Max(connection.CompletedWork,
                     Mathf.Min(connection.CurrentTotalWork,
-                        connection.CompletedWork + connection.ActualWorkRate * deltaSeconds));
+                        connection.CompletedWork + connection.SegmentWorkRate * deltaSeconds));
+                onProductiveWork?.Invoke(connection, connection.CompletedWork - previousWork);
                 // Match the existing completion tolerance, but never pass the effective
                 // requirement when it is lower than an authored base-WORK milestone.
                 float logWork = connection.RemainingWork <= Epsilon ?
@@ -70,7 +73,8 @@ namespace Uptime.Connections
                     continue;
 
                 completed.Add(new OperationCompletion(connection, connection.CurrentOperationIndex,
-                    connection.CompletedWork, connection.CurrentTotalWork, connection.DesiredLoad));
+                    connection.CompletedWork, connection.CurrentTotalWork, connection.SegmentDesiredLoad));
+                onOperationCompleted?.Invoke(connection);
                 connection.FinishOperation();
             }
 
@@ -130,18 +134,22 @@ namespace Uptime.Connections
                 foreach (var c in ordered)
                     if (c.IsDemanding && c.TargetNode == target.View)
                     { pending.Add(c); weighted |= c.AllocationWeight != 1f; }
+                float maintenance = target.MaintenanceRequestedLoad;
+                target.SetMaintenanceUsage(maintenance, 0);
                 if (!weighted)
                 {
                     // Preserve the original arithmetic exactly for an empty policy.
-                    float demand = connectionDemand[target];
+                    float demand = connectionDemand[target] + maintenance;
                     float fraction = demand > 0f ? Mathf.Min(1f, available / demand) : 0f;
                     foreach (var c in pending) c.AllocatedLoad = c.DesiredLoad * fraction;
+                    target.SetMaintenanceUsage(maintenance, maintenance * fraction);
                     continue;
                 }
                 double remaining = available;
-                while (pending.Count > 0 && remaining > 0)
+                bool maintenancePending = maintenance > 0;
+                while ((pending.Count > 0 || maintenancePending) && remaining > 0)
                 {
-                    double total = 0;
+                    double total = maintenancePending ? maintenance : 0;
                     foreach (var c in pending) total += (double)c.DesiredLoad * c.AllocationWeight;
                     if (total <= 0) break;
                     double budget = remaining; bool capped = false;
@@ -152,9 +160,12 @@ namespace Uptime.Connections
                         c.AllocatedLoad = c.DesiredLoad; remaining -= c.DesiredLoad;
                         pending.RemoveAt(i); capped = true;
                     }
+                    if (maintenancePending && budget * maintenance / total >= maintenance)
+                    { target.SetMaintenanceUsage(maintenance, maintenance); remaining -= maintenance; maintenancePending = false; capped = true; }
                     if (capped) continue; // Redistribute unused weighted shares among uncapped requests.
                     foreach (var c in pending)
                         c.AllocatedLoad = (float)Math.Min(c.DesiredLoad, remaining * c.DesiredLoad * c.AllocationWeight / total);
+                    if (maintenancePending) target.SetMaintenanceUsage(maintenance, (float)Math.Min(maintenance, remaining * maintenance / total));
                     break;
                 }
             }
@@ -169,9 +180,13 @@ namespace Uptime.Connections
                 nodeByView.Add(node.View, node);
             }
             foreach (LogicalConnectionState connection in ordered)
+            {
+                // A table can reach zero during this segment. Release that allocation
+                // when publishing, like a completion; peers redistribute next boundary.
+                if (connection.TableEfficiency == 0) connection.AllocatedLoad = 0;
                 if (connection.IsDemanding)
-                    nodeByView[connection.TargetNode].AddUsage(connection.DesiredLoad,
-                        connection.AllocatedLoad);
+                    nodeByView[connection.TargetNode].AddUsage(connection.DesiredLoad, connection.AllocatedLoad);
+            }
             foreach (NodeResources node in nodes)
                 if (node.AllocatedLoad > node.LoadCapacity + Epsilon)
                     throw new InvalidOperationException($"Node {node.View.NodeId} exceeded LOAD capacity.");

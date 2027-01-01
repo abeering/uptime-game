@@ -12,6 +12,7 @@ namespace Uptime.Connections
             string reason, float time, string selectedCachePurpose)
         { OperationIndex = operationIndex; IntendedDestination = intended; Target = target; Route = route;
             Links = links; Cached = cached; WorkMultiplier = work; LoadMultiplier = load; Reason = reason; CommittedAtSeconds = time; SelectedCachePurpose = selectedCachePurpose; }
+        public DatabaseAccess DatabaseAccess { get; internal set; }
         public int OperationIndex { get; }
         public NodeView IntendedDestination { get; }
         public NodeResources Target { get; }
@@ -61,8 +62,11 @@ namespace Uptime.Connections
             get
             {
                 var result = new List<ConnectionTrafficProfile>();
-                foreach (var profile in ApiPurposeChoices)
-                    if (Array.Exists(profile.operations, op => op.operation == OperationKind.Read)) result.Add(profile);
+                var traffic = GetComponent<ConnectionTrafficDirector>();
+                if (traffic != null && cacheConfigurationNode != null) foreach (var profile in traffic.Profiles)
+                    if (profile != null && profile.purposeTemplate && traffic.IsPurposeAvailable(profile.id) &&
+                        Array.Exists(profile.operations, op => op.operation == OperationKind.Read)) result.Add(profile);
+                result.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
                 return result;
             }
         }
@@ -120,7 +124,7 @@ namespace Uptime.Connections
             }
             return new OperationRouteResolution(index, intended, FindNodeResources(actual.NodeId), route,
                 RouteLinksFor(route), cached, cached ? cachedWorkMultiplier : 1, cached ? cachedLoadMultiplier : 1,
-                reason, simulationTimeSeconds, cachePurposeId);
+                reason, simulationTimeSeconds, cachePurposeId) { DatabaseAccess = ResolveDatabaseAccess(state, actual) };
         }
         private void CommitOperationRoute(LogicalConnectionState state, bool record = true)
         {

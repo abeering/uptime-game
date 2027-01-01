@@ -33,6 +33,9 @@ namespace Uptime.Connections
             if (state.Overloaded) rows.Add(new NodeKnownStatus("OVERLOADED", state.OverloadRemainingSeconds, Danger));
             if (state.IntrusionPending) rows.Add(new NodeKnownStatus("INTRUSION", state.IntrusionRemainingSeconds, Danger));
             if (state.CleanLocked) rows.Add(new NodeKnownStatus("CLEAN LOCKED", state.CleanLockRemainingSeconds, Danger));
+            if (state.DatabaseStopped) rows.Add(new NodeKnownStatus("TABLE 0%", null, Danger));
+            else if (state.DatabaseMaintenanceNeeded) rows.Add(new NodeKnownStatus("MAINTENANCE", null, Awareness));
+            if (state.VacuumActive) rows.Add(new NodeKnownStatus("VACUUM", null, Benefit));
             if (state.KnownInfected) rows.Add(new NodeKnownStatus("INFECTED", null, Danger));
             if (state.ScanJammed) rows.Add(new NodeKnownStatus("SCAN JAMMED", state.ScanJamRemainingSeconds, Danger));
             if (state.Backdoor) rows.Add(new NodeKnownStatus("BACKDOOR", state.BackdoorRemainingSeconds, Danger));

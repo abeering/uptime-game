@@ -5,6 +5,9 @@ namespace Uptime.Connections
     // Player-visible diagnostic knowledge, independent of the host's infection list.
     public sealed class NodeStatusState
     {
+        public bool DatabaseStopped { get; set; }
+        public bool DatabaseMaintenanceNeeded { get; set; }
+        public bool VacuumActive { get; set; }
         public bool Overloaded { get; set; }
         public float OverloadRemainingSeconds { get; set; }
         private float cleanUntil = -1f;

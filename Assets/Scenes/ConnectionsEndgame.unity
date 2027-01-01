@@ -1178,7 +1178,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: LOAD - 0 / 10
+  m_text: LOAD - 0 / 9
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f69c0d3dbe476c84ba6caa7c0cfd1bb3, type: 2}
   m_sharedMaterial: {fileID: -8438774539887213103, guid: f69c0d3dbe476c84ba6caa7c0cfd1bb3, type: 2}
@@ -3240,6 +3240,10 @@ PrefabInstance:
       propertyPath: duelOverlay
       value: 
       objectReference: {fileID: 2095408052}
+    - target: {fileID: 6757732746507544225, guid: 3fccb6db24c5c4b5e9cfeaf902b4909d, type: 3}
+      propertyPath: cleanOverlay
+      value: 
+      objectReference: {fileID: 897310627}
     - target: {fileID: 6757732746507544225, guid: 3fccb6db24c5c4b5e9cfeaf902b4909d, type: 3}
       propertyPath: escapeCoordinator
       value: 
@@ -10699,7 +10703,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 150813670456625012, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
       propertyPath: m_text
-      value: NETWORK / PHYSICAL TOPOLOGY
+      value: '[NETWORK]    INFRASTRUCTURE    TAB / SWITCH VIEW'
+      objectReference: {fileID: 0}
+    - target: {fileID: 150813670456625012, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+      propertyPath: m_fontSize
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 150813670456625012, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 3866129639673183728, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
       propertyPath: m_Name
@@ -10785,6 +10797,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5680808650991169522, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+      propertyPath: m_Pivot.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5680808650991169522, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5680808650991169522, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -40
+      objectReference: {fileID: 0}
+    - target: {fileID: 5680808650991169522, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 5680808650991169522, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5680808650991169522, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10795,6 +10831,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4653087484597045917, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
   m_PrefabInstance: {fileID: 561769456}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &561769458 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 150813670456625012, guid: fabe3594c0b362043b4ca2ee9ef966f6, type: 3}
+  m_PrefabInstance: {fileID: 561769456}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &567267266
 GameObject:
   m_ObjectHideFlags: 0
@@ -14405,6 +14452,7 @@ GameObject:
   - component: {fileID: 772389560}
   - component: {fileID: 772389562}
   - component: {fileID: 772389561}
+  - component: {fileID: 772389563}
   m_Layer: 0
   m_Name: PhysicalTopology
   m_TagString: Untagged
@@ -14476,6 +14524,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 772389559}
   m_CullTransparentMesh: 1
+--- !u!225 &772389563
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 772389559}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &774485674
 GameObject:
   m_ObjectHideFlags: 0
@@ -15722,6 +15782,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 846198289}
   m_CullTransparentMesh: 1
+--- !u!1 &846867486
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 846867487}
+  - component: {fileID: 846867488}
+  m_Layer: 0
+  m_Name: Infrastructure instruments
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &846867487
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 846867486}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 955173304}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 2, y: -12}
+  m_SizeDelta: {x: -52, y: -72}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &846867488
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 846867486}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &847238382
 GameObject:
   m_ObjectHideFlags: 0
@@ -18215,6 +18323,7 @@ GameObject:
   - component: {fileID: 955173306}
   - component: {fileID: 955173305}
   - component: {fileID: 955173307}
+  - component: {fileID: 955173308}
   m_Layer: 0
   m_Name: NetworkPanel
   m_TagString: Untagged
@@ -18236,6 +18345,7 @@ RectTransform:
   m_Children:
   - {fileID: 561769457}
   - {fileID: 772389560}
+  - {fileID: 846867487}
   - {fileID: 897310628}
   - {fileID: 2095408053}
   - {fileID: 2200000011}
@@ -18316,7 +18426,12 @@ MonoBehaviour:
   - {fileID: 166800676}
   - {fileID: 166800675}
   - {fileID: 166800674}
+  - {fileID: 1350105930}
+  - {fileID: 1350105929}
   - {fileID: 166800673}
+  - {fileID: 1350105928}
+  - {fileID: 1350105927}
+  - {fileID: 1350105926}
   callContent:
   - {fileID: 1316202533}
   - {fileID: 1316202534}
@@ -18326,6 +18441,31 @@ MonoBehaviour:
   - {fileID: 897310629}
   - {fileID: 669113503}
   textCommunications: {fileID: 63845007}
+--- !u!114 &955173308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955173303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1a6286e8480a4a748294857f672cd37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.ConnectionsMonitoringWindow
+  host: {fileID: 1996901015}
+  terminal: {fileID: 1950420486}
+  ssh: {fileID: 166800685}
+  clean: {fileID: 897310627}
+  intrusion: {fileID: 2095408052}
+  statuses: {fileID: 376673013}
+  topologyArea: {fileID: 772389560}
+  infrastructureArea: {fileID: 846867487}
+  networkGroup: {fileID: 772389563}
+  infrastructureGroup: {fileID: 846867488}
+  instrumentPrefab: {fileID: 4872259589083921806, guid: 3f061ed3b9b13479c82807c7ba0fc70d, type: 3}
+  tabs: {fileID: 561769458}
+  transitionSeconds: 0.28
 --- !u!1 &955910959
 GameObject:
   m_ObjectHideFlags: 0
@@ -25697,6 +25837,31 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1346333047}
   m_CullTransparentMesh: 1
+--- !u!224 &1350105926 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5912761916026118321, guid: 3fccb6db24c5c4b5e9cfeaf902b4909d, type: 3}
+  m_PrefabInstance: {fileID: 166800671}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1350105927 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6322376475031897158, guid: 3fccb6db24c5c4b5e9cfeaf902b4909d, type: 3}
+  m_PrefabInstance: {fileID: 166800671}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1350105928 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 9148589518474637567, guid: 3fccb6db24c5c4b5e9cfeaf902b4909d, type: 3}
+  m_PrefabInstance: {fileID: 166800671}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1350105929 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1027505992977977915, guid: 3fccb6db24c5c4b5e9cfeaf902b4909d, type: 3}
+  m_PrefabInstance: {fileID: 166800671}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1350105930 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3635235650671086598, guid: 3fccb6db24c5c4b5e9cfeaf902b4909d, type: 3}
+  m_PrefabInstance: {fileID: 166800671}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1371344578
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -37692,6 +37857,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.SimulationHost
   apiConfigurationNode: {fileID: 252751404}
   apiAllocationWeight: 2
+  databaseTuning:
+    readWearPerWork: 0.00004
+    writeWearPerWork: 0.00012
+    executeWearPerWork: 0.00008
+    attentionEfficiency: 0.7
+    vacuumLoad: 3
+    vacuumWork: 60
+    acceleratedChance: 0.03
+    completionChance: 0.025
+    unexpectedChance: 0.03
+    acceleratedWearPerWork: 0.003
+    completionDamage: 0.35
   integrityTuning:
     enabled: 1
     criticalNodeIds:
@@ -39282,6 +39459,7 @@ MonoBehaviour:
   host: {fileID: 1996901015}
   trafficDirector: {fileID: 1996901017}
   recordingEnabled: 1
+  performanceDiagnostics: 0
   snapshotIntervalSeconds: 1
 --- !u!114 &1996901019
 MonoBehaviour:
@@ -39678,6 +39856,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Uptime.Connections.RunDirector
   runEnabled: 0
+  topologyProgressionEnabled: 0
+  topologyTreeOverride: 0
   configuration:
     startingShiftNumber: 1
     fixedRunSeed: 1701

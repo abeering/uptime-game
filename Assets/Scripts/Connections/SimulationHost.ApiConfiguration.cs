@@ -22,12 +22,27 @@ namespace Uptime.Connections
                 var choices = new List<ConnectionTrafficProfile>();
                 var traffic = GetComponent<ConnectionTrafficDirector>();
                 if (traffic != null) foreach (var profile in traffic.Profiles)
-                    if (profile != null && profile.purposeTemplate && traffic.IsPurposeAvailable(profile.id)) choices.Add(profile);
+                    if (profile != null && profile.purposeTemplate && traffic.IsPurposeAvailable(profile.id) && PurposeCanUseApi(traffic, profile)) choices.Add(profile);
                 choices.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
                 return choices;
             }
         }
 
+        private bool PurposeCanUseApi(ConnectionTrafficDirector traffic, ConnectionTrafficProfile profile)
+        {
+            if (apiConfigurationNode == null) return false;
+            foreach (var targetId in traffic.EffectiveTargetIds(profile) ?? Array.Empty<string>())
+            {
+                var target = FindNodeResources(targetId)?.View; if (target == null) continue;
+                foreach (var origin in nodes)
+                {
+                    if (!origin.View.NodeId.StartsWith("EXT", StringComparison.OrdinalIgnoreCase)) continue;
+                    var route = FindOperationRoute(origin.View, target, false); if (route == null) continue;
+                    foreach (var stop in route) if (stop.Node == apiConfigurationNode) return true;
+                }
+            }
+            return false;
+        }
         public bool TrySetApiPurpose(string purposeId, out string result)
         {
             if (RunEnded) { result = RunEndedMessage; return false; }

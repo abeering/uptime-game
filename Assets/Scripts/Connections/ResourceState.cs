@@ -28,8 +28,12 @@ namespace Uptime.Connections
         public float InfectionAllocatedLoad => allocatedToInfections;
         public float DefensiveRequestedLoad => requestedByDefense;
         public float DefensiveAllocatedLoad => allocatedToDefense;
-        public float RequestedLoad => BaselineLoad + requestedByInfections + requestedByDefense + requestedByConnections;
-        public float AllocatedLoad => BaselineLoad + allocatedToInfections + allocatedToDefense + allocatedToConnections;
+        public float MaintenanceRequestedLoad { get; private set; }
+        public float MaintenanceAllocatedLoad { get; private set; }
+        internal void SetMaintenanceUsage(float requested, float allocated)
+        { MaintenanceRequestedLoad = requested; MaintenanceAllocatedLoad = allocated; }
+        public float RequestedLoad => MaintenanceRequestedLoad + BaselineLoad + requestedByInfections + requestedByDefense + requestedByConnections;
+        public float AllocatedLoad => MaintenanceAllocatedLoad + BaselineLoad + allocatedToInfections + allocatedToDefense + allocatedToConnections;
 
         public NodeResources(NodeView node, float capacity, float baseline = 0f)
         {

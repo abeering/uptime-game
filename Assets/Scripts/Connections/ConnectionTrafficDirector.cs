@@ -1234,7 +1234,24 @@ namespace Uptime.Connections
                     ConnectionIdentityMode.Normal);
             if (selected.purposeTemplate && manualIdentityMasked && plan.IsHostile)
                 plan = plan.WithManualIdentity(ConnectionIdentityMode.Masked);
-            if (plan.IsHostile) return plan;
+            if (plan.IsHostile)
+            {
+                for (int i = 0; i < plan.Operations.Length; i++)
+                {
+                    var stage = plan.Operations[i];
+                    // Actual DB eligibility is checked at commitment, including later targeted retargeting.
+                    var tuning = host.DatabaseTuning;
+                    var dbRandom = new System.Random(DatabaseSchema.Hash(seed + ":db:" + id + ":" + i));
+                    var behavior = new DatabaseBehavior(
+                        dbRandom.NextDouble() < tuning.acceleratedChance ? tuning.acceleratedWearPerWork : 0,
+                        dbRandom.NextDouble() < tuning.completionChance ? tuning.completionDamage : 0,
+                        dbRandom.NextDouble() < tuning.unexpectedChance);
+                    plan.Operations[i] = new OperationStage(stage.Operation, stage.TotalWork, stage.DesiredLoad,
+                        stage.ActivityDescription, stage.EffectOnCompletion, stage.Behaviors, stage.InfectionPayload,
+                        stage.ConditionPayload, stage.LaunchSpec, stage.PlannedLogs, stage.IntendedDestination, behavior);
+                }
+                return plan;
+            }
             float importanceRoll = (float)(importanceStream ?? importanceRandom).NextDouble();
             float importanceChance = importanceChanceOverride ?? importantConnectionChance;
             plan = plan.WithBusinessImportance(importanceRoll < importanceChance ?
@@ -1980,7 +1997,7 @@ namespace Uptime.Connections
                 load ?? stage.DesiredLoad, description ?? stage.ActivityDescription,
                 effect ?? stage.EffectOnCompletion, behaviors ?? stage.Behaviors,
                 payload ?? stage.InfectionPayload, stage.ConditionPayload, stage.LaunchSpec,
-                stage.PlannedLogs, stage.IntendedDestination);
+                stage.PlannedLogs, stage.IntendedDestination, stage.DatabaseBehavior);
 
         private static string Activity(OperationKind kind) => kind == OperationKind.Read
             ? "Reading records" : kind == OperationKind.Write ? "Writing records" : "Processing request";
