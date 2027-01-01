@@ -64,6 +64,22 @@ namespace Uptime.Connections.EditorTools
             Set(overlay, "panelTabs", tabs); Set(overlay, "filterLabel", filter); Set(overlay, "information", info);
             PrefabUtility.SaveAsPrefabAsset(root, ApiConfigurationAuthoring.Prefab); PrefabUtility.UnloadPrefabContents(root);
         }
+        private static void InheritSshFrameSize(ConnectionsSshOverlay overlay)
+        {
+            // Old scene instances retained the original 660x550 shell dimensions.
+            // Inherit the existing 700x660 prefab so its five rows and footer fit.
+            var frame = new SerializedObject((RectTransform)overlay.transform);
+            PrefabUtility.RevertPropertyOverride(frame.FindProperty("m_SizeDelta"), InteractionMode.AutomatedAction);
+        }
+        public static void CorrectSshFrames()
+        {
+            foreach (string path in Scenes)
+            {
+                var scene = EditorSceneManager.OpenScene(path);
+                InheritSshFrameSize(Object.FindFirstObjectByType<ConnectionsSshOverlay>(FindObjectsInactive.Include));
+                EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+            }
+        }
         public static void Apply()
         {
             EditorSceneManager.OpenScene(Scenes[0]);
@@ -85,6 +101,7 @@ namespace Uptime.Connections.EditorTools
                 var scene = EditorSceneManager.OpenScene(path);
                 var host = Object.FindFirstObjectByType<SimulationHost>(); var terminal = Object.FindFirstObjectByType<Terminal>();
                 var ssh = Object.FindFirstObjectByType<ConnectionsSshOverlay>(FindObjectsInactive.Include);
+                InheritSshFrameSize(ssh);
                 var clean = Object.FindFirstObjectByType<ConnectionsCleanOverlay>(FindObjectsInactive.Include);
                 var intrusion = Object.FindFirstObjectByType<ConnectionsDuelOverlay>(FindObjectsInactive.Include);
                 var topology = (RectTransform)host.Nodes[0].View.transform.parent.parent;

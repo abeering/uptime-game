@@ -173,6 +173,74 @@ namespace Uptime.Connections.EditorTools
             h.TryStartVacuum(a.TargetNode, a.Routing.DatabaseAccess.Table.Id, out _); h.TryStartVacuum(b.TargetNode, b.Routing.DatabaseAccess.Table.Id, out _); h.StepSimulation(.1f);
             Check(h.Databases.All(d => d.Vacuum != null && d.Resources.MaintenanceAllocatedLoad == 3), "independent VACUUM per duplicate DB");
         }
+        public static void TargetedCorrections()
+        {
+            checks.Clear(); string folder = Evidence + "/Followup"; Directory.CreateDirectory(folder);
+            try
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ApiConfigurationAuthoring.Prefab);
+                Vector2 expected = ((RectTransform)prefab.transform).sizeDelta;
+                foreach (string scene in InfrastructureAuthoring.Scenes)
+                {
+                    EditorSceneManager.OpenScene(scene);
+                    var shell = UnityEngine.Object.FindFirstObjectByType<ConnectionsSshOverlay>(FindObjectsInactive.Include);
+                    Near(((RectTransform)shell.transform).rect.width, expected.x, scene + " inherits SSH width");
+                    Near(((RectTransform)shell.transform).rect.height, expected.y, scene + " inherits SSH height");
+                }
+                var h = Open(); Set(h, "serviceTimeoutsEnabled", true); Set(h, "serviceTimeoutTolerance", 100f);
+                var ext = h.FindNodeResources("EXT1").View; var api = h.ApiConfigurationNode;
+                var auth = h.FindNodeResources("AUTH").View; var db = h.FindNodeResources("DB").View;
+                var cache = h.CacheConfigurationNode;
+                // EXT--AUTH--DB bypasses API; EXT--AUTH--API--CACHE uses it.
+                // DB and CACHE remain leaves. Only this temporary witness graph changes.
+                foreach (var link in h.PhysicalLinks)
+                {
+                    if (link.View.NodeA == ext || link.View.NodeB == ext)
+                    { Set(link.View, "nodeA", ext); Set(link.View, "nodeB", auth); }
+                    else if (link.View.NodeA == db || link.View.NodeB == db)
+                    { Set(link.View, "nodeA", auth); Set(link.View, "nodeB", db); }
+                }
+                h.ResetSimulation();
+                bool Offered(string id) => h.ApiPurposeChoices.Any(p => p.id == id);
+                var ordinary = PerformanceOptimizationWitness.Route(ext, db, h.PhysicalLinks.Select(l => l.View).ToArray());
+                var cached = PerformanceOptimizationWitness.Route(ext, cache, h.PhysicalLinks.Select(l => l.View).ToArray());
+                Check(!ordinary.Contains(api) && cached.Contains(api), "fixture ordinary DB route bypasses API while CACHE route traverses it");
+                Check(h.CachePurposeId == "" && Offered("product-lookup") && Offered("sales-export") && Offered("inventory-sync"), "API offers compatible READ purposes before CACHE selection");
+                Check(!Offered("customer-login"), "EXECUTE-only purpose bypassing API does not qualify through CACHE");
+                Check(Offered("cart-pricing"), "ordinary API route eligibility retained");
+                var ids = h.ApiPurposeChoices.Select(p => p.id).ToArray();
+                Check(ids.SequenceEqual(ids.OrderBy(id => id, StringComparer.Ordinal)) && ids.Distinct().Count() == ids.Length, "API choices retain canonical deterministic order without duplicates");
+                Check(h.TrySetApiPurpose("product-lookup", out _), "CACHE-route-eligible API purpose can be selected");
+                var c = Add(h, "cacheapi1", load: 8); var peer = Add(h, "dbpeer1", purpose: "sales-export", load: 8);
+                h.StepSimulation(.1f); Near(c.AllocationWeight, 1, "selection alone does not grant API weight on a bypass route");
+                Near(c.AllocatedLoad, 5, "ordinary bypass request remains proportional"); Near(peer.AllocatedLoad, 5, "ordinary bypass peer remains proportional");
+                double value = c.BusinessWorkValue; float deadline = c.ServiceDeadlineSeconds;
+                Check(h.TrySetCachePurpose("product-lookup", out _), "existing reactive CACHE selection succeeds");
+                var cachePeer = Add(h, "cachepeer1", target: "CACHE", purpose: "sales-export", load: 8);
+                h.StepSimulation(.1f);
+                Check(c.IsCached && c.TargetNode == cache && c.Route.Any(stop => stop.Node == api), "READ commits actual CACHE route through API");
+                Near(c.AllocationWeight, 2, "committed CACHE route receives existing live API weight");
+                Near(c.DesiredLoad, 4, "existing CACHE requested LOAD factor retained"); Near(c.AllocatedLoad, 4, "favored request caps at actual demand");
+                Near(cachePeer.AllocatedLoad, 6, "weighted excess redistributes to neutral CACHE peer");
+                Near(peer.AllocatedLoad, 8, "independent ordinary DB target receives released capacity");
+                Near(h.FindNodeResources("API").RequestedLoad, 0, "API transit still has no LOAD charge");
+                Check(c.BusinessWorkValue == value && c.ServiceDeadlineSeconds == deadline, "catalog correction preserves value and original deadline");
+                h.TrySetCachePurpose(null, out _); h.StepSimulation(.1f);
+                Check(!c.IsCached && c.TargetNode == db, "clearing CACHE returns READ to its ordinary destination");
+                Near(c.AllocationWeight, 1, "API weight removed when committed route bypasses it again");
+                Near(c.AllocatedLoad, 5, "restored DB bypass request shares proportionally");
+                h.TrySetApiPurpose(null, out _); Check(h.ApiFavoredPurposeId == "", "existing explicit priority clearing retained");
+                Set(h, "cacheConfigurationNode", null); Check(!Offered("product-lookup"), "missing CACHE cannot make a bypass purpose eligible");
+                Set(h, "cacheConfigurationNode", cache);
+                var cacheLink = h.PhysicalLinks.First(l => l.View.NodeA == cache || l.View.NodeB == cache).View;
+                Set(cacheLink, "nodeA", auth); Set(cacheLink, "nodeB", cache);
+                Check(!Offered("product-lookup"), "CACHE route that also bypasses API does not make a purpose eligible");
+                Check(Offered("cart-pricing"), "ordinary API eligibility remains after CACHE route changes");
+                ApiConfigurationWitness.Run(); checks.Add("PASS existing ApiConfigurationWitness");
+                OperationRoutingCacheWitness.Run(); checks.Add("PASS existing OperationRoutingCacheWitness");
+            }
+            finally { File.WriteAllLines(folder + "/mechanical-checks.txt", checks); }
+        }
         public static void Validate() { Run(); Regressions(); }
         public static void Regressions()
         {

@@ -31,6 +31,13 @@ namespace Uptime.Connections
         private bool PurposeCanUseApi(ConnectionTrafficDirector traffic, ConnectionTrafficProfile profile)
         {
             if (apiConfigurationNode == null) return false;
+            bool cacheRead = cacheConfigurationNode != null && profile.operations != null &&
+                Array.Exists(profile.operations, op => op.operation == OperationKind.Read);
+            bool UsesApi(RouteNode[] route)
+            {
+                if (route != null) foreach (var stop in route) if (stop.Node == apiConfigurationNode) return true;
+                return false;
+            }
             foreach (var targetId in traffic.EffectiveTargetIds(profile) ?? Array.Empty<string>())
             {
                 var target = FindNodeResources(targetId)?.View; if (target == null) continue;
@@ -38,7 +45,11 @@ namespace Uptime.Connections
                 {
                     if (!origin.View.NodeId.StartsWith("EXT", StringComparison.OrdinalIgnoreCase)) continue;
                     var route = FindOperationRoute(origin.View, target, false); if (route == null) continue;
-                    foreach (var stop in route) if (stop.Node == apiConfigurationNode) return true;
+                    if (UsesApi(route)) return true;
+                    // A selectable READ policy can route future work through API via CACHE,
+                    // even when its ordinary destination bypasses API. Catalog eligibility
+                    // is anticipatory; actual allocation still reads the committed route.
+                    if (cacheRead && UsesApi(FindOperationRoute(origin.View, cacheConfigurationNode, false))) return true;
                 }
             }
             return false;

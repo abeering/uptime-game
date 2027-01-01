@@ -76,7 +76,26 @@ namespace Uptime.Connections.EditorTools
             yield return null; yield return null;
             Check(Screen.width == width && Screen.height == width * 9 / 16, name + " actual Game View " + Screen.width + "x" + Screen.height);
             Check(terminal.GetComponentInParent<Canvas>().renderMode == RenderMode.ScreenSpaceOverlay, name + " uses normal authored canvas and Game View");
-            string dir = InfrastructureWitness.Evidence + "/Captures"; Directory.CreateDirectory(dir);
+            if (ssh.IsOpen)
+            {
+                var frame = (RectTransform)ssh.transform;
+                void Contained(RectTransform part)
+                {
+                    var corners = new Vector3[4]; part.GetWorldCorners(corners);
+                    Check(corners.All(c => {
+                        Vector2 p = frame.InverseTransformPoint(c); Rect bounds = frame.rect;
+                        return p.x >= bounds.xMin - .1f && p.x <= bounds.xMax + .1f &&
+                            p.y >= bounds.yMin - .1f && p.y <= bounds.yMax + .1f;
+                    }), name + " contained in SSH frame: " + part.name);
+                }
+                foreach (var text in ssh.GetComponentsInChildren<TMP_Text>()) Contained(text.rectTransform);
+                foreach (var button in ssh.GetComponentsInChildren<UnityEngine.UI.Button>()) Contained((RectTransform)button.transform);
+                var screenCorners = new Vector3[4]; frame.GetWorldCorners(screenCorners);
+                Check(screenCorners.All(c => { Vector2 p = RectTransformUtility.WorldToScreenPoint(null, c);
+                    return p.x >= -.1f && p.x <= Screen.width + .1f && p.y >= -.1f && p.y <= Screen.height + .1f;
+                }), name + " complete SSH frame inside Game View");
+            }
+            string dir = InfrastructureWitness.Evidence + "/Followup/Captures"; Directory.CreateDirectory(dir);
             string path = dir + "/" + name + "-" + width + "x" + width * 9 / 16 + ".png";
             ScreenCapture.CaptureScreenshot(path); yield return new WaitForSecondsRealtime(.3f);
             Check(File.Exists(path), name + " rendered screenshot written");
@@ -102,7 +121,7 @@ namespace Uptime.Connections.EditorTools
                 yield return next;
             }
             if (failure != null) { checks.Add(failure.ToString()); Debug.LogException(failure); }
-            Directory.CreateDirectory(InfrastructureWitness.Evidence); File.WriteAllLines(InfrastructureWitness.Evidence + "/game-view-checks.txt", checks);
+            Directory.CreateDirectory(InfrastructureWitness.Evidence); File.WriteAllLines(InfrastructureWitness.Evidence + "/Followup/game-view-checks.txt", checks);
             InputSystem.RemoveDevice(keyboard); EditorApplication.Exit(failure == null ? 0 : 1);
         }
         private void Bind()
@@ -190,7 +209,7 @@ namespace Uptime.Connections.EditorTools
                 Check(host.FindConnection("observe3").IsCached, "matching READ actually redirects to CACHE");
                 yield return Capture("cache-policy", width); yield return Press(Key.Escape);
                 host.Recorder.CaptureSnapshot(host.SimulationTimeSeconds); host.Recorder.FlushAndExportForDiagnostics();
-                File.Copy(host.Recorder.OutputPath, InfrastructureWitness.Evidence + "/small-" + width + "-run.json", true);
+
                 host.ResetSimulation(); yield return null; yield return null;
                 yield return Press(Key.Tab); yield return new WaitForSecondsRealtime(.35f);
                 Check(!monitor.InfrastructureSelected && input.isFocused, "return to NETWORK keeps terminal focus");

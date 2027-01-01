@@ -7,6 +7,11 @@ separate the agreed rules from actual mapping, precision and provisional tuning.
 Packet, topology trees, progression formula, company/hacker clocks, PURPOSE
 catalog, CREDIT targets and lane/packing search quality are retained.
 
+**Human functional acceptance:** the user accepted the playable implementation.
+The subsequent [targeted corrections and updated evidence](Followup/README.md)
+address SSH frame containment and API catalog eligibility through CACHE. The
+original milestone evidence below remains preserved.
+
 ## Review in Unity
 
 Open `Assets/Scenes/Connections.unity` for ordinary Small play. Use a normal

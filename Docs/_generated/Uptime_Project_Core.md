@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:fbc2d5935933ca4ca26f489876880dce398f22add449375c512c1262085384b0`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:91465eeca968ddfb7b1905bfb4a5241de5fab1609ff217ee445c4d03ab827c77`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -418,6 +418,10 @@ Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeerin
 # Connections — Current State
 
 **Infrastructure monitoring, SSH & DB V1 — implementation branch from `f3174c1`:**
+Human playtesting has accepted the functional implementation. Focused PR #185
+follow-up restores inherited SSH frame sizing and includes compatible API PURPOSEs
+whose READs can traverse API through CACHE; allocation still follows committed
+routes. [Correction evidence](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsInfrastructureSshDbV1/Followup/README.md).
 The four current Connections scenes bind NETWORK / INFRASTRUCTURE in the existing
 permanent monitoring window, with animated instruments at the original anchors
 and the 32% terminal split preserved. Contextual Tab follows the current input

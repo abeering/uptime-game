@@ -1,0 +1,420 @@
+PASS initial NETWORK and terminal focus
+PASS small-network actual Game View 1920x1080
+PASS small-network uses normal authored canvas and Game View
+PASS small-network rendered screenshot written
+PASS Tab reveals infrastructure, preserves draft/focus and live clock
+PASS view transformation preserves node geometry
+PASS small-infrastructure actual Game View 1920x1080
+PASS small-infrastructure uses normal authored canvas and Game View
+PASS small-infrastructure rendered screenshot written
+PASS small-infrastructure text fits: Node identity / EXT1
+PASS small-infrastructure text fits: Node identity / API
+PASS small-infrastructure text fits: Authoritative LOAD / LOAD 0 / 10   GRANTED 0
+PASS small-infrastructure text fits: Known status / OPERATING
+PASS small-infrastructure text fits: Live instrument / FAVORED NONE|2 LIVE · 0 MATCHING|WEIGHT ×2 · DEST 1|TO DB|SSH API / DETAILS
+PASS small-infrastructure text fits: Node identity / DB
+PASS small-infrastructure text fits: Authoritative LOAD / LOAD 2 / 10   GRANTED 2
+PASS small-infrastructure text fits: Known status / OPERATING
+PASS small-infrastructure text fits: Live instrument / LOWEST 100% · CARE 0|0 TABLES AT ZERO|VACUUM IDLE|observe2 READ products|SSH DB / DETAILS
+PASS small-infrastructure text fits: Node identity / AUTH
+PASS small-infrastructure text fits: Authoritative LOAD / LOAD 0 / 10   GRANTED 0
+PASS small-infrastructure text fits: Known status / OPERATING
+PASS small-infrastructure text fits: Live instrument / 0 LIVE DESTINATION OPS|TO NONE|INSPECT AUTH / STATUS|NO LOCAL CONFIGURATION
+PASS small-infrastructure text fits: Node identity / CACHE
+PASS small-infrastructure text fits: Authoritative LOAD / LOAD 0 / 10   GRANTED 0
+PASS small-infrastructure text fits: Known status / OPERATING
+PASS small-infrastructure text fits: Live instrument / CACHED NONE|2 READs · 0 MATCHING|0 REDIRECTED|WORK ×0.25 · LOAD ×0.5|SSH CACHE / DETAILS
+PASS no input context cannot switch monitoring view
+PASS SSH owns input with bounded five-row list
+PASS partial separator-insensitive typed filter
+PASS Enter commits highlighted canonical PURPOSE
+PASS api-search actual Game View 1920x1080
+PASS api-search uses normal authored canvas and Game View
+PASS api-search contained in SSH frame: Title
+PASS api-search contained in SSH frame: Current policy
+PASS api-search contained in SSH frame: Tradeoff
+PASS api-search contained in SSH frame: Label
+PASS api-search contained in SSH frame: Keyboard hint
+PASS api-search contained in SSH frame: Panel tabs
+PASS api-search contained in SSH frame: Search and position
+PASS api-search contained in SSH frame: Purpose choice 0
+PASS api-search complete SSH frame inside Game View
+PASS api-search rendered screenshot written
+PASS api-search text fits: Title / SSH / API
+PASS api-search text fits: Current policy / FAVORED: product-lookup   ×2
+PASS api-search text fits: Tradeoff / FAVOR ONE PURPOSE · TOTAL CAPACITY UNCHANGED
+PASS api-search text fits: Label / > [X] Product Detail Lookups
+PASS api-search text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS api-search text fits: Panel tabs / [CONFIGURATION]    ACTIVITY
+PASS api-search text fits: Search and position / FIND: product look_   1–1 / 1
+PASS SSH Tab changes local information panel
+PASS api-activity actual Game View 1920x1080
+PASS api-activity uses normal authored canvas and Game View
+PASS api-activity contained in SSH frame: Title
+PASS api-activity contained in SSH frame: Current policy
+PASS api-activity contained in SSH frame: Tradeoff
+PASS api-activity contained in SSH frame: Keyboard hint
+PASS api-activity contained in SSH frame: Panel tabs
+PASS api-activity contained in SSH frame: Activity information
+PASS api-activity complete SSH frame inside Game View
+PASS api-activity rendered screenshot written
+PASS api-activity text fits: Title / SSH / API
+PASS api-activity text fits: Current policy / FAVORED: product-lookup   ×2
+PASS api-activity text fits: Tradeoff / FAVOR ONE PURPOSE · TOTAL CAPACITY UNCHANGED
+PASS api-activity text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ SCROLL   ESC CLOSE
+PASS api-activity text fits: Panel tabs / CONFIGURATION    [ACTIVITY]
+PASS api-activity text fits: Activity information / LIVE ACTUAL ROUTES / ID · PURPOSE · DESTINATION|observe1 · Product Detail Lookups|READ → DB · Active · LOAD 1/1|observe2 · Sales Report Export|READ → DB · Active · LOAD 1/1||2 LIVE ROWS · ↑↓ SCROLL
+PASS Shift Tab returns selection with filter intact
+PASS no-match Enter cannot change policy
+PASS Backspace restores full real catalog
+PASS keyboard navigates beyond bounded viewport
+PASS api-scrolled actual Game View 1920x1080
+PASS api-scrolled uses normal authored canvas and Game View
+PASS api-scrolled contained in SSH frame: Title
+PASS api-scrolled contained in SSH frame: Current policy
+PASS api-scrolled contained in SSH frame: Tradeoff
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Keyboard hint
+PASS api-scrolled contained in SSH frame: Panel tabs
+PASS api-scrolled contained in SSH frame: Search and position
+PASS api-scrolled contained in SSH frame: Purpose choice 0
+PASS api-scrolled contained in SSH frame: Purpose choice 1
+PASS api-scrolled contained in SSH frame: Purpose choice 2
+PASS api-scrolled contained in SSH frame: Purpose choice 3
+PASS api-scrolled contained in SSH frame: Purpose choice 4
+PASS api-scrolled complete SSH frame inside Game View
+PASS api-scrolled rendered screenshot written
+PASS api-scrolled text fits: Title / SSH / API
+PASS api-scrolled text fits: Current policy / FAVORED: product-lookup   ×2
+PASS api-scrolled text fits: Tradeoff / FAVOR ONE PURPOSE · TOTAL CAPACITY UNCHANGED
+PASS api-scrolled text fits: Label /   [ ] Customer Authentications
+PASS api-scrolled text fits: Label /   [ ] Inventory Reconciliations
+PASS api-scrolled text fits: Label /   [ ] Customer Checkouts
+PASS api-scrolled text fits: Label /   [X] Product Detail Lookups
+PASS api-scrolled text fits: Label / > [ ] Sales Report Export
+PASS api-scrolled text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS api-scrolled text fits: Panel tabs / [CONFIGURATION]    ACTIVITY
+PASS api-scrolled text fits: Search and position / FIND: _   3–7 / 7
+PASS explicit NONE clears policy
+PASS SSH close restores selected monitoring view and terminal
+PASS fully degraded table waiting is live in real Play Mode
+PASS db-zero-maintenance actual Game View 1920x1080
+PASS db-zero-maintenance uses normal authored canvas and Game View
+PASS db-zero-maintenance contained in SSH frame: Title
+PASS db-zero-maintenance contained in SSH frame: Current policy
+PASS db-zero-maintenance contained in SSH frame: Tradeoff
+PASS db-zero-maintenance contained in SSH frame: Label
+PASS db-zero-maintenance contained in SSH frame: Label
+PASS db-zero-maintenance contained in SSH frame: Label
+PASS db-zero-maintenance contained in SSH frame: Label
+PASS db-zero-maintenance contained in SSH frame: Keyboard hint
+PASS db-zero-maintenance contained in SSH frame: Panel tabs
+PASS db-zero-maintenance contained in SSH frame: Purpose choice 0
+PASS db-zero-maintenance contained in SSH frame: Purpose choice 1
+PASS db-zero-maintenance contained in SSH frame: Purpose choice 2
+PASS db-zero-maintenance contained in SSH frame: Purpose choice 3
+PASS db-zero-maintenance complete SSH frame inside Game View
+PASS db-zero-maintenance rendered screenshot written
+PASS db-zero-maintenance text fits: Title / SSH / DB
+PASS db-zero-maintenance text fits: Current policy / VACUUM IDLE · ONE PER DB
+PASS db-zero-maintenance text fits: Tradeoff / ↑↓ TABLE / CANCEL · ENTER START · RESTORES AT COMPLETION
+PASS db-zero-maintenance text fits: Label /   PRODUCTS   99.97%
+PASS db-zero-maintenance text fits: Label /   CUSTOMERS   100%
+PASS db-zero-maintenance text fits: Label / > ORDERS   0%   WAITING / 0 LOAD
+PASS db-zero-maintenance text fits: Label /   INVENTORY   100%
+PASS db-zero-maintenance text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS db-zero-maintenance text fits: Panel tabs / [MAINTENANCE]    ACTIVITY
+PASS keyboard starts VACUUM at zero efficiency
+PASS keyboard cancels without partial restoration
+PASS db-active-vacuum actual Game View 1920x1080
+PASS db-active-vacuum uses normal authored canvas and Game View
+PASS db-active-vacuum contained in SSH frame: Title
+PASS db-active-vacuum contained in SSH frame: Current policy
+PASS db-active-vacuum contained in SSH frame: Tradeoff
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Keyboard hint
+PASS db-active-vacuum contained in SSH frame: Panel tabs
+PASS db-active-vacuum contained in SSH frame: Purpose choice 0
+PASS db-active-vacuum contained in SSH frame: Purpose choice 1
+PASS db-active-vacuum contained in SSH frame: Purpose choice 2
+PASS db-active-vacuum contained in SSH frame: Purpose choice 3
+PASS db-active-vacuum contained in SSH frame: Purpose choice 4
+PASS db-active-vacuum complete SSH frame inside Game View
+PASS db-active-vacuum rendered screenshot written
+PASS db-active-vacuum text fits: Title / SSH / DB
+PASS db-active-vacuum text fits: Current policy / VACUUM orders  1.1/6 WORK|LOAD 3/3 · CONTINUES AFTER CLOSE
+PASS db-active-vacuum text fits: Tradeoff / ↑↓ TABLE / CANCEL · ENTER START · RESTORES AT COMPLETION
+PASS db-active-vacuum text fits: Label /   PRODUCTS   99.97%
+PASS db-active-vacuum text fits: Label /   CUSTOMERS   100%
+PASS db-active-vacuum text fits: Label / > ORDERS   0%   VACUUMING
+PASS db-active-vacuum text fits: Label /   INVENTORY   100%
+PASS db-active-vacuum text fits: Label /   CANCEL VACUUM / orders
+PASS db-active-vacuum text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS db-active-vacuum text fits: Panel tabs / [MAINTENANCE]    ACTIVITY
+PASS VACUUM survives SSH close, restores table and waiting LOAD
+PASS DB ACTIVITY exposes actual access without truth classification
+PASS db-observed-access actual Game View 1920x1080
+PASS db-observed-access uses normal authored canvas and Game View
+PASS db-observed-access contained in SSH frame: Title
+PASS db-observed-access contained in SSH frame: Current policy
+PASS db-observed-access contained in SSH frame: Tradeoff
+PASS db-observed-access contained in SSH frame: Keyboard hint
+PASS db-observed-access contained in SSH frame: Panel tabs
+PASS db-observed-access contained in SSH frame: Activity information
+PASS db-observed-access complete SSH frame inside Game View
+PASS db-observed-access rendered screenshot written
+PASS db-observed-access text fits: Title / SSH / DB
+PASS db-observed-access text fits: Current policy / VACUUM IDLE · ONE PER DB
+PASS db-observed-access text fits: Tradeoff / ↑↓ TABLE / CANCEL · ENTER START · RESTORES AT COMPLETION
+PASS db-observed-access text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ SCROLL   ESC CLOSE
+PASS db-observed-access text fits: Panel tabs / MAINTENANCE    [ACTIVITY]
+PASS db-observed-access text fits: Activity information / OBSERVED TABLE ACCESS / MOST RECENT FIRST|4 / 32 RETAINED · ↑↓ SCROLL · rows begin on processing|dbtest2  READ / inventory  PROCESSING|Sales Report Export · OP 1 · 2.6 WORK|dbtest1  READ / orders  PROCESSING|Sales Report Export · OP 1 · 6.5 WORK|observe2  READ / products  KILLED|Sales Report Export · OP 1 · 4.2 WORK|observe1  READ / products  KILLED|Product Detail Lookups · OP 1 · 4.2 WORK||1–4 / 4
+PASS passive IM changes neither typing/Tab ownership nor Escape target
+PASS non-modal call can arrive above SSH
+PASS call owning Escape does not steal SSH contextual Tab
+PASS one fresh Escape hangs up without closing SSH
+PASS INTRUSION interrupts SSH
+PASS INTRUSION suppresses both contextual tab targets
+PASS interrupted SSH input owner restored
+PASS CLEAN local input blocks background tabs
+PASS CLEAN interruption restores SSH rather than terminal
+PASS CACHE searchable selector retains existing reactive policy
+PASS matching READ actually redirects to CACHE
+PASS cache-policy actual Game View 1920x1080
+PASS cache-policy uses normal authored canvas and Game View
+PASS cache-policy contained in SSH frame: Title
+PASS cache-policy contained in SSH frame: Current policy
+PASS cache-policy contained in SSH frame: Tradeoff
+PASS cache-policy contained in SSH frame: Label
+PASS cache-policy contained in SSH frame: Keyboard hint
+PASS cache-policy contained in SSH frame: Panel tabs
+PASS cache-policy contained in SSH frame: Search and position
+PASS cache-policy contained in SSH frame: Purpose choice 0
+PASS cache-policy complete SSH frame inside Game View
+PASS cache-policy rendered screenshot written
+PASS cache-policy text fits: Title / SSH / CACHE
+PASS cache-policy text fits: Current policy / CACHED: product-lookup
+PASS cache-policy text fits: Tradeoff / READ ONLY · WORK ×0.25 · LOAD ×0.5
+PASS cache-policy text fits: Label / > [X] Product Detail Lookups
+PASS cache-policy text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS cache-policy text fits: Panel tabs / [CONFIGURATION]    ACTIVITY
+PASS cache-policy text fits: Search and position / FIND: product_   1–1 / 1
+PASS return to NETWORK keeps terminal focus
+PASS initial NETWORK and terminal focus
+PASS small-network actual Game View 1280x720
+PASS small-network uses normal authored canvas and Game View
+PASS small-network rendered screenshot written
+PASS Tab reveals infrastructure, preserves draft/focus and live clock
+PASS view transformation preserves node geometry
+PASS small-infrastructure actual Game View 1280x720
+PASS small-infrastructure uses normal authored canvas and Game View
+PASS small-infrastructure rendered screenshot written
+PASS small-infrastructure text fits: Node identity / EXT1
+PASS small-infrastructure text fits: Node identity / API
+PASS small-infrastructure text fits: Authoritative LOAD / LOAD 0 / 10   GRANTED 0
+PASS small-infrastructure text fits: Known status / OPERATING
+PASS small-infrastructure text fits: Live instrument / FAVORED NONE|2 LIVE · 0 MATCHING|WEIGHT ×2 · DEST 1|TO DB|SSH API / DETAILS
+PASS small-infrastructure text fits: Node identity / DB
+PASS small-infrastructure text fits: Authoritative LOAD / LOAD 2 / 10   GRANTED 2
+PASS small-infrastructure text fits: Known status / OPERATING
+PASS small-infrastructure text fits: Live instrument / LOWEST 100% · CARE 0|0 TABLES AT ZERO|VACUUM IDLE|observe2 READ products|SSH DB / DETAILS
+PASS small-infrastructure text fits: Node identity / AUTH
+PASS small-infrastructure text fits: Authoritative LOAD / LOAD 0 / 10   GRANTED 0
+PASS small-infrastructure text fits: Known status / OPERATING
+PASS small-infrastructure text fits: Live instrument / 0 LIVE DESTINATION OPS|TO NONE|INSPECT AUTH / STATUS|NO LOCAL CONFIGURATION
+PASS small-infrastructure text fits: Node identity / CACHE
+PASS small-infrastructure text fits: Authoritative LOAD / LOAD 0 / 10   GRANTED 0
+PASS small-infrastructure text fits: Known status / OPERATING
+PASS small-infrastructure text fits: Live instrument / CACHED NONE|2 READs · 0 MATCHING|0 REDIRECTED|WORK ×0.25 · LOAD ×0.5|SSH CACHE / DETAILS
+PASS no input context cannot switch monitoring view
+PASS SSH owns input with bounded five-row list
+PASS partial separator-insensitive typed filter
+PASS Enter commits highlighted canonical PURPOSE
+PASS api-search actual Game View 1280x720
+PASS api-search uses normal authored canvas and Game View
+PASS api-search contained in SSH frame: Title
+PASS api-search contained in SSH frame: Current policy
+PASS api-search contained in SSH frame: Tradeoff
+PASS api-search contained in SSH frame: Label
+PASS api-search contained in SSH frame: Keyboard hint
+PASS api-search contained in SSH frame: Panel tabs
+PASS api-search contained in SSH frame: Search and position
+PASS api-search contained in SSH frame: Purpose choice 0
+PASS api-search complete SSH frame inside Game View
+PASS api-search rendered screenshot written
+PASS api-search text fits: Title / SSH / API
+PASS api-search text fits: Current policy / FAVORED: product-lookup   ×2
+PASS api-search text fits: Tradeoff / FAVOR ONE PURPOSE · TOTAL CAPACITY UNCHANGED
+PASS api-search text fits: Label / > [X] Product Detail Lookups
+PASS api-search text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS api-search text fits: Panel tabs / [CONFIGURATION]    ACTIVITY
+PASS api-search text fits: Search and position / FIND: product look_   1–1 / 1
+PASS SSH Tab changes local information panel
+PASS api-activity actual Game View 1280x720
+PASS api-activity uses normal authored canvas and Game View
+PASS api-activity contained in SSH frame: Title
+PASS api-activity contained in SSH frame: Current policy
+PASS api-activity contained in SSH frame: Tradeoff
+PASS api-activity contained in SSH frame: Keyboard hint
+PASS api-activity contained in SSH frame: Panel tabs
+PASS api-activity contained in SSH frame: Activity information
+PASS api-activity complete SSH frame inside Game View
+PASS api-activity rendered screenshot written
+PASS api-activity text fits: Title / SSH / API
+PASS api-activity text fits: Current policy / FAVORED: product-lookup   ×2
+PASS api-activity text fits: Tradeoff / FAVOR ONE PURPOSE · TOTAL CAPACITY UNCHANGED
+PASS api-activity text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ SCROLL   ESC CLOSE
+PASS api-activity text fits: Panel tabs / CONFIGURATION    [ACTIVITY]
+PASS api-activity text fits: Activity information / LIVE ACTUAL ROUTES / ID · PURPOSE · DESTINATION|observe1 · Product Detail Lookups|READ → DB · Active · LOAD 1/1|observe2 · Sales Report Export|READ → DB · Active · LOAD 1/1||2 LIVE ROWS · ↑↓ SCROLL
+PASS Shift Tab returns selection with filter intact
+PASS no-match Enter cannot change policy
+PASS Backspace restores full real catalog
+PASS keyboard navigates beyond bounded viewport
+PASS api-scrolled actual Game View 1280x720
+PASS api-scrolled uses normal authored canvas and Game View
+PASS api-scrolled contained in SSH frame: Title
+PASS api-scrolled contained in SSH frame: Current policy
+PASS api-scrolled contained in SSH frame: Tradeoff
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Label
+PASS api-scrolled contained in SSH frame: Keyboard hint
+PASS api-scrolled contained in SSH frame: Panel tabs
+PASS api-scrolled contained in SSH frame: Search and position
+PASS api-scrolled contained in SSH frame: Purpose choice 0
+PASS api-scrolled contained in SSH frame: Purpose choice 1
+PASS api-scrolled contained in SSH frame: Purpose choice 2
+PASS api-scrolled contained in SSH frame: Purpose choice 3
+PASS api-scrolled contained in SSH frame: Purpose choice 4
+PASS api-scrolled complete SSH frame inside Game View
+PASS api-scrolled rendered screenshot written
+PASS api-scrolled text fits: Title / SSH / API
+PASS api-scrolled text fits: Current policy / FAVORED: product-lookup   ×2
+PASS api-scrolled text fits: Tradeoff / FAVOR ONE PURPOSE · TOTAL CAPACITY UNCHANGED
+PASS api-scrolled text fits: Label /   [ ] Customer Authentications
+PASS api-scrolled text fits: Label /   [ ] Inventory Reconciliations
+PASS api-scrolled text fits: Label /   [ ] Customer Checkouts
+PASS api-scrolled text fits: Label /   [X] Product Detail Lookups
+PASS api-scrolled text fits: Label / > [ ] Sales Report Export
+PASS api-scrolled text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS api-scrolled text fits: Panel tabs / [CONFIGURATION]    ACTIVITY
+PASS api-scrolled text fits: Search and position / FIND: _   3–7 / 7
+PASS explicit NONE clears policy
+PASS SSH close restores selected monitoring view and terminal
+PASS fully degraded table waiting is live in real Play Mode
+PASS db-zero-maintenance actual Game View 1280x720
+PASS db-zero-maintenance uses normal authored canvas and Game View
+PASS db-zero-maintenance contained in SSH frame: Title
+PASS db-zero-maintenance contained in SSH frame: Current policy
+PASS db-zero-maintenance contained in SSH frame: Tradeoff
+PASS db-zero-maintenance contained in SSH frame: Label
+PASS db-zero-maintenance contained in SSH frame: Label
+PASS db-zero-maintenance contained in SSH frame: Label
+PASS db-zero-maintenance contained in SSH frame: Label
+PASS db-zero-maintenance contained in SSH frame: Keyboard hint
+PASS db-zero-maintenance contained in SSH frame: Panel tabs
+PASS db-zero-maintenance contained in SSH frame: Purpose choice 0
+PASS db-zero-maintenance contained in SSH frame: Purpose choice 1
+PASS db-zero-maintenance contained in SSH frame: Purpose choice 2
+PASS db-zero-maintenance contained in SSH frame: Purpose choice 3
+PASS db-zero-maintenance complete SSH frame inside Game View
+PASS db-zero-maintenance rendered screenshot written
+PASS db-zero-maintenance text fits: Title / SSH / DB
+PASS db-zero-maintenance text fits: Current policy / VACUUM IDLE · ONE PER DB
+PASS db-zero-maintenance text fits: Tradeoff / ↑↓ TABLE / CANCEL · ENTER START · RESTORES AT COMPLETION
+PASS db-zero-maintenance text fits: Label /   PRODUCTS   99.97%
+PASS db-zero-maintenance text fits: Label /   CUSTOMERS   100%
+PASS db-zero-maintenance text fits: Label / > ORDERS   0%   WAITING / 0 LOAD
+PASS db-zero-maintenance text fits: Label /   INVENTORY   100%
+PASS db-zero-maintenance text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS db-zero-maintenance text fits: Panel tabs / [MAINTENANCE]    ACTIVITY
+PASS keyboard starts VACUUM at zero efficiency
+PASS keyboard cancels without partial restoration
+PASS db-active-vacuum actual Game View 1280x720
+PASS db-active-vacuum uses normal authored canvas and Game View
+PASS db-active-vacuum contained in SSH frame: Title
+PASS db-active-vacuum contained in SSH frame: Current policy
+PASS db-active-vacuum contained in SSH frame: Tradeoff
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Label
+PASS db-active-vacuum contained in SSH frame: Keyboard hint
+PASS db-active-vacuum contained in SSH frame: Panel tabs
+PASS db-active-vacuum contained in SSH frame: Purpose choice 0
+PASS db-active-vacuum contained in SSH frame: Purpose choice 1
+PASS db-active-vacuum contained in SSH frame: Purpose choice 2
+PASS db-active-vacuum contained in SSH frame: Purpose choice 3
+PASS db-active-vacuum contained in SSH frame: Purpose choice 4
+PASS db-active-vacuum complete SSH frame inside Game View
+PASS db-active-vacuum rendered screenshot written
+PASS db-active-vacuum text fits: Title / SSH / DB
+PASS db-active-vacuum text fits: Current policy / VACUUM orders  0.9/6 WORK|LOAD 3/3 · CONTINUES AFTER CLOSE
+PASS db-active-vacuum text fits: Tradeoff / ↑↓ TABLE / CANCEL · ENTER START · RESTORES AT COMPLETION
+PASS db-active-vacuum text fits: Label /   PRODUCTS   99.97%
+PASS db-active-vacuum text fits: Label /   CUSTOMERS   100%
+PASS db-active-vacuum text fits: Label / > ORDERS   0%   VACUUMING
+PASS db-active-vacuum text fits: Label /   INVENTORY   100%
+PASS db-active-vacuum text fits: Label /   CANCEL VACUUM / orders
+PASS db-active-vacuum text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS db-active-vacuum text fits: Panel tabs / [MAINTENANCE]    ACTIVITY
+PASS VACUUM survives SSH close, restores table and waiting LOAD
+PASS DB ACTIVITY exposes actual access without truth classification
+PASS db-observed-access actual Game View 1280x720
+PASS db-observed-access uses normal authored canvas and Game View
+PASS db-observed-access contained in SSH frame: Title
+PASS db-observed-access contained in SSH frame: Current policy
+PASS db-observed-access contained in SSH frame: Tradeoff
+PASS db-observed-access contained in SSH frame: Keyboard hint
+PASS db-observed-access contained in SSH frame: Panel tabs
+PASS db-observed-access contained in SSH frame: Activity information
+PASS db-observed-access complete SSH frame inside Game View
+PASS db-observed-access rendered screenshot written
+PASS db-observed-access text fits: Title / SSH / DB
+PASS db-observed-access text fits: Current policy / VACUUM IDLE · ONE PER DB
+PASS db-observed-access text fits: Tradeoff / ↑↓ TABLE / CANCEL · ENTER START · RESTORES AT COMPLETION
+PASS db-observed-access text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ SCROLL   ESC CLOSE
+PASS db-observed-access text fits: Panel tabs / MAINTENANCE    [ACTIVITY]
+PASS db-observed-access text fits: Activity information / OBSERVED TABLE ACCESS / MOST RECENT FIRST|4 / 32 RETAINED · ↑↓ SCROLL · rows begin on processing|dbtest2  READ / inventory  PROCESSING|Sales Report Export · OP 1 · 2.6 WORK|dbtest1  READ / orders  PROCESSING|Sales Report Export · OP 1 · 6.5 WORK|observe2  READ / products  KILLED|Sales Report Export · OP 1 · 4 WORK|observe1  READ / products  KILLED|Product Detail Lookups · OP 1 · 4 WORK||1–4 / 4
+PASS passive IM changes neither typing/Tab ownership nor Escape target
+PASS non-modal call can arrive above SSH
+PASS call owning Escape does not steal SSH contextual Tab
+PASS one fresh Escape hangs up without closing SSH
+PASS INTRUSION interrupts SSH
+PASS INTRUSION suppresses both contextual tab targets
+PASS interrupted SSH input owner restored
+PASS CLEAN local input blocks background tabs
+PASS CLEAN interruption restores SSH rather than terminal
+PASS CACHE searchable selector retains existing reactive policy
+PASS matching READ actually redirects to CACHE
+PASS cache-policy actual Game View 1280x720
+PASS cache-policy uses normal authored canvas and Game View
+PASS cache-policy contained in SSH frame: Title
+PASS cache-policy contained in SSH frame: Current policy
+PASS cache-policy contained in SSH frame: Tradeoff
+PASS cache-policy contained in SSH frame: Label
+PASS cache-policy contained in SSH frame: Keyboard hint
+PASS cache-policy contained in SSH frame: Panel tabs
+PASS cache-policy contained in SSH frame: Search and position
+PASS cache-policy contained in SSH frame: Purpose choice 0
+PASS cache-policy complete SSH frame inside Game View
+PASS cache-policy rendered screenshot written
+PASS cache-policy text fits: Title / SSH / CACHE
+PASS cache-policy text fits: Current policy / CACHED: product-lookup
+PASS cache-policy text fits: Tradeoff / READ ONLY · WORK ×0.25 · LOAD ×0.5
+PASS cache-policy text fits: Label / > [X] Product Detail Lookups
+PASS cache-policy text fits: Keyboard hint / TAB / SHIFT TAB PANELS   ↑↓ ENTER   ESC CLOSE
+PASS cache-policy text fits: Panel tabs / [CONFIGURATION]    ACTIVITY
+PASS cache-policy text fits: Search and position / FIND: product_   1–1 / 1
+PASS return to NETWORK keeps terminal focus

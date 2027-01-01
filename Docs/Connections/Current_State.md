@@ -1,6 +1,10 @@
 # Connections — Current State
 
 **Infrastructure monitoring, SSH & DB V1 — implementation branch from `f3174c1`:**
+Human playtesting has accepted the functional implementation. Focused PR #185
+follow-up restores inherited SSH frame sizing and includes compatible API PURPOSEs
+whose READs can traverse API through CACHE; allocation still follows committed
+routes. [Correction evidence](../Review/ConnectionsInfrastructureSshDbV1/Followup/README.md).
 The four current Connections scenes bind NETWORK / INFRASTRUCTURE in the existing
 permanent monitoring window, with animated instruments at the original anchors
 and the 32% terminal split preserved. Contextual Tab follows the current input

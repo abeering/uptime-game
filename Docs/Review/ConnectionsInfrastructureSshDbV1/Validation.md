@@ -6,6 +6,11 @@ normal Game View capture checks pass. Tests ran in a disposable local project,
 not the user's open working Editor. The runtime source hashes in
 [source-sha256.json](source-sha256.json) match the measured copy.
 
+**Post-playtest follow-up:** functional implementation was accepted by the user.
+[Updated targeted validation](Followup/README.md) supersedes the original SSH
+frame checks and ordinary-route-only API catalog restriction. The original
+milestone measurements and receipts remain historical evidence.
+
 ## Mechanics and regression receipts
 
 - [135 mechanical assertions](mechanical-checks.txt): READ/WRITE wear, positive

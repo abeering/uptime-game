@@ -20,6 +20,10 @@ update at 5 Hz; geometry animates at frame rate. There is still one shared netwo
 owner; monitoring never asks it for another solve. Its lifecycle/geometry stays
 available for return to NETWORK. Existing overlays remain in their shared layer.
 
+The scene instances inherit the shared SSH prefab's 700×660 frame. Selection
+rows, active text bounds and keyboard hints stay inside that frame at both
+supported resolutions; scene-local legacy size overrides are removed.
+
 SSH owns its own Tab / Shift+Tab while active. API/CACHE have CONFIGURATION and
 ACTIVITY; DB instances have MAINTENANCE and ACTIVITY. CLEAN and INTRUSION block
 background Tab. A call can own Escape while typing/Tab still belong to SSH.
@@ -32,10 +36,12 @@ and Enter commits the highlighted canonical ID. Case, spaces and separators are
 ignored for partial matching of existing labels/IDs. Empty results cannot commit.
 The current policy remains visible independently of search and browsing never
 changes it. Choices use the existing compatible PURPOSE catalog, not live traffic
-or hidden intent. API also requires an ordinary compatible route using that API;
-CACHE's READ catalog is independent of that transit requirement. Their existing
-weights, caps, reactive redirects, discarded progress and hostile eligibility
-remain unchanged.
+or hidden intent. API includes compatible ordinary routes using that API and
+compatible READ purposes whose potential CACHE route uses it. This is anticipatory
+catalog eligibility: selecting the PURPOSE does not grant a benefit until the
+actual committed route traverses API. CACHE's READ catalog remains independent
+of that transit requirement. Existing weights, caps, reactive redirects, discarded
+progress and hostile eligibility remain unchanged.
 
 ## DB state, commitment and evidence
 
