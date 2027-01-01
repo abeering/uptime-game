@@ -8,6 +8,7 @@ namespace Uptime.Connections
         public string[] tableIds;
         public float[] efficiencies;
         public int operationIndex;
+        public float completionDamageApplied;
         public float productiveWork, beganAtSeconds = -1, committedAtSeconds;
         public float vacuumRequiredWork, vacuumCompletedWork, vacuumRequestedLoad, vacuumAllocatedLoad;
         public DatabaseAccessRecord[] activity;
@@ -15,6 +16,7 @@ namespace Uptime.Connections
         {
             var r = new DatabaseRecord { nodeId = db.Resources.View.NodeId, tableId = access?.Table.Id,
                 connectionId = access?.ConnectionId, operationIndex = access?.OperationIndex ?? -1,
+                completionDamageApplied = access?.CompletionDamageApplied ?? 0,
                 operationKind = access?.Kind.ToString(), productiveWork = access?.ProductiveWork ?? 0,
                 committedAtSeconds = access?.CommittedAtSeconds ?? 0, beganAtSeconds = access?.BeganAtSeconds ?? -1,
                 tableIds = new string[db.Tables.Count], efficiencies = new float[db.Tables.Count],

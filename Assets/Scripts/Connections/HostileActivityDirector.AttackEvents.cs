@@ -31,6 +31,8 @@ namespace Uptime.Connections
                 SampledOffset;
             public int Opportunity, Emitted;
             public string OpeningFailure;
+            public string Table, OpeningConnection;
+            public NodeInfection InstalledCorruptor;
             public readonly List<string> Participants = new();
         }
 
@@ -45,6 +47,7 @@ namespace Uptime.Connections
 
         public void CaptureAttackTuning(TrafficConfiguration record)
         {
+            CaptureDatabaseAttackTuning(record);
             record.formationEventWeight = formationEventWeight;
             record.backdoorEventWeight = backdoorEventWeight;
             record.reconEventWeight = reconEventWeight;
@@ -78,7 +81,8 @@ namespace Uptime.Connections
                 return;
             }
             float total = Mathf.Max(0f, formationEventWeight) +
-                Mathf.Max(0f, backdoorEventWeight) + Mathf.Max(0f, reconEventWeight);
+                Mathf.Max(0f, backdoorEventWeight) + Mathf.Max(0f, reconEventWeight) +
+                Mathf.Max(0f, corruptionEventWeight) + Mathf.Max(0f, sabotageEventWeight);
             if (total <= 0f)
             {
                 result.Reason = "no_event_weight";
@@ -87,7 +91,9 @@ namespace Uptime.Connections
             }
             float roll = (float)attackRandom.NextDouble() * total;
             string kind = roll < formationEventWeight ? "formation" :
-                roll < formationEventWeight + backdoorEventWeight ? "backdoor" : "recon";
+                roll < formationEventWeight + backdoorEventWeight ? "backdoor" :
+                roll < formationEventWeight + backdoorEventWeight + reconEventWeight ? "recon" :
+                roll < formationEventWeight + backdoorEventWeight + reconEventWeight + corruptionEventWeight ? "corruption" : "sabotage";
             string variant = null;
             if (kind == "formation")
             {
@@ -176,6 +182,10 @@ namespace Uptime.Connections
                 item.Variant = "worm_condition";
                 if (!StartBackdoor(item, targetId, result)) return false;
             }
+            else if (kind == "corruption" || kind == "sabotage")
+            {
+                if (!StartDatabaseAttack(item, targetId, result)) return false;
+            }
             else if (kind == "recon")
             {
                 ConnectionSpawnPlan scan = QueueReconnaissance(targetId, atTime,
@@ -192,7 +202,7 @@ namespace Uptime.Connections
                 item.Kind, item.Variant, item.SelectedAt, item.Origin, item.Target,
                 item.OtherTarget, item.SampledOffset, item.Opportunity,
                 item.Participants.ToArray(), item.Emitted, null,
-                opportunityDueAt: item.OpportunityDueAt);
+                opportunityDueAt: item.OpportunityDueAt, tableId: item.Table);
             if (item.OpeningFailure != null)
                 FinishAttack("abandoned", item.OpeningFailure,
                     host.SimulationTimeSeconds);
@@ -381,6 +391,8 @@ namespace Uptime.Connections
             AttackEvent item = activeAttack;
             if (item == null) return;
             if (host.RunEnded) { FinishAttack("abandoned", "run_ended", now); return; }
+            if (item.Kind == "corruption" || item.Kind == "sabotage")
+            { TickDatabaseAttack(item, now); return; }
             if (item.Kind == "backdoor")
             {
                 WormOutbreak outbreak = null;
@@ -435,7 +447,7 @@ namespace Uptime.Connections
                 item.Kind, item.Variant, now, item.Origin, item.Target,
                 item.OtherTarget, item.SampledOffset, item.Opportunity,
                 item.Participants.ToArray(), item.Emitted, reason ?? outcome,
-                item.FollowupAt, outcome == "dispatched" ? item.Target : null);
+                item.FollowupAt, outcome == "dispatched" ? item.Target : null, tableId: item.Table, infection: item.InstalledCorruptor);
             activeAttack = null;
             pendingFormationTimes = null;
         }

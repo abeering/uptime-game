@@ -181,7 +181,7 @@ namespace Uptime.Connections
                 choices[row].transform.parent.gameObject.SetActive(show); if (!show) continue;
                 string text;
                 if (database != null) text = i == database.Tables.Count ? "CANCEL VACUUM / " + database.Vacuum.Table.Id :
-                    database.Tables[i].Id.ToUpperInvariant() + $"   {database.Tables[i].Efficiency * 100:0.##}%" + (database.Vacuum?.Table == database.Tables[i] ? "   VACUUMING" : database.Tables[i].Efficiency == 0 ? "   WAITING / 0 LOAD" : "");
+                    database.Tables[i].Id.ToUpperInvariant() + $"   {database.Tables[i].Efficiency * 100:0.##}%" + (host.CorruptorFor(configuredNode)?.TableId == database.Tables[i].Id ? "   VACUUM BLOCKED" : database.Vacuum?.Table == database.Tables[i] ? "   VACUUMING" : database.Tables[i].Efficiency == 0 ? "   WAITING / 0 LOAD" : "");
                 else { int index = filtered[i]; string id = index < 0 ? null : catalog[index].id;
                     bool active = id == (string.IsNullOrEmpty(SelectedPurpose) ? null : SelectedPurpose);
                     text = (active ? "[X] " : "[ ] ") + (index < 0 ? "NONE / CLEAR POLICY" : catalog[index].claimedPurpose); }

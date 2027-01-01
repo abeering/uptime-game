@@ -1,5 +1,7 @@
 # Connections — Infrastructure monitoring, SSH and DB V1 implementation
 
+**CORRUPTOR V1 continuation:** the [infection/attack implementation](connections-corruptor-db-attack-events-v1-implementation.md) adds table-specific productive wear and SSH-local maintenance obstruction. The #185 model, ordinary maintenance and evidence below remain the baseline.
+
 Implementation from main `f3174c1`, including merged performance PR #183. The
 [agreed combined design](connections-tabbed-monitoring-infrastructure-ssh-v1.md)
 is the milestone authority. This is a playable experiment with provisional

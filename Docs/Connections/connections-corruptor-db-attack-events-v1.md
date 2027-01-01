@@ -4,6 +4,8 @@
 
 Read the existing [infection/CLEAN/SCAN contract](connections-infections-v0.md), [BACKDOOR](connections-backdoor-v0.md), [coordinated attack events](connections-coordinated-attack-events-v0.md), [operation routing and CACHE](connections-operation-routing-cache-v0.md) and [DB implementation](connections-infrastructure-ssh-db-v1.md) as the executable baseline. The new direction is a small extension of those systems, not a redesign of the infrastructure view, the attack generator, or the game loop.
 
+**Implementation follow-up:** [current branch implementation and provisional choices](connections-corruptor-db-attack-events-v1-implementation.md). The agreed design below is retained as provenance.
+
 ## Intent
 
 DB now distinguishes damage (table efficiency) from LOAD and ordinary infection state. A connection can already cause accelerated WORK-driven table wear, a discrete completion-damage chunk, or an unexpected table access. We want to build on that rather than introduce another unrelated resource or threat-identification minigame.

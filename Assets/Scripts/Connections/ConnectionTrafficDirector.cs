@@ -164,6 +164,8 @@ namespace Uptime.Connections
         [SerializeField, Min(0f)] private float spawnerWeight = 1f;
         [SerializeField, Min(0f)] private float payloadSpawnerWeight;
         [SerializeField, Min(0f)] private float backdoorWeight;
+        [SerializeField, Min(0f)] private float corruptorWeight; // Opt in; preserves ordinary ambient defaults.
+        public float CorruptorWeight { get => corruptorWeight; set => corruptorWeight = Mathf.Max(0, value); }
 
         private sealed class Queued
         {
@@ -1321,6 +1323,16 @@ namespace Uptime.Connections
                 InfectionKind kind = overrides != null ?
                     overrides.InfectionKind ?? InfectionKind.PhantomLoad :
                     selectedInfectionKind ?? ChooseInfection();
+                if (kind == InfectionKind.Corruptor && !DatabaseSchema.IsDatabase(finalRoute[finalRoute.Length - 1]))
+                    throw new InvalidOperationException("CORRUPTOR requires a compatible DB destination.");
+                if (overrides == null && DatabaseSchema.IsDatabase(finalRoute[finalRoute.Length - 1]) && corruptorWeight > 0)
+                {
+                    float ordinaryWeight = Mathf.Max(0, phantomLoadWeight) + Mathf.Max(0, blackoutWeight) + Mathf.Max(0, spawnerWeight) +
+                        Mathf.Max(0, payloadSpawnerWeight) + Mathf.Max(0, backdoorWeight);
+                    // Separate concrete-plan draw: disabled CORRUPTOR never consumes existing RNG.
+                    if (new System.Random(DatabaseSchema.Hash(seed + ":corruptor:" + id)).NextDouble() < corruptorWeight / (ordinaryWeight + corruptorWeight))
+                        kind = InfectionKind.Corruptor;
+                }
                 stages[last] = Changed(stage, effect: CompletionEffect.InfectionDelivery,
                     payload: Payload(kind, overrides));
             }
