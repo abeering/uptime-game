@@ -1,0 +1,111 @@
+{
+  "baseCommit": "fd5eb4a",
+  "scope": "Final build and native SSH validation inputs; progression entrypoint enables run flags only in its disposable scene.",
+  "files": [
+    {
+      "path": "Assets/Editor/CorruptorPlayWitness.cs",
+      "sha256": "62546eb4bdb3cfe2014194135925c60d810ec9c4bfa2bde5c38b3d827a6dcff1"
+    },
+    {
+      "path": "Assets/Editor/CorruptorPlayWitness.cs.meta",
+      "sha256": "ed1f9e9b1b70d80fe10145ff4754fa27284bb30689d75282e805a5a1cf15a011"
+    },
+    {
+      "path": "Assets/Editor/CorruptorWitness.cs",
+      "sha256": "9c575e5d35f4e84e98ae95ba2d8fb2fcedde83d40d21baec399ff40dc4dd6355"
+    },
+    {
+      "path": "Assets/Editor/CorruptorWitness.cs.meta",
+      "sha256": "65ed55389149994a14607c27b004af509beb258dbd7bc704df0c2aa10509db9b"
+    },
+    {
+      "path": "Assets/Editor/InfrastructureProgressionWitness.cs",
+      "sha256": "3f0864063a4d5ae91d12b4c4b3a7b1d344638ecac939fcefc6469eeb2a447656"
+    },
+    {
+      "path": "Assets/Prefabs/Connections/ConnectionsSshOverlay.prefab",
+      "sha256": "18017f900a0947d6d230204877fba6e3c79bd4a51e7759580511103bec720379"
+    },
+    {
+      "path": "Assets/Prefabs/Connections/InfrastructureInstrument.prefab",
+      "sha256": "18dda46b34d1c10c0596253c0c7f310723f526335f63834ce5cf7998e89741c2"
+    },
+    {
+      "path": "Assets/Scenes/Connections.unity",
+      "sha256": "1c80404a94b5b7c97989bcbbb50832b6efe8610df62f395426da3e728e9f1658"
+    },
+    {
+      "path": "Assets/Scenes/ConnectionsAdvanced.unity",
+      "sha256": "6417afe11027b1c634eae6ff5c6079dda185d46a4f337f5cc81c1104a350f4bd"
+    },
+    {
+      "path": "Assets/Scenes/ConnectionsEndgame.unity",
+      "sha256": "d98a7c2fa00f400accc227c4b0a7a10c31a74ddd9c34fa21e2e98307b652fb49"
+    },
+    {
+      "path": "Assets/Scenes/ConnectionsTopologySnapshot.unity",
+      "sha256": "e7243823cacaa6761576b7d23b1b57258ae58c64d4770f251bc384ef85d7972a"
+    },
+    {
+      "path": "Assets/Scripts/Connections/ConnectionTrafficDirector.DatabaseAttacks.cs",
+      "sha256": "1d409ee3b693421722f2cfab4bdbc6c3f97388e618905ba0b5fa2858318d13af"
+    },
+    {
+      "path": "Assets/Scripts/Connections/ConnectionTrafficDirector.DatabaseAttacks.cs.meta",
+      "sha256": "83141cd54756ce5423d5fcd493d976d686fd91f5c011fcd8b507ec6fa142aafe"
+    },
+    {
+      "path": "Assets/Scripts/Connections/ConnectionTrafficDirector.cs",
+      "sha256": "1d908b8579b5723023a7b3b903e280cc78d057ca34fc808f4f65353c950db12f"
+    },
+    {
+      "path": "Assets/Scripts/Connections/ConnectionsRunRecorder.cs",
+      "sha256": "163432c7689bd1116c1ff800bb04f5406d993af4d0a7639df84ff2ea95f89202"
+    },
+    {
+      "path": "Assets/Scripts/Connections/ConnectionsSshOverlay.cs",
+      "sha256": "b431ff8ec22f3d7a06bd94559cc079087eaa56da785fe3749728a42eef3e6e3c"
+    },
+    {
+      "path": "Assets/Scripts/Connections/DatabaseRecord.cs",
+      "sha256": "3d5f848d6238088d30f2f8a5c40c1c00608609d2407047ea80dfff791f6269d8"
+    },
+    {
+      "path": "Assets/Scripts/Connections/DatabaseState.cs",
+      "sha256": "cfdbc5d00d172e2874b126a50ac9b8f98a29011f4403b70017e25c659bcd609b"
+    },
+    {
+      "path": "Assets/Scripts/Connections/HostileActivityDirector.AttackEvents.cs",
+      "sha256": "93e6071661ae6d776762160dcd190c8e8a530dbca745569e651e8a0bacc1bea4"
+    },
+    {
+      "path": "Assets/Scripts/Connections/HostileActivityDirector.DatabaseAttacks.cs",
+      "sha256": "0c48b9da13328b212c87b3ee6e391b1534da04623cd51121000741331bc4607d"
+    },
+    {
+      "path": "Assets/Scripts/Connections/HostileActivityDirector.DatabaseAttacks.cs.meta",
+      "sha256": "4454f24fecf13c72b5bf623f1f62d6a0c19d1a268fc574d5c2a9b1b86185ca02"
+    },
+    {
+      "path": "Assets/Scripts/Connections/InfrastructureReadout.cs",
+      "sha256": "6683d7fff13bbfdb73ccec1b9028e5a606cf1af1823ecb77ca55a7c6900c282b"
+    },
+    {
+      "path": "Assets/Scripts/Connections/LogicalConnection.cs",
+      "sha256": "61dacaa2635d2a52303269fb4c119dee0c1e5a2c7fba8a8a060d07ed23c18e30"
+    },
+    {
+      "path": "Assets/Scripts/Connections/SimulationHost.Database.cs",
+      "sha256": "f6db253c86c0adef998a06f4eae552fb38c1986f0a75b251089bc801d7f32f17"
+    },
+    {
+      "path": "Assets/Scripts/Connections/SimulationHost.cs",
+      "sha256": "7d99abd754544688dcf92061754754a5a3d6a52faaaaa0e1ca9763c2160e9f8c"
+    },
+    {
+      "path": "Assets/Scripts/Connections/Terminal.cs",
+      "sha256": "3ced68d02a64b7e910119612c2ad29a6076f447d3078d285748d272cbdc6a581"
+    }
+  ],
+  "implementationCommit": "c0f2b55195d44afe5653440b4220811b7d1f0226"
+}

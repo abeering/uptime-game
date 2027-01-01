@@ -1,0 +1,103 @@
+PASS Read delivers to actual committed table with provenance
+PASS covert infection persists after carrier completion with no LOAD
+PASS duplicate kind on another table neither retargets nor refreshes
+PASS retired carrier cannot remove installed infection
+PASS Write delivers to actual committed table with provenance
+PASS covert infection persists after carrier completion with no LOAD
+PASS duplicate kind on another table neither retargets nor refreshes
+PASS retired carrier cannot remove installed infection
+PASS Execute delivers to actual committed table with provenance
+PASS covert infection persists after carrier completion with no LOAD
+PASS duplicate kind on another table neither retargets nor refreshes
+PASS retired carrier cannot remove installed infection
+PASS successful CORRUPTOR has no immediate Integrity damage
+PASS successful CORRUPTOR has no immediate Health penalty expected 100, observed 100
+PASS carrier intercepted before completion
+PASS kill prevents CORRUPTOR installation
+PASS existing READ CACHE redirect accepted
+PASS actual CACHE completion rejects CORRUPTOR without remote DB damage
+PASS CACHE rejection recorded at actual destination
+PASS forced existing-purpose generation creates eligible concrete DB carrier
+PASS forced non-DB purpose rejects before queuing
+PASS opt-in ambient admission creates CORRUPTOR only for concrete DB plans
+PASS idle infection has no degradation expected 1, observed 1
+PASS idle infection has no independent LOAD expected 0, observed 0
+PASS idle infection has no direct Health damage expected 100, observed 100
+PASS legitimate productive WORK composes ordinary and CORRUPTOR wear once expected 0.953022, observed 0.9531
+PASS aggregated attributable productive wear retained
+PASS hostile extra wear and ordinary/CORRUPTOR contributions compose once expected 0.855029, observed 0.855
+PASS affected table refuses maintenance without allocation or job
+PASS other table VACUUM remains available
+PASS zero infected table requests zero LOAD expected 0, observed 0
+PASS zero table receives zero LOAD expected 0, observed 0
+PASS zero infected table produces no WORK expected 0.754716, observed 0.754716
+PASS zero table retains ordinary waiting lifecycle/deadline
+PASS ordinary PID CLEAN starts
+PASS ordinary captured PID CLEAN succeeds
+PASS CLEAN removes cause without repairing accumulated damage expected 0, observed 0
+PASS CLEAN unlocks real VACUUM
+PASS atomic recovery restores productive demand and WORK
+PASS CLEAN removal records table and aggregated wear without per-step event spam
+PASS delivery immediately discards active maintenance progress
+PASS interruption restores nothing expected 0.5, observed 0.5
+PASS interruption releases allocated LOAD expected 0, observed 0
+PASS interruption retained for reopened SSH without infrastructure obstruction disclosure
+PASS interrupt receipt links carrier, infection, table and discarded WORK
+PASS same segment completion tie: VACUUM restoration precedes delivery and is not undone
+PASS different table active VACUUM is not interrupted
+PASS infection arriving after CLEAN capture survives captured-instance removal
+PASS ordinary scan reports only generic infection state
+PASS ordinary PID CLEAN starts
+PASS ordinary captured PID CLEAN succeeds
+PASS post-CLEAN scan becomes generic CLEAN
+PASS temporary duplicate-DB fixture owns independent instances
+PASS infection and interruption are independent across duplicate DBs
+PASS productive work on another table has no CORRUPTOR wear expected 1, observed 1
+PASS productive work on another DB has no CORRUPTOR wear expected 1, observed 1
+PASS each DB can own one independent CORRUPTOR
+PASS reset clears infections, obstructions, notices, jobs and damage
+PASS corruption freezes real DB/table and concrete participant provenance
+PASS corruption actual access matches authored compatible table
+PASS corruption actual successful opener dispatches bounded follow-up
+PASS corruption follow-up concrete plans retain same table
+PASS corruption real persistent CORRUPTOR established
+PASS corruption killed opening prevents follow-up
+PASS sabotage freezes real DB/table and concrete participant provenance
+PASS sabotage actual access matches authored compatible table
+PASS sabotage actual successful opener dispatches bounded follow-up
+PASS sabotage follow-up concrete plans retain same table
+PASS sabotage real persistent CORRUPTOR established
+PASS sabotage killed opening prevents follow-up
+PASS bounded expected simulation boundary
+PASS ordinary PID CLEAN starts
+PASS ordinary captured PID CLEAN succeeds
+PASS early CLEAN prevents undispatched exploitation tied to installed instance
+PASS bounded expected simulation boundary
+PASS sabotage damage leaves opportunity to begin maintenance
+PASS staggered sabotage carrier interrupts player-started maintenance
+PASS non-DB target is bounded unavailable without active slot leak
+PASS reset retires active DB sequence
+PASS corruption READ CACHE bypass prevents actual opening effect and follow-up
+PASS sabotage READ CACHE bypass prevents actual opening effect and follow-up
+PASS duplicate installation cannot qualify exploitation
+PASS bounded expected simulation boundary
+PASS damage reaching zero leaves second carrier waiting with zero LOAD/WORK; no protected floor
+PASS intercepted second carrier leaves maintenance available
+PASS repair after second-carrier interception is ordinary atomic recovery expected 1, observed 1
+PASS captured CORRUPTOR removed while later coexisting infection remains
+PASS concrete DB recipe targets, participants and offsets replay deterministically
+PASS bounded expected simulation boundary
+PASS corruption completes with authored 1.5x deadline, 0.6s/link, ordinary wear and provisional tuning
+PASS bounded expected simulation boundary
+PASS authored-deadline sabotage permits maintenance after damage
+PASS sabotage completes with authored 1.5x deadline, 0.6s/link, ordinary wear and provisional tuning
+PASS authored-deadline sabotage carrier can actually interrupt maintenance
+PASS Connections preserves opt-in coordinated and ambient defaults
+PASS Connections binds actual DB identity
+PASS Connections reset starts healthy without infection
+PASS ConnectionsAdvanced preserves opt-in coordinated and ambient defaults
+PASS ConnectionsAdvanced binds actual DB identity
+PASS ConnectionsAdvanced reset starts healthy without infection
+PASS ConnectionsEndgame preserves opt-in coordinated and ambient defaults
+PASS ConnectionsEndgame binds actual DB identity
+PASS ConnectionsEndgame reset starts healthy without infection

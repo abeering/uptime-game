@@ -1,0 +1,158 @@
+PASS maintenance begins before carrier
+PASS closed-window delivery cancels maintenance
+PASS infrastructure retains symptoms without obstruction flag
+PASS infrastructure-symptoms native Game View resolution 1920
+PASS infrastructure-symptoms normal authored canvas
+PASS infrastructure-symptoms captured
+PASS terminal owns command / ssh DB
+PASS SSH owns input
+PASS reopened SSH shows local interruption and blocked actual table
+PASS ssh-interrupted-blocked native Game View resolution 1920
+PASS ssh-interrupted-blocked normal authored canvas
+PASS ssh-interrupted-blocked text fits / Title
+PASS ssh-interrupted-blocked text inside SSH frame / Title
+PASS ssh-interrupted-blocked text fits / Current policy
+PASS ssh-interrupted-blocked text inside SSH frame / Current policy
+PASS ssh-interrupted-blocked text fits / Tradeoff
+PASS ssh-interrupted-blocked text inside SSH frame / Tradeoff
+PASS ssh-interrupted-blocked text fits / Label
+PASS ssh-interrupted-blocked text inside SSH frame / Label
+PASS ssh-interrupted-blocked text fits / Label
+PASS ssh-interrupted-blocked text inside SSH frame / Label
+PASS ssh-interrupted-blocked text fits / Label
+PASS ssh-interrupted-blocked text inside SSH frame / Label
+PASS ssh-interrupted-blocked text fits / Label
+PASS ssh-interrupted-blocked text inside SSH frame / Label
+PASS ssh-interrupted-blocked text fits / Keyboard hint
+PASS ssh-interrupted-blocked text inside SSH frame / Keyboard hint
+PASS ssh-interrupted-blocked text fits / Panel tabs
+PASS ssh-interrupted-blocked text inside SSH frame / Panel tabs
+PASS ssh-interrupted-blocked frame in viewport
+PASS ssh-interrupted-blocked captured
+PASS keyboard Enter refuses blocked job
+PASS SSH owns contextual ACTIVITY Tab
+PASS ssh-activity native Game View resolution 1920
+PASS ssh-activity normal authored canvas
+PASS ssh-activity text fits / Title
+PASS ssh-activity text inside SSH frame / Title
+PASS ssh-activity text fits / Current policy
+PASS ssh-activity text inside SSH frame / Current policy
+PASS ssh-activity text fits / Tradeoff
+PASS ssh-activity text inside SSH frame / Tradeoff
+PASS ssh-activity text fits / Keyboard hint
+PASS ssh-activity text inside SSH frame / Keyboard hint
+PASS ssh-activity text fits / Panel tabs
+PASS ssh-activity text inside SSH frame / Panel tabs
+PASS ssh-activity text fits / Activity information
+PASS ssh-activity text inside SSH frame / Activity information
+PASS ssh-activity frame in viewport
+PASS ssh-activity captured
+PASS Shift Tab retains table selection
+PASS CLEAN suspends SSH ownership
+PASS CLEAN removal restores SSH input ownership
+PASS CLEAN retains damage
+PASS keyboard maintenance succeeds after CLEAN
+PASS ssh-clean-recovery native Game View resolution 1920
+PASS ssh-clean-recovery normal authored canvas
+PASS ssh-clean-recovery text fits / Title
+PASS ssh-clean-recovery text inside SSH frame / Title
+PASS ssh-clean-recovery text fits / Current policy
+PASS ssh-clean-recovery text inside SSH frame / Current policy
+PASS ssh-clean-recovery text fits / Tradeoff
+PASS ssh-clean-recovery text inside SSH frame / Tradeoff
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Keyboard hint
+PASS ssh-clean-recovery text inside SSH frame / Keyboard hint
+PASS ssh-clean-recovery text fits / Panel tabs
+PASS ssh-clean-recovery text inside SSH frame / Panel tabs
+PASS ssh-clean-recovery frame in viewport
+PASS ssh-clean-recovery captured
+PASS Escape restores terminal input
+PASS maintenance begins before carrier
+PASS closed-window delivery cancels maintenance
+PASS infrastructure retains symptoms without obstruction flag
+PASS infrastructure-symptoms native Game View resolution 1280
+PASS infrastructure-symptoms normal authored canvas
+PASS infrastructure-symptoms captured
+PASS terminal owns command / ssh DB
+PASS SSH owns input
+PASS reopened SSH shows local interruption and blocked actual table
+PASS ssh-interrupted-blocked native Game View resolution 1280
+PASS ssh-interrupted-blocked normal authored canvas
+PASS ssh-interrupted-blocked text fits / Title
+PASS ssh-interrupted-blocked text inside SSH frame / Title
+PASS ssh-interrupted-blocked text fits / Current policy
+PASS ssh-interrupted-blocked text inside SSH frame / Current policy
+PASS ssh-interrupted-blocked text fits / Tradeoff
+PASS ssh-interrupted-blocked text inside SSH frame / Tradeoff
+PASS ssh-interrupted-blocked text fits / Label
+PASS ssh-interrupted-blocked text inside SSH frame / Label
+PASS ssh-interrupted-blocked text fits / Label
+PASS ssh-interrupted-blocked text inside SSH frame / Label
+PASS ssh-interrupted-blocked text fits / Label
+PASS ssh-interrupted-blocked text inside SSH frame / Label
+PASS ssh-interrupted-blocked text fits / Label
+PASS ssh-interrupted-blocked text inside SSH frame / Label
+PASS ssh-interrupted-blocked text fits / Keyboard hint
+PASS ssh-interrupted-blocked text inside SSH frame / Keyboard hint
+PASS ssh-interrupted-blocked text fits / Panel tabs
+PASS ssh-interrupted-blocked text inside SSH frame / Panel tabs
+PASS ssh-interrupted-blocked frame in viewport
+PASS ssh-interrupted-blocked captured
+PASS keyboard Enter refuses blocked job
+PASS SSH owns contextual ACTIVITY Tab
+PASS ssh-activity native Game View resolution 1280
+PASS ssh-activity normal authored canvas
+PASS ssh-activity text fits / Title
+PASS ssh-activity text inside SSH frame / Title
+PASS ssh-activity text fits / Current policy
+PASS ssh-activity text inside SSH frame / Current policy
+PASS ssh-activity text fits / Tradeoff
+PASS ssh-activity text inside SSH frame / Tradeoff
+PASS ssh-activity text fits / Keyboard hint
+PASS ssh-activity text inside SSH frame / Keyboard hint
+PASS ssh-activity text fits / Panel tabs
+PASS ssh-activity text inside SSH frame / Panel tabs
+PASS ssh-activity text fits / Activity information
+PASS ssh-activity text inside SSH frame / Activity information
+PASS ssh-activity frame in viewport
+PASS ssh-activity captured
+PASS Shift Tab retains table selection
+PASS CLEAN suspends SSH ownership
+PASS CLEAN removal restores SSH input ownership
+PASS CLEAN retains damage
+PASS keyboard maintenance succeeds after CLEAN
+PASS ssh-clean-recovery native Game View resolution 1280
+PASS ssh-clean-recovery normal authored canvas
+PASS ssh-clean-recovery text fits / Title
+PASS ssh-clean-recovery text inside SSH frame / Title
+PASS ssh-clean-recovery text fits / Current policy
+PASS ssh-clean-recovery text inside SSH frame / Current policy
+PASS ssh-clean-recovery text fits / Tradeoff
+PASS ssh-clean-recovery text inside SSH frame / Tradeoff
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Label
+PASS ssh-clean-recovery text inside SSH frame / Label
+PASS ssh-clean-recovery text fits / Keyboard hint
+PASS ssh-clean-recovery text inside SSH frame / Keyboard hint
+PASS ssh-clean-recovery text fits / Panel tabs
+PASS ssh-clean-recovery text inside SSH frame / Panel tabs
+PASS ssh-clean-recovery frame in viewport
+PASS ssh-clean-recovery captured
+PASS Escape restores terminal input

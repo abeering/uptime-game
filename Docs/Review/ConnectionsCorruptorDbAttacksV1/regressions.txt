@@ -1,0 +1,10 @@
+PASS InfectionWitness
+FAIL BackdoorWitness System.NullReferenceException: Object reference not set to an instance of an object
+  at Uptime.Connections.EditorTools.BackdoorWitness.RunScanCleanLifecycle (Uptime.Connections.SimulationHost host, Uptime.Connections.ConnectionTrafficDirector traffic, Uptime.Connections.NodeStatusPresenter presenter, Uptime.Connections.ConnectionsRunRecorder recorder, Uptime.Connections.NodeResources db, Uptime.Connections.NodeView[] route) [0x000eb] in /private/tmp/uptime-performance-v0/project/Assets/Editor/BackdoorWitness.cs:99
+  at Uptime.Connections.EditorTools.BackdoorWitness.Run () [0x000e2] in /private/tmp/uptime-performance-v0/project/Assets/Editor/BackdoorWitness.cs:35
+  at Uptime.Connections.EditorTools.CorruptorWitness.Regressions () [0x0009a] in /private/tmp/uptime-performance-v0/project/Assets/Editor/CorruptorWitness.cs:290
+PASS InfrastructureWitness
+PASS OperationRoutingCacheWitness
+PASS RecorderWitness
+PASS AttackEventWitness
+PASS PerformanceOptimizationWitness

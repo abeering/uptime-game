@@ -1,0 +1,5 @@
+Main fd5eb4a, ordinary-wear-isolated BackdoorWitness
+System.NullReferenceException: Object reference not set to an instance of an object
+  at Uptime.Connections.EditorTools.BackdoorWitness.RunScanCleanLifecycle (Uptime.Connections.SimulationHost host, Uptime.Connections.ConnectionTrafficDirector traffic, Uptime.Connections.NodeStatusPresenter presenter, Uptime.Connections.ConnectionsRunRecorder recorder, Uptime.Connections.NodeResources db, Uptime.Connections.NodeView[] route) [0x000eb] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/BackdoorWitness.cs:99
+  at Uptime.Connections.EditorTools.BackdoorWitness.Run () [0x000e2] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/BackdoorWitness.cs:35
+  at CorruptorBaselineCheck.Run () [0x00011] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/CorruptorBaselineCheck.cs:14
