@@ -1,0 +1,135 @@
+PASS committed access is planned before processing
+PASS one productive READ WORK expected 1, observed 0.999996
+PASS READ wear counts actual WORK once expected 0.99, observed 0.9901
+PASS observed access begins on processing
+PASS killing releases demand, retains wear, idle has no wear expected 0.9901, observed 0.9901
+PASS WRITE contribution greater than READ for same productive WORK expected 0.98, observed 0.9801
+PASS 50 percent efficiency halves throughput expected 0.5, observed 0.499998
+PASS positive efficiency preserves demand expected 2, observed 2
+PASS zero table requests zero LOAD expected 0, observed 0
+PASS zero table consumes zero LOAD expected 0, observed 0
+PASS zero table produces no WORK expected 0.499998, observed 0.499998
+PASS waiting preserves operation, value and original deadline
+PASS VACUUM can start at zero
+PASS one VACUUM per DB
+PASS uncontended VACUUM advances from granted LOAD expected 3, observed 3
+PASS VACUUM has no gradual restoration expected 0, observed 0
+PASS explicit cancellation
+PASS cancellation restores nothing expected 0, observed 0
+PASS cancel releases maintenance demand at boundary expected 0, observed 0
+PASS zero-efficiency VACUUM completes independently
+PASS atomic restoration to 100 percent expected 1, observed 1
+PASS only selected table restored expected 0.4, observed 0.4
+PASS surviving operation resumes demand at boundary expected 2, observed 2
+PASS surviving operation resumes WORK
+PASS weighted connection shares capacity with neutral VACUUM expected 5.925926, observed 5.925926
+PASS ordinary peer allocation expected 2.962963, observed 2.962963
+PASS maintenance neutral weighted share expected 1.111111, observed 1.111111
+PASS total LOAD capacity respected expected 10, observed 10
+PASS empty policy proportional allocation expected 4.210526, observed 4.210526
+PASS baseline reserved before maintenance and ordinary demand expected 3.368421, observed 3.368421
+PASS released connection capacity redistributed to VACUUM expected 3, observed 3
+PASS actual CACHE READ has no DB access
+PASS redirect retains prior wear and causes no bypassed DB wear expected 0.9901, observed 0.9901
+PASS return to same DB preserves committed actual table and observation
+PASS redirect discards current processing WORK expected 0, observed 0
+PASS return to degraded table waits with zero demand expected 0, observed 0
+PASS CACHE intervention retains business value and deadline
+PASS independent accelerated wear follows productive WORK expected 0.9, observed 0.9001
+PASS kill stops accelerated wear, damage persists expected 0.9001, observed 0.9001
+PASS completion damage absent before completion expected 1, observed 1
+PASS kill prevents completion chunk expected 1, observed 1
+PASS completed hostile operation atomically zeros its committed table expected 0, observed 0
+PASS completion damage applied only once expected 0, observed 0
+PASS unexpected access uses existing table outside expected set
+PASS unexpected actual access appears in activity without hostile classification
+PASS mapping coverage product-lookup/Read
+PASS mapping coverage product-lookup/Write
+PASS mapping coverage product-lookup/Execute
+PASS mapping coverage customer-login/Read
+PASS mapping coverage customer-login/Write
+PASS mapping coverage customer-login/Execute
+PASS mapping coverage cart-pricing/Read
+PASS mapping coverage cart-pricing/Write
+PASS mapping coverage cart-pricing/Execute
+PASS mapping coverage order-submit/Read
+PASS mapping coverage order-submit/Write
+PASS mapping coverage order-submit/Execute
+PASS mapping coverage inventory-sync/Read
+PASS mapping coverage inventory-sync/Write
+PASS mapping coverage inventory-sync/Execute
+PASS mapping coverage sales-export/Read
+PASS mapping coverage sales-export/Write
+PASS mapping coverage sales-export/Execute
+PASS mapping coverage logs-checkout-evidence/Read
+PASS mapping coverage logs-checkout-evidence/Write
+PASS mapping coverage logs-checkout-evidence/Execute
+PASS mapping coverage logs-demo/Read
+PASS mapping coverage logs-demo/Write
+PASS mapping coverage logs-demo/Execute
+PASS mapping coverage retrieval/Read
+PASS mapping coverage retrieval/Write
+PASS mapping coverage retrieval/Execute
+PASS mapping coverage indexing/Read
+PASS mapping coverage indexing/Write
+PASS mapping coverage indexing/Execute
+PASS mapping coverage auth/Read
+PASS mapping coverage auth/Write
+PASS mapping coverage auth/Execute
+PASS mapping coverage updates/Read
+PASS mapping coverage updates/Write
+PASS mapping coverage updates/Execute
+PASS mapping coverage quick-lookup/Read
+PASS mapping coverage quick-lookup/Write
+PASS mapping coverage quick-lookup/Execute
+PASS mapping coverage payload-launcher/Read
+PASS mapping coverage payload-launcher/Write
+PASS mapping coverage payload-launcher/Execute
+PASS mapping coverage basic-threat/Read
+PASS mapping coverage basic-threat/Write
+PASS mapping coverage basic-threat/Execute
+PASS mapping coverage delayed-threat/Read
+PASS mapping coverage delayed-threat/Write
+PASS mapping coverage delayed-threat/Execute
+PASS mapping coverage spiking-threat/Read
+PASS mapping coverage spiking-threat/Write
+PASS mapping coverage spiking-threat/Execute
+PASS mapping coverage spiking-benign/Read
+PASS mapping coverage spiking-benign/Write
+PASS mapping coverage spiking-benign/Execute
+PASS mapping coverage overload-demo/Read
+PASS mapping coverage overload-demo/Write
+PASS mapping coverage overload-demo/Execute
+PASS mapping coverage waving-moderate/Read
+PASS mapping coverage waving-moderate/Write
+PASS mapping coverage waving-moderate/Execute
+PASS mapping coverage waving-strong/Read
+PASS mapping coverage waving-strong/Write
+PASS mapping coverage waving-strong/Execute
+PASS recorder and ACTIVITY agree about actual table
+PASS recorded table efficiencies, maintenance, bounded history and tuning
+PASS new shift resets healthy independent tables and VACUUM
+PASS search ignores case and separators
+PASS ordinary productive wear reaches exact zero at basis-point precision expected 0, observed 0
+PASS wear reaching zero releases current allocation on publication expected 0, observed 0
+PASS fully degraded waiting operation retains ordinary timeout lifecycle
+PASS operation transition releases first demand and defers next processing
+PASS each arc operation commits one kind-compatible table
+PASS uncontended weighted request capped at demand expected 1, observed 1
+PASS spare weighted share redistributes expected 2, observed 2
+PASS uncontended neutral maintenance receives full demand expected 3, observed 3
+PASS offline node maintenance requests no LOAD expected 0, observed 0
+PASS offline maintenance pauses without restoration expected 0.3, observed 0.3
+PASS generator can independently compose all DB behaviors without new PURPOSEs
+PASS concrete plan copy retains DB variation
+PASS same-table peers use one pre-wear throughput snapshot expected 0.999996, observed 0.999996
+PASS shared table receives both actual WORK contributions expected 0.8, observed 0.8001
+PASS operations keep processing and wearing during VACUUM
+PASS completion atomically replaces all wear accumulated during VACUUM expected 1, observed 1
+PASS activity keeps bounded latest 32 actual accesses
+PASS activity overflow is reachable in bounded five-row pages
+PASS ACTIVITY preserves masked identity instead of revealing canonical ID
+PASS duplicate DB schemas have independent table objects
+PASS DB1 waiting demand expected 0, observed 0
+PASS DB2 unaffected independent target allocation expected 2, observed 2
+PASS independent VACUUM per duplicate DB

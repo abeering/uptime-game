@@ -1,0 +1,5 @@
+Unchanged main f3174c1
+InvalidOperationException: ResourceWitness failed: inspect header pill keeps authored large geometry and identity color
+  at Uptime.Connections.EditorTools.ResourceWitness.CheckHeader (UnityEditor.SerializedObject fields, System.String id, System.String purpose, System.Boolean complete, System.Nullable`1[T] activeAccent) [0x0010f] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/ResourceWitness.cs:383
+NullReferenceException: Object reference not set to an instance of an object
+  at Uptime.Connections.EditorTools.WormWitness.Run () [0x004b9] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/WormWitness.cs:85

@@ -4,6 +4,8 @@
 
 Current authority remains [Current State](Current_State.md), [the windowed workspace and Escape/communications contract](connections-windowed-workspace-comms-v0.md), [node interactions and functional topology](connections-node-interactions-functional-topology.md), [API Configuration V0](connections-api-configuration-v0.md), and [Operation Routing & CACHE V0](connections-operation-routing-cache-v0.md).
 
+**Implementation follow-up:** [Infrastructure monitoring, SSH & DB V1](connections-infrastructure-ssh-db-v1.md) records the implementation branch, actual table mapping, numerical precision, provisional tunings and validation. The agreed direction below remains design provenance.
+
 ## Why another surface?
 
 The fixed board, 3×3 internal positions, nine maximum internal nodes, three permanent ingress positions and physical routes are useful constraints. We should preserve that readable spatial foundation rather than continually adding visual noise to it. They need not define the maximum depth of the game.

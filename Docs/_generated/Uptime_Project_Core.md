@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:0b9ee9f84eaaf82b679acb6e8070ac77966742bc883c18b23b18a98163c8443d`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:fbc2d5935933ca4ca26f489876880dce398f22add449375c512c1262085384b0`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -416,6 +416,24 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**Infrastructure monitoring, SSH & DB V1 — implementation branch from `f3174c1`:**
+The four current Connections scenes bind NETWORK / INFRASTRUCTURE in the existing
+permanent monitoring window, with animated instruments at the original anchors
+and the 32% terminal split preserved. Contextual Tab follows the current input
+owner: the monitoring views or an SSH local panel, with CLEAN/INTRUSION and
+non-modal communication retaining their established ownership. API/CACHE retain
+their policy mechanics with a five-row searchable selector and actual activity.
+Every DB instance owns independent products/customers/orders/inventory tables,
+committed actual access, productive-WORK wear, zero-efficiency waiting with zero
+operation LOAD, and one cancellable, shared-capacity VACUUM. Maintenance restores
+one table atomically and survives SSH close; new shifts reset healthy state.
+Three independently composable DB hostile variations add productive wear,
+completion damage or an observed unexpected table. Existing schedules, topology
+progression, CREDIT, Packet and the #183 lane/packing algorithms remain.
+[Implementation mapping, provisional tuning and developer fixtures](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-infrastructure-ssh-db-v1.md)
+and [review evidence / manual guide](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsInfrastructureSshDbV1/README.md)
+distinguish mechanical and rendered checks from human attention/balance review.
 
 **Connections Performance Optimization V1 — implementation branch from merged PR #182:**
 Runtime presentation membership callbacks coalesce before dependent geometry;
