@@ -1,5 +1,7 @@
 # Connections — Coordinated Attack Events V0
 
+**DB attack events V1 continuation (implementation branch):** [Corruption Exploitation and Maintenance Sabotage](connections-corruptor-db-attack-events-v1-implementation.md) extend the same optional outcome and single active slot with actual DB-effect prerequisites. Existing recipe weights and the default-disabled selector are retained; the new recipe tunings and force commands are documented there.
+
 **Scope:** Connections implementation. Packet is unchanged. The [PR #156 design exploration](https://github.com/abeering/uptime-game/pull/156) motivates this slice; PR #157's MASKED identity and destination mismatch remain independent.
 
 ## Runtime contract

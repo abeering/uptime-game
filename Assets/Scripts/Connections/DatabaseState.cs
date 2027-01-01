@@ -14,11 +14,12 @@ namespace Uptime.Connections
         [Min(.001f)] public float vacuumLoad = 3f, vacuumWork = 60f;
         [Range(0, 1)] public float acceleratedChance = .03f, completionChance = .025f, unexpectedChance = .03f;
         [Min(0)] public float acceleratedWearPerWork = .003f;
+        [Min(0)] public float corruptorWearPerWork = .003f;
         [Range(0, 1)] public float completionDamage = .35f;
         public void Validate()
         {
             foreach (float value in new[] { readWearPerWork, writeWearPerWork, executeWearPerWork,
-                attentionEfficiency, acceleratedWearPerWork, acceleratedChance, completionChance, unexpectedChance, completionDamage })
+                attentionEfficiency, acceleratedWearPerWork, corruptorWearPerWork, acceleratedChance, completionChance, unexpectedChance, completionDamage })
                 if (!float.IsFinite(value) || value < 0) throw new InvalidOperationException("Invalid DB tuning");
             if (attentionEfficiency > 1 || acceleratedChance > 1 || completionChance > 1 || unexpectedChance > 1 || completionDamage > 1)
                 throw new InvalidOperationException("DB probabilities and efficiency fractions must be at most 1");
@@ -36,18 +37,24 @@ namespace Uptime.Connections
         [SerializeField, Min(0)] private float extraWearPerWork;
         [SerializeField, Range(0, 1)] private float completionDamage;
         [SerializeField] private bool unexpectedAccess;
+        // Narrow authored attack access; ordinary generation leaves this empty.
+        [SerializeField] private string authoredTableId;
+        public string AuthoredTableId => authoredTableId;
         public float ExtraWearPerWork => extraWearPerWork;
         public float CompletionDamage => completionDamage;
         public bool UnexpectedAccess => unexpectedAccess;
         public bool IsValid => float.IsFinite(extraWearPerWork) && extraWearPerWork >= 0 &&
-            float.IsFinite(completionDamage) && completionDamage >= 0 && completionDamage <= 1;
-        public DatabaseBehavior(float extraWear = 0, float damage = 0, bool unexpected = false)
+            float.IsFinite(completionDamage) && completionDamage >= 0 && completionDamage <= 1 &&
+            (string.IsNullOrEmpty(authoredTableId) || Array.IndexOf(DatabaseSchema.TableIds, authoredTableId) >= 0);
+        public DatabaseBehavior(float extraWear = 0, float damage = 0, bool unexpected = false, string tableId = null)
         {
+            if (!string.IsNullOrEmpty(tableId) && Array.IndexOf(DatabaseSchema.TableIds, tableId) < 0) throw new ArgumentException("Unknown authored table");
+            authoredTableId = tableId;
             if (!float.IsFinite(extraWear) || extraWear < 0 || !float.IsFinite(damage) || damage < 0 || damage > 1)
                 throw new ArgumentOutOfRangeException(nameof(damage));
             extraWearPerWork = extraWear; completionDamage = damage; unexpectedAccess = unexpected;
         }
-        public DatabaseBehavior Copy() => new(extraWearPerWork, completionDamage, unexpectedAccess);
+        public DatabaseBehavior Copy() => new(extraWearPerWork, completionDamage, unexpectedAccess, authoredTableId);
     }
 
     public sealed class DatabaseTable
@@ -84,6 +91,7 @@ namespace Uptime.Connections
         public string ObservedIdentity { get; internal set; }
         public float ProductiveWork { get; internal set; }
         internal bool CompletionApplied;
+        public float CompletionDamageApplied { get; internal set; }
         internal DatabaseBehavior Behavior { get; }
         internal DatabaseAccess(DatabaseState db, DatabaseTable table, LogicalConnectionState c, float time)
         { Database = db; Table = table; ConnectionId = c.ConnectionId; OperationIndex = c.CurrentOperationIndex;
@@ -107,6 +115,7 @@ namespace Uptime.Connections
         public IReadOnlyList<DatabaseTable> Tables => tables;
         public IReadOnlyList<DatabaseAccess> Activity => activity;
         public DatabaseVacuum Vacuum { get; internal set; }
+        public string InterruptedVacuumTable { get; internal set; }
         internal DatabaseState(NodeResources resources)
         { Resources = resources; tables = Array.ConvertAll(DatabaseSchema.TableIds, id => new DatabaseTable(id)); }
         public DatabaseTable FindTable(string id) => Array.Find(tables, t => t.Id == id);

@@ -18,6 +18,7 @@ namespace Uptime.Connections.EditorTools
     {
         private const string Pending = "Uptime.InfrastructureProgression";
         static InfrastructureProgressionWitness() => EditorApplication.update += Launch;
+        public static void RunCorruptor() { SessionState.SetBool("Uptime.CorruptorProgression", true); Run(); }
         public static void Run()
         {
             if (!Application.dataPath.Contains("/tmp/")) throw new Exception("Use a disposable project");
@@ -31,11 +32,15 @@ namespace Uptime.Connections.EditorTools
         private static void Launch()
         {
             if (!SessionState.GetBool(Pending, false) || !Application.isPlaying) return;
-            SessionState.SetBool(Pending, false); new GameObject("Infrastructure progression audit").AddComponent<InfrastructureProgressionRunner>();
+            SessionState.SetBool(Pending, false);
+            var runner = new GameObject("Infrastructure progression audit").AddComponent<InfrastructureProgressionRunner>();
+            runner.CorruptorMode = SessionState.GetBool("Uptime.CorruptorProgression", false); SessionState.SetBool("Uptime.CorruptorProgression", false);
         }
     }
     public sealed class InfrastructureProgressionRunner : MonoBehaviour
     {
+        public bool CorruptorMode;
+        private string Evidence => CorruptorMode ? CorruptorWitness.Evidence : InfrastructureWitness.Evidence;
         private readonly List<string> checks = new();
         private Keyboard keyboard;
         private static readonly BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -82,7 +87,7 @@ namespace Uptime.Connections.EditorTools
                     foreach (var text in view.GetComponentsInChildren<TMP_Text>()) Check(!text.isTextOverflowing, state + " readable instrument " + view.Node.NodeId + "/" + text.name);
                 }
                 Check(bounds.SelectMany((r, i) => bounds.Skip(i + 1).Select(other => !r.Overlaps(other))).All(x => x), state + " expanded instruments do not overlap");
-                string dir = InfrastructureWitness.Evidence + "/Captures"; Directory.CreateDirectory(dir);
+                string dir = Evidence + (CorruptorMode ? "/ProgressionCaptures" : "/Captures"); Directory.CreateDirectory(dir);
                 ScreenCapture.CaptureScreenshot(dir + "/progression-" + depth + "-" + width + "x" + width * 9 / 16 + ".png"); yield return new WaitForSecondsRealtime(.3f);
             }
         }
@@ -104,7 +109,7 @@ namespace Uptime.Connections.EditorTools
                 yield return next;
             }
             if (failure != null) { checks.Add(failure.ToString()); Debug.LogException(failure); }
-            Directory.CreateDirectory(InfrastructureWitness.Evidence); File.WriteAllLines(InfrastructureWitness.Evidence + "/progression-checks.txt", checks);
+            Directory.CreateDirectory(Evidence); File.WriteAllLines(Evidence + "/progression-checks.txt", checks);
             InputSystem.RemoveDevice(keyboard); EditorApplication.Exit(failure == null ? 0 : 1);
         }
         private IEnumerator Exercise()
@@ -127,6 +132,15 @@ namespace Uptime.Connections.EditorTools
                 Check(host.TryStartVacuum(db.Resources.View, db.Tables[0].Id, out _), state + " maintenance available after topology binding");
                 if (host.Databases.Count > 1)
                 { duplicateSeen = true; Check(host.Databases.Skip(1).All(d => d.Tables.All(t => t.Efficiency == 1) && d.Vacuum == null), state + " duplicate DB damage and maintenance independent"); }
+                if (CorruptorMode)
+                {
+                    Check(host.Infections.Count == 0, state + " no carried infection after consecutive shift");
+                    CorruptorWitness.Carrier(host, "pc1", "inventory", target: db.Resources.View.NodeId);
+                    yield return WaitFor(() => host.CorruptorFor(db.Resources.View) != null, state + " real carrier completes ordinary traversal and delivery");
+                    Check(host.CorruptorFor(db.Resources.View)?.TableId == "inventory" &&
+                        !host.TryStartVacuum(db.Resources.View, "inventory", out _), state + " actual DB/table infection and maintenance obstruction bound");
+                    Check(host.Databases.Skip(1).All(d => host.CorruptorFor(d.Resources.View) == null), state + " duplicate DB infection independent");
+                }
                 Submit("ssh " + db.Resources.View.NodeId); yield return Press();
                 var ssh = FindFirstObjectByType<ConnectionsSshOverlay>(FindObjectsInactive.Include);
                 Check(ssh.IsOpen && ssh.OwnsInput, state + " bound DB SSH owns input");

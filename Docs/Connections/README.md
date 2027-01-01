@@ -1,5 +1,7 @@
 # Connections documentation
 
+- [CORRUPTOR & DB attack events V1](connections-corruptor-db-attack-events-v1.md) — agreed design; [implementation, tuning and developer scenarios](connections-corruptor-db-attack-events-v1-implementation.md).
+
 - [Topology Snapshot V0 review](../Review/ConnectionsTopologySnapshotV0/README.md) —
   standalone playable lab export experiment, fixture map and validation record.
 

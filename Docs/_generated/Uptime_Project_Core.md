@@ -2,7 +2,7 @@
 
 > **GENERATED FILE — DO NOT EDIT DIRECTLY.** Run `python scripts/build_uptime_project_core.py` after changing an included source.
 >
-> **Source digest:** `sha256:91465eeca968ddfb7b1905bfb4a5241de5fab1609ff217ee445c4d03ab827c77`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
+> **Source digest:** `sha256:7e5556877d98d5c43a9063e7fe50ecd1e9bf4b0489e6398a01415410ba47cf2c`. This hashes the ordered manifest paths and their LF-normalized UTF-8 contents. It does not depend on the clock or Git HEAD.
 >
 > **Snapshot:** This file is a cold-start Project Source, not a live GitHub feed. Repository links below target current `main`, which may be newer than this snapshot.
 
@@ -416,6 +416,17 @@ The integrated Connections branch was compiled and witnessed in Unity 6000.3.11f
 Canonical file: [`Docs/Connections/Current_State.md`](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/Current_State.md).
 
 # Connections — Current State
+
+**CORRUPTOR & DB attack events V1 — implementation branch from merged #185 (`fd5eb4a`):**
+Persistent covert CORRUPTOR belongs to one actual table per DB, adds productive-WORK
+wear (including legitimate activity), and blocks/interrupts only that table's VACUUM.
+CLEAN removes the cause without repairing damage; maintenance obstruction is local
+to SSH. Corruption Exploitation and Maintenance Sabotage reuse the optional
+coordinated slot with actual-effect gates and concrete compatible plans. Ordinary
+ambient CORRUPTOR remains opt-in at weight zero; coordinated defaults remain disabled.
+[Implementation and provisional tuning](https://github.com/abeering/uptime-game/blob/main/Docs/Connections/connections-corruptor-db-attack-events-v1-implementation.md)
+and [validation/manual review](https://github.com/abeering/uptime-game/blob/main/Docs/Review/ConnectionsCorruptorDbAttacksV1/README.md)
+distinguish mechanical evidence from human playtesting.
 
 **Infrastructure monitoring, SSH & DB V1 — implementation branch from `f3174c1`:**
 Human playtesting has accepted the functional implementation. Focused PR #185

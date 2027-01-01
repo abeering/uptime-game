@@ -1,5 +1,16 @@
 # Connections — Current State
 
+**CORRUPTOR & DB attack events V1 — implementation branch from merged #185 (`fd5eb4a`):**
+Persistent covert CORRUPTOR belongs to one actual table per DB, adds productive-WORK
+wear (including legitimate activity), and blocks/interrupts only that table's VACUUM.
+CLEAN removes the cause without repairing damage; maintenance obstruction is local
+to SSH. Corruption Exploitation and Maintenance Sabotage reuse the optional
+coordinated slot with actual-effect gates and concrete compatible plans. Ordinary
+ambient CORRUPTOR remains opt-in at weight zero; coordinated defaults remain disabled.
+[Implementation and provisional tuning](connections-corruptor-db-attack-events-v1-implementation.md)
+and [validation/manual review](../Review/ConnectionsCorruptorDbAttacksV1/README.md)
+distinguish mechanical evidence from human playtesting.
+
 **Infrastructure monitoring, SSH & DB V1 — implementation branch from `f3174c1`:**
 Human playtesting has accepted the functional implementation. Focused PR #185
 follow-up restores inherited SSH frame sizing and includes compatible API PURPOSEs
