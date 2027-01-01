@@ -64,6 +64,8 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Working designs, not implemented contracts
 
+- [Tabbed monitoring workspace, SSH & infrastructure V1 direction](connections-tabbed-monitoring-infrastructure-ssh-v1.md) — two spatially continuous views, contextual Tab, SSH information/operation panels, and a proposed DB maintenance vertical slice using existing API/CACHE functionality. Working design and scenario seeds, not implemented mechanics.
+
 - [Topology Generation V1](connections-topology-generation-v1.md) — initial infrastructure catalog, placement rules, growth and unresolved ingress tradeoffs for [#174](https://github.com/abeering/uptime-game/issues/174). The [offline evolution lab V1.1](../research/topology-evolution-v1/README.md) includes replay instructions and results.
 - [Play one topology snapshot in Unity](connections-topology-snapshot-loading-v0.md) — original experiment brief and review criteria; see the implementation review above for current evidence.
 
