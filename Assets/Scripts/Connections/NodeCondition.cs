@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Uptime.Connections
 {
-    public enum ConditionKind { PortScanned, ScanJammed, Backdoor, CleanLocked }
+    public enum ConditionKind { PortScanned, ScanJammed, Backdoor, CleanLocked, Disrupted }
 
     [Serializable]
     public sealed class ConditionPayload

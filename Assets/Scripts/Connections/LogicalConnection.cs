@@ -298,6 +298,9 @@ namespace Uptime.Connections
         [SerializeField] private ConnectionIdentityMode identityMode;
 
         public string ConnectionId => connectionId;
+        public JobsConnectionSpec Jobs { get; private set; }
+        public bool AuthDisruption { get; private set; }
+        public string UserId => Jobs?.User ?? UserIdentity.Assign(ProfileId, ConnectionId, NaturalLoadSeed, IsHostile);
         public string ProfileId => profileId;
         // Generated plans carry pre-workload-scaling credit; authored definitions calculate it from their operations.
         public double? BusinessWorkValue { get; private set; }
@@ -343,6 +346,7 @@ namespace Uptime.Connections
         {
             var result = new LogicalConnectionDefinition
             {
+                Jobs = plan.Jobs, AuthDisruption = plan.AuthDisruption,
                 connectionId = plan.ConnectionId,
                 profileId = plan.ProfileId,
                 BusinessWorkValue = plan.BusinessWorkValue,
@@ -388,11 +392,12 @@ namespace Uptime.Connections
         Connecting,
         Active,
         Complete,
-        Rerouting
+        Rerouting,
+        Suspended
     }
 
     public enum ConnectionResolution { Completed, Killed, Canceled, Withdrawn, TimedOut }
-    public enum ConnectionTerminationCause { None, Player, Blackout, Isolation, AttackerWithdrawal, ServiceTimeout }
+    public enum ConnectionTerminationCause { None, Player, Blackout, Isolation, AttackerWithdrawal, ServiceTimeout, AccountDisabled, TaskDeadline }
 
     public enum LoadPerformance
     {
@@ -408,6 +413,7 @@ namespace Uptime.Connections
             PhysicalLinkReference[] routeLinks, NodeResources targetResources, int importantFailureUnits = 3)
         {
             Definition = definition;
+            UserId = definition.UserId;
             if (definition.IsHostile && definition.Importance != BusinessImportance.Ordinary)
                 throw new ArgumentException("Hostile connections cannot be IMPORTANT.");
             if (importantFailureUnits < 1) throw new ArgumentOutOfRangeException(nameof(importantFailureUnits));
@@ -572,6 +578,12 @@ namespace Uptime.Connections
         public float Satisfaction => IsComplete ? 1f : !IsActive || IsTransitioning ? 0f : DesiredLoad > 0f ?
             AllocatedLoad / DesiredLoad : 0f;
         public bool IsTransitioning { get; internal set; }
+        internal SimulationHost OwnerHost;
+        public bool UserVisible => OwnerHost?.UserLookupAvailable == true;
+        public bool AccountsBusiness { get; internal set; } = true;
+        public string UserId { get; }
+        public bool SchedulerControlled => Definition.Jobs?.Kind == "execution";
+        public bool IsSuspended => Lifecycle == Lifecycle.Suspended;
         public bool IsDemanding => IsActive && !IsTransitioning;
         public LoadPerformance Performance => IsComplete || IsTransitioning ? LoadPerformance.AtSpeed :
             AllocatedLoad <= 0.0001f ? LoadPerformance.Stalled :

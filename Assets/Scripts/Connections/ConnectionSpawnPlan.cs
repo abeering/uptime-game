@@ -27,6 +27,9 @@ namespace Uptime.Connections
     // A fully generated arrival. Copies its route and operations so a queued plan cannot drift.
     public sealed class ConnectionSpawnPlan
     {
+        public JobsConnectionSpec Jobs { get; }
+        public bool AuthDisruption { get; }
+        public string UserId => Jobs?.User ?? UserIdentity.Assign(ProfileId, ConnectionId, NaturalLoadSeed, IsHostile);
         public float ScheduledSpawnTime { get; }
         public string ConnectionId { get; }
         public NodeView Origin => Route.Length > 0 ? Route[0] : null;
@@ -67,8 +70,9 @@ namespace Uptime.Connections
             ConnectionIdentityMode identityMode = ConnectionIdentityMode.Normal,
             double? businessWorkValue = null,
             BusinessImportance importance = BusinessImportance.Ordinary,
-            float importanceSelectionRoll = -1f, float importanceSelectionChance = 0f)
+            float importanceSelectionRoll = -1f, float importanceSelectionChance = 0f, JobsConnectionSpec jobs = null, bool authDisruption = false)
         {
+            Jobs = jobs; AuthDisruption = authDisruption;
             if (float.IsNaN(scheduledSpawnTime) || float.IsInfinity(scheduledSpawnTime) || scheduledSpawnTime < 0f)
                 throw new ArgumentOutOfRangeException(nameof(scheduledSpawnTime));
             ScheduledSpawnTime = scheduledSpawnTime;
@@ -112,6 +116,17 @@ namespace Uptime.Connections
                 ConnectionIdentityMode.ContinuousHopping : identityMode;
         }
 
+        public ConnectionSpawnPlan WithJobs(JobsConnectionSpec jobs, NodeView[] route = null, OperationStage[] stages = null, string id = null, float? at = null) =>
+            new ConnectionSpawnPlan(at ?? ScheduledSpawnTime, id ?? ConnectionId, route ?? Route, ProfileId, ClaimedPurpose,
+                stages ?? Operations, IsHostile, ConnectionBehaviors, GenerationTrace, ParentNodeId, ParentConnectionId,
+                ParentInfectionAppliedAtSeconds, LoaderAttack, NaturalLoadNoise, NaturalLoadSeed, HostileEventId,
+                IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance, jobs, AuthDisruption);
+
+        public ConnectionSpawnPlan WithAuthDisruption() => new ConnectionSpawnPlan(ScheduledSpawnTime, ConnectionId, Route, ProfileId, ClaimedPurpose,
+            Operations, IsHostile, ConnectionBehaviors, GenerationTrace, ParentNodeId, ParentConnectionId, ParentInfectionAppliedAtSeconds,
+            LoaderAttack, NaturalLoadNoise, NaturalLoadSeed, HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue,
+            Importance, ImportanceSelectionRoll, ImportanceSelectionChance, Jobs, true);
+
         // Capture from the concrete sampled operation values before legitimate workload scaling.
         internal static double CreditFor(float work, float load)
         {
@@ -135,7 +150,7 @@ namespace Uptime.Connections
                 ParentConnectionId, ParentInfectionAppliedAtSeconds, LoaderAttack,
                 NaturalLoadNoise, NaturalLoadSeed, HostileEventId, IdentityHopSeconds,
                 IdentitySeed, IdentityMode, BusinessWorkValue, Importance,
-                ImportanceSelectionRoll, ImportanceSelectionChance);
+                ImportanceSelectionRoll, ImportanceSelectionChance, Jobs, AuthDisruption);
         }
 
         public ConnectionSpawnPlan ForEvent(string eventId) => new ConnectionSpawnPlan(
@@ -143,7 +158,7 @@ namespace Uptime.Connections
             Operations, IsHostile, ConnectionBehaviors, GenerationTrace, ParentNodeId,
             ParentConnectionId, ParentInfectionAppliedAtSeconds, LoaderAttack,
             NaturalLoadNoise, NaturalLoadSeed, eventId,
-            IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
+            IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance, Jobs, AuthDisruption);
 
         public ConnectionSpawnPlan WithAmbientIdentity(ConnectionIdentityMode mode,
             float hopSeconds, int aliasSeed, float selectionRoll)
@@ -159,7 +174,7 @@ namespace Uptime.Connections
                 ProfileId, ClaimedPurpose, Operations, IsHostile, ConnectionBehaviors,
                 trace, ParentNodeId, ParentConnectionId, ParentInfectionAppliedAtSeconds,
                 LoaderAttack, NaturalLoadNoise, NaturalLoadSeed, HostileEventId,
-                hopSeconds, aliasSeed, mode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
+                hopSeconds, aliasSeed, mode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance, Jobs, AuthDisruption);
         }
 
         public ConnectionSpawnPlan WithManualIdentity(ConnectionIdentityMode mode) =>
@@ -168,7 +183,7 @@ namespace Uptime.Connections
                 ParentNodeId, ParentConnectionId, ParentInfectionAppliedAtSeconds,
                 LoaderAttack, NaturalLoadNoise, NaturalLoadSeed, HostileEventId, 0f, 0,
                 mode, BusinessWorkValue, Importance, ImportanceSelectionRoll,
-                ImportanceSelectionChance);
+                ImportanceSelectionChance, Jobs, AuthDisruption);
 
         // Explicit assignment for authored requests and future company events; no live mutation.
         public ConnectionSpawnPlan WithBusinessImportance(BusinessImportance importance,
@@ -177,7 +192,7 @@ namespace Uptime.Connections
                 IsHostile, ConnectionBehaviors, GenerationTrace, ParentNodeId, ParentConnectionId,
                 ParentInfectionAppliedAtSeconds, LoaderAttack, NaturalLoadNoise, NaturalLoadSeed,
                 HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue,
-                importance, selectionRoll, selectionChance);
+                importance, selectionRoll, selectionChance, Jobs, AuthDisruption);
 
         // Called once after recipe/anomaly composition, never on shared PURPOSE definitions.
         internal ConnectionSpawnPlan WithLegitimateWorkload(float multiplier)
@@ -196,7 +211,7 @@ namespace Uptime.Connections
             return new ConnectionSpawnPlan(ScheduledSpawnTime, ConnectionId, Route, ProfileId,
                 ClaimedPurpose, scaled, false, ConnectionBehaviors, trace, ParentNodeId,
                 ParentConnectionId, ParentInfectionAppliedAtSeconds, LoaderAttack, NaturalLoadNoise,
-                NaturalLoadSeed, HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance);
+                NaturalLoadSeed, HostileEventId, IdentityHopSeconds, IdentitySeed, IdentityMode, BusinessWorkValue, Importance, ImportanceSelectionRoll, ImportanceSelectionChance, Jobs, AuthDisruption);
         }
     }
 

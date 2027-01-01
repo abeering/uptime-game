@@ -12,6 +12,8 @@ namespace Uptime.Connections
         [SerializeField] private GameObject fullContent;
         [SerializeField] private ResolvedInspectRow resolvedRow;
         [SerializeField] private TMP_Text purpose;
+        [SerializeField] private TMP_Text userLabel;
+        private bool showUser;
         [SerializeField] private RectTransform operationRow;
         [SerializeField] private InspectOperationToken operationTokenPrefab;
         [SerializeField] private InspectOperationToken loadBadge;
@@ -50,7 +52,7 @@ namespace Uptime.Connections
         private bool resolvedSummary;
         private bool summaryTransition;
 
-        public float ExtraHeight => (!resolvedSummary && stackedUpper ? 52f : 0f) -
+        public float ExtraHeight => (showUser && !resolvedSummary ? 24f : 0f) + (!resolvedSummary && stackedUpper ? 52f : 0f) -
             (condensedVerbose && !resolvedSummary ? 28f : 0f) +
             (showService && !resolvedSummary ? 66f : 0f);
         public bool IsResolvedSummary => resolvedSummary;
@@ -152,7 +154,8 @@ namespace Uptime.Connections
             }
             float upperWidth = Mathf.Max(0f, width - upperLeft - contentInset);
             stackedUpper = upperWidth - loadBadgeWidth - loadBadgeGap < 100f;
-            float detailOffset = stackedUpper ? 52f : 0f;
+            float detailOffset = (stackedUpper ? 52f : 0f) + (showUser ? 24f : 0f);
+            if(userLabel!=null) { userLabel.rectTransform.anchoredPosition=new Vector2(contentInset,stackedUpper?-132:-80); SetTextWidth(userLabel,contentWidth); }
             if (purpose != null)
                 purpose.rectTransform.anchoredPosition = new Vector2(upperLeft, -9f);
             if (operationRow != null)
@@ -216,6 +219,8 @@ namespace Uptime.Connections
         public void Render(LogicalConnectionState state, Color? identityAccent = null,
             InspectPresentationMode mode = InspectPresentationMode.Compact)
         {
+            showUser=state.UserVisible;
+            if(userLabel!=null) { userLabel.gameObject.SetActive(showUser); if(showUser) userLabel.text="USER "+state.UserId; }
             bool verbose = mode == InspectPresentationMode.Verbose;
             showService = verbose && (state.HasServiceTarget || !state.HasEstablished) && !state.IsComplete;
             if (service != null)
@@ -262,7 +267,7 @@ namespace Uptime.Connections
                 state.Resolution == ConnectionResolution.Killed ? "KILLED" :
                 state.Resolution == ConnectionResolution.Withdrawn ? "WITHDRAWN" :
                 state.IsComplete ? "COMPLETE" : state.IsPending ? "PENDING" :
-                state.IsRerouting ? "REROUTING" : state.IsConnecting ? "CONNECTING" :
+                state.IsSuspended ? "SUSPENDED" : state.IsRerouting ? "REROUTING" : state.IsConnecting ? "CONNECTING" :
                 state.IsTransitioning ? "NEXT OPERATION" : state.Performance == LoadPerformance.AtSpeed ?
                 "AT SPEED" : state.Performance == LoadPerformance.Slowed ? "SLOWED" : "STALLED";
             string reason = string.Empty;

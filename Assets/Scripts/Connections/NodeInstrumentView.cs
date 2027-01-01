@@ -33,6 +33,8 @@ namespace Uptime.Connections
         private bool hovering;
         private int previousSibling = -1;
         private float loadFraction;
+        private SimulationHost capabilityHost;
+        private int previousUsers=-1; private float userChangedAt=-100;
 
         public string Role => role;
         public string DisplayedId => idLabel != null ? idLabel.text : null;
@@ -60,6 +62,19 @@ namespace Uptime.Connections
             NodeStatusState state, float realTime)
         {
             if (external) return;
+            if (roleLabel != null && resources != null)
+            {
+                if(capabilityHost==null) capabilityHost=FindFirstObjectByType<SimulationHost>();
+                var host=capabilityHost;
+                var jobs = host?.JobsFor(resources.View);
+                if(jobs!=null) { int active=0; foreach(var t in jobs.Queue) if(t.Execution?.IsLive==true) active++; roleLabel.gameObject.SetActive(true); roleLabel.text=(jobs.Paused?"PAUSED":$"TASKS {active}/{jobs.Slots}"); }
+                else if(host!=null && UserIdentity.IsType(resources.View,"AUTH"))
+                {
+                    int count=host.ActiveNamedUsers; if(count!=previousUsers){previousUsers=count; userChangedAt=realTime;}
+                    roleLabel.gameObject.SetActive(true); roleLabel.text=host.AuthNodeUsable(resources.View)?$"{count} NAMED USERS":"USERS UNAVAILABLE";
+                    roleLabel.color=Color.Lerp(new Color(.75f,1,.9f),new Color(.5f,.7f,.7f),Mathf.Clamp01((realTime-userChangedAt)/.35f));
+                }
+            }
             float requested = resources?.RequestedLoad ?? 0f;
             float capacity = resources?.LoadCapacity ?? 0f;
             float ratio = capacity > 0f ? requested / capacity : requested > 0f ?

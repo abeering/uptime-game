@@ -173,6 +173,17 @@ namespace Uptime.Connections
             RequestLayouts();
         }
 
+        public void Suspend(LogicalConnectionState state)
+        {
+            var live = new List<LogicalConnectionState>(connections ?? Array.Empty<LogicalConnectionState>()); live.Remove(state); connections = live.ToArray();
+            if (views.TryGetValue(state, out var view))
+            {
+                view.Destroyed -= OnPathDestroyed; view.ReleaseTerminalMarker(); views.Remove(state);
+                Destroy(view.gameObject);
+            }
+            RequestLayouts();
+        }
+
         public void Retire(LogicalConnectionState state)
         {
             if (connections == null) return;
@@ -380,7 +391,7 @@ namespace Uptime.Connections
                         lines.Add(new IdentityPresenter.LiveLine(connection.ConnectionId,
                             targetStart, targetEnd, visualStart, visualEnd,
                             views[connection].DisplayAccent, visibleFraction,
-                            width, displayId: connection.KnownIdentity, serviceDanger: connection.AtRisk,
+                            width, displayId: (connection.SchedulerControlled ? "~" : "") + connection.KnownIdentity, serviceDanger: connection.AtRisk,
                             displayState: views[connection].UsesSharedDisplay ? views[connection].DisplayState : default,
                             targetPoints: targetPoints, visualPoints: visualPoints,
                             reverse: routeA == linkView.NodeB,

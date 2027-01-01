@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Uptime.Connections
 {
     // One authored local shell; input ownership is independent of LIFO Escape targeting.
-    public sealed class ConnectionsSshOverlay : MonoBehaviour, IEscapeTarget
+    public sealed partial class ConnectionsSshOverlay : MonoBehaviour, IEscapeTarget
     {
         [SerializeField] private EscapeCoordinator escapeCoordinator;
         [SerializeField] private ConnectionsWindowPlacement placement;
@@ -48,7 +48,7 @@ namespace Uptime.Connections
         public bool Open(SimulationHost simulation, Terminal owner, NodeView node)
         {
             if (simulation == null || simulation.RunEnded || node == null || owner == null) return false;
-            if (node != simulation.ApiConfigurationNode && node != simulation.CacheConfigurationNode && simulation.DatabaseFor(node) == null) return false;
+            if (node != simulation.ApiConfigurationNode && node != simulation.CacheConfigurationNode && simulation.DatabaseFor(node) == null && simulation.JobsFor(node) == null && !UserIdentity.IsType(node,"AUTH")) return false;
             if (opened) Close();
             host = simulation; terminal = owner; configuredNode = node;
             configuringCache = node == host.CacheConfigurationNode; database = host.DatabaseFor(node);
@@ -56,6 +56,7 @@ namespace Uptime.Connections
             selected = firstVisible = page = activityOffset = 0; filter = ""; Refilter();
             if (database == null) for (int i = 0; i < filtered.Count; i++)
                 if (filtered[i] >= 0 && catalog[filtered[i]].id == SelectedPurpose) selected = i;
+            BindJobsAuth();
             opened = true; suspended = false; if (filterLabel != null) filterLabel.richText = false;
             host.ApiPolicyChanged += Render; host.CachePolicyChanged += Render; host.SimulationReset += Abort; host.RunFinished += Abort;
             gameObject.SetActive(true); title.text = "SSH / " + configuredNode.NodeId;
@@ -79,6 +80,9 @@ namespace Uptime.Connections
         }
         private void OnText(char character)
         {
+            if (configuringAuth)
+            { if (OwnsInput && !waitingForRelease && !authConnectionFocus && host.AuthNodeUsable(configuredNode) && !char.IsControl(character) && filter.Length<64) { filter+=character; Render(); } return; }
+            if (configuredJobs != null) return;
             if (!OwnsInput || waitingForRelease || page != 0 || database != null || char.IsControl(character)) return;
             if (subscribedKeyboard != null && (subscribedKeyboard.ctrlKey.isPressed || subscribedKeyboard.leftMetaKey.isPressed || subscribedKeyboard.rightMetaKey.isPressed)) return;
             if (filter.Length < 64) SetFilter(filter + character);
@@ -117,6 +121,7 @@ namespace Uptime.Connections
             if (!OwnsInput) return;
             var keyboard = Keyboard.current; if (keyboard == null) return;
             if (waitingForRelease) { if (!keyboard.anyKey.isPressed) waitingForRelease = false; return; }
+            if (InfrastructureKeys(keyboard)) return;
             if (keyboard.tabKey.wasPressedThisFrame) CyclePanel(keyboard.shiftKey.isPressed ? -1 : 1);
             if (keyboard.downArrowKey.wasPressedThisFrame) MoveSelection(1);
             if (keyboard.upArrowKey.wasPressedThisFrame) MoveSelection(-1);
@@ -124,10 +129,11 @@ namespace Uptime.Connections
             if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) ApplySelected();
         }
         public void CyclePanel(int direction = 1)
-        { if (!OwnsInput) return; page = (page + direction + 2) % 2; Render(); }
+        { if (!OwnsInput || configuringAuth) return; page = (page + direction + 2) % 2; Render(); }
         public void MoveSelection(int direction)
         {
             if (!OwnsInput) return;
+            if (Special) { InfrastructureMove(direction); return; }
             if (page == 1)
             {
                 int count = database?.Activity.Count ?? 0;
@@ -140,7 +146,10 @@ namespace Uptime.Connections
         }
         public void ApplySelected()
         {
-            if (!OwnsInput || page != 0) return;
+            if (!OwnsInput) return;
+            if (configuringAuth) { if (!authConnectionFocus && host.AuthNodeUsable(configuredNode)) { host.ToggleAccount(selectedUser,out var text); terminal.AppendText(text,ordinaryColor); Render(); } return; }
+            if (configuredJobs != null) { if(page==0) host.SetJobsPaused(configuredNode,!configuredJobs.Paused); Render(); return; }
+            if (page != 0) return;
             bool accepted; string result;
             if (database != null)
             {
@@ -161,6 +170,8 @@ namespace Uptime.Connections
         private void Render()
         {
             if (host == null || catalog == null) return;
+            if (Special) { RenderInfrastructure(); return; }
+            authContent?.SetActive(false);
             if (panelTabs != null) panelTabs.text = page == 0 ? (database != null ? "[MAINTENANCE]    ACTIVITY" : "[CONFIGURATION]    ACTIVITY") :
                 (database != null ? "MAINTENANCE    [ACTIVITY]" : "CONFIGURATION    [ACTIVITY]");
             currentPolicy.text = database != null ? InfrastructureReadout.Vacuum(database) :

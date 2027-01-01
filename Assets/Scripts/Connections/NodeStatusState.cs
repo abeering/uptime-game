@@ -25,6 +25,9 @@ namespace Uptime.Connections
         public float ScanJamRemainingSeconds { get; private set; }
         public bool Backdoor { get; private set; }
         public float BackdoorRemainingSeconds { get; private set; }
+        public float DisruptedRemaining { get; private set; }
+        public bool Disrupted { get; private set; }
+        public void SetDisrupted(NodeCondition condition, float now) { Disrupted=condition!=null; DisruptedRemaining=condition==null?0:Mathf.Max(0,condition.ExpiresAtSeconds-now); }
         public bool CleanLocked { get; private set; }
         public float CleanLockRemainingSeconds { get; private set; }
         public bool Isolated { get; private set; }
@@ -40,7 +43,7 @@ namespace Uptime.Connections
         public float OverclockRemainingSeconds { get; private set; }
         public bool CleanVisible(float realTime) => realTime < cleanUntil;
         public bool HasAny(float realTime) => Offline || IntrusionPending || KnownInfected ||
-            AwarenessPreview || PortScanned || ScanJammed || Backdoor || CleanLocked || Isolated ||
+            Disrupted || AwarenessPreview || PortScanned || ScanJammed || Backdoor || CleanLocked || Isolated ||
             CleanVisible(realTime) || InterceptActive || Overclocked;
 
         public void SetOverclock(NodeResources node, NodeResources activeNode,
@@ -148,6 +151,7 @@ namespace Uptime.Connections
 
         public void Reset()
         {
+            Disrupted=false; DisruptedRemaining=0;
             Offline = false;
             IntrusionPending = false;
             IntrusionRemainingSeconds = 0f;

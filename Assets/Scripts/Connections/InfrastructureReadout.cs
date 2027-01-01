@@ -13,6 +13,15 @@ namespace Uptime.Connections
         { foreach (var stop in c.Route) if (stop.Node == api) return true; return false; }
         public static string Summary(SimulationHost host, NodeView node)
         {
+            var jobs = host.JobsFor(node);
+            if (jobs != null)
+            {
+                int running = 0; JobsTask due = null;
+                foreach(var t in jobs.Queue) { if(t.Execution?.IsLive==true) running++; if(due==null || t.Deadline<due.Deadline) due=t; }
+                return (jobs.Paused?"PAUSED":"PLAYING")+$" · {running}/{jobs.Slots} RUNNING\n{jobs.Queue.Count-running} WAITING / SUSPENDED\n"+
+                    (due==null?"NO TASK DEADLINE":$"NEXT {due.Target} {Math.Max(0,due.Deadline-host.SimulationTimeSeconds):0}s")+"\nSSH / CONTROL + QUEUE";
+            }
+            if (UserIdentity.IsType(node,"AUTH")) return host.AuthNodeUsable(node)?host.AuthSummary():"USER CAPABILITY UNAVAILABLE\nACCESS POLICIES RETAINED\nENFORCEMENT VIA USABLE AUTH";
             var db = host.DatabaseFor(node);
             if (db != null)
             {
