@@ -43,7 +43,7 @@ records include concrete plans, DB/table access, actual damage, infection and
 interruption attribution. [Tested source manifest](source-manifest.json) hashes
 changed Assets and authored Connections scenes/prefabs to identify the measured
 implementation. The normal SSH run has eight captures and the progression run
-has six. The progression entrypoint enables run flags only in its disposable
+has eight. The progression entrypoint enables run flags only in its disposable
 snapshot scene. Original #185 evidence stays in its own review folder.
 
 ## Reproduce
