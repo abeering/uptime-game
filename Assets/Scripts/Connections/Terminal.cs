@@ -56,6 +56,8 @@ namespace Uptime.Connections
         private int suspendedFocus;
         private bool restoreSelection;
         public event Action CommandFailed;
+        public bool OwnsMonitoringInput => isActiveAndEnabled && !keyboardSuspended && (cleanOverlay == null || !cleanOverlay.WantsKeyboardFocus) &&
+            (sshOverlay == null || !sshOverlay.IsOpen) && commandInput != null && commandInput.interactable;
 
         public void SuspendKeyboard(bool suspended, bool guardHeldKeys = false)
         {
@@ -471,12 +473,18 @@ namespace Uptime.Connections
                 case "k":
                     Kill(tokens, command);
                     break;
+                #if UNITY_EDITOR || DEVELOPMENT_BUILD
+                case "dbtest":
+                    if (tokens.Length == 3 && simulationHost.TryDatabaseScenario(tokens[1], tokens[2], out string dbResult)) AppendText(dbResult, normalColor);
+                    else AppendText("USAGE dbtest <db> wear|damage|access|combined|zero", CommandFailureColor());
+                    break;
+#endif
                 case "ssh":
                     if (tokens.Length != 2) AppendText("USAGE  ssh <nodeId>", CommandFailureColor());
                     else
                     {
                         NodeView node = simulationHost?.FindNodeResources(tokens[1])?.View;
-                        if (node == null || node != simulationHost.ApiConfigurationNode && node != simulationHost.CacheConfigurationNode)
+                        if (node == null || node != simulationHost.ApiConfigurationNode && node != simulationHost.CacheConfigurationNode && simulationHost.DatabaseFor(node) == null)
                             AppendText("NODE CONFIGURATION UNAVAILABLE  " + tokens[1].ToUpperInvariant(), CommandFailureColor());
                         else if (sshOverlay == null || !sshOverlay.Open(simulationHost, this, node)) AppendText("SSH INTERFACE UNAVAILABLE", CommandFailureColor());
                         else AppendText("SSH SESSION  " + node.NodeId, normalColor);
@@ -1280,7 +1288,8 @@ namespace Uptime.Connections
         public void FinishClean(string message, bool success)
         {
             AppendText(message, success ? normalColor : errorColor);
-            StartCoroutine(FocusInputNextFrame());
+            if (sshOverlay != null && sshOverlay.IsOpen) sshOverlay.RestoreKeyboardFocus();
+            else StartCoroutine(FocusInputNextFrame());
         }
 
         private static string NormalizeCommandVerb(string verb) => verb switch {

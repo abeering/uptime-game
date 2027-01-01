@@ -21,6 +21,8 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunMetadata
     {
+        public DatabaseTuning databaseTuning;
+        public string databaseSchemaPolicy;
         public string employmentRunId;
         public int employmentRunSeed, employmentShiftNumber, employmentShiftSeed;
         public string employmentTopology;
@@ -231,6 +233,7 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class RunEvent
     {
+        public DatabaseRecord database;
         public CompanyOperationRecord companyOperation;
         public string companyEventId, companyInstructionId, companyEventTypeId;
         public CompanyShiftRecord companyShift;
@@ -494,6 +497,7 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class OperationRecord
     {
+        public DatabaseBehavior databaseBehavior;
         public string intendedDestinationNodeId;
         public string kind;
         public string completionEffect;
@@ -525,6 +529,7 @@ namespace Uptime.Connections
         public string cachePurposeId;
         public string apiFavoredPurposeId;
         public float apiAllocationWeight;
+        public DatabaseRecord[] databases;
         public BusinessDemandSnapshot businessDemand;
         public ShiftSnapshot shift;
         public IntegritySnapshot integrity;
@@ -632,6 +637,7 @@ namespace Uptime.Connections
         public float infectionAllocatedLoad;
         public float defensiveRequestedLoad;
         public float defensiveAllocatedLoad;
+        public float maintenanceRequestedLoad, maintenanceAllocatedLoad;
         public float connectionRequestedLoad;
         public float connectionAllocatedLoad;
         public float requestedLoad;
@@ -691,6 +697,8 @@ namespace Uptime.Connections
     [Serializable] public sealed class OperationRoutingRecord
     {
         public int operationIndex;
+        public string databaseTable;
+        public bool databaseAccessBegan;
         public string intendedDestination, actualDestination, reason, selectedCachePurpose;
         public string[] route;
         public bool cached;
@@ -815,6 +823,8 @@ namespace Uptime.Connections
             metadata.cacheConfigurationNodeId = host.CacheConfigurationNode?.NodeId;
             metadata.cachedWorkMultiplier = host.CachedWorkMultiplier; metadata.cachedLoadMultiplier = host.CachedLoadMultiplier;
             metadata.companyOperations = host.GetComponent<CompanyOperationsDirector>()?.Configuration;
+            metadata.databaseTuning = JsonUtility.FromJson<DatabaseTuning>(JsonUtility.ToJson(host.DatabaseTuning));
+            metadata.databaseSchemaPolicy = "company_tables_v1";
             metadata.apiConfigurationNodeId = host.ApiConfigurationNode?.NodeId;
             metadata.apiAllocationWeight = host.ApiAllocationWeight;
             metadata.shiftEnabled = host.ShiftEnabled;
@@ -1044,6 +1054,13 @@ namespace Uptime.Connections
             CommitEvent(entry);
         }
 
+        public void RecordDatabase(string type, DatabaseState db, DatabaseAccess access, float time)
+        {
+            if (!IsRecording) return;
+            var entry = CreateEvent(type, time); entry.database = DatabaseRecord.Capture(db, access);
+            entry.connectionId = access?.ConnectionId; entry.operationIndex = access?.OperationIndex ?? -1;
+            entry.targetNodeId = db.Resources.View.NodeId; CommitEvent(entry);
+        }
         public void RecordCachePolicyChange(string nodeId, string previous, string selected, float time)
         {
             if (!IsRecording) return;
@@ -1055,7 +1072,7 @@ namespace Uptime.Connections
         {
             var r = resolution ?? state.Routing; if (r == null) return null;
             int index = r.OperationIndex;
-            return new OperationRoutingRecord { operationIndex = index, intendedDestination = r.IntendedDestination.NodeId,
+            return new OperationRoutingRecord { databaseTable = r.DatabaseAccess?.Table.Id, databaseAccessBegan = r.DatabaseAccess?.BeganAtSeconds.HasValue == true, operationIndex = index, intendedDestination = r.IntendedDestination.NodeId,
                 actualDestination = r.Target.View.NodeId, reason = r.Reason, selectedCachePurpose = r.SelectedCachePurpose,
                 route = Array.ConvertAll(r.Route, n => n.Node.NodeId), cached = r.Cached, committedAtSeconds = r.CommittedAtSeconds,
                 workMultiplier = r.WorkMultiplier, loadMultiplier = r.LoadMultiplier,
@@ -1993,6 +2010,8 @@ namespace Uptime.Connections
             snapshot.cachePurposeId = host.CachePurposeId;
             snapshot.apiFavoredPurposeId = host.ApiFavoredPurposeId;
             snapshot.apiAllocationWeight = host.ApiAllocationWeight;
+            snapshot.databases = new DatabaseRecord[host.Databases.Count];
+            for (int d = 0; d < host.Databases.Count; d++) snapshot.databases[d] = DatabaseRecord.Capture(host.Databases[d]);
             snapshot.businessDemand = trafficDirector?.BusinessDemand;
             snapshot.integrity = host.Integrity?.Snapshot();
             var directives = host.GetComponent<HackerDirectives>();
@@ -2014,6 +2033,7 @@ namespace Uptime.Connections
                     infectionAllocatedLoad = node.InfectionAllocatedLoad,
                     defensiveRequestedLoad = node.DefensiveRequestedLoad,
                     defensiveAllocatedLoad = node.DefensiveAllocatedLoad,
+                    maintenanceRequestedLoad = node.MaintenanceRequestedLoad, maintenanceAllocatedLoad = node.MaintenanceAllocatedLoad,
                     connectionRequestedLoad = node.ConnectionRequestedLoad,
                     connectionAllocatedLoad = node.ConnectionAllocatedLoad,
                     requestedLoad = node.RequestedLoad, allocatedLoad = node.AllocatedLoad };
@@ -2328,6 +2348,7 @@ namespace Uptime.Connections
                     infectionCadence = definition.PayloadAt(i)?.CadenceSeconds ?? 0f,
                     conditionKind = definition.ConditionAt(i)?.Kind.ToString(),
                     conditionDurationSeconds = definition.ConditionAt(i)?.DurationSeconds ?? 0f,
+                    databaseBehavior = definition.DatabaseBehaviorAt(i)?.Copy(),
                     activityDescription = definition.ActivityAt(i), desiredLoad = load,
                     plannedLogs = PlannedLogs(definition.PlannedLogsAt(i)),
                     behaviors = Behaviors(definition.BehaviorsAt(i)),

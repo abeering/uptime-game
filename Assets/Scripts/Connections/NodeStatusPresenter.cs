@@ -159,6 +159,10 @@ namespace Uptime.Connections
             state.OverloadRemainingSeconds = state.Overloaded ?
                 Mathf.Max(0f, host.Integrity.WarningSeconds - integrity.OverloadElapsed) : 0f;
             state.SetOffline(host.IsNodeOffline(card));
+            var db = host.DatabaseFor(card);
+            state.DatabaseStopped = false; state.DatabaseMaintenanceNeeded = false; state.VacuumActive = db?.Vacuum != null;
+            if (db != null) foreach (var table in db.Tables)
+            { state.DatabaseStopped |= table.Efficiency == 0; state.DatabaseMaintenanceNeeded |= table.Efficiency < host.DatabaseTuning.attentionEfficiency; }
             state.SetIntrusion(duelDirector != null ? duelDirector.RemainingFor(card) : -1f);
             state.SetPortScanned(host.ConditionFor(card, ConditionKind.PortScanned),
                 host.SimulationTimeSeconds);

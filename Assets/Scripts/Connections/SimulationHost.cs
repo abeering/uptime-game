@@ -458,6 +458,7 @@ namespace Uptime.Connections
                 }
             RefreshBackdoorRates();
             RefreshApiAllocationWeights();
+            RefreshDatabaseAccess();
             List<ResourceAllocator.OperationCompletion> completed =
                 ResourceAllocator.Step(nodes, runtimeConnections, infections, deltaSeconds,
                     allocated => health.Step(allocated, simulationTimeSeconds, deltaSeconds),
@@ -466,8 +467,10 @@ namespace Uptime.Connections
                     simulationTimeSeconds + deltaSeconds,
                     emitted => recorder?.RecordConnectionLog(emitted),
                     integrity == null ? null : () => integrity.AdvanceOverload(deltaSeconds,
-                        simulationTimeSeconds + deltaSeconds));
+                        simulationTimeSeconds + deltaSeconds),
+                    ApplyDatabaseWork, c => ApplyDatabaseCompletion(c, simulationTimeSeconds + deltaSeconds));
             simulationTimeSeconds += deltaSeconds;
+            StepVacuums(deltaSeconds);
             GetComponent<RunDirector>()?.ObserveStep();
             var newlyBlackout = new List<NodeResources>();
             foreach (ResourceAllocator.OperationCompletion completion in completed)
@@ -1047,6 +1050,7 @@ namespace Uptime.Connections
             if (RunEnded || runtimeConnections == null || nodes == null) return;
             RefreshBackdoorRates();
             RefreshApiAllocationWeights();
+            RefreshDatabaseAccess();
             ResourceAllocator.RefreshAllocations(nodes, runtimeConnections, infections,
                 payloadDirector != null ? payloadDirector.DemandAt : null);
             RefreshServiceDanger();
@@ -1235,6 +1239,7 @@ namespace Uptime.Connections
             ResetShiftAccounting();
             ResetApiConfiguration();
             ResetOperationRouting();
+            ResetDatabases();
             ClearProbe();
             ClearOverclock();
             activeClean = null;
@@ -1490,6 +1495,8 @@ namespace Uptime.Connections
                     !Enum.IsDefined(typeof(OperationKind), definition.OperationAt(i)) ||
                     !Enum.IsDefined(typeof(CompletionEffect), definition.EffectAt(i)))
                     throw new InvalidOperationException("Connection operation needs finite positive WORK/LOAD and valid kinds/effects.");
+                if (definition.DatabaseBehaviorAt(i) is DatabaseBehavior dbBehavior && !dbBehavior.IsValid)
+                    throw new InvalidOperationException("DB behavior needs finite nonnegative wear and completion damage in 0–1.");
                 InfectionPayload payload = definition.PayloadAt(i);
                 if (definition.EffectAt(i) == CompletionEffect.InfectionDelivery &&
                     (payload == null || !payload.IsValid))
@@ -1681,6 +1688,7 @@ namespace Uptime.Connections
                     node?.ClearConnectionUsage();
                     node?.SetInfectionUsage(0f, 0f);
                     node?.SetDefensiveUsage(0f, 0f);
+                    node?.SetMaintenanceUsage(0f, 0f);
                 }
         }
 

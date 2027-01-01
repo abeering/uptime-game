@@ -1,0 +1,35 @@
+PASS Assets/Scenes/Connections.unity inherits SSH width expected 700, observed 700
+PASS Assets/Scenes/Connections.unity inherits SSH height expected 660, observed 660
+PASS Assets/Scenes/ConnectionsAdvanced.unity inherits SSH width expected 700, observed 700
+PASS Assets/Scenes/ConnectionsAdvanced.unity inherits SSH height expected 660, observed 660
+PASS Assets/Scenes/ConnectionsEndgame.unity inherits SSH width expected 700, observed 700
+PASS Assets/Scenes/ConnectionsEndgame.unity inherits SSH height expected 660, observed 660
+PASS Assets/Scenes/ConnectionsTopologySnapshot.unity inherits SSH width expected 700, observed 700
+PASS Assets/Scenes/ConnectionsTopologySnapshot.unity inherits SSH height expected 660, observed 660
+PASS fixture ordinary DB route bypasses API while CACHE route traverses it
+PASS API offers compatible READ purposes before CACHE selection
+PASS EXECUTE-only purpose bypassing API does not qualify through CACHE
+PASS ordinary API route eligibility retained
+PASS API choices retain canonical deterministic order without duplicates
+PASS CACHE-route-eligible API purpose can be selected
+PASS selection alone does not grant API weight on a bypass route expected 1, observed 1
+PASS ordinary bypass request remains proportional expected 5, observed 5
+PASS ordinary bypass peer remains proportional expected 5, observed 5
+PASS existing reactive CACHE selection succeeds
+PASS READ commits actual CACHE route through API
+PASS committed CACHE route receives existing live API weight expected 2, observed 2
+PASS existing CACHE requested LOAD factor retained expected 4, observed 4
+PASS favored request caps at actual demand expected 4, observed 4
+PASS weighted excess redistributes to neutral CACHE peer expected 6, observed 6
+PASS independent ordinary DB target receives released capacity expected 8, observed 8
+PASS API transit still has no LOAD charge expected 0, observed 0
+PASS catalog correction preserves value and original deadline
+PASS clearing CACHE returns READ to its ordinary destination
+PASS API weight removed when committed route bypasses it again expected 1, observed 1
+PASS restored DB bypass request shares proportionally expected 5, observed 5
+PASS existing explicit priority clearing retained
+PASS missing CACHE cannot make a bypass purpose eligible
+PASS CACHE route that also bypasses API does not make a purpose eligible
+PASS ordinary API eligibility remains after CACHE route changes
+PASS existing ApiConfigurationWitness
+PASS existing OperationRoutingCacheWitness

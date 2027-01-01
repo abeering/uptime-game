@@ -1,5 +1,27 @@
 # Connections — Current State
 
+**Infrastructure monitoring, SSH & DB V1 — implementation branch from `f3174c1`:**
+Human playtesting has accepted the functional implementation. Focused PR #185
+follow-up restores inherited SSH frame sizing and includes compatible API PURPOSEs
+whose READs can traverse API through CACHE; allocation still follows committed
+routes. [Correction evidence](../Review/ConnectionsInfrastructureSshDbV1/Followup/README.md).
+The four current Connections scenes bind NETWORK / INFRASTRUCTURE in the existing
+permanent monitoring window, with animated instruments at the original anchors
+and the 32% terminal split preserved. Contextual Tab follows the current input
+owner: the monitoring views or an SSH local panel, with CLEAN/INTRUSION and
+non-modal communication retaining their established ownership. API/CACHE retain
+their policy mechanics with a five-row searchable selector and actual activity.
+Every DB instance owns independent products/customers/orders/inventory tables,
+committed actual access, productive-WORK wear, zero-efficiency waiting with zero
+operation LOAD, and one cancellable, shared-capacity VACUUM. Maintenance restores
+one table atomically and survives SSH close; new shifts reset healthy state.
+Three independently composable DB hostile variations add productive wear,
+completion damage or an observed unexpected table. Existing schedules, topology
+progression, CREDIT, Packet and the #183 lane/packing algorithms remain.
+[Implementation mapping, provisional tuning and developer fixtures](connections-infrastructure-ssh-db-v1.md)
+and [review evidence / manual guide](../Review/ConnectionsInfrastructureSshDbV1/README.md)
+distinguish mechanical and rendered checks from human attention/balance review.
+
 **Connections Performance Optimization V1 — implementation branch from merged PR #182:**
 Runtime presentation membership callbacks coalesce before dependent geometry;
 lane searches cache geometry/ranks while retaining their global score, search

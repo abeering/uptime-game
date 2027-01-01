@@ -23,6 +23,8 @@ Connections is Uptime's active gameplay prototype, separate from the retained Pa
 
 ## Current state and integrated contracts
 
+- [Infrastructure monitoring, SSH & DB V1](connections-infrastructure-ssh-db-v1.md) — contextual monitoring/SSH tabs, searchable API/CACHE policies, per-instance tables, shared-capacity maintenance and DB access evidence.
+
 - [Connection Presentation V1.0](connection-presentation-v1.md) — compact full-fidelity rails and pills, bent-section packing, soft straight-through alignment, and the measured handoff to future summary presentation.
 
 - [Employment Run V0](connections-employment-run-v0.md) — optional consecutive shifts, deterministic progression, preparation and topology transition.

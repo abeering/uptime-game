@@ -1,0 +1,21 @@
+PASS identical recorded rendering/hardware/timing/instrumentation settings: player/n3-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: player/n5-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: player/n9-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: ordinary-player/n3-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: ordinary-player/n5-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: ordinary-player/n9-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: ordinary-repeat-player/n3-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: ordinary-repeat-player/n5-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: ordinary-repeat-player/n9-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: heavy-repeat-player/n3-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: heavy-repeat-player/n5-full-r0
+PASS identical recorded rendering/hardware/timing/instrumentation settings: heavy-repeat-player/n9-full-r0
+PASS full/no-layout exact transcript: n3-full-r0
+PASS ordinary repeat exact transcript: n3-full-r0
+PASS heavy repeat exact transcript: n3-full-r0
+PASS full/no-layout exact transcript: n5-full-r0
+PASS ordinary repeat exact transcript: n5-full-r0
+PASS heavy repeat exact transcript: n5-full-r0
+PASS full/no-layout exact transcript: n9-full-r0
+PASS ordinary repeat exact transcript: n9-full-r0
+PASS heavy repeat exact transcript: n9-full-r0

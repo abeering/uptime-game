@@ -362,6 +362,8 @@ namespace Uptime.Connections
             bool currentCompleted = completedNormally;
             string currentLabel = InspectOperationToken.OperationLabel(
                 state.Definition.OperationAt(current), target);
+            if (state.Routing?.DatabaseAccess is DatabaseAccess access)
+                currentLabel += " / " + access.Table.Id + (access.BeganAtSeconds.HasValue ? "" : " (planned)");
             float available = Mathf.Max(0f, operationRow.rect.width);
             float spacing = operationRow.GetComponent<HorizontalLayoutGroup>()?.spacing ?? 0f;
             float currentWidth = operationTokenPrefab.Measure(currentLabel, currentCompleted);

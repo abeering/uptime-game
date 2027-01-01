@@ -214,6 +214,8 @@ namespace Uptime.Connections
         [SerializeField] private PayloadLaunchSpec launchSpec;
         [SerializeField] private TimedModifierBehaviorDefinition[] behaviors;
         [SerializeField] private PlannedOperationLog[] plannedLogs;
+        [SerializeField] private DatabaseBehavior databaseBehavior;
+        public DatabaseBehavior DatabaseBehavior => databaseBehavior;
 
         public OperationKind Operation => operation;
         public NodeView IntendedDestination => intendedDestination;
@@ -232,14 +234,14 @@ namespace Uptime.Connections
             TimedModifierBehaviorDefinition[] behaviors = null,
             InfectionPayload payload = null, ConditionPayload condition = null,
             PayloadLaunchSpec launch = null,
-            PlannedOperationLog[] logs = null, NodeView intendedDestination = null)
+            PlannedOperationLog[] logs = null, NodeView intendedDestination = null, DatabaseBehavior databaseBehavior = null)
         { this.intendedDestination = intendedDestination; operation = kind; totalWork = work; desiredLoad = load; activityDescription = description;
             completionEffect = effect; this.behaviors = CopyBehaviors(behaviors);
             infectionPayload = effect == CompletionEffect.InfectionDelivery ?
                 (payload ?? new InfectionPayload(InfectionKind.PhantomLoad, 8f)).Copy() : null;
             conditionPayload = effect == CompletionEffect.ConditionApplication ? condition?.Copy() : null;
             launchSpec = effect == CompletionEffect.PayloadLaunch ? launch?.Copy() : null;
-            plannedLogs = CopyLogs(logs); }
+            plannedLogs = CopyLogs(logs); this.databaseBehavior = databaseBehavior?.Copy(); }
 
         internal static PlannedOperationLog[] CopyLogs(PlannedOperationLog[] source)
         {
@@ -306,6 +308,7 @@ namespace Uptime.Connections
         public float StartDelaySeconds => Mathf.Max(0f, startDelaySeconds);
         public int OperationCount => operations != null && operations.Length > 0 ? operations.Length : 1;
         public OperationKind OperationAt(int index) => HasArc ? StageAt(index).Operation : currentOperation;
+        public DatabaseBehavior DatabaseBehaviorAt(int index) => HasArc ? StageAt(index).DatabaseBehavior : null;
         public NodeView DestinationAt(int index) => HasArc ? StageAt(index).IntendedDestination ?? TargetNode : TargetNode;
         public float WorkAt(int index) => HasArc ? StageAt(index).TotalWork : TotalWork;
         public float LoadAt(int index) => HasArc ? StageAt(index).DesiredLoad : DesiredLoad;
@@ -362,7 +365,7 @@ namespace Uptime.Connections
                 result.operations[i] = new OperationStage(stage.Operation, stage.TotalWork,
                     stage.DesiredLoad, stage.ActivityDescription, stage.EffectOnCompletion,
                     stage.Behaviors, stage.InfectionPayload, stage.ConditionPayload, stage.LaunchSpec,
-                    stage.PlannedLogs, stage.IntendedDestination);
+                    stage.PlannedLogs, stage.IntendedDestination, stage.DatabaseBehavior);
             }
             return result;
         }
@@ -495,11 +498,15 @@ namespace Uptime.Connections
         public float WorkMultiplier => Routing?.WorkMultiplier ?? 1f;
         public float LoadMultiplier => Routing?.LoadMultiplier ?? 1f;
         public bool IsCached => Routing?.Cached ?? false;
+        private readonly List<DatabaseAccess> databaseAccesses = new();
+        public IReadOnlyList<DatabaseAccess> DatabaseAccesses => databaseAccesses;
+        internal DatabaseAccess DatabaseAccessAt(int index, NodeView target) => databaseAccesses.Find(a => a.OperationIndex == index && a.Database.Resources.View == target);
         internal void CommitRoute(OperationRouteResolution resolved, bool replace = false)
         {
             if (!replace && operationRoutes[CurrentOperationIndex] != null) throw new InvalidOperationException("Operation route is already committed.");
             operationRoutes[CurrentOperationIndex] = resolved;
             Route = resolved.Route; RouteLinks = resolved.Links; TargetResources = resolved.Target;
+            if (resolved.DatabaseAccess != null && !databaseAccesses.Contains(resolved.DatabaseAccess)) databaseAccesses.Add(resolved.DatabaseAccess);
             RouteRevision++;
         }
         public ConnectionBehaviorRuntime Behaviors { get; }
@@ -519,9 +526,10 @@ namespace Uptime.Connections
         internal bool CurrentOperationStarted { get; set; }
         internal bool CacheReevaluationPending { get; set; }
         public float CurrentTotalWork => Behaviors.EffectiveWork(CurrentOperationIndex) * WorkMultiplier;
-        public float DesiredLoad => Behaviors.EffectiveLoad(CurrentOperationIndex) * LoadMultiplier;
-        public float ProductiveRequestedLoad => Behaviors.EffectiveProductiveLoad(CurrentOperationIndex) * LoadMultiplier;
-        public float NonproductiveRequestedLoad => Behaviors.EffectiveNonproductiveLoad(CurrentOperationIndex) * LoadMultiplier;
+        public float TableEfficiency => Routing?.DatabaseAccess?.Table.Efficiency ?? 1f;
+        public float DesiredLoad => TableEfficiency == 0 ? 0 : Behaviors.EffectiveLoad(CurrentOperationIndex) * LoadMultiplier;
+        public float ProductiveRequestedLoad => TableEfficiency == 0 ? 0 : Behaviors.EffectiveProductiveLoad(CurrentOperationIndex) * LoadMultiplier;
+        public float NonproductiveRequestedLoad => TableEfficiency == 0 ? 0 : Behaviors.EffectiveNonproductiveLoad(CurrentOperationIndex) * LoadMultiplier;
         public float ProductiveAllocatedLoad
         {
             get
@@ -542,9 +550,11 @@ namespace Uptime.Connections
         // Scope is a plan property: every operation of a hostile delivery carrier qualifies.
         internal bool IsInfector { get; }
         public float EffectiveWorkRateMultiplier =>
-            Behaviors.EffectiveWorkRateMultiplier(CurrentOperationIndex) * BackdoorWorkFactor;
+            Behaviors.EffectiveWorkRateMultiplier(CurrentOperationIndex) * BackdoorWorkFactor * TableEfficiency;
         public float AllocationWeight { get; internal set; } = 1f;
         public string AllocationPolicyNodeId { get; internal set; }
+        internal float SegmentWorkRate { get; set; }
+        internal float SegmentDesiredLoad { get; set; }
         public float ActualWorkRate
         {
             get

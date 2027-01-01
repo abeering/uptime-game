@@ -47,7 +47,7 @@ namespace Uptime.Connections
                 if (inputEvent.rawType == EventType.KeyDown)
                 {
                     consumed = true;
-                    if (inputEvent.keyCode == KeyCode.Escape) continue;
+                    if (inputEvent.keyCode == KeyCode.Escape || inputEvent.keyCode == KeyCode.Tab) continue;
                     // Preserve TMP's macOS suppression immediately after IME commit.
                     if (wasComposing && !composing && inputEvent.character == 0 &&
                         inputEvent.modifiers == EventModifiers.None) continue;
