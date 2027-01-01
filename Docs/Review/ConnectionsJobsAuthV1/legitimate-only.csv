@@ -1,0 +1,7 @@
+seed,jobs_enabled,arrived,admitted,unadmitted,tasks_created,tasks_completed,tasks_failed,active_tasks,peak_queue,credited,failures,health
+1701,False,66,66,0,0,0,0,0,0,4244.032,0,100
+1701,True,66,66,0,9,4,0,5,5,3868.899,0,100
+42,False,81,81,0,0,0,0,0,0,4564.004,9,21.305
+42,True,81,81,0,10,4,0,6,6,4245.071,9,49.03
+9001,False,62,62,0,0,0,0,0,0,3618.048,2,13.04
+9001,True,62,62,0,14,9,0,5,6,3516.272,2,71.801

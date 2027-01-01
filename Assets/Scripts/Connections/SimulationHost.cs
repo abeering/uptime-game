@@ -318,6 +318,8 @@ namespace Uptime.Connections
             var completedThisStep = new HashSet<LogicalConnectionState>();
             while (remaining > 0.000001f)
             {
+                UpdateAuthCapability();
+                UpdateJobs();
                 BeginDueConnections();
                 WithdrawDueLoaders();
                 ResolveDueTimeouts();
@@ -325,16 +327,16 @@ namespace Uptime.Connections
                 if (RunEnded) { steppingIntegrity = false; RefreshDisplays(); return; }
                 // Resolve before choosing the next boundary so even coarse steps charge only new links.
                 foreach (var connection in runtimeConnections)
-                    if (connection.IsTransitioning && !completedThisStep.Contains(connection))
+                    if (!connection.IsSuspended && connection.IsTransitioning && !completedThisStep.Contains(connection))
                     {
                         CommitOperationRoute(connection);
                         if (connection.IsTransitioning)
                         { StartOperation(connection); recorder?.RecordOperationStarted(connection, simulationTimeSeconds); }
                     }
-                float segment = remaining;
+                float segment = Mathf.Min(remaining, NextTaskBoundary());
                 foreach (LogicalConnectionState connection in runtimeConnections)
                 {
-                    if (connection.Identity.IsHopping && connection.Identity.Started)
+                    if (connection.IsLive && connection.Identity.IsHopping && connection.Identity.Started)
                         segment = Mathf.Min(segment, Mathf.Max(0.000001f,
                             (float)(connection.Identity.NextHopAtSeconds - simulationTimeSeconds)));
                     if (connection.IsLive && connection.HasEstablished && connection.Definition.LoaderAttack != null)
@@ -429,7 +431,9 @@ namespace Uptime.Connections
                     CommitOperationRoute(connection);
                     connection.Lifecycle = Lifecycle.Connecting;
                     StartIdentity(connection);
-                    if (IsNodeOffline(connection.Route[0].Node))
+                    if (AccountPermitted(connection.UserId) && Account(connection.UserId) is UserAccount account) account.LastActivity = simulationTimeSeconds;
+                    if (!AccountPermitted(connection.UserId)) RefuseAccount(connection);
+                    else if (IsNodeOffline(connection.Route[0].Node))
                         CancelConnection(connection, connection.Route[0].Node.NodeId,
                             UnavailabilityCause(connection.Route[0].Node));
                 }
@@ -475,6 +479,12 @@ namespace Uptime.Connections
             var newlyBlackout = new List<NodeResources>();
             foreach (ResourceAllocator.OperationCompletion completion in completed)
             {
+                JobsCompleted(completion.State, completion.Index);
+                if (completion.State.Definition.AuthDisruption && completion.Index == completion.State.OperationCount - 1)
+                {
+                    if(UserIdentity.IsType(completion.State.TargetNode,"AUTH")) ApplyCondition(completion.State.TargetResources,new ConditionPayload(ConditionKind.Disrupted,authDisruptionSeconds),completion.State.ConnectionId,completion.Index);
+                    else recorder?.RecordAccount("auth_disruption_prevented",completion.State.UserId,simulationTimeSeconds,"actual_auth_required");
+                }
                 recorder?.RecordOperationCompleted(completion.State, completion.Index,
                     completion.CompletedWork, completion.RequiredWork,
                     completion.DesiredLoad, simulationTimeSeconds);
@@ -495,9 +505,12 @@ namespace Uptime.Connections
                             newlyBlackout.Add(target);
                     }
                     else if (occurrence.Type == CompletionEffect.ConditionApplication)
-                        ApplyCondition(FindNodeResources(occurrence.TargetNodeId),
-                            occurrence.ConditionPayload, occurrence.ConnectionId,
-                            occurrence.OperationIndex);
+                    {
+                        var actual=FindNodeResources(occurrence.TargetNodeId);
+                        if(occurrence.ConditionPayload.Kind!=ConditionKind.Disrupted || UserIdentity.IsType(actual.View,"AUTH"))
+                            ApplyCondition(actual,occurrence.ConditionPayload,occurrence.ConnectionId,occurrence.OperationIndex);
+                        else recorder?.RecordAccount("auth_disruption_prevented",completion.State.UserId,simulationTimeSeconds,"actual_auth_required");
+                    }
                     else if (occurrence.Type == CompletionEffect.PayloadLaunch)
                     {
                         PayloadState launched = payloadDirector.Spawn(
@@ -587,7 +600,9 @@ namespace Uptime.Connections
             if (!state.HasEstablished)
             {
                 state.HasEstablished = true; state.EstablishedAtSeconds = simulationTimeSeconds;
-                health.Activate(state, simulationTimeSeconds); EstablishService(state); state.Behaviors.StartConnection();
+                health.Activate(state, simulationTimeSeconds);
+                if (TaskFor(state) is JobsTask task) state.HealthDeadlineSeconds = task.Deadline;
+                EstablishService(state); state.Behaviors.StartConnection();
                 recorder?.RecordConnectionEstablished(state, simulationTimeSeconds);
             }
             if (rerouted)
@@ -638,11 +653,16 @@ namespace Uptime.Connections
             var next = new List<LogicalConnectionState>(runtimeConnections) { state };
             runtimeConnections = next.ToArray();
             history.Add(state.ConnectionId, state);
+            pendingJobSchedulers.Remove(state.ConnectionId);
+            var task = TaskFor(state);
+            if (task != null) { task.Execution = state; state.AccountsBusiness = false; }
+            if (state.IsLive && AccountPermitted(state.UserId) && Account(state.UserId) is UserAccount account) account.LastActivity = simulationTimeSeconds;
             recorder?.RecordConnectionSpawned(state, simulationTimeSeconds);
             if (state.IsConnecting) { CommitOperationRoute(state); StartIdentity(state); }
             ConnectionRegistered?.Invoke(state);
             if (Application.isPlaying) pathPresenter?.Add(state);
-            if (state.IsConnecting && IsNodeOffline(state.Route[0].Node))
+            if (state.IsLive && !AccountPermitted(state.UserId)) RefuseAccount(state);
+            else if (state.IsConnecting && IsNodeOffline(state.Route[0].Node))
                 CancelConnection(state, state.Route[0].Node.NodeId,
                     UnavailabilityCause(state.Route[0].Node));
             return state;
@@ -662,6 +682,7 @@ namespace Uptime.Connections
             string sourceWormBranchId = null)
         {
             if (RunEnded) throw new InvalidOperationException(RunEndedMessage);
+            if (payload?.Kind==ConditionKind.Disrupted && !UserIdentity.IsType(target?.View,"AUTH")) throw new InvalidOperationException("DISRUPTED V1 requires AUTH");
             if (target == null || payload == null || !payload.IsValid ||
                 Array.IndexOf(nodes, target) < 0)
                 throw new InvalidOperationException("Condition needs a configured target and valid payload.");
@@ -672,7 +693,7 @@ namespace Uptime.Connections
                         sourceOperationIndex, sourceWormBranchId);
                     recorder?.RecordCondition("condition_refreshed", existing,
                         simulationTimeSeconds);
-                    RefreshBackdoorRates();
+                    RefreshBackdoorRates(); UpdateAuthCapability();
                     ConditionApplied?.Invoke(existing);
                     return existing;
                 }
@@ -681,7 +702,7 @@ namespace Uptime.Connections
             conditions.Add(condition);
             recorder?.RecordCondition("condition_applied", condition,
                 simulationTimeSeconds);
-            RefreshBackdoorRates();
+            RefreshBackdoorRates(); UpdateAuthCapability();
             ConditionApplied?.Invoke(condition);
             return condition;
         }
@@ -695,7 +716,7 @@ namespace Uptime.Connections
                         conditions[i].ExpiresAtSeconds);
                     conditions.RemoveAt(i);
                 }
-            RefreshBackdoorRates();
+            RefreshBackdoorRates(); UpdateAuthCapability();
         }
 
         public bool KillConnection(string id)
@@ -743,6 +764,8 @@ namespace Uptime.Connections
             state.Resolution = reason;
             state.ResolvedAtSeconds = simulationTimeSeconds;
             state.AtRisk = false;
+            var task = TaskFor(state);
+            if (task != null) { state.AccountsBusiness = false; FinishTask(task, reason); }
             AccountBusinessFailure(state);
             NetworkHealthEvent penalty = health.Resolve(state, reason, simulationTimeSeconds);
             state.HealthPenaltyAmount = penalty?.Amount ?? 0f;
@@ -1055,6 +1078,7 @@ namespace Uptime.Connections
         public void RefreshPayloadAllocations()
         {
             if (RunEnded || runtimeConnections == null || nodes == null) return;
+            UpdateAuthCapability();
             RefreshBackdoorRates();
             RefreshApiAllocationWeights();
             RefreshDatabaseAccess();
@@ -1247,6 +1271,7 @@ namespace Uptime.Connections
             ResetApiConfiguration();
             ResetOperationRouting();
             ResetDatabases();
+            ResetJobs();
             ClearProbe();
             ClearOverclock();
             activeClean = null;
@@ -1265,6 +1290,7 @@ namespace Uptime.Connections
             occurrences.Clear();
             infections.Clear();
             conditions.Clear();
+            ResetAuth();
             if (payloadDirector == null) payloadDirector = GetComponent<PayloadDirector>();
             payloadDirector?.ResetDirector(trafficDirector != null ? trafficDirector.Seed : 1701);
             payloadSpawnerRandom = new System.Random(unchecked(
@@ -1579,8 +1605,10 @@ namespace Uptime.Connections
                 }
                 if (routeLinks[i] == null) throw new InvalidOperationException("Route has no physical link.");
             }
+            if(Array.IndexOf(UserIdentity.Accounts,definition.UserId)<0) throw new InvalidOperationException("Unknown account identity");
             var state = new LogicalConnectionState(definition, routeLinks,
                 nodeByView[definition.TargetNode], importantFailureMultiplier);
+            state.OwnerHost = this;
             state.Behaviors.ModifierChanged += change =>
             {
                 recorder?.RecordModifierChange(state, change);

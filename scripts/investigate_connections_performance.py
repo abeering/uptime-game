@@ -85,9 +85,16 @@ def summarize(root, write=True):
                                identical=peer.read_text() == expected))
     for path in sorted(root.glob("n*.workload.json")):
         workload = json.loads(path.read_text())
-        workloads.append(dict(case=path.name, valid=workload["jobs"] == workload.get("longJobs", 24) + 3 and workload["completed"] == 3
+        task_path = path.with_name(path.name.replace(".workload.json", ".task-workload.json"))
+        task_workload = json.loads(task_path.read_text()) if task_path.exists() else None
+        extras = {"jobs-static": 0, "jobs-churn": 0, "account-revocation": 3, "combined": 9}
+        task_valid = task_workload is None or (task_workload["workload"] in extras
+            and len(task_workload["tasks"]) == 6
+            and all(t["outcome"] in ("Killed", "Canceled") for t in task_workload["tasks"]))
+        expected_jobs = workload.get("longJobs", 24) + 3 + (extras.get(task_workload["workload"], 0) if task_workload else 0)
+        workloads.append(dict(case=path.name, valid=task_valid and workload["jobs"] == expected_jobs and workload["completed"] == 3
                               and workload["payloads"] == workload["resolvedPayloads"] == 2
-                              and not workload["recorderError"], **workload))
+                              and not workload["recorderError"], task_workload=task_workload, **workload))
     output = dict(summary=summaries, outcome_comparisons=checks,
                   all_outcomes_identical=all(c["identical"] for c in checks) if checks else None,
                   workloads=workloads, all_workloads_valid=bool(workloads) and all(w["valid"] for w in workloads),
@@ -118,7 +125,7 @@ def run(args):
     unity = [str(args.unity), "-projectPath", str(project)]
     label = args.label + "-" if args.label else ""
     common = ["-uptimePerformance", "-performanceVariants", args.variants,
-              "-performanceSizes", args.sizes, "-performanceRepeats", str(args.repeats),
+              "-performanceSizes", args.sizes, "-performanceRepeats", str(args.repeats), "-performanceWorkload", args.workload,
               "-performanceTransition", "false" if args.no_transition else "true",
               "-performanceOccupancy", str(args.occupancy), "-performancePassive", "false" if args.no_passive else "true"]
     if args.mode in ("all", "build"):
@@ -150,6 +157,7 @@ def main():
     parser.add_argument("--variants", default="full,no-layout,no-payload,no-identity,no-recording,no-scopes")
     parser.add_argument("--sizes", default="3,5,9")
     parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument("--workload", choices=("ordinary", "jobs-static", "jobs-churn", "account-revocation", "combined"), default="ordinary")
     parser.add_argument("--occupancy", type=int, default=24)
     parser.add_argument("--label", default="")
     parser.add_argument("--no-transition", action="store_true")

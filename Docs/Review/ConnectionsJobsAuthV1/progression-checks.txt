@@ -1,0 +1,494 @@
+PASS root active shift
+PASS r monitoring rebound to current nodes
+PASS actual topology depth 3
+PASS r fresh DB instances healthy with no carried maintenance
+PASS r accepted CREDIT growth unchanged
+PASS r keyboard monitoring transformation preserves anchors
+PASS r maintenance available after topology binding
+PASS r fresh shift resets accounts and task queues without carried obligations
+PASS r current AUTH capability bound
+PASS r account policy changed for next-shift reset witness
+PASS progression command owner available / ssh DB1
+PASS r bound DB SSH owns input
+PASS r local ACTIVITY Tab
+PASS r normal Game View resolution 1920
+PASS r instrument in viewport / API1 / (x:1235.20, y:392.00, width:296.00, height:220.00)
+PASS r instrument clears monitoring header and frame / API1
+PASS r readable instrument API1/Node identity
+PASS r readable instrument API1/Authoritative LOAD
+PASS r readable instrument API1/Known status
+PASS r readable instrument API1/Live instrument
+PASS r instrument in viewport / DB1 / (x:1615.20, y:392.00, width:296.00, height:220.00)
+PASS r instrument clears monitoring header and frame / DB1
+PASS r readable instrument DB1/Node identity
+PASS r readable instrument DB1/Authoritative LOAD
+PASS r readable instrument DB1/Known status
+PASS r readable instrument DB1/Live instrument
+PASS r instrument in viewport / AUTH1 / (x:1235.20, y:26.00, width:296.00, height:220.00)
+PASS r instrument clears monitoring header and frame / AUTH1
+PASS r readable instrument AUTH1/Node identity
+PASS r readable instrument AUTH1/Authoritative LOAD
+PASS r readable instrument AUTH1/Known status
+PASS r readable instrument AUTH1/Live instrument
+PASS r instrument in viewport / EXT1 / (x:663.20, y:406.00, width:78.00, height:192.00)
+PASS r instrument clears monitoring header and frame / EXT1
+PASS r readable instrument EXT1/Node identity
+PASS r expanded instruments do not overlap
+PASS r normal Game View resolution 1280
+PASS r instrument in viewport / API1 / (x:823.47, y:261.33, width:197.33, height:146.67)
+PASS r instrument clears monitoring header and frame / API1
+PASS r readable instrument API1/Node identity
+PASS r readable instrument API1/Authoritative LOAD
+PASS r readable instrument API1/Known status
+PASS r readable instrument API1/Live instrument
+PASS r instrument in viewport / DB1 / (x:1076.80, y:261.33, width:197.33, height:146.67)
+PASS r instrument clears monitoring header and frame / DB1
+PASS r readable instrument DB1/Node identity
+PASS r readable instrument DB1/Authoritative LOAD
+PASS r readable instrument DB1/Known status
+PASS r readable instrument DB1/Live instrument
+PASS r instrument in viewport / AUTH1 / (x:823.47, y:17.33, width:197.33, height:146.67)
+PASS r instrument clears monitoring header and frame / AUTH1
+PASS r readable instrument AUTH1/Node identity
+PASS r readable instrument AUTH1/Authoritative LOAD
+PASS r readable instrument AUTH1/Known status
+PASS r readable instrument AUTH1/Live instrument
+PASS r instrument in viewport / EXT1 / (x:442.13, y:270.67, width:52.00, height:128.00)
+PASS r instrument clears monitoring header and frame / EXT1
+PASS r readable instrument EXT1/Node identity
+PASS r expanded instruments do not overlap
+PASS next Preparation after depth 3
+PASS Preparation remains frozen and unrecorded
+PASS shift recording preserves topology and DB observations
+PASS progression command owner available / offer 1
+PASS offer preview r.1
+PASS preview remains uncommitted
+PASS progression command owner available / confirm
+PASS confirmed shift r.1
+PASS r.1 monitoring rebound to current nodes
+PASS actual topology depth 4
+PASS r.1 fresh DB instances healthy with no carried maintenance
+PASS r.1 accepted CREDIT growth unchanged
+PASS r.1 keyboard monitoring transformation preserves anchors
+PASS r.1 maintenance available after topology binding
+PASS r.1 duplicate DB damage and maintenance independent
+PASS r.1 fresh shift resets accounts and task queues without carried obligations
+PASS r.1 current AUTH capability bound
+PASS r.1 account policy changed for next-shift reset witness
+PASS progression command owner available / ssh DB1
+PASS r.1 bound DB SSH owns input
+PASS r.1 local ACTIVITY Tab
+PASS next Preparation after depth 4
+PASS Preparation remains frozen and unrecorded
+PASS shift recording preserves topology and DB observations
+PASS progression command owner available / offer 1
+PASS offer preview r.1.1
+PASS preview remains uncommitted
+PASS progression command owner available / confirm
+PASS confirmed shift r.1.1
+PASS r.1.1 monitoring rebound to current nodes
+PASS actual topology depth 5
+PASS r.1.1 fresh DB instances healthy with no carried maintenance
+PASS r.1.1 accepted CREDIT growth unchanged
+PASS r.1.1 keyboard monitoring transformation preserves anchors
+PASS r.1.1 maintenance available after topology binding
+PASS r.1.1 duplicate DB damage and maintenance independent
+PASS r.1.1 fresh shift resets accounts and task queues without carried obligations
+PASS r.1.1 current AUTH capability bound
+PASS r.1.1 new topology admits ordinary JOBS execution
+PASS r.1.1 internal task completes ordinary traversal
+PASS r.1.1 paused execution preserves WORK and releases LOAD
+PASS r.1.1 resumption retains identity and reconnects
+PASS r.1.1 account policy changed for next-shift reset witness
+PASS progression command owner available / ssh DB1
+PASS r.1.1 bound DB SSH owns input
+PASS r.1.1 local ACTIVITY Tab
+PASS r.1.1 normal Game View resolution 1920
+PASS r.1.1 instrument in viewport / API1 / (x:1235.20, y:392.00, width:296.00, height:220.00)
+PASS r.1.1 instrument clears monitoring header and frame / API1
+PASS r.1.1 readable instrument API1/Node identity
+PASS r.1.1 readable instrument API1/Authoritative LOAD
+PASS r.1.1 readable instrument API1/Known status
+PASS r.1.1 readable instrument API1/Live instrument
+PASS r.1.1 instrument in viewport / DB1 / (x:1615.20, y:392.00, width:296.00, height:220.00)
+PASS r.1.1 instrument clears monitoring header and frame / DB1
+PASS r.1.1 readable instrument DB1/Node identity
+PASS r.1.1 readable instrument DB1/Authoritative LOAD
+PASS r.1.1 readable instrument DB1/Known status
+PASS r.1.1 readable instrument DB1/Live instrument
+PASS r.1.1 instrument in viewport / AUTH1 / (x:1235.20, y:26.00, width:296.00, height:220.00)
+PASS r.1.1 instrument clears monitoring header and frame / AUTH1
+PASS r.1.1 readable instrument AUTH1/Node identity
+PASS r.1.1 readable instrument AUTH1/Authoritative LOAD
+PASS r.1.1 readable instrument AUTH1/Known status
+PASS r.1.1 readable instrument AUTH1/Live instrument
+PASS r.1.1 instrument in viewport / EXT1 / (x:663.20, y:406.00, width:78.00, height:192.00)
+PASS r.1.1 instrument clears monitoring header and frame / EXT1
+PASS r.1.1 readable instrument EXT1/Node identity
+PASS r.1.1 instrument in viewport / DB2 / (x:1615.20, y:758.00, width:296.00, height:220.00)
+PASS r.1.1 instrument clears monitoring header and frame / DB2
+PASS r.1.1 readable instrument DB2/Node identity
+PASS r.1.1 readable instrument DB2/Authoritative LOAD
+PASS r.1.1 readable instrument DB2/Known status
+PASS r.1.1 readable instrument DB2/Live instrument
+PASS r.1.1 instrument in viewport / JOBS1 / (x:1235.20, y:758.00, width:296.00, height:220.00)
+PASS r.1.1 instrument clears monitoring header and frame / JOBS1
+PASS r.1.1 readable instrument JOBS1/Node identity
+PASS r.1.1 readable instrument JOBS1/Authoritative LOAD
+PASS r.1.1 readable instrument JOBS1/Known status
+PASS r.1.1 readable instrument JOBS1/Live instrument
+PASS r.1.1 expanded instruments do not overlap
+PASS r.1.1 normal Game View resolution 1280
+PASS r.1.1 instrument in viewport / API1 / (x:823.47, y:261.33, width:197.33, height:146.67)
+PASS r.1.1 instrument clears monitoring header and frame / API1
+PASS r.1.1 readable instrument API1/Node identity
+PASS r.1.1 readable instrument API1/Authoritative LOAD
+PASS r.1.1 readable instrument API1/Known status
+PASS r.1.1 readable instrument API1/Live instrument
+PASS r.1.1 instrument in viewport / DB1 / (x:1076.80, y:261.33, width:197.33, height:146.67)
+PASS r.1.1 instrument clears monitoring header and frame / DB1
+PASS r.1.1 readable instrument DB1/Node identity
+PASS r.1.1 readable instrument DB1/Authoritative LOAD
+PASS r.1.1 readable instrument DB1/Known status
+PASS r.1.1 readable instrument DB1/Live instrument
+PASS r.1.1 instrument in viewport / AUTH1 / (x:823.47, y:17.33, width:197.33, height:146.67)
+PASS r.1.1 instrument clears monitoring header and frame / AUTH1
+PASS r.1.1 readable instrument AUTH1/Node identity
+PASS r.1.1 readable instrument AUTH1/Authoritative LOAD
+PASS r.1.1 readable instrument AUTH1/Known status
+PASS r.1.1 readable instrument AUTH1/Live instrument
+PASS r.1.1 instrument in viewport / EXT1 / (x:442.13, y:270.67, width:52.00, height:128.00)
+PASS r.1.1 instrument clears monitoring header and frame / EXT1
+PASS r.1.1 readable instrument EXT1/Node identity
+PASS r.1.1 instrument in viewport / DB2 / (x:1076.80, y:505.33, width:197.33, height:146.67)
+PASS r.1.1 instrument clears monitoring header and frame / DB2
+PASS r.1.1 readable instrument DB2/Node identity
+PASS r.1.1 readable instrument DB2/Authoritative LOAD
+PASS r.1.1 readable instrument DB2/Known status
+PASS r.1.1 readable instrument DB2/Live instrument
+PASS r.1.1 instrument in viewport / JOBS1 / (x:823.47, y:505.33, width:197.33, height:146.67)
+PASS r.1.1 instrument clears monitoring header and frame / JOBS1
+PASS r.1.1 readable instrument JOBS1/Node identity
+PASS r.1.1 readable instrument JOBS1/Authoritative LOAD
+PASS r.1.1 readable instrument JOBS1/Known status
+PASS r.1.1 readable instrument JOBS1/Live instrument
+PASS r.1.1 expanded instruments do not overlap
+PASS next Preparation after depth 5
+PASS Preparation remains frozen and unrecorded
+PASS shift recording preserves topology and DB observations
+PASS progression command owner available / offer 3
+PASS offer preview r.1.1.3
+PASS preview remains uncommitted
+PASS progression command owner available / confirm
+PASS confirmed shift r.1.1.3
+PASS r.1.1.3 monitoring rebound to current nodes
+PASS actual topology depth 6
+PASS r.1.1.3 fresh DB instances healthy with no carried maintenance
+PASS r.1.1.3 accepted CREDIT growth unchanged
+PASS r.1.1.3 keyboard monitoring transformation preserves anchors
+PASS r.1.1.3 maintenance available after topology binding
+PASS r.1.1.3 duplicate DB damage and maintenance independent
+PASS r.1.1.3 fresh shift resets accounts and task queues without carried obligations
+PASS r.1.1.3 current AUTH capability bound
+PASS r.1.1.3 new topology admits ordinary JOBS execution
+PASS r.1.1.3 internal task completes ordinary traversal
+PASS r.1.1.3 paused execution preserves WORK and releases LOAD
+PASS r.1.1.3 resumption retains identity and reconnects
+PASS r.1.1.3 account policy changed for next-shift reset witness
+PASS progression command owner available / ssh DB1
+PASS r.1.1.3 bound DB SSH owns input
+PASS r.1.1.3 local ACTIVITY Tab
+PASS r.1.1.3 normal Game View resolution 1920
+PASS r.1.1.3 instrument in viewport / API1 / (x:1235.20, y:392.00, width:296.00, height:220.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / API1
+PASS r.1.1.3 readable instrument API1/Node identity
+PASS r.1.1.3 readable instrument API1/Authoritative LOAD
+PASS r.1.1.3 readable instrument API1/Known status
+PASS r.1.1.3 readable instrument API1/Live instrument
+PASS r.1.1.3 instrument in viewport / DB1 / (x:1615.20, y:392.00, width:296.00, height:220.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / DB1
+PASS r.1.1.3 readable instrument DB1/Node identity
+PASS r.1.1.3 readable instrument DB1/Authoritative LOAD
+PASS r.1.1.3 readable instrument DB1/Known status
+PASS r.1.1.3 readable instrument DB1/Live instrument
+PASS r.1.1.3 instrument in viewport / AUTH1 / (x:1235.20, y:26.00, width:296.00, height:220.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / AUTH1
+PASS r.1.1.3 readable instrument AUTH1/Node identity
+PASS r.1.1.3 readable instrument AUTH1/Authoritative LOAD
+PASS r.1.1.3 readable instrument AUTH1/Known status
+PASS r.1.1.3 readable instrument AUTH1/Live instrument
+PASS r.1.1.3 instrument in viewport / EXT1 / (x:663.20, y:406.00, width:78.00, height:192.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / EXT1
+PASS r.1.1.3 readable instrument EXT1/Node identity
+PASS r.1.1.3 instrument in viewport / DB2 / (x:1615.20, y:26.00, width:296.00, height:220.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / DB2
+PASS r.1.1.3 readable instrument DB2/Node identity
+PASS r.1.1.3 readable instrument DB2/Authoritative LOAD
+PASS r.1.1.3 readable instrument DB2/Known status
+PASS r.1.1.3 readable instrument DB2/Live instrument
+PASS r.1.1.3 instrument in viewport / JOBS1 / (x:1235.20, y:758.00, width:296.00, height:220.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / JOBS1
+PASS r.1.1.3 readable instrument JOBS1/Node identity
+PASS r.1.1.3 readable instrument JOBS1/Authoritative LOAD
+PASS r.1.1.3 readable instrument JOBS1/Known status
+PASS r.1.1.3 readable instrument JOBS1/Live instrument
+PASS r.1.1.3 instrument in viewport / FILES1 / (x:1615.20, y:758.00, width:296.00, height:220.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / FILES1
+PASS r.1.1.3 readable instrument FILES1/Node identity
+PASS r.1.1.3 readable instrument FILES1/Authoritative LOAD
+PASS r.1.1.3 readable instrument FILES1/Known status
+PASS r.1.1.3 readable instrument FILES1/Live instrument
+PASS r.1.1.3 instrument in viewport / EXT2 / (x:663.20, y:772.00, width:78.00, height:192.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / EXT2
+PASS r.1.1.3 readable instrument EXT2/Node identity
+PASS r.1.1.3 expanded instruments do not overlap
+PASS r.1.1.3 normal Game View resolution 1280
+PASS r.1.1.3 instrument in viewport / API1 / (x:823.47, y:261.33, width:197.33, height:146.67)
+PASS r.1.1.3 instrument clears monitoring header and frame / API1
+PASS r.1.1.3 readable instrument API1/Node identity
+PASS r.1.1.3 readable instrument API1/Authoritative LOAD
+PASS r.1.1.3 readable instrument API1/Known status
+PASS r.1.1.3 readable instrument API1/Live instrument
+PASS r.1.1.3 instrument in viewport / DB1 / (x:1076.80, y:261.33, width:197.33, height:146.67)
+PASS r.1.1.3 instrument clears monitoring header and frame / DB1
+PASS r.1.1.3 readable instrument DB1/Node identity
+PASS r.1.1.3 readable instrument DB1/Authoritative LOAD
+PASS r.1.1.3 readable instrument DB1/Known status
+PASS r.1.1.3 readable instrument DB1/Live instrument
+PASS r.1.1.3 instrument in viewport / AUTH1 / (x:823.47, y:17.33, width:197.33, height:146.67)
+PASS r.1.1.3 instrument clears monitoring header and frame / AUTH1
+PASS r.1.1.3 readable instrument AUTH1/Node identity
+PASS r.1.1.3 readable instrument AUTH1/Authoritative LOAD
+PASS r.1.1.3 readable instrument AUTH1/Known status
+PASS r.1.1.3 readable instrument AUTH1/Live instrument
+PASS r.1.1.3 instrument in viewport / EXT1 / (x:442.13, y:270.67, width:52.00, height:128.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / EXT1
+PASS r.1.1.3 readable instrument EXT1/Node identity
+PASS r.1.1.3 instrument in viewport / DB2 / (x:1076.80, y:17.33, width:197.33, height:146.67)
+PASS r.1.1.3 instrument clears monitoring header and frame / DB2
+PASS r.1.1.3 readable instrument DB2/Node identity
+PASS r.1.1.3 readable instrument DB2/Authoritative LOAD
+PASS r.1.1.3 readable instrument DB2/Known status
+PASS r.1.1.3 readable instrument DB2/Live instrument
+PASS r.1.1.3 instrument in viewport / JOBS1 / (x:823.47, y:505.33, width:197.33, height:146.67)
+PASS r.1.1.3 instrument clears monitoring header and frame / JOBS1
+PASS r.1.1.3 readable instrument JOBS1/Node identity
+PASS r.1.1.3 readable instrument JOBS1/Authoritative LOAD
+PASS r.1.1.3 readable instrument JOBS1/Known status
+PASS r.1.1.3 readable instrument JOBS1/Live instrument
+PASS r.1.1.3 instrument in viewport / FILES1 / (x:1076.80, y:505.33, width:197.33, height:146.67)
+PASS r.1.1.3 instrument clears monitoring header and frame / FILES1
+PASS r.1.1.3 readable instrument FILES1/Node identity
+PASS r.1.1.3 readable instrument FILES1/Authoritative LOAD
+PASS r.1.1.3 readable instrument FILES1/Known status
+PASS r.1.1.3 readable instrument FILES1/Live instrument
+PASS r.1.1.3 instrument in viewport / EXT2 / (x:442.13, y:514.67, width:52.00, height:128.00)
+PASS r.1.1.3 instrument clears monitoring header and frame / EXT2
+PASS r.1.1.3 readable instrument EXT2/Node identity
+PASS r.1.1.3 expanded instruments do not overlap
+PASS next Preparation after depth 6
+PASS Preparation remains frozen and unrecorded
+PASS shift recording preserves topology and DB observations
+PASS progression command owner available / offer 1
+PASS offer preview r.1.1.3.1
+PASS preview remains uncommitted
+PASS progression command owner available / confirm
+PASS confirmed shift r.1.1.3.1
+PASS r.1.1.3.1 monitoring rebound to current nodes
+PASS actual topology depth 7
+PASS r.1.1.3.1 fresh DB instances healthy with no carried maintenance
+PASS r.1.1.3.1 accepted CREDIT growth unchanged
+PASS r.1.1.3.1 keyboard monitoring transformation preserves anchors
+PASS r.1.1.3.1 maintenance available after topology binding
+PASS r.1.1.3.1 duplicate DB damage and maintenance independent
+PASS r.1.1.3.1 fresh shift resets accounts and task queues without carried obligations
+PASS r.1.1.3.1 current AUTH capability bound
+PASS r.1.1.3.1 new topology admits ordinary JOBS execution
+PASS r.1.1.3.1 internal task completes ordinary traversal
+PASS r.1.1.3.1 paused execution preserves WORK and releases LOAD
+PASS r.1.1.3.1 resumption retains identity and reconnects
+PASS r.1.1.3.1 account policy changed for next-shift reset witness
+PASS progression command owner available / ssh DB1
+PASS r.1.1.3.1 bound DB SSH owns input
+PASS r.1.1.3.1 local ACTIVITY Tab
+PASS next Preparation after depth 7
+PASS Preparation remains frozen and unrecorded
+PASS shift recording preserves topology and DB observations
+PASS progression command owner available / offer 1
+PASS offer preview r.1.1.3.1.1
+PASS preview remains uncommitted
+PASS progression command owner available / confirm
+PASS confirmed shift r.1.1.3.1.1
+PASS r.1.1.3.1.1 monitoring rebound to current nodes
+PASS actual topology depth 8
+PASS r.1.1.3.1.1 fresh DB instances healthy with no carried maintenance
+PASS r.1.1.3.1.1 accepted CREDIT growth unchanged
+PASS r.1.1.3.1.1 keyboard monitoring transformation preserves anchors
+PASS r.1.1.3.1.1 maintenance available after topology binding
+PASS r.1.1.3.1.1 duplicate DB damage and maintenance independent
+PASS r.1.1.3.1.1 fresh shift resets accounts and task queues without carried obligations
+PASS r.1.1.3.1.1 current AUTH capability bound
+PASS r.1.1.3.1.1 new topology admits ordinary JOBS execution
+PASS r.1.1.3.1.1 internal task completes ordinary traversal
+PASS r.1.1.3.1.1 paused execution preserves WORK and releases LOAD
+PASS r.1.1.3.1.1 resumption retains identity and reconnects
+PASS r.1.1.3.1.1 account policy changed for next-shift reset witness
+PASS progression command owner available / ssh DB1
+PASS r.1.1.3.1.1 bound DB SSH owns input
+PASS r.1.1.3.1.1 local ACTIVITY Tab
+PASS next Preparation after depth 8
+PASS Preparation remains frozen and unrecorded
+PASS shift recording preserves topology and DB observations
+PASS progression command owner available / offer 1
+PASS offer preview r.1.1.3.1.1.1
+PASS preview remains uncommitted
+PASS progression command owner available / confirm
+PASS confirmed shift r.1.1.3.1.1.1
+PASS r.1.1.3.1.1.1 monitoring rebound to current nodes
+PASS actual topology depth 9
+PASS r.1.1.3.1.1.1 fresh DB instances healthy with no carried maintenance
+PASS r.1.1.3.1.1.1 accepted CREDIT growth unchanged
+PASS r.1.1.3.1.1.1 keyboard monitoring transformation preserves anchors
+PASS r.1.1.3.1.1.1 maintenance available after topology binding
+PASS r.1.1.3.1.1.1 duplicate DB damage and maintenance independent
+PASS r.1.1.3.1.1.1 fresh shift resets accounts and task queues without carried obligations
+PASS r.1.1.3.1.1.1 current AUTH capability bound
+PASS r.1.1.3.1.1.1 new topology admits ordinary JOBS execution
+PASS r.1.1.3.1.1.1 internal task completes ordinary traversal
+PASS r.1.1.3.1.1.1 paused execution preserves WORK and releases LOAD
+PASS r.1.1.3.1.1.1 resumption retains identity and reconnects
+PASS r.1.1.3.1.1.1 account policy changed for next-shift reset witness
+PASS progression command owner available / ssh DB1
+PASS r.1.1.3.1.1.1 bound DB SSH owns input
+PASS r.1.1.3.1.1.1 local ACTIVITY Tab
+PASS r.1.1.3.1.1.1 normal Game View resolution 1920
+PASS r.1.1.3.1.1.1 instrument in viewport / API1 / (x:1235.20, y:392.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / API1
+PASS r.1.1.3.1.1.1 readable instrument API1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument API1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument API1/Known status
+PASS r.1.1.3.1.1.1 readable instrument API1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / DB1 / (x:1615.20, y:392.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / DB1
+PASS r.1.1.3.1.1.1 readable instrument DB1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument DB1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument DB1/Known status
+PASS r.1.1.3.1.1.1 readable instrument DB1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / AUTH1 / (x:1235.20, y:26.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / AUTH1
+PASS r.1.1.3.1.1.1 readable instrument AUTH1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument AUTH1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument AUTH1/Known status
+PASS r.1.1.3.1.1.1 readable instrument AUTH1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / EXT1 / (x:663.20, y:406.00, width:78.00, height:192.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / EXT1
+PASS r.1.1.3.1.1.1 readable instrument EXT1/Node identity
+PASS r.1.1.3.1.1.1 instrument in viewport / DB2 / (x:1615.20, y:26.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / DB2
+PASS r.1.1.3.1.1.1 readable instrument DB2/Node identity
+PASS r.1.1.3.1.1.1 readable instrument DB2/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument DB2/Known status
+PASS r.1.1.3.1.1.1 readable instrument DB2/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / JOBS1 / (x:1235.20, y:758.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / JOBS1
+PASS r.1.1.3.1.1.1 readable instrument JOBS1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument JOBS1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument JOBS1/Known status
+PASS r.1.1.3.1.1.1 readable instrument JOBS1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / FILES1 / (x:1615.20, y:758.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / FILES1
+PASS r.1.1.3.1.1.1 readable instrument FILES1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument FILES1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument FILES1/Known status
+PASS r.1.1.3.1.1.1 readable instrument FILES1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / EXT2 / (x:663.20, y:772.00, width:78.00, height:192.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / EXT2
+PASS r.1.1.3.1.1.1 readable instrument EXT2/Node identity
+PASS r.1.1.3.1.1.1 instrument in viewport / CACHE1 / (x:855.20, y:26.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / CACHE1
+PASS r.1.1.3.1.1.1 readable instrument CACHE1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument CACHE1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument CACHE1/Known status
+PASS r.1.1.3.1.1.1 readable instrument CACHE1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / WEB1 / (x:855.20, y:392.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / WEB1
+PASS r.1.1.3.1.1.1 readable instrument WEB1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument WEB1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument WEB1/Known status
+PASS r.1.1.3.1.1.1 readable instrument WEB1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / RPT1 / (x:855.20, y:758.00, width:296.00, height:220.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / RPT1
+PASS r.1.1.3.1.1.1 readable instrument RPT1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument RPT1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument RPT1/Known status
+PASS r.1.1.3.1.1.1 readable instrument RPT1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / EXT3 / (x:663.20, y:40.00, width:78.00, height:192.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / EXT3
+PASS r.1.1.3.1.1.1 readable instrument EXT3/Node identity
+PASS r.1.1.3.1.1.1 expanded instruments do not overlap
+PASS r.1.1.3.1.1.1 normal Game View resolution 1280
+PASS r.1.1.3.1.1.1 instrument in viewport / API1 / (x:823.47, y:261.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / API1
+PASS r.1.1.3.1.1.1 readable instrument API1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument API1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument API1/Known status
+PASS r.1.1.3.1.1.1 readable instrument API1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / DB1 / (x:1076.80, y:261.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / DB1
+PASS r.1.1.3.1.1.1 readable instrument DB1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument DB1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument DB1/Known status
+PASS r.1.1.3.1.1.1 readable instrument DB1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / AUTH1 / (x:823.47, y:17.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / AUTH1
+PASS r.1.1.3.1.1.1 readable instrument AUTH1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument AUTH1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument AUTH1/Known status
+PASS r.1.1.3.1.1.1 readable instrument AUTH1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / EXT1 / (x:442.13, y:270.67, width:52.00, height:128.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / EXT1
+PASS r.1.1.3.1.1.1 readable instrument EXT1/Node identity
+PASS r.1.1.3.1.1.1 instrument in viewport / DB2 / (x:1076.80, y:17.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / DB2
+PASS r.1.1.3.1.1.1 readable instrument DB2/Node identity
+PASS r.1.1.3.1.1.1 readable instrument DB2/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument DB2/Known status
+PASS r.1.1.3.1.1.1 readable instrument DB2/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / JOBS1 / (x:823.47, y:505.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / JOBS1
+PASS r.1.1.3.1.1.1 readable instrument JOBS1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument JOBS1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument JOBS1/Known status
+PASS r.1.1.3.1.1.1 readable instrument JOBS1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / FILES1 / (x:1076.80, y:505.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / FILES1
+PASS r.1.1.3.1.1.1 readable instrument FILES1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument FILES1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument FILES1/Known status
+PASS r.1.1.3.1.1.1 readable instrument FILES1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / EXT2 / (x:442.13, y:514.67, width:52.00, height:128.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / EXT2
+PASS r.1.1.3.1.1.1 readable instrument EXT2/Node identity
+PASS r.1.1.3.1.1.1 instrument in viewport / CACHE1 / (x:570.13, y:17.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / CACHE1
+PASS r.1.1.3.1.1.1 readable instrument CACHE1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument CACHE1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument CACHE1/Known status
+PASS r.1.1.3.1.1.1 readable instrument CACHE1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / WEB1 / (x:570.13, y:261.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / WEB1
+PASS r.1.1.3.1.1.1 readable instrument WEB1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument WEB1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument WEB1/Known status
+PASS r.1.1.3.1.1.1 readable instrument WEB1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / RPT1 / (x:570.13, y:505.33, width:197.33, height:146.67)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / RPT1
+PASS r.1.1.3.1.1.1 readable instrument RPT1/Node identity
+PASS r.1.1.3.1.1.1 readable instrument RPT1/Authoritative LOAD
+PASS r.1.1.3.1.1.1 readable instrument RPT1/Known status
+PASS r.1.1.3.1.1.1 readable instrument RPT1/Live instrument
+PASS r.1.1.3.1.1.1 instrument in viewport / EXT3 / (x:442.13, y:26.67, width:52.00, height:128.00)
+PASS r.1.1.3.1.1.1 instrument clears monitoring header and frame / EXT3
+PASS r.1.1.3.1.1.1 readable instrument EXT3/Node identity
+PASS r.1.1.3.1.1.1 expanded instruments do not overlap
+PASS progression path exercised duplicate DB instances

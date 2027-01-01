@@ -64,7 +64,7 @@ namespace Uptime.Connections
 
         private void CreditSuccessfulConnection(LogicalConnectionState state)
         {
-            if (RunEnded || state.IsHostile || state.Resolution != ConnectionResolution.Completed ||
+            if (RunEnded || !state.AccountsBusiness || state.IsHostile || state.Resolution != ConnectionResolution.Completed ||
                 workCredits.ContainsKey(state.ConnectionId)) return;
             creditedWork += state.BusinessWorkValue;
             var receipt = new BusinessWorkCredit(state, simulationTimeSeconds, creditedWork);
@@ -84,9 +84,16 @@ namespace Uptime.Connections
                     credited = creditedWork, ending = runEnding.ToString(), shiftSucceeded = ShiftSucceeded, runFailed = RunFailed };
                 foreach (var state in history.Values)
                 {
-                    if (state.IsHostile || workCredits.ContainsKey(state.ConnectionId)) continue;
+                    if (!state.AccountsBusiness || state.IsHostile || workCredits.ContainsKey(state.ConnectionId)) continue;
                     if (state.Resolution.HasValue) snapshot.lost += state.BusinessWorkValue;
                     else snapshot.unfinished += state.BusinessWorkValue;
+                }
+                foreach(var relay in pendingJobSchedulers.Values) if(!relay.IsHostile) snapshot.unfinished+=relay.BusinessWorkValue;
+                foreach (var task in tasks.Values)
+                {
+                    if (task.IsHostile || workCredits.ContainsKey(task.Id)) continue;
+                    if (task.Outcome.HasValue) snapshot.lost += task.Ledger.BusinessWorkValue;
+                    else snapshot.unfinished += task.Ledger.BusinessWorkValue;
                 }
                 snapshot.eligible = snapshot.credited + snapshot.lost + snapshot.unfinished;
                 return snapshot;

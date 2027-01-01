@@ -30,6 +30,7 @@ namespace Uptime.Connections
             var rows = new List<NodeKnownStatus>();
             if (state == null) return rows;
             if (state.Offline) rows.Add(new NodeKnownStatus("OFFLINE", null, Danger));
+            if (state.Disrupted) rows.Add(new NodeKnownStatus("DISRUPTED", state.DisruptedRemaining, Danger));
             if (state.Overloaded) rows.Add(new NodeKnownStatus("OVERLOADED", state.OverloadRemainingSeconds, Danger));
             if (state.IntrusionPending) rows.Add(new NodeKnownStatus("INTRUSION", state.IntrusionRemainingSeconds, Danger));
             if (state.CleanLocked) rows.Add(new NodeKnownStatus("CLEAN LOCKED", state.CleanLockRemainingSeconds, Danger));

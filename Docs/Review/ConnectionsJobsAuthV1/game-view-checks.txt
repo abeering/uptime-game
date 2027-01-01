@@ -1,0 +1,344 @@
+PASS network-controlled-tasks native Game View 1920
+PASS network-controlled-tasks native capture written
+PASS seven tasks with independent queue and two active slots
+PASS infrastructure native Game View 1920
+PASS infrastructure native capture written
+PASS terminal owns / inspect u0
+PASS inspect-user native Game View 1920
+PASS inspect-user native capture written
+PASS usable AUTH binds USER in INSPECT
+PASS terminal owns / ssh JOBS
+PASS JOBS CONTROL owns input
+PASS Enter pauses JOBS
+PASS jobs-control-paused native Game View 1920
+PASS jobs-control-paused text fits / Title
+PASS jobs-control-paused text inside frame / Title
+PASS jobs-control-paused text fits / Current policy
+PASS jobs-control-paused text inside frame / Current policy
+PASS jobs-control-paused text fits / Tradeoff
+PASS jobs-control-paused text inside frame / Tradeoff
+PASS jobs-control-paused text fits / Keyboard hint
+PASS jobs-control-paused text inside frame / Keyboard hint
+PASS jobs-control-paused text fits / Panel tabs
+PASS jobs-control-paused text inside frame / Panel tabs
+PASS jobs-control-paused complete SSH frame in viewport
+PASS jobs-control-paused native capture written
+PASS Tab owns JOBS QUEUE, retains monitoring view
+PASS Left reorders by task identity
+PASS Right returns same task identity
+PASS jobs-queue-scrolled native Game View 1920
+PASS jobs-queue-scrolled text fits / Title
+PASS jobs-queue-scrolled text inside frame / Title
+PASS jobs-queue-scrolled text fits / Current policy
+PASS jobs-queue-scrolled text inside frame / Current policy
+PASS jobs-queue-scrolled text fits / Tradeoff
+PASS jobs-queue-scrolled text inside frame / Tradeoff
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Keyboard hint
+PASS jobs-queue-scrolled text inside frame / Keyboard hint
+PASS jobs-queue-scrolled text fits / Panel tabs
+PASS jobs-queue-scrolled text inside frame / Panel tabs
+PASS jobs-queue-scrolled complete SSH frame in viewport
+PASS jobs-queue-scrolled native capture written
+PASS CLEAN can interrupt JOBS queue
+PASS CLEAN suppresses background JOBS and monitoring Tab
+PASS CLEAN Escape restores JOBS queue ownership
+PASS X cancels a never-dispatched queue item
+PASS PLAY resumes current top two
+PASS Escape restores terminal after JOBS
+PASS terminal owns / ssh AUTH
+PASS visible-ID search locates account owner
+PASS auth-linked-sections native Game View 1920
+PASS auth-linked-sections text fits / Title
+PASS auth-linked-sections text inside frame / Title
+PASS auth-linked-sections text fits / Current policy
+PASS auth-linked-sections text inside frame / Current policy
+PASS auth-linked-sections text fits / Tradeoff
+PASS auth-linked-sections text inside frame / Tradeoff
+PASS auth-linked-sections text fits / Keyboard hint
+PASS auth-linked-sections text inside frame / Keyboard hint
+PASS auth-linked-sections text fits / Panel tabs
+PASS auth-linked-sections text inside frame / Panel tabs
+PASS auth-linked-sections text fits / Search and position
+PASS auth-linked-sections text inside frame / Search and position
+PASS auth-linked-sections text fits / Users heading
+PASS auth-linked-sections text inside frame / Users heading
+PASS auth-linked-sections text fits / Connections heading
+PASS auth-linked-sections text inside frame / Connections heading
+PASS auth-linked-sections text fits / User 0
+PASS auth-linked-sections text inside frame / User 0
+PASS auth-linked-sections text fits / Connection 0
+PASS auth-linked-sections text inside frame / Connection 0
+PASS auth-linked-sections text fits / Connection 1
+PASS auth-linked-sections text inside frame / Connection 1
+PASS auth-linked-sections text fits / Connection 2
+PASS auth-linked-sections text inside frame / Connection 2
+PASS auth-linked-sections text fits / Connection 3
+PASS auth-linked-sections text inside frame / Connection 3
+PASS auth-linked-sections complete SSH frame in viewport
+PASS auth-linked-sections native capture written
+PASS INTRUSION interrupts AUTH
+PASS INTRUSION suppresses AUTH and monitoring Tab
+PASS INTRUSION restores AUTH ownership
+PASS AUTH X uses ordinary visible-ID kill
+PASS removed connection never silently transfers destructive selection
+PASS Enter toggles named account policy
+PASS auth-account-disabled native Game View 1920
+PASS auth-account-disabled text fits / Title
+PASS auth-account-disabled text inside frame / Title
+PASS auth-account-disabled text fits / Current policy
+PASS auth-account-disabled text inside frame / Current policy
+PASS auth-account-disabled text fits / Tradeoff
+PASS auth-account-disabled text inside frame / Tradeoff
+PASS auth-account-disabled text fits / Keyboard hint
+PASS auth-account-disabled text inside frame / Keyboard hint
+PASS auth-account-disabled text fits / Panel tabs
+PASS auth-account-disabled text inside frame / Panel tabs
+PASS auth-account-disabled text fits / Search and position
+PASS auth-account-disabled text inside frame / Search and position
+PASS auth-account-disabled text fits / Users heading
+PASS auth-account-disabled text inside frame / Users heading
+PASS auth-account-disabled text fits / Connections heading
+PASS auth-account-disabled text inside frame / Connections heading
+PASS auth-account-disabled text fits / User 0
+PASS auth-account-disabled text inside frame / User 0
+PASS auth-account-disabled text fits / User 1
+PASS auth-account-disabled text inside frame / User 1
+PASS auth-account-disabled text fits / User 2
+PASS auth-account-disabled text inside frame / User 2
+PASS auth-account-disabled text fits / User 3
+PASS auth-account-disabled text inside frame / User 3
+PASS auth-account-disabled text fits / User 4
+PASS auth-account-disabled text inside frame / User 4
+PASS auth-account-disabled complete SSH frame in viewport
+PASS auth-account-disabled native capture written
+PASS AUTH remains one panel and owns Tab
+PASS terminal owns / disrupt AUTH 3
+PASS DISRUPTED is fail-open without USER disclosure
+PASS terminal owns / ssh AUTH
+PASS auth-disrupted native Game View 1920
+PASS auth-disrupted text fits / Title
+PASS auth-disrupted text inside frame / Title
+PASS auth-disrupted text fits / Current policy
+PASS auth-disrupted text inside frame / Current policy
+PASS auth-disrupted text fits / Tradeoff
+PASS auth-disrupted text inside frame / Tradeoff
+PASS auth-disrupted text fits / Keyboard hint
+PASS auth-disrupted text inside frame / Keyboard hint
+PASS auth-disrupted text fits / Panel tabs
+PASS auth-disrupted text inside frame / Panel tabs
+PASS auth-disrupted complete SSH frame in viewport
+PASS auth-disrupted native capture written
+PASS expiry restores stored enforcement
+PASS auth-restored-policy native Game View 1920
+PASS auth-restored-policy text fits / Title
+PASS auth-restored-policy text inside frame / Title
+PASS auth-restored-policy text fits / Current policy
+PASS auth-restored-policy text inside frame / Current policy
+PASS auth-restored-policy text fits / Tradeoff
+PASS auth-restored-policy text inside frame / Tradeoff
+PASS auth-restored-policy text fits / Keyboard hint
+PASS auth-restored-policy text inside frame / Keyboard hint
+PASS auth-restored-policy text fits / Panel tabs
+PASS auth-restored-policy text inside frame / Panel tabs
+PASS auth-restored-policy text fits / Search and position
+PASS auth-restored-policy text inside frame / Search and position
+PASS auth-restored-policy text fits / Users heading
+PASS auth-restored-policy text inside frame / Users heading
+PASS auth-restored-policy text fits / Connections heading
+PASS auth-restored-policy text inside frame / Connections heading
+PASS auth-restored-policy text fits / User 0
+PASS auth-restored-policy text inside frame / User 0
+PASS auth-restored-policy text fits / User 1
+PASS auth-restored-policy text inside frame / User 1
+PASS auth-restored-policy text fits / User 2
+PASS auth-restored-policy text inside frame / User 2
+PASS auth-restored-policy text fits / User 3
+PASS auth-restored-policy text inside frame / User 3
+PASS auth-restored-policy text fits / User 4
+PASS auth-restored-policy text inside frame / User 4
+PASS auth-restored-policy complete SSH frame in viewport
+PASS auth-restored-policy native capture written
+PASS terminal owns / inspect u1
+PASS AUTH-only comparison option hides INSPECT identity
+PASS network-controlled-tasks native Game View 1280
+PASS network-controlled-tasks native capture written
+PASS seven tasks with independent queue and two active slots
+PASS infrastructure native Game View 1280
+PASS infrastructure native capture written
+PASS terminal owns / inspect u0
+PASS inspect-user native Game View 1280
+PASS inspect-user native capture written
+PASS usable AUTH binds USER in INSPECT
+PASS terminal owns / ssh JOBS
+PASS JOBS CONTROL owns input
+PASS Enter pauses JOBS
+PASS jobs-control-paused native Game View 1280
+PASS jobs-control-paused text fits / Title
+PASS jobs-control-paused text inside frame / Title
+PASS jobs-control-paused text fits / Current policy
+PASS jobs-control-paused text inside frame / Current policy
+PASS jobs-control-paused text fits / Tradeoff
+PASS jobs-control-paused text inside frame / Tradeoff
+PASS jobs-control-paused text fits / Keyboard hint
+PASS jobs-control-paused text inside frame / Keyboard hint
+PASS jobs-control-paused text fits / Panel tabs
+PASS jobs-control-paused text inside frame / Panel tabs
+PASS jobs-control-paused complete SSH frame in viewport
+PASS jobs-control-paused native capture written
+PASS Tab owns JOBS QUEUE, retains monitoring view
+PASS Left reorders by task identity
+PASS Right returns same task identity
+PASS jobs-queue-scrolled native Game View 1280
+PASS jobs-queue-scrolled text fits / Title
+PASS jobs-queue-scrolled text inside frame / Title
+PASS jobs-queue-scrolled text fits / Current policy
+PASS jobs-queue-scrolled text inside frame / Current policy
+PASS jobs-queue-scrolled text fits / Tradeoff
+PASS jobs-queue-scrolled text inside frame / Tradeoff
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Label
+PASS jobs-queue-scrolled text inside frame / Label
+PASS jobs-queue-scrolled text fits / Keyboard hint
+PASS jobs-queue-scrolled text inside frame / Keyboard hint
+PASS jobs-queue-scrolled text fits / Panel tabs
+PASS jobs-queue-scrolled text inside frame / Panel tabs
+PASS jobs-queue-scrolled complete SSH frame in viewport
+PASS jobs-queue-scrolled native capture written
+PASS CLEAN can interrupt JOBS queue
+PASS CLEAN suppresses background JOBS and monitoring Tab
+PASS CLEAN Escape restores JOBS queue ownership
+PASS X cancels a never-dispatched queue item
+PASS PLAY resumes current top two
+PASS Escape restores terminal after JOBS
+PASS terminal owns / ssh AUTH
+PASS visible-ID search locates account owner
+PASS auth-linked-sections native Game View 1280
+PASS auth-linked-sections text fits / Title
+PASS auth-linked-sections text inside frame / Title
+PASS auth-linked-sections text fits / Current policy
+PASS auth-linked-sections text inside frame / Current policy
+PASS auth-linked-sections text fits / Tradeoff
+PASS auth-linked-sections text inside frame / Tradeoff
+PASS auth-linked-sections text fits / Keyboard hint
+PASS auth-linked-sections text inside frame / Keyboard hint
+PASS auth-linked-sections text fits / Panel tabs
+PASS auth-linked-sections text inside frame / Panel tabs
+PASS auth-linked-sections text fits / Search and position
+PASS auth-linked-sections text inside frame / Search and position
+PASS auth-linked-sections text fits / Users heading
+PASS auth-linked-sections text inside frame / Users heading
+PASS auth-linked-sections text fits / Connections heading
+PASS auth-linked-sections text inside frame / Connections heading
+PASS auth-linked-sections text fits / User 0
+PASS auth-linked-sections text inside frame / User 0
+PASS auth-linked-sections text fits / Connection 0
+PASS auth-linked-sections text inside frame / Connection 0
+PASS auth-linked-sections text fits / Connection 1
+PASS auth-linked-sections text inside frame / Connection 1
+PASS auth-linked-sections text fits / Connection 2
+PASS auth-linked-sections text inside frame / Connection 2
+PASS auth-linked-sections text fits / Connection 3
+PASS auth-linked-sections text inside frame / Connection 3
+PASS auth-linked-sections complete SSH frame in viewport
+PASS auth-linked-sections native capture written
+PASS INTRUSION interrupts AUTH
+PASS INTRUSION suppresses AUTH and monitoring Tab
+PASS INTRUSION restores AUTH ownership
+PASS AUTH X uses ordinary visible-ID kill
+PASS removed connection never silently transfers destructive selection
+PASS Enter toggles named account policy
+PASS auth-account-disabled native Game View 1280
+PASS auth-account-disabled text fits / Title
+PASS auth-account-disabled text inside frame / Title
+PASS auth-account-disabled text fits / Current policy
+PASS auth-account-disabled text inside frame / Current policy
+PASS auth-account-disabled text fits / Tradeoff
+PASS auth-account-disabled text inside frame / Tradeoff
+PASS auth-account-disabled text fits / Keyboard hint
+PASS auth-account-disabled text inside frame / Keyboard hint
+PASS auth-account-disabled text fits / Panel tabs
+PASS auth-account-disabled text inside frame / Panel tabs
+PASS auth-account-disabled text fits / Search and position
+PASS auth-account-disabled text inside frame / Search and position
+PASS auth-account-disabled text fits / Users heading
+PASS auth-account-disabled text inside frame / Users heading
+PASS auth-account-disabled text fits / Connections heading
+PASS auth-account-disabled text inside frame / Connections heading
+PASS auth-account-disabled text fits / User 0
+PASS auth-account-disabled text inside frame / User 0
+PASS auth-account-disabled text fits / User 1
+PASS auth-account-disabled text inside frame / User 1
+PASS auth-account-disabled text fits / User 2
+PASS auth-account-disabled text inside frame / User 2
+PASS auth-account-disabled text fits / User 3
+PASS auth-account-disabled text inside frame / User 3
+PASS auth-account-disabled text fits / User 4
+PASS auth-account-disabled text inside frame / User 4
+PASS auth-account-disabled complete SSH frame in viewport
+PASS auth-account-disabled native capture written
+PASS AUTH remains one panel and owns Tab
+PASS terminal owns / disrupt AUTH 3
+PASS DISRUPTED is fail-open without USER disclosure
+PASS terminal owns / ssh AUTH
+PASS auth-disrupted native Game View 1280
+PASS auth-disrupted text fits / Title
+PASS auth-disrupted text inside frame / Title
+PASS auth-disrupted text fits / Current policy
+PASS auth-disrupted text inside frame / Current policy
+PASS auth-disrupted text fits / Tradeoff
+PASS auth-disrupted text inside frame / Tradeoff
+PASS auth-disrupted text fits / Keyboard hint
+PASS auth-disrupted text inside frame / Keyboard hint
+PASS auth-disrupted text fits / Panel tabs
+PASS auth-disrupted text inside frame / Panel tabs
+PASS auth-disrupted complete SSH frame in viewport
+PASS auth-disrupted native capture written
+PASS expiry restores stored enforcement
+PASS auth-restored-policy native Game View 1280
+PASS auth-restored-policy text fits / Title
+PASS auth-restored-policy text inside frame / Title
+PASS auth-restored-policy text fits / Current policy
+PASS auth-restored-policy text inside frame / Current policy
+PASS auth-restored-policy text fits / Tradeoff
+PASS auth-restored-policy text inside frame / Tradeoff
+PASS auth-restored-policy text fits / Keyboard hint
+PASS auth-restored-policy text inside frame / Keyboard hint
+PASS auth-restored-policy text fits / Panel tabs
+PASS auth-restored-policy text inside frame / Panel tabs
+PASS auth-restored-policy text fits / Search and position
+PASS auth-restored-policy text inside frame / Search and position
+PASS auth-restored-policy text fits / Users heading
+PASS auth-restored-policy text inside frame / Users heading
+PASS auth-restored-policy text fits / Connections heading
+PASS auth-restored-policy text inside frame / Connections heading
+PASS auth-restored-policy text fits / User 0
+PASS auth-restored-policy text inside frame / User 0
+PASS auth-restored-policy text fits / User 1
+PASS auth-restored-policy text inside frame / User 1
+PASS auth-restored-policy text fits / User 2
+PASS auth-restored-policy text inside frame / User 2
+PASS auth-restored-policy text fits / User 3
+PASS auth-restored-policy text inside frame / User 3
+PASS auth-restored-policy text fits / User 4
+PASS auth-restored-policy text inside frame / User 4
+PASS auth-restored-policy complete SSH frame in viewport
+PASS auth-restored-policy native capture written
+PASS terminal owns / inspect u1
+PASS AUTH-only comparison option hides INSPECT identity

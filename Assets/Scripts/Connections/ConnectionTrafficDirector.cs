@@ -1090,6 +1090,8 @@ namespace Uptime.Connections
                 {
                     try
                     {
+                        if (SubstituteAutonomousTask(plan))
+                        { demandAdmitted++; host.Recorder?.RecordBusinessDemand("business_demand_admitted", sequence, now, due, EffectiveLegitimateMeanArrivalSeconds, 0, nextBusinessDemandAt, plan.ConnectionId, "task_obligation_created"); continue; }
                         QueueSpawnPlan(plan, "independent_business");
                         pendingBusinessDemand.Add(plan.ConnectionId, sequence);
                         continue;
@@ -1252,13 +1254,13 @@ namespace Uptime.Connections
                         stage.ActivityDescription, stage.EffectOnCompletion, stage.Behaviors, stage.InfectionPayload,
                         stage.ConditionPayload, stage.LaunchSpec, stage.PlannedLogs, stage.IntendedDestination, behavior);
                 }
-                return plan;
+                return ConfigureInfrastructurePlan(plan);
             }
             float importanceRoll = (float)(importanceStream ?? importanceRandom).NextDouble();
             float importanceChance = importanceChanceOverride ?? importantConnectionChance;
             plan = plan.WithBusinessImportance(importanceRoll < importanceChance ?
                 BusinessImportance.Important : BusinessImportance.Ordinary, importanceRoll, importanceChance);
-            return legitimateWorkloadMultiplier == 1f ? plan : plan.WithLegitimateWorkload(legitimateWorkloadMultiplier);
+            return ConfigureInfrastructurePlan(legitimateWorkloadMultiplier == 1f ? plan : plan.WithLegitimateWorkload(legitimateWorkloadMultiplier));
         }
 
         private ConnectionSpawnPlan BuildPurposePlan(ConnectionTrafficProfile purpose, float atTime,

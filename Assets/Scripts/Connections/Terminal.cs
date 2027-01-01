@@ -474,6 +474,32 @@ namespace Uptime.Connections
                     Kill(tokens, command);
                     break;
                 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+                case "jobstest":
+                    try
+                    {
+                        string mode=tokens.Length>1?tokens[1]:"auto";
+                        var plan=trafficDirector.QueueJobsScenario(mode=="hostile"?"direct":mode,tokens.Length>2?tokens[2]:null,mode=="hostile");
+                        AppendText("JOBS FIXTURE "+plan.ConnectionId,normalColor);
+                    }
+                    catch(System.InvalidOperationException error) { AppendText(error.Message,CommandFailureColor()); }
+                    break;
+                case "authtest":
+                    try { var plan=trafficDirector.QueueAuthDisruption(tokens.Length>1?tokens[1]:"AUTH"); AppendText("AUTH CARRIER "+plan.ConnectionId,normalColor); }
+                    catch(System.InvalidOperationException error) { AppendText(error.Message,CommandFailureColor()); }
+                    break;
+                case "disrupt":
+                    {
+                        var node=tokens.Length>1?simulationHost.FindNodeResources(tokens[1]):null;
+                        if(node==null || !UserIdentity.IsType(node.View,"AUTH")) AppendText("USAGE disrupt <AUTH> [seconds]",CommandFailureColor());
+                        else
+                        {
+                            float seconds=simulationHost.AuthDisruptionSeconds;
+                            if(tokens.Length>2 && (!float.TryParse(tokens[2],out seconds) || !float.IsFinite(seconds) || seconds<=0)) { AppendText("INVALID DURATION",CommandFailureColor());break; }
+                            simulationHost.ApplyCondition(node,new ConditionPayload(ConditionKind.Disrupted,seconds),"developer_disrupt");
+                            simulationHost.RefreshPayloadAllocations(); AppendText("DISRUPTED "+node.View.NodeId,normalColor);
+                        }
+                    }
+                    break;
                 case "dbtest":
                     if (tokens.Length == 3 && simulationHost.TryDatabaseScenario(tokens[1], tokens[2], out string dbResult)) AppendText(dbResult, normalColor);
                     else AppendText("USAGE dbtest <db> wear|damage|access|combined|zero|corruptor", CommandFailureColor());
@@ -484,7 +510,7 @@ namespace Uptime.Connections
                     else
                     {
                         NodeView node = simulationHost?.FindNodeResources(tokens[1])?.View;
-                        if (node == null || node != simulationHost.ApiConfigurationNode && node != simulationHost.CacheConfigurationNode && simulationHost.DatabaseFor(node) == null)
+                        if (node == null || node != simulationHost.ApiConfigurationNode && node != simulationHost.CacheConfigurationNode && simulationHost.DatabaseFor(node) == null && simulationHost.JobsFor(node) == null && !UserIdentity.IsType(node,"AUTH"))
                             AppendText("NODE CONFIGURATION UNAVAILABLE  " + tokens[1].ToUpperInvariant(), CommandFailureColor());
                         else if (sshOverlay == null || !sshOverlay.Open(simulationHost, this, node)) AppendText("SSH INTERFACE UNAVAILABLE", CommandFailureColor());
                         else AppendText("SSH SESSION  " + node.NodeId, normalColor);
@@ -892,6 +918,7 @@ namespace Uptime.Connections
                     AppendText("RECALL  Up/Down  // Enter to run", mutedColor);
                     AppendText("SCROLL  Ctrl/Cmd + Up/Down  Page Up/Down", mutedColor);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    AppendText("DEV  jobstest auto|direct|indirect|hostile [JOBS] · authtest <AUTH> · disrupt <AUTH> [seconds]",mutedColor);
                     AppendText("DEV  probe reset  // clear Probe cooldown", mutedColor);
                     AppendText("MORE  spawn <profileId> [obj:delivery|loader] [inf:phantom-load|blackout|spawner|backdoor|corruptor] [infp:load=N|cadence=N]", mutedColor);
                     AppendText("DEV  spawn basic-threat idhop  // manual hostile ID hopping", mutedColor);

@@ -18,6 +18,7 @@ namespace Uptime.Connections.EditorTools
     {
         private const string Pending = "Uptime.InfrastructureProgression";
         static InfrastructureProgressionWitness() => EditorApplication.update += Launch;
+        public static void RunJobsAuth() { SessionState.SetBool("Uptime.JobsAuthProgression", true); Run(); }
         public static void RunCorruptor() { SessionState.SetBool("Uptime.CorruptorProgression", true); Run(); }
         public static void Run()
         {
@@ -34,13 +35,14 @@ namespace Uptime.Connections.EditorTools
             if (!SessionState.GetBool(Pending, false) || !Application.isPlaying) return;
             SessionState.SetBool(Pending, false);
             var runner = new GameObject("Infrastructure progression audit").AddComponent<InfrastructureProgressionRunner>();
+            runner.JobsAuthMode = SessionState.GetBool("Uptime.JobsAuthProgression", false); SessionState.SetBool("Uptime.JobsAuthProgression", false);
             runner.CorruptorMode = SessionState.GetBool("Uptime.CorruptorProgression", false); SessionState.SetBool("Uptime.CorruptorProgression", false);
         }
     }
     public sealed class InfrastructureProgressionRunner : MonoBehaviour
     {
-        public bool CorruptorMode;
-        private string Evidence => CorruptorMode ? CorruptorWitness.Evidence : InfrastructureWitness.Evidence;
+        public bool CorruptorMode, JobsAuthMode;
+        private string Evidence => JobsAuthMode ? JobsAuthWitness.Evidence : CorruptorMode ? CorruptorWitness.Evidence : InfrastructureWitness.Evidence;
         private readonly List<string> checks = new();
         private Keyboard keyboard;
         private static readonly BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -87,7 +89,7 @@ namespace Uptime.Connections.EditorTools
                     foreach (var text in view.GetComponentsInChildren<TMP_Text>()) Check(!text.isTextOverflowing, state + " readable instrument " + view.Node.NodeId + "/" + text.name);
                 }
                 Check(bounds.SelectMany((r, i) => bounds.Skip(i + 1).Select(other => !r.Overlaps(other))).All(x => x), state + " expanded instruments do not overlap");
-                string dir = Evidence + (CorruptorMode ? "/ProgressionCaptures" : "/Captures"); Directory.CreateDirectory(dir);
+                string dir = Evidence + (CorruptorMode || JobsAuthMode ? "/ProgressionCaptures" : "/Captures"); Directory.CreateDirectory(dir);
                 ScreenCapture.CaptureScreenshot(dir + "/progression-" + depth + "-" + width + "x" + width * 9 / 16 + ".png"); yield return new WaitForSecondsRealtime(.3f);
             }
         }
@@ -140,6 +142,23 @@ namespace Uptime.Connections.EditorTools
                     Check(host.CorruptorFor(db.Resources.View)?.TableId == "inventory" &&
                         !host.TryStartVacuum(db.Resources.View, "inventory", out _), state + " actual DB/table infection and maintenance obstruction bound");
                     Check(host.Databases.Skip(1).All(d => host.CorruptorFor(d.Resources.View) == null), state + " duplicate DB infection independent");
+                }
+                if (JobsAuthMode)
+                {
+                    Check(host.Accounts.All(a => a.Enabled) && host.Jobs.All(j => j.Queue.Count == 0), state + " fresh shift resets accounts and task queues without carried obligations");
+                    Check(host.AuthUsable, state + " current AUTH capability bound");
+                    if (host.Jobs.Count > 0)
+                    {
+                        var task = JobsAuthWitness.Task(host, 300);
+                        Check(task != null, state + " new topology admits ordinary JOBS execution");
+                        yield return WaitFor(() => task.Execution?.HasEstablished == true, state + " internal task completes ordinary traversal");
+                        float done = task.Execution.CompletedWork; string identity = task.Execution.ConnectionId;
+                        host.SetJobsPaused(task.Owner.Node, true); yield return new WaitForSecondsRealtime(.15f);
+                        Check(task.Execution.IsSuspended && task.Execution.CompletedWork == done && task.Execution.AllocatedLoad == 0, state + " paused execution preserves WORK and releases LOAD");
+                        host.SetJobsPaused(task.Owner.Node, false);
+                        Check(task.Execution.ConnectionId == identity && task.Execution.IsConnecting, state + " resumption retains identity and reconnects");
+                    }
+                    Check(host.ToggleAccount("svc_reporting", out _) && !host.Account("svc_reporting").Enabled, state + " account policy changed for next-shift reset witness");
                 }
                 Submit("ssh " + db.Resources.View.NodeId); yield return Press();
                 var ssh = FindFirstObjectByType<ConnectionsSshOverlay>(FindObjectsInactive.Include);

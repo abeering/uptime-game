@@ -46,6 +46,8 @@ namespace Uptime.Connections
 
         private void EstablishService(LogicalConnectionState state)
         {
+            if (state.SchedulerControlled)
+            { var t = TaskFor(state); state.HasServiceTarget = true; state.ServiceNominalDurationSeconds=NominalServiceDuration(state.Definition); state.ServiceDeadlineSeconds = t.Deadline; state.ServiceBudgetSeconds = t.Deadline - t.CreatedAt; return; }
             state.ServiceNominalDurationSeconds = NominalServiceDuration(state.Definition);
             state.ServiceBudgetSeconds = state.ServiceNominalDurationSeconds * serviceTimeoutTolerance;
             state.ServiceDeadlineSeconds = simulationTimeSeconds + state.ServiceBudgetSeconds;
@@ -66,7 +68,7 @@ namespace Uptime.Connections
             if (!serviceTimeoutsEnabled) return;
             var due = new List<LogicalConnectionState>();
             foreach (var state in runtimeConnections)
-                if (state.HasEstablished && !state.IsComplete && !state.IsHostile && state.HasServiceTarget &&
+                if (!state.SchedulerControlled && state.HasEstablished && !state.IsComplete && !state.IsHostile && state.HasServiceTarget &&
                     simulationTimeSeconds >= state.ServiceDeadlineSeconds) due.Add(state);
             due.Sort((a, b) => string.CompareOrdinal(a.ConnectionId, b.ConnectionId));
             foreach (var state in due)
@@ -94,7 +96,7 @@ namespace Uptime.Connections
         private void AccountBusinessFailure(LogicalConnectionState state)
         {
             // Resolve has already claimed the canonical state exactly once, before callbacks.
-            if (state.IsHostile || state.Resolution == ConnectionResolution.Completed) return;
+            if (!state.AccountsBusiness || state.IsHostile || state.Resolution == ConnectionResolution.Completed) return;
             var receipt = new BusinessFailure(state, simulationTimeSeconds, businessFailures.Count + 1, BusinessFailureUnits + state.BusinessFailureCost);
             businessFailures.Add(receipt);
             recorder?.RecordBusinessFailure(receipt);

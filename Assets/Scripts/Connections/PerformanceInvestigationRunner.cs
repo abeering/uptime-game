@@ -13,7 +13,7 @@ namespace Uptime.Connections
 {
     // Explicit command-line invocation only, on scenes prepared in a disposable project.
     [DefaultExecutionOrder(-1500)]
-    public sealed class PerformanceInvestigationRunner : MonoBehaviour
+    public sealed partial class PerformanceInvestigationRunner : MonoBehaviour
     {
         private SimulationHost host;
         private PerformanceDiagnostics capture;
@@ -97,7 +97,7 @@ namespace Uptime.Connections
                 if (test == "no-identity") FindFirstObjectByType<IdentityPresenter>().enabled = false;
                 PerformanceProbe.SuppressLayout = test == "no-layout";
                 PerformanceProbe.SuppressPayload = test == "no-payload";
-                action = 0; jobs.Clear(); outcomes.Clear(); events.Clear();
+                action = 0; jobs.Clear(); outcomes.Clear(); events.Clear(); ResetInfrastructureWorkload();
                 string prefix = Path.Combine(root, "n" + size + "-" + test + "-r" + repeat);
                 capture = gameObject.AddComponent<PerformanceDiagnostics>();
                 capture.Instrumentation = test != "no-scopes" && test != "wall-only";
@@ -114,6 +114,7 @@ namespace Uptime.Connections
                 if (host.RunEnded) throw new Exception("Scenario ended unexpectedly: " + host.Ending);
                 capture.StopCapture(); Destroy(capture); capture = null;
                 host.Recorder.EndRun();
+                WriteInfrastructureWorkload(prefix);
                 File.WriteAllLines(prefix + ".events.csv", new[] { "simulation_s,frame,event" }.Concat(events));
                 File.WriteAllLines(prefix + ".outcomes.txt", outcomes);
                 File.WriteAllText(prefix + ".workload.json", JsonUtility.ToJson(new Workload {
@@ -189,6 +190,7 @@ namespace Uptime.Connections
         {
             if (!exercising || host == null) return;
             float now = host.SimulationTimeSeconds;
+            FixedInfrastructureWorkload(now);
             // Decisions are made before the authoritative fixed step, independent of render cadence.
             if (action == 0 && now >= 3) { SpawnJobs(3, 1000, 1); Event("ordinary-created"); action++; }
             if (action == 1 && now >= 7) { SpawnJobs(longJobs - 3, 1000, 2); Event("heavy-created"); action++; }
@@ -217,6 +219,7 @@ namespace Uptime.Connections
                     line.Append('|').Append(node.View.NodeId).Append(':')
                         .Append(node.RequestedLoad.ToString("F4", CultureInfo.InvariantCulture)).Append(':')
                         .Append(node.AllocatedLoad.ToString("F4", CultureInfo.InvariantCulture));
+                AppendInfrastructureOutcome(line);
                 outcomes.Add(line.ToString());
             }
         }
@@ -237,7 +240,7 @@ namespace Uptime.Connections
             {
                 var route = Route(origin, targets[i % targets.Length]);
                 var plan = new ConnectionSpawnPlan(host.SimulationTimeSeconds, "perf" + jobs.Count,
-                    route, "performance-controlled", "Controlled performance workload",
+                    route, infrastructureWorkload=="ordinary"?"performance-controlled":i%3==0?"inventory-sync":i%3==1?"cart-pricing":"sales-export", "Controlled performance workload",
                     new[] { new OperationStage(OperationKind.Read, work, load, "Performance witness") });
                 jobs.Add(host.RegisterConnection(LogicalConnectionDefinition.FromPlan(plan)));
             }

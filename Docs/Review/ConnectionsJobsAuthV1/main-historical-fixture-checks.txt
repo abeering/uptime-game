@@ -1,0 +1,22 @@
+FAIL ResourceWitness
+System.InvalidOperationException: ResourceWitness failed: inspect header pill keeps authored large geometry and identity color
+  at Uptime.Connections.EditorTools.ResourceWitness.Check (System.Boolean condition, System.String name) [0x00014] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/ResourceWitness.cs:487
+  at Uptime.Connections.EditorTools.ResourceWitness.CheckHeader (UnityEditor.SerializedObject fields, System.String id, System.String purpose, System.Boolean complete, System.Nullable`1[T] activeAccent) [0x0010f] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/ResourceWitness.cs:383
+  at Uptime.Connections.EditorTools.ResourceWitness.CheckPresentation (Uptime.Connections.SimulationHost host, Uptime.Connections.LogicalConnectionState c1, Uptime.Connections.NodeResources db) [0x00109] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/ResourceWitness.cs:198
+  at Uptime.Connections.EditorTools.ResourceWitness.Run () [0x003df] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/ResourceWitness.cs:77
+  at Uptime.Connections.EditorTools.PerformanceInvestigation.Validate () [0x0005a] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/PerformanceInvestigation.cs:103
+FAIL GeometryWitness
+System.InvalidOperationException: GeometryWitness failed: four nodes and three links
+  at Uptime.Connections.EditorTools.GeometryWitness.Check (System.Boolean condition, System.String name) [0x00014] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/GeometryWitness.cs:278
+  at Uptime.Connections.EditorTools.GeometryWitness.Run () [0x000dc] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/GeometryWitness.cs:34
+  at Uptime.Connections.EditorTools.PerformanceInvestigation.Validate () [0x0005a] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/PerformanceInvestigation.cs:103
+FAIL PayloadWitness
+System.NullReferenceException: Object reference not set to an instance of an object
+  at Uptime.Connections.EditorTools.PayloadWitness.CheckAllPayloadInterception (Uptime.Connections.SimulationHost host, Uptime.Connections.PayloadDirector director, Uptime.Connections.ConnectionsRunRecorder recorder, Uptime.Connections.NodeStatusPresenter status) [0x00422] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/PayloadWitness.cs:350
+  at Uptime.Connections.EditorTools.PayloadWitness.Run () [0x00074] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/PayloadWitness.cs:28
+  at Uptime.Connections.EditorTools.PerformanceInvestigation.Validate () [0x0005a] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/PerformanceInvestigation.cs:103
+FAIL RecorderWitness
+System.InvalidOperationException: RecorderWitness failed: arc completed and retired
+  at Uptime.Connections.EditorTools.RecorderWitness.Check (System.Boolean condition, System.String name) [0x00014] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/RecorderWitness.cs:503
+  at Uptime.Connections.EditorTools.RecorderWitness.Run () [0x00e5e] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/RecorderWitness.cs:179
+  at Uptime.Connections.EditorTools.PerformanceInvestigation.Validate () [0x0005a] in /private/tmp/uptime-performance-v1/baseline/Assets/Editor/PerformanceInvestigation.cs:103

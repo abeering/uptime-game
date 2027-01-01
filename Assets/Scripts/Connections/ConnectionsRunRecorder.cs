@@ -22,6 +22,9 @@ namespace Uptime.Connections
     [Serializable] public sealed class RunMetadata
     {
         public DatabaseTuning databaseTuning;
+        public JobsTuning jobsTuning;
+        public bool showUserInInspect;
+        public float authDisruptionChance, authDisruptionSeconds;
         public string databaseSchemaPolicy;
         public string employmentRunId;
         public int employmentRunSeed, employmentShiftNumber, employmentShiftSeed;
@@ -237,6 +240,9 @@ namespace Uptime.Connections
     [Serializable] public sealed class RunEvent
     {
         public DatabaseRecord database;
+        public JobsTaskRecord task;
+        public JobsQueueRecord jobsQueue;
+        public string userId;
         public CompanyOperationRecord companyOperation;
         public string companyEventId, companyInstructionId, companyEventTypeId;
         public CompanyShiftRecord companyShift;
@@ -481,6 +487,9 @@ namespace Uptime.Connections
 
     [Serializable] public sealed class ConnectionDefinitionRecord
     {
+        public string userId;
+        public JobsPlanRecord jobs;
+        public bool authDisruption;
         public string importance;
         public float importanceSelectionRoll, importanceSelectionChance;
         public double businessWorkValue;
@@ -535,6 +544,10 @@ namespace Uptime.Connections
         public string apiFavoredPurposeId;
         public float apiAllocationWeight;
         public DatabaseRecord[] databases;
+        public JobsTaskRecord[] tasks;
+        public JobsQueueRecord[] jobs;
+        public UserAccountRecord[] accounts;
+        public bool authUsable;
         public BusinessDemandSnapshot businessDemand;
         public ShiftSnapshot shift;
         public IntegritySnapshot integrity;
@@ -713,7 +726,7 @@ namespace Uptime.Connections
     }
 
     // Observes authoritative state. Only finalized, serialized records cross the journal boundary.
-    public sealed class ConnectionsRunRecorder : MonoBehaviour
+    public sealed partial class ConnectionsRunRecorder : MonoBehaviour
     {
         [SerializeField] private SimulationHost host;
         [SerializeField] private ConnectionTrafficDirector trafficDirector;
@@ -830,6 +843,8 @@ namespace Uptime.Connections
             metadata.cacheConfigurationNodeId = host.CacheConfigurationNode?.NodeId;
             metadata.cachedWorkMultiplier = host.CachedWorkMultiplier; metadata.cachedLoadMultiplier = host.CachedLoadMultiplier;
             metadata.companyOperations = host.GetComponent<CompanyOperationsDirector>()?.Configuration;
+            metadata.jobsTuning = JsonUtility.FromJson<JobsTuning>(JsonUtility.ToJson(host.JobsTuning));
+            metadata.showUserInInspect = host.ShowUserInInspect; metadata.authDisruptionChance=host.AuthDisruptionChance; metadata.authDisruptionSeconds=host.AuthDisruptionSeconds;
             metadata.databaseTuning = JsonUtility.FromJson<DatabaseTuning>(JsonUtility.ToJson(host.DatabaseTuning));
             metadata.databaseSchemaPolicy = "company_tables_v1";
             metadata.apiConfigurationNodeId = host.ApiConfigurationNode?.NodeId;
@@ -2056,6 +2071,7 @@ namespace Uptime.Connections
                     connectionAllocatedLoad = node.ConnectionAllocatedLoad,
                     requestedLoad = node.RequestedLoad, allocatedLoad = node.AllocatedLoad };
             }
+            CaptureJobsAuth(snapshot);
             snapshot.infections = new InfectionSnapshot[host.Infections.Count];
             for (int i = 0; i < snapshot.infections.Length; i++)
             {
@@ -2334,7 +2350,7 @@ namespace Uptime.Connections
 
         private static ConnectionDefinitionRecord Definition(LogicalConnectionDefinition definition)
         {
-            var result = new ConnectionDefinitionRecord { profileId = definition.ProfileId,
+            var result = new ConnectionDefinitionRecord { userId = definition.UserId, jobs = JobsPlan(definition), authDisruption = definition.AuthDisruption, profileId = definition.ProfileId,
                 businessWorkValue = definition.BusinessWorkValue ?? 0,
                 importance = definition.Importance.ToString(), importanceSelectionRoll = definition.ImportanceSelectionRoll,
                 importanceSelectionChance = definition.ImportanceSelectionChance,
